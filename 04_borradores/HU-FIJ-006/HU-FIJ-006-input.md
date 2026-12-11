@@ -3,6 +3,7 @@ id: HU-FIJ-006
 title: Gobernanza del Circuito de Firmas Digitales y Parametrización de Aprobación de Contratista
 epic: Dominio Fija / Mantenimiento de Maestros
 domain: fija
+parent_flow: "FL-FIJ-RT-MANTENIMIENTO_ACTIVIDADES_Y_FIRMANTES_EECC"
 bounded_context: mantenimiento_subproyectos
 shared_dependencies:
   - usuarios

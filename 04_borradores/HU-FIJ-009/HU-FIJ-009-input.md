@@ -3,6 +3,7 @@ id: HU-FIJ-009
 title: Matriz y Parametrización de Actividades Operativas por Subproyecto
 epic: Fija / Mantenimiento de Proyectos
 domain: fija
+parent_flow: "FL-FIJ-RT-MANTENIMIENTO_ACTIVIDADES_Y_FIRMANTES_EECC"
 bounded_context: mantenimiento_proyectos
 shared_dependencies:
   - usuarios
@@ -144,4 +145,4 @@ Característica: Matriz y Parametrización de Actividades Operativas por Subproy
 
 - **Matriz de Operaciones:** Fila 158 (`HU-FIJ-009`)
 - **Jira / Requerimiento:** `REQ-FIJ-009 / HU-FIJ-009`
-- **Flujo de Negocio Asociado:** `02_contexto/flujos/fija/actividades_y_firmantes_eecc.md`
+- **Flujo de Negocio Asociado:** `02_contexto/flujos/fija/mantenimiento_actividades_y_firmantes_eecc.md`

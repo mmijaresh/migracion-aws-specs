@@ -3,6 +3,7 @@ id: HU-FIJ-007
 title: Maestro de Proyectos, Parametrización de Infraestructura y Bandeja DataTable
 epic: Fija / Mantenimiento de Proyectos
 domain: fija
+parent_flow: "FL-FIJ-RT-MANTENIMIENTO_ACTIVIDADES_Y_FIRMANTES_EECC"
 bounded_context: mantenimiento_proyectos
 shared_dependencies:
   - usuarios

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-223 (Funcional): Inspección de Hijos y Habilitación Condicional de Edición</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Modal de Hijos</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-223: Inspección de Hijos y Habilitación Condicional de Edición</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-223-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-223</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Estado: Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Regla Crítica: RN-FIJ-017</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:observacion_itemplan_madre:read</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Inspección de Hijos y Habilitación Condicional de Edición</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Modal de auditoría y gestión técnica individualizada de obras hijas, con grilla de 10 columnas, fila de totales acumulados y habilitación selectiva de lápices interactivos exclusivamente en frentes observados.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Empresa Colaboradora (EECC) o Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfiles autorizados con permiso DB 300</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Inspeccionar la grilla de 10 columnas de obras hijas con costos MO/MAT y disponer de lápiz solo en el frente rechazado</p>
+        <span class="text-xs text-slate-500 mt-2 block">Accediendo a análisis económico vía botón $</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Concentrar la subsanación únicamente en los componentes no conformes sin alterar frentes aprobados</p>
+        <span class="text-xs text-slate-500 mt-2 block">Preservando la consistencia presupuestal de cada tramo</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles UI del Modal -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Controles y Componentes de Interfaz del Modal</h2>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">mdlItemplanHijosObs</td>
+              <td class="p-3">Diálogo Modal</td>
+              <td class="p-3">Contenedor principal del desglose de obras hijas</td>
+              <td class="p-3 text-slate-600">Backdrop oscuro bloqueante. Se abre al presionar la flecha circular en <code>HU-FIJ-222</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">icnEditarDiseno</td>
+              <td class="p-3">Ícono en Celda</td>
+              <td class="p-3">Lápiz de edición para frente de Diseño</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-017:</strong> Visible <em>únicamente</em> si Diseño fue evaluado como <code>RECHAZAR</code>. De lo contrario, se oculta.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">icnEditarOperacion</td>
+              <td class="p-3">Ícono en Celda</td>
+              <td class="p-3">Lápiz de edición para frente de Operación</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-017:</strong> Visible <em>únicamente</em> si Operación fue evaluado como <code>RECHAZAR</code>. De lo contrario, se oculta.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnAnalisisEconomico</td>
+              <td class="p-3">Botón Ícono ($)</td>
+              <td class="p-3">Auditoría económica y partidas</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-020:</strong> Redirige a <code>/getAnalisisEconomico?itemplan=[codigo]</code> si cuenta con el scope.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">bdgEstadoHijo</td>
+              <td class="p-3">Badge</td>
+              <td class="p-3">Estado operativo del tramo</td>
+              <td class="p-3 text-slate-600">Fijo e inmutable en <code>Diseño Ejecutado</code> durante el circuito de observaciones.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Detalle de las 10 Columnas Oficiales del Modal -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">2. Columnas Oficiales del Modal (10 Columnas + Totales)</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">Grilla Especializada</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-2.5 font-bold text-center">#</th>
+              <th class="p-2.5 font-bold">Columna Oficial</th>
+              <th class="p-2.5 font-bold">Tipo Dato</th>
+              <th class="p-2.5 font-bold">Descripción Operativa y Regla de Negocio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="bg-purple-50/40">
+              <td class="p-2.5 text-center font-bold text-purple-800">1</td>
+              <td class="p-2.5 font-bold text-purple-900">DISEÑO</td>
+              <td class="p-2.5 text-purple-800">Estado + Lápiz</td>
+              <td class="p-2.5 text-purple-900">Muestra el estado del frente. Expone lápiz <code>icnEditarDiseno</code> <strong>únicamente</strong> si fue rechazado en validación (RN-FIJ-017).</td>
+            </tr>
+            <tr class="bg-purple-50/40">
+              <td class="p-2.5 text-center font-bold text-purple-800">2</td>
+              <td class="p-2.5 font-bold text-purple-900">OPERACIÓN</td>
+              <td class="p-2.5 text-purple-800">Estado + Lápiz</td>
+              <td class="p-2.5 text-purple-900">Muestra el estado del frente. Expone lápiz <code>icnEditarOperacion</code> <strong>únicamente</strong> si fue rechazado en validación (RN-FIJ-017).</td>
+            </tr>
+            <tr class="bg-amber-50/40">
+              <td class="p-2.5 text-center font-bold text-amber-800">3</td>
+              <td class="p-2.5 font-bold text-amber-900">$</td>
+              <td class="p-2.5 text-amber-800">Botón Acción</td>
+              <td class="p-2.5 text-amber-900">Redirección al módulo de Análisis Económico previa verificación del permiso respectivo (RN-FIJ-020).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">4</td>
+              <td class="p-2.5 font-semibold text-slate-900">ITEMPLAN</td>
+              <td class="p-2.5">Alfanumérico</td>
+              <td class="p-2.5 text-slate-600">Código único del Itemplan hijo (ej: <code>26-1549101018</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">5</td>
+              <td class="p-2.5 font-semibold text-slate-900">PROYECTO</td>
+              <td class="p-2.5">Texto Fijo</td>
+              <td class="p-2.5 text-slate-600">Fijado invariablemente en <code>OBRAS PUBLICAS</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">6</td>
+              <td class="p-2.5 font-semibold text-slate-900">SUBPROYECTO</td>
+              <td class="p-2.5">Texto</td>
+              <td class="p-2.5 text-slate-600">Subproyecto asignado al tramo constructivo.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">7</td>
+              <td class="p-2.5 font-semibold text-slate-900">EECC</td>
+              <td class="p-2.5">Texto</td>
+              <td class="p-2.5 text-slate-600">Empresa Colaboradora adjudicada para el tramo.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">8</td>
+              <td class="p-2.5 font-semibold text-slate-900">ESTADO</td>
+              <td class="p-2.5">Badge Fijo</td>
+              <td class="p-2.5 text-slate-600"><span class="px-2 py-0.5 rounded text-[10px] font-bold bg-teal-100 text-teal-700">Diseño Ejecutado</span> (inmutable).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">9</td>
+              <td class="p-2.5 font-semibold text-slate-900">COSTO MATERIALES</td>
+              <td class="p-2.5">Moneda (S/)</td>
+              <td class="p-2.5 text-slate-600">Presupuesto acumulado de materiales del tramo.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 text-center font-mono">10</td>
+              <td class="p-2.5 font-semibold text-slate-900">COSTO MANO DE OBRA</td>
+              <td class="p-2.5">Moneda (S/)</td>
+              <td class="p-2.5 text-slate-600">Presupuesto acumulado de mano de obra del tramo.</td>
+            </tr>
+            <tr class="bg-slate-100 font-bold border-t-2 border-slate-300">
+              <td class="p-2.5 text-center">∑</td>
+              <td class="p-2.5 uppercase" colspan="7">TOTAL ACUMULADO DEL EXPEDIENTE MADRE</td>
+              <td class="p-2.5 text-slate-900">Total Materiales</td>
+              <td class="p-2.5 text-slate-900">Total Mano de Obra</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio Oficiales -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">3. Reglas de Negocio Oficiales (SSOT)</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-indigo-700 block mb-1">RN-FIJ-017 · Habilitación Condicional de Lápiz</span>
+          <p class="text-slate-700 leading-relaxed">El lápiz interactivo se habilita estrictamente en las columnas que registraron rechazo previo en validación. Un frente conforme jamás muestra lápiz.</p>
+        </div>
+        <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-indigo-700 block mb-1">RN-FIJ-020 · Análisis Económico Restringido</span>
+          <p class="text-slate-700 leading-relaxed">El botón <code>$</code> redirige a <code>/getAnalisisEconomico?itemplan=[codigo]</code> únicamente si el usuario cuenta con el permiso y scope <code>fija:analisis_economico:read</code>.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flujo Operativo en Mermaid con Visor Interactivo -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h2 class="text-lg font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+        <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa los botones para zoom</span>
+      </div>
+
+      <div class="dv" id="vp">
+        <div class="zt">
+          <button class="zb" onclick="zi()" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zo()" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="rz()" title="Restablecer Posición">⟲</button>
+        </div>
+        <div class="dc" id="dc">
+          <div class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Clic en flecha circular de HU-FIJ-222"]) --> LoadHijos["Cargar obras hijas de la Madre desde el backend"]
+    LoadHijos --> RenderModal["Abrir Modal: mdlItemplanHijosObs (10 columnas)"]
+    RenderModal --> SetStateFixed["Fijar Estado Operativo de cada hijo en: 'Diseño Ejecutado'"]
+    SetStateFixed --> CalcTotals["Calcular fila de totales al pie: Mano de Obra, Materiales y Gran Total"]
+    
+    CalcTotals --> EvalFrontRejection{"Evaluar dictamen de rechazo previo en cada tramo (RN-FIJ-017)"}
+    
+    EvalFrontRejection -- "Solo rechazado en DISEÑO" --> PencilDisOnly["Renderizar lápiz ÚNICAMENTE en columna DISEÑO (Operación bloqueada)"]
+    EvalFrontRejection -- "Solo rechazado en OPERACIÓN" --> PencilOpeOnly["Renderizar lápiz ÚNICAMENTE en columna OPERACIÓN (Diseño bloqueado)"]
+    EvalFrontRejection -- "Rechazado en AMBOS frentes" --> PencilBoth["Renderizar lápiz en AMBAS columnas de forma independiente"]
+    
+    PencilDisOnly --> UserAction{"¿Qué acción ejecuta el operador?"}
+    PencilOpeOnly --> UserAction
+    PencilBoth --> UserAction
+    
+    UserAction -- "Auditar Costos ($)" --> CheckEcoPerm{"¿Posee permiso 'Analisis Economico' (RN-FIJ-020)?"}
+    CheckEcoPerm -- "Sí" --> RedirectEco["Redirigir a /getAnalisisEconomico?itemplan=[codigo]"]
+    CheckEcoPerm -- "No" --> DenyEco["Alerta MSG-FIJ-692: Permiso Requerido"]
+    
+    UserAction -- "Clic en lápiz de DISEÑO" --> OpenObsDis["Abrir Modal: OBSERVACIÓN DE DISEÑO (HU-FIJ-224)"]
+    UserAction -- "Clic en lápiz de OPERACIÓN" --> OpenObsOpe["Abrir Modal: OBSERVACIÓN DE OPERACIÓN (HU-FIJ-224)"]
+    UserAction -- "Cerrar Modal" --> CloseModal["Cerrar diálogo y retornar a la grilla principal"]
+    
+    OpenObsDis --> EndSuccess(["🟢 Fin: Traspaso a HU-FIJ-224"])
+    OpenObsOpe --> EndSuccess
+    CloseModal --> EndSuccess
+    RedirectEco --> EndSuccess
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">5. Criterios de Aceptación BDD (Gherkin)</h2>
+      <div class="space-y-4 text-xs font-mono">
+        <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto">
+          <p class="text-emerald-400 font-bold mb-2">@HU-FIJ-223 @smoke @happy_path</p>
+          <p class="text-purple-400">Escenario: Apertura exitosa del modal con grilla de 10 columnas y fila de totales</p>
+          <p class="ml-4 text-slate-300">Dado que el usuario autenticado pulsa el ícono de retorno con flecha circular de un ItemPlan Madre observado</p>
+          <p class="ml-4 text-slate-300">Cuando el modal "mdlItemplanHijosObs" se despliega en pantalla</p>
+          <p class="ml-4 text-slate-300">Entonces el sistema renderiza la grilla de 10 columnas con la totalidad de obras hijas vinculadas</p>
+          <p class="ml-4 text-slate-300">Y cada fila presenta el estado inmutable "Diseño Ejecutado"</p>
+          <p class="ml-4 text-slate-300">Y el pie de tabla presenta la fila de totales consolidando Mano de Obra, Materiales y Gran Total</p>
+        </div>
+
+        <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto">
+          <p class="text-emerald-400 font-bold mb-2">@HU-FIJ-223 @happy_path @conditional_ui</p>
+          <p class="text-purple-400">Escenario: Habilitación exclusiva de lápiz en Diseño por rechazo puntual</p>
+          <p class="ml-4 text-slate-300">Dado que una obra hija registró dictamen "RECHAZAR" únicamente en el frente de Diseño</p>
+          <p class="ml-4 text-slate-300">Cuando el usuario visualiza la fila de dicha obra en el modal</p>
+          <p class="ml-4 text-slate-300">Entonces la columna "DISEÑO" muestra el ícono de lápiz "icnEditarDiseno"</p>
+          <p class="ml-4 text-slate-300">Y la columna "OPERACIÓN" permanece en modo lectura sin ícono de lápiz</p>
+        </div>
+
+        <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto">
+          <p class="text-emerald-400 font-bold mb-2">@HU-FIJ-223 @happy_path @conditional_ui</p>
+          <p class="text-purple-400">Escenario: Habilitación independiente de ambos lápices por rechazo bipartito</p>
+          <p class="ml-4 text-slate-300">Dado que una obra hija fue rechazada tanto en Diseño como en Operación en la validación técnica</p>
+          <p class="ml-4 text-slate-300">Cuando el usuario visualiza la fila correspondiente en el modal</p>
+          <p class="ml-4 text-slate-300">Entonces la columna "DISEÑO" muestra su lápiz interactivo independiente "icnEditarDiseno"</p>
+          <p class="ml-4 text-slate-300">Y la columna "OPERACIÓN" muestra su lápiz interactivo independiente "icnEditarOperacion"</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    let sc = 1, px = 0, py = 0, drg = false, sx = 0, sy = 0;
+    const vp = document.getElementById('vp');
+    const dc = document.getElementById('dc');
+
+    function upd() { dc.style.transform = `translate(${px}px, ${py}px) scale(${sc})`; }
+    function zi() { sc = Math.min(sc * 1.2, 3); upd(); }
+    function zo() { sc = Math.max(sc / 1.2, 0.4); upd(); }
+    function rz() { sc = 1; px = 0; py = 0; upd(); }
+
+    vp.addEventListener('mousedown', e => { drg = true; sx = e.clientX - px; sy = e.clientY - py; });
+    window.addEventListener('mousemove', e => { if (drg) { px = e.clientX - sx; py = e.clientY - sy; upd(); } });
+    window.addEventListener('mouseup', () => { drg = false; });
+    vp.addEventListener('wheel', e => { e.preventDefault(); e.deltaY < 0 ? zi() : zo(); }, { passive: false });
+  </script>
+</body>
+</html>

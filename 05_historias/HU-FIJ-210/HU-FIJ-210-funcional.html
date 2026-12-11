@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-210 (Funcional): Aprobación Transaccional de PO OPEX y Pase a En Obra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-210: Aprobación Transaccional OPEX y Pase a En Obra</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-210-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-210</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 296</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Flujo: FL-FIJ-RT-LIQUIOPEX</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Transacción ACID (4 Mutaciones)</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Aprobación Transaccional de PO OPEX, Débito Presupuestal y Pase de ItemPlan a En Obra</h2>
+      <p class="mt-2 text-slate-600 leading-relaxed text-sm sm:text-base">
+        Especificación funcional de la mutación atómica en backend que conmutará de forma simultánea el estado de la orden a Aprobado con VR de 7 dígitos, el ItemPlan a "En Obra", el débito presupuestal en cuenta OPEX y la auditoría histórica.
+      </p>
+    </div>
+
+    <!-- 1. Declaración de Historia de Usuario -->
+    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6 shadow-sm">
+      <h3 class="text-sm font-bold text-blue-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+        <span>📋 Declaración de Historia de Usuario</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-blue-600 uppercase">Como</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Gestor de Integratel (TDP) con permiso DB 296 en la Bandeja de Aprobación OPEX (<code>/liquiOpex</code>),</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-indigo-600 uppercase">Quiero</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Confirmar en el diálogo modal la asignación del Vale de Reserva validado (botón "Si, Asignar VR") para ejecutar atómicamente la aprobación de la orden, el pase a "En Obra" y el débito presupuestal,</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-emerald-600 uppercase">Para</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Garantizar la consistencia transaccional y financiera, liberar de inmediato la obra para la contrata y preservar la trazabilidad no repudiable.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Alcance Operativo -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h4 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="text-emerald-500">✓</span> Alcance de la Microhistoria (Dentro)
+        </h4>
+        <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+          <li>Disparo de la mutación transaccional al pulsar <strong>"Si, Asignar VR"</strong> (<code>btnConfirmarVR</code>).</li>
+          <li>Deshabilitación del botón y despliegue del spinner reactivo (<code>spnCargaTransaccion</code>) para evitar peticiones duplicadas.</li>
+          <li>Verificación concurrente de estados: orden PTR/PO en <code>Pre-aprobado</code> e ItemPlan en cualquier estado operativo no posterior a <code>En Obra</code> (<code>En Aprobación</code> no es obligatorio).</li>
+          <li>Mutación de estado de la orden a <strong><code>Aprobado</code></strong> y persistencia inmutable del Vale de Reserva de 7 dígitos.</li>
+          <li>Transición de estado del ItemPlan a <strong><code>En Obra</code></strong> si estaba en un estado previo (si ya estaba en <code>En Obra</code>, lo mantiene), habilitando cuadrillas de la EECC.</li>
+          <li>Débito presupuestal automático del importe total sobre la bolsa <code>cuenta_opex_pex</code>.</li>
+          <li>Inserción de registro histórico inmutable en <code>log_planobra_po</code> con origen <code>'BANDEJA APROB OPEX'</code>.</li>
+          <li>Cierre automático de ventanas modales y feedback con toast de éxito (<code>MSG-FIJ-600</code>).</li>
+          <li>Remoción suave de la fila procesada en la grilla mediante animación reactiva fadeOut.</li>
+        </ul>
+      </div>
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h4 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="text-rose-500">✗</span> Fuera de Alcance
+        </h4>
+        <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+          <li>Captura y validación de máscara del código de Vale de Reserva (gobernado en <code>HU-FIJ-209</code>).</li>
+          <li>Liquidación, valorización o certificación de obra en campo.</li>
+          <li>Generación de órdenes de compra (OC) o adendas de materiales en SAP ERP.</li>
+          <li>Gestión de vales de reserva en proyectos CAPEX.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 3. Gobernanza y Matriz SoD -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🛡️ Gobernanza, Perfilamiento RBAC y Segregación SoD</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-800 font-semibold uppercase text-xs">
+            <tr>
+              <th class="py-3 px-4">ID</th>
+              <th class="py-3 px-4">Perfil Oficial (SSOT)</th>
+              <th class="py-3 px-4">Familia / Dominio</th>
+              <th class="py-3 px-4">Rol Operativo</th>
+              <th class="py-3 px-4">Scopes JWT Target</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">145</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_INGENIERIA_GESTOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Operador Principal</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">124</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_GESTOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Gestor Territorial</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">150</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_CERTIFICADOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">Certificador PEX</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">151</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_HFC_OPERACIONES</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">Operaciones HFC</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">126</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_INGENIERIA_SOPORTE</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Soporte Zonal</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">106</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">DESPLIEGUE_SOPORTE</td>
+              <td class="py-2.5 px-4">Despliegue Red Fija y Móvil</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Soporte Despliegue</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:opex:approve, fija:vr:assign</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">149</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TI_SOPORTE</td>
+              <td class="py-2.5 px-4">Soporte, Auditoría y SoD</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-medium">Super-Usuario TI</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:admin:soporte, fija:opex:approve, fija:vr:assign</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs sm:text-sm text-amber-900 leading-relaxed">
+        <strong>Segregación SoD (SOD-FIJ-001):</strong> Bloqueo estricto para perfiles de contratas (EECC). La aprobación transaccional y mutación a "En Obra" es facultad indelegable del cliente mandante TDP.
+      </div>
+    </div>
+
+    <!-- 4. Diagrama de Navegación Operativa (Mermaid con Pan & Zoom) -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span>🗺️ Flujo de Transición Atómica y Cierre Operativo</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Usa los controles o el cursor para interactuar con el diagrama de flujo.</p>
+        </div>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <pre class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo Transaccional desde Modal Confirmatorio (HU-FIJ-209)"]
+        A(["🟢 Modal Confirmatorio Abierto"]) --> B["Gestor visualiza: '¿Está seguro de asignar el vale de reserva?'"]
+        B --> C["Clic en botón 'Si, Asignar VR' (btnConfirmarVR)"]
+        C --> D["Deshabilitar btnConfirmarVR y activar spnCargaTransaccion"]
+    end
+
+    subgraph S2 ["2. Orquestación Transaccional Atómica (Backend ACID)"]
+        D --> E{"¿Token JWT válido y Scope fija:opex:approve?"}
+        E -- "No" --> F["🔴 401/403: Desplegar MSG-FIJ-601 (Sesión expirada o no autorizada)"]
+        E -- "Sí" --> G{"¿PO en 'Pre-aprobado' e ItemPlan no posterior a 'En Obra'?"}
+        G -- "No" --> H["🔴 409 Conflict: Error de concurrencia de estado"]
+        G -- "Sí" --> I["Iniciar Transacción ACID en Base de Datos"]
+        I --> J["1. Actualizar PO: estado = 'Aprobado' y persistir VR de 7 dígitos"]
+        J --> K["2. Si ItemPlan es previo a 'En Obra', actualizar a 'En Obra'"]
+        K --> L["3. Debitar costo total de orden en cuenta presupuestal OPEX"]
+        L --> M["4. Registrar bitácora inmutable en log_planobra_po"]
+        M --> N{"¿Operaciones exitosas?"}
+        N -- "No" --> O["Desencadenar Rollback Total (Sin cambios en base de datos)"]
+        N -- "Sí" --> P["Ejecutar Commit Transaccional + Emitir Evento Kafka"]
+    end
+
+    subgraph S3 ["3. Cierre y Actualización Reactiva de Pantalla"]
+        O --> Q["Mostrar Toast error MSG-FIJ-604 + Reactivar botón"]
+        P --> R["Cerrar modales mdlConfirmacionVR y mdlIngresoVR"]
+        R --> S["Desplegar Toast de éxito MSG-FIJ-600"]
+        S --> T["Remover fila aprobada de tblAprobacionOpex con animación fadeOut"]
+        T --> U(["🏁 Fin Operativo: Obra en campo En Obra"])
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Matriz de Controles UI -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🎛️ Matriz de Comportamiento de Interfaz y Controles UI</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-800 font-semibold uppercase text-xs">
+            <tr>
+              <th class="py-3 px-4">Identificador Control</th>
+              <th class="py-3 px-4">Tipo</th>
+              <th class="py-3 px-4 text-center">¿Obligatorio?</th>
+              <th class="py-3 px-4">Función Operativa y Evento</th>
+              <th class="py-3 px-4">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">btnConfirmarVR</td>
+              <td class="py-2.5 px-4">Botón de Acción</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Botón rotulado <strong>"Si, Asignar VR"</strong>. Dispara <code>onClick</code>.</td>
+              <td class="py-2.5 px-4">Se deshabilita inmediatamente, muestra spinner de bloqueo y llama al endpoint de mutación.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">spnCargaTransaccion</td>
+              <td class="py-2.5 px-4">Spinner</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Indicador de carga durante la ejecución asíncrona.</td>
+              <td class="py-2.5 px-4">Previene dobles clics o peticiones duplicadas mientras el backend procesa la transacción.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">tstNotificacionExito</td>
+              <td class="py-2.5 px-4">Toast Notificación</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Feedback visual de confirmación transaccional.</td>
+              <td class="py-2.5 px-4">Muestra <code>MSG-FIJ-600</code> en color verde durante 5 segundos y se auto-descarta.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-rose-700">tstNotificacionError</td>
+              <td class="py-2.5 px-4">Toast Alerta</td>
+              <td class="py-2.5 px-4 text-center font-bold text-slate-400">No</td>
+              <td class="py-2.5 px-4">Notificación ante error transaccional o rollback.</td>
+              <td class="py-2.5 px-4">Muestra <code>MSG-FIJ-604</code> en color rojo y reactiva el botón de confirmación.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">tblAprobacionOpex</td>
+              <td class="py-2.5 px-4">DataTable</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Grilla principal de la bandeja <code>/liquiOpex</code>.</td>
+              <td class="py-2.5 px-4">Remueve suavemente la fila aprobada sin recargar la página completa.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. Reglas de Negocio y Mensajes -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>📜 Reglas de Negocio Oficiales (SSOT)</span>
+        </h3>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-GLO-001</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Transición Atómica de Estados</p>
+            <p class="text-slate-600 mt-1">Conmutación atómica: PO de "Pre-aprobado" (2) a "Aprobado" (3), e ItemPlan a "En Obra" (4) si estaba en un estado previo (si ya estaba en "En Obra", lo mantiene). No confundir estado de PO con estado de ItemPlan.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-FIJ-001</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Validación Concurrente de Estados</p>
+            <p class="text-slate-600 mt-1">Verificación bajo control de concurrencia de que la PTR/PO siga en "Pre-aprobado" y el ItemPlan en cualquier estado operativo no posterior a "En Obra" ("En Aprobación" no es obligatorio; "Pre-Liquidado" impide VR pendientes).</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-FIJ-005</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Débito Presupuestal OPEX</p>
+            <p class="text-slate-600 mt-1">Descuento automático del importe acumulado de la orden sobre el saldo de la bolsa presupuestal.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-FIJ-025</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Auditoría Histórica No Repudiable</p>
+            <p class="text-slate-600 mt-1">Asiento inmutable en bitácora con estampa de tiempo, usuario autenticado y origen 'BANDEJA APROB OPEX'.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>💬 Catálogo Oficial de Mensajes</span>
+        </h3>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+            <span class="font-bold text-emerald-700 font-mono">MSG-FIJ-600</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"Operación exitosa: Vale de Reserva asignado y obra transicionada a En Obra."</p>
+            <p class="text-slate-600 mt-1">Confirmación transaccional satisfactoria (Commit) y remoción de fila.</p>
+          </div>
+          <div class="p-3 bg-rose-50 rounded-xl border border-rose-200">
+            <span class="font-bold text-rose-700 font-mono">MSG-FIJ-601</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"Su sesión ha expirado, ingrese nuevamente."</p>
+            <p class="text-slate-600 mt-1">Token de autenticación expirado al intentar confirmar.</p>
+          </div>
+          <div class="p-3 bg-rose-50 rounded-xl border border-rose-200">
+            <span class="font-bold text-rose-700 font-mono">MSG-FIJ-604</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"Error al asociar Vale de Reserva. La transacción no se completó."</p>
+            <p class="text-slate-600 mt-1">Falla transaccional en backend o aborto con rollback completo.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Evidencias Visuales -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🖼️ Evidencias Visuales del Módulo</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+          <img src="assets/Modal%20Aprobación.png" alt="Modal Confirmación" class="w-full h-56 object-cover">
+          <div class="p-3 text-xs text-slate-600">
+            <strong>Modal Confirmatorio:</strong> Disparador de aprobación con botón corregido "Si, Asignar VR".
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+          <img src="assets/Mensaje%20de%20Validación.png" alt="Mensaje de Validación" class="w-full h-56 object-cover">
+          <div class="p-3 text-xs text-slate-600">
+            <strong>Notificaciones y Toasts:</strong> Mensajes oficiales de éxito y manejo de errores.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Criterios de Aceptación BDD -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🥒 Criterios de Aceptación BDD Gherkin</span>
+      </h3>
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># language: es
+@HU-FIJ-210 @gestion_vr @transaccional @despliegue_fija
+Característica: Aprobación Transaccional de PO OPEX, Débito Presupuestal y Pase de ItemPlan a En Obra
+
+  @smoke @happy_path
+  Escenario: Aprobación atómica exitosa de orden OPEX y pase a En Obra
+    Dado que el Gestor TDP confirmó el diálogo con Vale de Reserva "7654321" para la orden "2026-030300015"
+    Y la orden está en estado "Pre-aprobado" y el ItemPlan "26-1351322590" en cualquier estado operativo no posterior a "En Obra"
+    Cuando hace clic en el botón "Si, Asignar VR" ("btnConfirmarVR")
+    Entonces el backend ejecuta una transacción atómica actualizando la orden a "Aprobado" y persistiendo el VR
+    Y actualiza el ItemPlan al estado "En Obra"
+    Y debita el costo acumulado de la orden en la cuenta presupuestal "cuenta_opex_pex"
+    Y registra la bitácora inmutable en "log_planobra_po" con origen "BANDEJA APROB OPEX"
+    Y el frontend cierra las ventanas modales, muestra el Toast "MSG-FIJ-600" y retira la fila de la grilla.
+
+  @negative @error_transaccional
+  Escenario: Falla en base de datos y ejecución de rollback atómico
+    Dado que se produce una falla transaccional al momento de persistir
+    Cuando el gestor pulsa "Si, Asignar VR"
+    Entonces el backend aborta la transacción y ejecuta rollback integral
+    Y no muta los estados de la orden ni del ItemPlan
+    Y el frontend muestra la notificación Toast "MSG-FIJ-604" y reactiva el botón de confirmación.
+
+  @negative @sesion_expirada
+  Escenario: Intercepción de expiración de sesión durante la confirmación
+    Dado que la sesión del gestor caducó mientras mantenía el diálogo confirmatorio abierto
+    Cuando hace clic en "Si, Asignar VR"
+    Entonces el interceptor HTTP captura el código 401 Unauthorized
+    Y redirige a la pantalla de login institucional mostrando "MSG-FIJ-601".</code></pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    let scale = 1, posX = 0, posY = 0, isDragging = false, startX, startY;
+    const content = document.getElementById('flow-content');
+    const viewport = document.getElementById('flow-viewport');
+
+    function updateTransform() {
+      content.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    function zoomIn() { scale = Math.min(scale * 1.2, 3); updateTransform(); }
+    function zoomOut() { scale = Math.max(scale / 1.2, 0.4); updateTransform(); }
+    function resetZoom() { scale = 1; posX = 0; posY = 0; updateTransform(); }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - posX;
+      startY = e.clientY - posY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      posX = e.clientX - startX;
+      posY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      scale = Math.min(Math.max(scale * delta, 0.4), 3);
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

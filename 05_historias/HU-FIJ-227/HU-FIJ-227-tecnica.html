@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-227 (Técnica): Edición de Carta de Itemplan Madre e Inspección de Jerarquía de Hijos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-227: Edición de Carta e Inspección de Hijos</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-227-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-obras-publicas-fija</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Amazon S3 (Cartas PDF)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Apache Kafka MSK</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permiso DB: 285</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Edición de Carta de Itemplan Madre e Inspección de Jerarquía de Hijos</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend en Spring Boot 3 para mutación multipart de metadatos, reemplazo en S3 con fecha de recepción inmutable, consulta agregada jerárquica de obras hijas (costos de Mano de Obra y Materiales) y publicación de eventos en Kafka.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+        <span class="text-xs font-mono text-purple-400">Endpoints PUT & GET</span>
+      </div>
+
+      <!-- Endpoint 1: PUT -->
+      <div class="space-y-3">
+        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-1">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-950 text-amber-400 border border-amber-800">PUT</span>
+            <span class="text-purple-400 font-bold">/api/v1/obras-publicas/itemplan-madre/{codigoMadre}</span>
+          </div>
+          <p class="text-slate-400">Content-Type: multipart/form-data</p>
+          <p class="text-slate-400">Authorization: Bearer &lt;JWT&gt; (Scope: fija:registro_itemplan_madre:edit)</p>
+          <p class="text-slate-500">Parts: datos (application/json) | cartaPdf (application/pdf, opcional)</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+          <div>
+            <span class="text-blue-400 font-bold block mb-2">Request Payload (Part "datos" - ActualizarItemplanMadreRequestDTO)</span>
+            <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "nombreCliente": "MUNICIPALIDAD METROPOLITANA DE LIMA",
+  "numeroCarta": "OF-2026-MML-001-ADENDA",
+  "nombreMadre": "AMPLIACION COLECTOR NORTE",
+  "cui": "2541890",
+  "monto": 185000.00,
+  "prioridad": "SI"
+}</pre>
+          </div>
+          <div>
+            <span class="text-emerald-400 font-bold block mb-2">Response Payload (200 OK - MSG-FIJ-666)</span>
+            <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-emerald-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "itemplanMadre": "M-26-10-016",
+  "codigoMensaje": "MSG-FIJ-666",
+  "mensaje": "El expediente de Itemplan Madre y su documentación han sido actualizados satisfactoriamente.",
+  "nombreArchivoPdf": "Carta_M-26-10-016.pdf",
+  "seActualizoPdf": true,
+  "fechaActualizacion": "2026-10-19T18:15:30Z"
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Endpoint 2: GET Hijos -->
+      <div class="space-y-3 pt-4 border-t border-slate-700">
+        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-1">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-950 text-blue-400 border border-blue-800">GET</span>
+            <span class="text-purple-400 font-bold">/api/v1/obras-publicas/itemplan-madre/{codigoMadre}/hijos</span>
+          </div>
+          <p class="text-slate-400">Authorization: Bearer &lt;JWT&gt; (Scope: fija:registro_itemplan_madre:read_children)</p>
+          <p class="text-slate-500">Retorna: ItemplanHijosConsolidadoResponseDTO con 7 columnas oficiales y costos acumulados</p>
+        </div>
+
+        <div>
+          <span class="text-emerald-400 font-bold block mb-2 font-mono text-xs">Response Payload (200 OK - Itemplans Hijos con POs de MO y Materiales)</span>
+          <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed font-mono">
+{
+  "itemplanMadre": "M-26-10-016",
+  "totalCostoMateriales": 112100.00,
+  "totalCostoManoObra": 74650.00,
+  "hijos": [
+    {
+      "itemplan": "26-3510900001",
+      "proyecto": "OBRAS PUBLICAS",
+      "subproyecto": "MUNICIPALIDADES",
+      "eecc": "TECHTRONIC",
+      "estadoPlan": "En Obra",
+      "costoMateriales": 42500.00,
+      "costoManoObra": 28300.00
+    },
+    {
+      "itemplan": "26-3510900002",
+      "proyecto": "OBRAS PUBLICAS",
+      "subproyecto": "MUNICIPALIDADES",
+      "eecc": "TECHTRONIC",
+      "estadoPlan": "Terminado",
+      "costoMateriales": 51200.00,
+      "costoManoObra": 34150.00
+    },
+    {
+      "itemplan": "26-3510900003",
+      "proyecto": "OBRAS PUBLICAS",
+      "subproyecto": "MUNICIPALIDADES",
+      "eecc": "TECHTRONIC",
+      "estadoPlan": "En Aprobacion",
+      "costoMateriales": 18400.00,
+      "costoManoObra": 12200.00
+    }
+  ]
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama 1: Sincronización S3 / Kafka / BD -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-lg font-bold text-white">2. Sincronización S3 / Kafka / BD</h2>
+        <span class="text-xs text-slate-400 font-mono">Pan & Zoom Interactivo</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt no-print">
+          <button class="zb" onclick="z(1, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="z(1, -0.2)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+flowchart TD
+    A["Frontend PUT Multipart"] --> B["API Gateway"]
+    B --> C["ms-obras-publicas-fija"]
+    C -->|1. Valida PDF opcional| D{"¿Nuevo PDF adjunto?"}
+    D -- Sí --> E["Amazon S3: Replace PutObject en bucket-obras-publicas-cartas"]
+    D -- No --> F["Mantener ruta S3 existente"]
+    E --> G[("PostgreSQL Aurora: UPDATE itemplan_madre")]
+    F --> G
+    G --> H[("PostgreSQL Aurora: INSERT INTO itemplan_madre_log")]
+    H --> I["Kafka MSK: Publicar fija.obras-publicas.itemplan-madre-actualizado.v1"]
+    I --> J["Response 200 OK MSG-FIJ-666"]
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama 2: Diagrama de Secuencia E2E -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-lg font-bold text-white">3. Diagrama de Secuencia E2E (Edición e Inspección)</h2>
+        <span class="text-xs text-slate-400 font-mono">Pan & Zoom Interactivo</span>
+      </div>
+      
+      <div class="dv" id="v2">
+        <div class="zt no-print">
+          <button class="zb" onclick="z(2, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="z(2, -0.2)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(2)" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="c2">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel (TDP)
+    participant UI as Formulario Angular 18+ (Modales en /banIMadre)
+    participant Gateway as AWS API Gateway
+    participant Backend as ms-obras-publicas-fija
+    participant DB as PostgreSQL Aurora Serverless v2
+    participant S3 as Amazon S3 Bucket
+    participant MSK as Apache Kafka (AWS MSK)
+
+    Note over Gestor,MSK: 1. Edición de Carta y Metadatos de Itemplan Madre
+    Gestor->>UI: Clic en ícono de lápiz (icnEditarCarta)
+    UI->>UI: Abre modal mdlEditarCartaMadre con lblFecRecepcion inmutable
+    Gestor->>UI: Modifica CUI, Monto, Nombre y adjunta nuevo PDF
+    Gestor->>UI: Clic en botón "Actualizar"
+    UI->>Gateway: PUT /api/v1/obras-publicas/itemplan-madre/{codigoMadre} (Multipart)
+    Gateway->>Gateway: Valida token JWT y scope fija:registro_itemplan_madre:edit
+    Gateway->>Backend: Forward request con X-Correlation-ID
+    Backend->>Backend: Valida CUI obligatorio (MSG-FIJ-665) y PDF <= 40 MB (MSG-FIJ-664)
+    Backend->>S3: PutObject (Reemplazo de Carta_M-AA-MM-XXX.pdf)
+    S3-->>Backend: S3 ETag confirmación
+    Backend->>DB: UPDATE itemplan_madre & INSERT INTO itemplan_madre_log
+    DB-->>Backend: Transacción confirmada
+    Backend->>MSK: Publicar fija.obras-publicas.itemplan-madre-actualizado.v1
+    Backend-->>Gateway: HTTP 200 OK (MSG-FIJ-666)
+    Gateway-->>UI: HTTP 200 OK
+    UI-->>Gestor: Cierra modal, emite toast verde MSG-FIJ-666 y refresca grilla
+
+    Note over Gestor,MSK: 2. Inspección Jerárquica de Obras Hijas (MO y Materiales)
+    Gestor->>UI: Clic en ícono de organigrama (icnVerHijos)
+    UI->>Gateway: GET /api/v1/obras-publicas/itemplan-madre/{codigoMadre}/hijos
+    Gateway->>Backend: Forward request con scope fija:registro_itemplan_madre:read_children
+    Backend->>DB: Consulta agregada planobra + costos PO (MO y Materiales)
+    DB-->>Backend: Filas de obras hijas y sumatorias
+    Backend-->>Gateway: HTTP 200 OK (ItemplanHijosConsolidadoResponseDTO)
+    Gateway-->>UI: HTTP 200 OK
+    UI-->>Gestor: Despliega modal mdlItemplanHijos con 7 columnas y totales acumulados
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos Relacional SQL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white border-b border-slate-700 pb-3">4. Modelo de Datos Relacional (PostgreSQL Aurora)</h2>
+      <pre class="p-4 bg-slate-950 text-emerald-400 rounded-xl overflow-x-auto text-xs leading-relaxed font-mono">
+-- Actualización de metadatos (la fecha_recepcion es estrictamente inmutable)
+UPDATE itemplan_madre
+SET nombre_cliente = :nombreCliente,
+    numero_carta = :numeroCarta,
+    nombre_madre = :nombreMadre,
+    cui = :cui,
+    monto = :monto,
+    prioridad = :prioridad,
+    ruta_carta_pdf = COALESCE(:nuevaRutaS3, ruta_carta_pdf),
+    nombre_archivo_pdf = COALESCE(:nuevoNombrePdf, nombre_archivo_pdf),
+    usuario_actualizacion = :usuario,
+    fecha_actualizacion = CURRENT_TIMESTAMP
+WHERE itemplan_madre = :codigoMadre;
+
+-- Registro inmutable en bitácora de auditoría transaccional (RN-FIJ-002)
+INSERT INTO itemplan_madre_log (
+    itemplan_madre, accion, usuario_accion, fecha_accion, delta_json
+) VALUES (
+    :codigoMadre, 'EDICION_METADATOS_CARTA', :usuario, CURRENT_TIMESTAMP, :deltaJson::jsonb
+);
+
+-- Consulta jerárquica de obras hijas para pago de POs de MO y Materiales (RN-FIJ-015, RN-FIJ-018)
+SELECT 
+    po.itemplan,
+    p.proyecto_desc AS proyecto,
+    sp.subproyecto_desc AS subproyecto,
+    e.nombre_eecc AS eecc,
+    po.estado_plan,
+    COALESCE(SUM(CASE WHEN po_tipo.tipo_costo = 'MATERIALES' THEN pod.monto_total ELSE 0 END), 0.00) AS costo_materiales,
+    COALESCE(SUM(CASE WHEN po_tipo.tipo_costo = 'MANO_OBRA' THEN pod.monto_total ELSE 0 END), 0.00) AS costo_mano_obra
+FROM planobra po
+JOIN subproyecto sp ON po.id_subproyecto = sp.id
+JOIN proyecto p ON sp.id_proyecto = p.id
+JOIN eecc e ON po.id_eecc = e.id
+LEFT JOIN orden_compra_po pod ON pod.itemplan = po.itemplan
+LEFT JOIN catalogo_tipo_po po_tipo ON pod.id_tipo_po = po_tipo.id
+WHERE po.itemplan_madre = :codigoMadre
+GROUP BY po.itemplan, p.proyecto_desc, sp.subproyecto_desc, e.nombre_eecc, po.estado_plan
+ORDER BY po.itemplan ASC;</pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const vState = {};
+
+    function initPanZoom(id) {
+      const container = document.getElementById('c' + id);
+      const viewport = document.getElementById('v' + id);
+      if (!container || !viewport) return;
+
+      vState[id] = { scale: 1, pX: 0, pY: 0, isDragging: false, sX: 0, sY: 0 };
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        vState[id].isDragging = true;
+        vState[id].sX = e.clientX - vState[id].pX;
+        vState[id].sY = e.clientY - vState[id].pY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!vState[id] || !vState[id].isDragging) return;
+        vState[id].pX = e.clientX - vState[id].sX;
+        vState[id].pY = e.clientY - vState[id].sY;
+        updTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (vState[id]) vState[id].isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        z(id, delta);
+      }, { passive: false });
+    }
+
+    function z(id, delta) {
+      if (!vState[id]) return;
+      vState[id].scale = Math.min(Math.max(vState[id].scale + delta, 0.4), 3.0);
+      updTransform(id);
+    }
+
+    function rz(id) {
+      if (!vState[id]) return;
+      vState[id].scale = 1;
+      vState[id].pX = 0;
+      vState[id].pY = 0;
+      updTransform(id);
+    }
+
+    function updTransform(id) {
+      const c = document.getElementById('c' + id);
+      if (!c || !vState[id]) return;
+      c.style.transform = `translate(${vState[id].pX}px, ${vState[id].pY}px) scale(${vState[id].scale})`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPanZoom(1);
+      initPanZoom(2);
+    });
+  </script>
+</body>
+</html>

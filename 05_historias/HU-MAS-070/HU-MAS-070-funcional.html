@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-070 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 400px; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1); }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #f1f5f9; color: #2563eb; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-MAS-070: Registro Unitario de Línea OPEX Base</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-070-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Index Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">1. Declaración y Propósito</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">2. Alcance Operativo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">3. Componentes de UI</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">4. Reglas y Mensajes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">5. Flujo y Navegación</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">6. Simulador Interactivo</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">7. Casos de Uso</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">8. Criterios BDD</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">9. Dependencias</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Header Overview Card -->
+        <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600">Módulo Administrativo / Registro de Líneas</span>
+              <h2 class="text-2xl font-extrabold text-slate-900 mt-1">HU-MAS-070: Registro Unitario Interactivo de Nueva Línea OPEX Base con Validación de Unicidad</h2>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-semibold text-slate-500">Estimación: 8.00 SP (24h Totales)</span>
+              <p class="text-xs text-slate-400">Épica: HL-134 | Microservicio: ms-obras-mas-despliegue</p>
+            </div>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <span class="text-xs font-semibold text-slate-400 uppercase">Actores de Negocio</span>
+              <p class="text-sm font-bold text-slate-800 mt-1">Analista GETEC / Supervisor Finanzas</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <span class="text-xs font-semibold text-slate-400 uppercase">Flujo Origen SSOT</span>
+              <p class="text-sm font-bold text-slate-800 mt-1">FLUJO-MAS-ADM-PRE-LINEA-OPEX</p>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+              <span class="text-xs font-semibold text-slate-400 uppercase">Tecnología de Frontend</span>
+              <p class="text-sm font-bold text-slate-800 mt-1">Angular 18+ (Reactive Forms / MatDialog)</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 1 -->
+        <section id="sec-1" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">1</span>
+            Declaración de la Historia y Propósito de Negocio
+          </h3>
+          <div class="bg-blue-50/50 p-5 rounded-xl border border-blue-100 text-slate-700 space-y-2 text-sm leading-relaxed">
+            <p><strong>Como</strong> Analista GETEC o Supervisor Financiero de Más Despliegue,</p>
+            <p><strong>Quiero</strong> disponer de un diálogo modal interactivo para ingresar y registrar una nueva denominación de Línea OPEX vinculada a una fase anual operativa, validando previamente que no exista duplicidad para dicha fase,</p>
+            <p><strong>Para</strong> ampliar el catálogo maestro de líneas de gasto operativo corriente corporativo en Más Despliegue, habilitando nuevos conceptos para la posterior parametrización de presupuestos anuales, subproyectos móviles y partidas contractuales de empresas colaboradoras (<code class="text-blue-700 bg-blue-100/50 px-1.5 py-0.5 rounded font-mono">RN-MAS-022</code>).</p>
+          </div>
+        </section>
+
+        <!-- Section 2 -->
+        <section id="sec-2" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">2</span>
+            Alcance Operativo y Delimitación
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-4 rounded-xl bg-emerald-50/50 border border-emerald-100">
+              <h4 class="font-bold text-emerald-800 mb-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                Dentro del Alcance (In Scope)
+              </h4>
+              <ul class="space-y-1.5 text-slate-600 text-xs list-disc list-inside">
+                <li>Despliegue del diálogo modal reactivo mdlAddLineaOpex con foco automático.</li>
+                <li>Validación en cliente de longitud (3 a 100 caracteres) y caracteres alfanuméricos.</li>
+                <li>Selección mandatoria de fase anual u operativa mediante desplegable.</li>
+                <li>Control de no duplicidad algorítmica por fase anual (RN-MAS-022).</li>
+                <li>Diálogo modal de confirmación antes de la persistencia atómica.</li>
+                <li>Recarga automática de la consola de consulta HU-MAS-069.</li>
+              </ul>
+            </div>
+            <div class="p-4 rounded-xl bg-rose-50/50 border border-rose-100">
+              <h4 class="font-bold text-rose-800 mb-2 flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-rose-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+                Fuera del Alcance (Out of Scope)
+              </h4>
+              <ul class="space-y-1.5 text-slate-600 text-xs list-disc list-inside">
+                <li>Edición posterior de la denominación o fase de una línea creada.</li>
+                <li>Asignación de techos presupuestarios monetarios (atendido en HU-MAS-066).</li>
+                <li>Vinculación con cuentas contables y CECOs (atendido en HU-MAS-059).</li>
+                <li>Proyectos o partidas de inversión de capital CAPEX.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3 -->
+        <section id="sec-3" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">3</span>
+            Matriz de Componentes de Interfaz y Controles UI
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+              <thead class="bg-slate-100 text-slate-800 font-semibold uppercase tracking-wider">
+                <tr>
+                  <th class="py-2.5 px-3">Control UI</th>
+                  <th class="py-2.5 px-3">Tipo Elemento</th>
+                  <th class="py-2.5 px-3 text-center">Mandatorio</th>
+                  <th class="py-2.5 px-3">Función Operativa</th>
+                  <th class="py-2.5 px-3">Comportamiento y Validación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">mdlAddLineaOpex</td>
+                  <td class="py-2.5 px-3">Modal Dialog</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Contenedor del formulario de alta</td>
+                  <td class="py-2.5 px-3">Bloquea backdrop. Foco en txtDescripcionLineaOpex.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">txtDescripcionLineaOpex</td>
+                  <td class="py-2.5 px-3">MatInput</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Captura el nombre descriptivo de la línea</td>
+                  <td class="py-2.5 px-3">Longitud 3 a 100 caracteres. Trim automático. Contador en vivo.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">cboFaseLineaOpex</td>
+                  <td class="py-2.5 px-3">MatSelect</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Selecciona la fase anual u operativa</td>
+                  <td class="py-2.5 px-3">Lista de fases activas y próximas. Campo obligatorio.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">btnGuardarLineaOpex</td>
+                  <td class="py-2.5 px-3">Botón Primario</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Abre confirmación y procesa el registro</td>
+                  <td class="py-2.5 px-3">Deshabilitado si formulario es inválido o durante guardado.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">btnCancelarLineaOpex</td>
+                  <td class="py-2.5 px-3">Botón Secundario</td>
+                  <td class="py-2.5 px-3 text-center text-slate-400">No</td>
+                  <td class="py-2.5 px-3">Cierra el modal descartando cambios</td>
+                  <td class="py-2.5 px-3">Cierra el diálogo y restablece el formulario.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">dlgConfirmarRegistroLineaOpex</td>
+                  <td class="py-2.5 px-3">Confirm Dialog</td>
+                  <td class="py-2.5 px-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="py-2.5 px-3">Confirmación interactiva previa</td>
+                  <td class="py-2.5 px-3">Mensaje MSG-MAS-CNF-070 con opciones Aceptar y Cancelar.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="py-2.5 px-3 font-mono font-medium text-slate-900">lblErrorDuplicidad</td>
+                  <td class="py-2.5 px-3">Alert Banner</td>
+                  <td class="py-2.5 px-3 text-center text-slate-400">No</td>
+                  <td class="py-2.5 px-3">Muestra error ante colisión de unicidad</td>
+                  <td class="py-2.5 px-3">Banner rojo superior con texto MSG-MAS-LIN-004.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4 -->
+        <section id="sec-4" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">4</span>
+            Reglas de Negocio Oficiales y Mensajería de Error
+          </h3>
+          <div class="space-y-3">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-xs text-blue-700 bg-blue-100 px-2 py-0.5 rounded font-mono">RN-MAS-010</span>
+              <h4 class="font-bold text-slate-800 text-sm mt-1">Imputación Presupuestaria Condicional y Excluyente OPEX vs CAPEX</h4>
+              <p class="text-xs text-slate-600 mt-1">La nueva línea OPEX base se tipifica de manera estricta como gasto corriente no capitalizable. No puede asociarse a elementos PEP de inversión ni a proyectos de capitalización fija.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-xs text-rose-700 bg-rose-100 px-2 py-0.5 rounded font-mono">RN-MAS-022</span>
+              <h4 class="font-bold text-slate-800 text-sm mt-1">Validación de Unicidad por Fase en Líneas OPEX</h4>
+              <p class="text-xs text-slate-600 mt-1">No se permite registrar dos líneas con igual denominación (evaluando mayúsculas y eliminando espacios residuales: UPPER(TRIM(descripcion))) para la misma fase anual. Ante duplicidad, el sistema deniega el registro con HTTP 409 y mensaje <code class="font-mono text-rose-700">MSG-MAS-LIN-004</code>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="font-bold text-xs text-amber-700 bg-amber-100 px-2 py-0.5 rounded font-mono">RN-GLO-001 &amp; RN-GLO-002</span>
+              <h4 class="font-bold text-slate-800 text-sm mt-1">Auditoría Inmutable y Control de Acceso RBAC</h4>
+              <p class="text-xs text-slate-600 mt-1">El registro asigna automáticamente estado activo (1), fecha de creación UTC y el usuario autenticado. Exige sesión vigente y scope <code class="text-xs font-mono">mas_despliegue:presupuesto:linea_opex:create</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5 -->
+        <section id="sec-5" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">5</span>
+            Flujo Operativo y Diagrama de Navegación de Usuario
+          </h3>
+          <p class="text-xs text-slate-500">Diagrama interactivo en sintaxis nativa Mermaid con controles Zoom/Pan integrados:</p>
+          
+          <div class="diagram-viewport" id="viewport-flujo">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-flujo">
+              <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Apertura e Inicialización"]
+        start_node(["🟢 Inicio: Clic en + Agregar Línea OPEX"]) --> check_auth{"❓ ¿Sesión Activa y Scope create?"}
+        check_auth -- "No" --> show_err["🔴 Error MSG-MAS-LIN-001 / LIN-002"]
+        show_err --> close_modal["🚪 Cancelar y Cerrar"]
+        check_auth -- "Sí" --> open_modal["📋 Desplegar Modal: mdlAddLineaOpex con foco en txtDescripcion"]
+    end
+
+    subgraph S2 ["2. Ingreso y Validación en Cliente"]
+        open_modal --> user_inputs["📝 Ingresar descripción y seleccionar fase anual"]
+        user_inputs --> val_client{"❓ ¿Longitud 3-100 y fase seleccionada?"}
+        val_client -- "No" --> show_val_err["⚠️ Error MSG-MAS-ERR-070: Deshabilitar botón Guardar"]
+        show_val_err --> user_inputs
+        val_client -- "Sí" --> enable_save["✅ Habilitar botón btnGuardarLineaOpex"]
+    end
+
+    subgraph S3 ["3. Confirmación y Validación de Unicidad"]
+        enable_save --> click_save["👆 Clic en btnGuardarLineaOpex"]
+        click_save --> show_confirm["❓ Diálogo MSG-MAS-CNF-070: Confirmar alta"]
+        show_confirm -- "Cancela" --> open_modal
+        show_confirm -- "Acepta" --> check_uniq{"❓ ¿Existe línea con igual descripción y fase?"}
+        check_uniq -- "Sí (Colisión 409)" --> alert_dup["🔴 Alerta MSG-MAS-LIN-004: Duplicidad detectada"]
+        alert_dup --> open_modal
+        check_uniq -- "No (Única)" --> persist_linea["⚙️ Backend: Insertar en lineaopex con estado ACTIVO"]
+    end
+
+    subgraph S4 ["4. Notificación y Cierre"]
+        persist_linea --> close_success["🚪 Cerrar modal mdlAddLineaOpex"]
+        close_success --> show_toast["🎉 Notificación Toast MSG-MAS-SUC-070"]
+        show_toast --> reload_grid["🔄 Actualizar Grilla Principal de Líneas OPEX"]
+        reload_grid --> end_node(["🔴 Fin: Línea Incorporada"])
+        close_modal --> end_node
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Interactive Simulator -->
+        <section id="sec-6" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <span class="flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 text-xs font-bold">6</span>
+              Simulador Interactivo de Alta de Línea OPEX (To-Be)
+            </h3>
+            <span class="text-xs bg-emerald-50 text-emerald-700 px-2 py-1 rounded font-semibold border border-emerald-200">Prototipo Funcional</span>
+          </div>
+          
+          <p class="text-xs text-slate-500">Pruebe el comportamiento reactivo del formulario modal: validación de longitud en vivo, detección de duplicidad y persistencia simulada:</p>
+
+          <div class="bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-6">
+            
+            <!-- Open Modal Button Simulation -->
+            <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-200">
+              <div>
+                <h4 class="text-xs font-bold text-slate-800">Consola de Mantenimiento de Líneas OPEX</h4>
+                <p class="text-[11px] text-slate-500">Haga clic en el botón para abrir el asistente de registro modal</p>
+              </div>
+              <button onclick="abrirModalSimulado()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5">
+                <span class="text-base leading-none">+</span> Agregar Línea OPEX
+              </button>
+            </div>
+
+            <!-- Simulated Modal Card (In-place) -->
+            <div id="sim-modal-card" class="hidden bg-white p-6 rounded-2xl border-2 border-blue-500 shadow-xl space-y-4">
+              
+              <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2">
+                  <div class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center font-bold">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+                  </div>
+                  <div>
+                    <h4 class="text-sm font-bold text-slate-900">Agregar Nueva Línea OPEX</h4>
+                    <p class="text-[11px] text-slate-400">Ingrese la denominación oficial y seleccione el año operativo</p>
+                  </div>
+                </div>
+                <button onclick="cerrarModalSimulado()" class="text-slate-400 hover:text-slate-600 text-lg">✕</button>
+              </div>
+
+              <!-- Duplicate Alert Banner -->
+              <div id="sim-dup-banner" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-800 flex items-center gap-2">
+                <svg class="w-4 h-4 text-rose-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path></svg>
+                <span><strong>MSG-MAS-LIN-004:</strong> La Línea OPEX ingresada ya se encuentra registrada para la fase seleccionada.</span>
+              </div>
+
+              <!-- Inputs -->
+              <div class="space-y-3">
+                <div>
+                  <div class="flex items-center justify-between">
+                    <label class="block text-xs font-semibold text-slate-700">Denominación de la Línea OPEX <span class="text-rose-500">*</span></label>
+                    <span id="char-counter" class="text-[10px] text-slate-400 font-mono">0 / 100</span>
+                  </div>
+                  <input type="text" id="sim-txt-desc" placeholder="Ej. MANTENIMIENTO PREVENTIVO ENLACES" oninput="validarFormularioSimulado()" class="mt-1 w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                  <p id="sim-err-desc" class="hidden text-[11px] text-rose-600 mt-1 font-medium">MSG-MAS-ERR-070: La descripción de la Línea OPEX es obligatoria y debe tener entre 3 y 100 caracteres.</p>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700">Fase Anual Operativa <span class="text-rose-500">*</span></label>
+                  <select id="sim-sel-fase" onchange="validarFormularioSimulado()" class="mt-1 w-full text-xs px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">-- Seleccione una fase anual --</option>
+                    <option value="2026" selected>Fase 2026 (Próximo Ejercicio)</option>
+                    <option value="2025">Fase 2025 (Ejercicio Vigente)</option>
+                    <option value="2024">Fase 2024 (Histórico)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <button onclick="cerrarModalSimulado()" class="px-4 py-2 border border-slate-300 text-xs font-semibold rounded-xl text-slate-600 bg-white hover:bg-slate-50 transition">Cancelar</button>
+                <button id="sim-btn-submit" onclick="abrirConfirmacionSimulada()" disabled class="px-5 py-2 text-xs font-bold rounded-xl text-white bg-slate-300 cursor-not-allowed shadow-sm transition">Guardar Línea OPEX</button>
+              </div>
+            </div>
+
+            <!-- Simulated Confirmation Dialog -->
+            <div id="sim-confirm-dialog" class="hidden bg-amber-50 p-5 rounded-2xl border border-amber-300 shadow-lg space-y-3">
+              <div class="flex items-start gap-3">
+                <div class="w-8 h-8 rounded-full bg-amber-200 text-amber-800 flex items-center justify-center font-bold flex-shrink-0">?</div>
+                <div>
+                  <h4 class="text-xs font-bold text-amber-900">Confirmación de Registro de Línea</h4>
+                  <p id="sim-confirm-text" class="text-xs text-amber-800 mt-1"></p>
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-2 pt-2">
+                <button onclick="cerrarConfirmacionSimulada()" class="px-3 py-1.5 border border-amber-300 bg-white text-xs font-semibold rounded-lg text-slate-700 hover:bg-amber-100 transition">Cancelar</button>
+                <button onclick="ejecutarGuardadoSimulado()" class="px-4 py-1.5 bg-amber-600 text-white text-xs font-bold rounded-lg hover:bg-amber-700 transition">Sí, Confirmar Registro</button>
+              </div>
+            </div>
+
+            <!-- Feedback Toast Simulation -->
+            <div id="sim-toast" class="hidden p-4 rounded-xl bg-emerald-600 text-white text-xs font-semibold flex items-center justify-between shadow-lg">
+              <span class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-emerald-200" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path></svg>
+                MSG-MAS-SUC-070: Línea OPEX registrada exitosamente.
+              </span>
+              <button onclick="document.getElementById('sim-toast').classList.add('hidden')" class="text-emerald-200 hover:text-white">✕</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7 -->
+        <section id="sec-7" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">7</span>
+            Casos de Uso y Escenarios Operativos Detallados
+          </h3>
+          <div class="space-y-4 text-xs text-slate-600 leading-relaxed">
+            <div class="border-l-4 border-blue-500 pl-4 py-1">
+              <h4 class="font-bold text-slate-800 text-sm">CU-01: Apertura Unitaria de Nueva Línea Operativa (Happy Path)</h4>
+              <p class="mt-1">El analista abre el modal, escribe "SOPORTE Y ADECUACIONES ELECTRICAS" para la fase 2026 y confirma en el diálogo interactivo. El sistema comprueba la ausencia de duplicados, inserta el registro en estado activo y actualiza la consola en tiempo real.</p>
+            </div>
+            <div class="border-l-4 border-rose-500 pl-4 py-1">
+              <h4 class="font-bold text-slate-800 text-sm">CU-02: Intento de Registro de Línea Duplicada</h4>
+              <p class="mt-1">Si el operador intenta registrar "ENERGIA Y CLIMA LIMA" para la fase 2026 (ya existente), el sistema bloquea la operación con alerta <code class="font-mono text-rose-700">MSG-MAS-LIN-004</code> manteniendo el modal abierto para su rectificación.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8 -->
+        <section id="sec-8" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">8</span>
+            Criterios de Aceptación BDD (Gherkin)
+          </h3>
+          <div class="space-y-3 font-mono text-xs">
+            <div class="p-4 rounded-xl bg-slate-900 text-slate-200 overflow-x-auto">
+              <p class="text-purple-400">@HU-MAS-070 @smoke @happy_path</p>
+              <p class="font-bold text-white mt-1">Escenario: Registro exitoso de nueva Línea OPEX Base con confirmación</p>
+              <p class="text-slate-400 pl-4 mt-1">Dado que el analista con rol "ROLE_ANALISTA_GETEC" y scope "mas_despliegue:presupuesto:linea_opex:create" está autenticado</p>
+              <p class="text-cyan-300 pl-4">Cuando ingresa "MANTENIMIENTO PREVENTIVO ENLACES" en "txtDescripcionLineaOpex" y fase "2026"</p>
+              <p class="text-cyan-300 pl-4">Y confirma en el diálogo "dlgConfirmarRegistroLineaOpex"</p>
+              <p class="text-emerald-300 pl-4">Entonces el sistema valida la no duplicidad y persiste el registro en estado ACTIVO</p>
+              <p class="text-emerald-300 pl-4">Y cierra el modal y despliega "MSG-MAS-SUC-070"</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-900 text-slate-200 overflow-x-auto">
+              <p class="text-purple-400">@HU-MAS-070 @negative @business_rule</p>
+              <p class="font-bold text-white mt-1">Escenario: Bloqueo de registro por duplicidad de Línea OPEX</p>
+              <p class="text-slate-400 pl-4 mt-1">Dado que ya existe una línea OPEX con denominación "ENERGIA Y CLIMATIZACION" para la fase 2026</p>
+              <p class="text-cyan-300 pl-4">Cuando el usuario intenta registrar dicha denominación para la misma fase</p>
+              <p class="text-emerald-300 pl-4">Entonces el sistema detecta la colisión según "RN-MAS-022" y responde HTTP 409</p>
+              <p class="text-emerald-300 pl-4">Y despliega la alerta "MSG-MAS-LIN-004" manteniendo el modal abierto</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9 & 10 -->
+        <section id="sec-9" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h3 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3 flex items-center gap-2">
+            <span class="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-600 text-xs font-bold">9</span>
+            Dependencias y Quality Gates Funcionales
+          </h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-600">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <h4 class="font-bold text-slate-800 mb-1.5">Dependencias Operativas</h4>
+              <p>Invocado desde la consola <code class="text-blue-600 font-mono">HU-MAS-069</code> y habilita las asignaciones de presupuesto en <code class="text-blue-600 font-mono">HU-MAS-066</code>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-100">
+              <h4 class="font-bold text-slate-800 mb-1.5">Quality Gates Funcionales</h4>
+              <p>Tiempo de inserción y validación &lt; 150 ms en p95. Garantía de unicidad algorítmica sin distinguir mayúsculas ni espacios residuales.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Zoom and Pan Logic for Flowchart
+    let currentZoom = 1;
+    function zoomIn() {
+      currentZoom += 0.15;
+      document.getElementById('content-flujo').style.transform = `scale(${currentZoom})`;
+    }
+    function zoomOut() {
+      if (currentZoom > 0.4) {
+        currentZoom -= 0.15;
+        document.getElementById('content-flujo').style.transform = `scale(${currentZoom})`;
+      }
+    }
+    function resetZoom() {
+      currentZoom = 1;
+      document.getElementById('content-flujo').style.transform = 'scale(1)';
+    }
+
+    // Interactive Simulator Logic
+    const lineasExistentes = [
+      { desc: "ENERGIA Y CLIMA LIMA", fase: "2026" },
+      { desc: "TRANSMISION Y FIBRA OPTICA", fase: "2026" },
+      { desc: "OBRAS CIVILES Y MANTENIMIENTO MOVIL", fase: "2026" }
+    ];
+
+    function abrirModalSimulado() {
+      document.getElementById('sim-modal-card').classList.remove('hidden');
+      document.getElementById('sim-dup-banner').classList.add('hidden');
+      document.getElementById('sim-txt-desc').focus();
+    }
+
+    function cerrarModalSimulado() {
+      document.getElementById('sim-modal-card').classList.add('hidden');
+      document.getElementById('sim-confirm-dialog').classList.add('hidden');
+      document.getElementById('sim-txt-desc').value = '';
+      document.getElementById('char-counter').innerText = '0 / 100';
+      validarFormularioSimulado();
+    }
+
+    function validarFormularioSimulado() {
+      const desc = document.getElementById('sim-txt-desc').value.trim();
+      const fase = document.getElementById('sim-sel-fase').value;
+      const counter = document.getElementById('char-counter');
+      const errDesc = document.getElementById('sim-err-desc');
+      const btnSubmit = document.getElementById('sim-btn-submit');
+
+      counter.innerText = `${desc.length} / 100`;
+
+      let isValid = true;
+      if (desc.length > 0 && (desc.length < 3 || desc.length > 100)) {
+        errDesc.classList.remove('hidden');
+        isValid = false;
+      } else {
+        errDesc.classList.add('hidden');
+      }
+
+      if (desc.length < 3 || !fase) {
+        isValid = false;
+      }
+
+      if (isValid) {
+        btnSubmit.disabled = false;
+        btnSubmit.classList.remove('bg-slate-300', 'cursor-not-allowed');
+        btnSubmit.classList.add('bg-blue-600', 'hover:bg-blue-700');
+      } else {
+        btnSubmit.disabled = true;
+        btnSubmit.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+        btnSubmit.classList.add('bg-slate-300', 'cursor-not-allowed');
+      }
+    }
+
+    function abrirConfirmacionSimulada() {
+      const desc = document.getElementById('sim-txt-desc').value.trim().toUpperCase();
+      const fase = document.getElementById('sim-sel-fase').value;
+
+      // Check Duplicity
+      const existe = lineasExistentes.some(item => item.desc === desc && item.fase === fase);
+      if (existe) {
+        document.getElementById('sim-dup-banner').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('sim-dup-banner').classList.add('hidden');
+      document.getElementById('sim-confirm-text').innerText = 
+        `MSG-MAS-CNF-070: ¿Está seguro de registrar la nueva Línea OPEX "${desc}" para la fase ${fase}?`;
+      document.getElementById('sim-confirm-dialog').classList.remove('hidden');
+    }
+
+    function cerrarConfirmacionSimulada() {
+      document.getElementById('sim-confirm-dialog').classList.add('hidden');
+    }
+
+    function ejecutarGuardadoSimulado() {
+      const desc = document.getElementById('sim-txt-desc').value.trim().toUpperCase();
+      const fase = document.getElementById('sim-sel-fase').value;
+
+      lineasExistentes.push({ desc: desc, fase: fase });
+
+      cerrarConfirmacionSimulada();
+      cerrarModalSimulado();
+
+      const toast = document.getElementById('sim-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+  </script>
+</body>
+</html>
+

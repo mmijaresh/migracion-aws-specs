@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-233 (Funcional): Cierre de Validación Técnica y Generación Automática Dual de Solicitudes OC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Cierre de Validación</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-233: Cierre Técnico y Dual OC</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-233-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-233</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Estado: Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-018 / RN-FIJ-019</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:validacion_itemplan_madre:evaluate</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Cierre de Validación Técnica y Generación Automática Dual de Solicitudes OC</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Detección automática del 100% de aprobación bipartita (check verde en Diseño y Operación para todos los hijos), promoción de los hijos a "Validado", retiro de la obra madre en /banIMadreVali, y disparo automático dual de Solicitudes de Orden de Compra ante SAP ERP.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfil titular con permiso DB 299</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Que al aprobar el último frente pendiente se cierre automáticamente la validación técnica</p>
+        <span class="text-xs text-slate-500 mt-2 block">Gatillando la generación dual de solicitudes OC</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Concluir el ciclo de certificación técnica e iniciar la tramitación de compras en SAP ERP</p>
+        <span class="text-xs text-slate-500 mt-2 block">Sin reprocesos ni demoras operativas</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles y Cierre de Validación -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Matriz de Controles y Mecánica de Cierre</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Comportamiento en Frontend</h3>
+          <ul class="text-xs space-y-2 text-slate-600">
+            <li><strong class="font-mono text-blue-600">btnAceptarDictamen:</strong> Al aprobar el último frente, el servicio detecta la completitud del 100%.</li>
+            <li><strong class="font-mono text-blue-600">mdlExitoCierreValidacion:</strong> Pop-up interactivo con check verde animado y texto oficial <code class="font-mono">MSG-FIJ-688</code>.</li>
+            <li><strong class="font-mono text-blue-600">btnOkCierre:</strong> Cierra todos los modales abiertos y refresca la grilla principal de validación.</li>
+            <li><strong class="font-mono text-blue-600">Desaparición de Grilla:</strong> La obra macro se retira automáticamente de <code class="font-mono">/banIMadreVali</code> (<code class="font-mono">RN-FIJ-018</code>).</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Orquestación Dual de Solicitudes OC (SAP ERP)</h3>
+          <div class="p-3 bg-emerald-50/80 rounded-xl border border-emerald-200 text-xs text-emerald-950 space-y-1.5">
+            <span class="font-bold block text-emerald-900">Regla RN-FIJ-019: Generación Dual Automática</span>
+            <p>1. <strong>Solicitud de EDICION OC:</strong> Generada en estado <code class="font-mono">PENDIENTE</code> para ajustar partidas y montos definitivos de ingeniería.</p>
+            <p>2. <strong>Solicitud de CERTIFICACION OC:</strong> Generada en estado <code class="font-mono">EN ESPERA ACTA</code> para liquidación contra acta futura de obra terminada.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio y Mensajería Oficial -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">2. Reglas de Negocio Oficiales</h2>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-018: Condición de Cierre Total</span>
+            <p class="text-slate-600 mt-1">El ItemPlan Madre desaparece de /banIMadreVali únicamente cuando el 100% de los hijos cuentan con check verde en Diseño y en Operación. Los hijos pasan a estado 'Validado'.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-019: Disparo Dual Automático de OC</span>
+            <p class="text-slate-600 mt-1">Genera en simultáneo y de forma atómica la Solicitud de Edición OC (Pendiente) y Certificación OC (En Espera Acta) ante SAP ERP.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-002: Trazabilidad Inmutable</span>
+            <p class="text-slate-600 mt-1">Registra usuario validador, estampa de tiempo UTC y las referencias a las solicitudes de OC creadas.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">3. Mensajería Oficial del Sistema</h2>
+        <div class="space-y-2 text-xs">
+          <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200">
+            <span class="font-mono font-bold text-emerald-800">MSG-FIJ-688 (Éxito Cierre Total)</span>
+            <p class="text-emerald-900 mt-0.5"><em>"Validación técnica completada. Se generaron las solicitudes de Edición OC (Pendiente) y Certificación OC (En Espera Acta)"</em></p>
+          </div>
+          <div class="p-2.5 bg-blue-50 rounded-lg border border-blue-200">
+            <span class="font-mono font-bold text-blue-800">MSG-FIJ-684 (Éxito Dictamen Parcial)</span>
+            <p class="text-blue-900 mt-0.5"><em>"Se valido correctamente"</em></p>
+          </div>
+          <div class="p-2.5 bg-amber-50 rounded-lg border border-amber-200">
+            <span class="font-mono font-bold text-amber-800">MSG-FIJ-691 (Seguridad)</span>
+            <p class="text-amber-900 mt-0.5"><em>"Su sesión ha expirado, ingrese nuevamente al sistema."</em></p>
+          </div>
+          <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200">
+            <span class="font-mono font-bold text-rose-800">MSG-FIJ-692 (Seguridad)</span>
+            <p class="text-rose-900 mt-0.5"><em>"Acceso denegado: No cuenta con el permiso requerido para esta acción."</em></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de Flujo Interactivo con Pan/Zoom -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">4. Diagrama del Flujo de Cierre y Disparo Dual de OC</h2>
+          <p class="text-xs text-slate-500">Navegue con arrastre (drag) o use los botones de zoom.</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-md">Mermaid Nativo</span>
+      </div>
+
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="z(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="z(1, -0.15)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Gestor emite dictamen en último frente"]) --> SubmitEval["Clic en btnAceptarDictamen en mdlDictamen"]
+    SubmitEval --> BackendCheck["Microservicio valida si se alcanza el 100% bipartito"]
+    
+    BackendCheck --> IsFullCompleted{"¿Todos los hijos con check verde en DISEÑO y OPERACIÓN?"}
+    
+    IsFullCompleted -- No --> PartialSuccess["Actualizar frente a APROBADO (check verde)"]
+    PartialSuccess --> ToastIndividual["Toast: 'Se valido correctamente' (MSG-FIJ-684)"]
+    ToastIndividual --> KeepInGrid["ItemPlan Madre permanece listado en /banIMadreVali"]
+    KeepInGrid --> EndPartial(["🟢 Fin de Dictamen Parcial"])
+    
+    IsFullCompleted -- Sí --> AtomicClosure["Ejecutar Transacción Atómica de Cierre"]
+    
+    subgraph SettleDualOC ["Proceso Atómico en Backend"]
+        PromoteState["1. Promover todos los hijos a estado 'Validado'"]
+        MarkMadreDone["2. Marcar ItemPlan Madre con validación técnica concluida"]
+        CreateEdiOC["3. Insertar Solicitud de EDICION OC en estado PENDIENTE"]
+        CreateCertiOC["4. Insertar Solicitud de CERTIFICACION OC en estado EN ESPERA ACTA"]
+        LogAudit["5. Registrar auditoría inmutable de cierre"]
+        KafkaEvent["6. Publicar evento fija.validacion-completada"]
+        PromoteState --> MarkMadreDone --> CreateEdiOC --> CreateCertiOC --> LogAudit --> KafkaEvent
+    end
+    
+    AtomicClosure --> SettleDualOC
+    SettleDualOC --> OpenPopSuccess["Desplegar pop-up modal interactivo (mdlExitoCierreValidacion)"]
+    OpenPopSuccess --> ShowMsg688["Exhibir texto oficial: 'Validación técnica completada...' (MSG-FIJ-688)"]
+    ShowMsg688 --> PressOkBtn["Gestor presiona botón OK (btnOkCierre)"]
+    PressOkBtn --> CloseAllModals["Cerrar automáticamente todos los modales abiertos"]
+    CloseAllModals --> RemoveFromBandeja["Retirar ItemPlan Madre de la grilla /banIMadreVali (RN-FIJ-018)"]
+    RemoveFromBandeja --> EndTotal(["🟢 Fin: Cierre y Disparo Dual de OC Exitosos"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">5. Criterios de Aceptación (BDD Gherkin)</h2>
+      <pre class="bg-slate-900 text-slate-200 p-5 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+@HU-FIJ-233 @smoke @happy_path @cierre_total
+Escenario: Cierre técnico exitoso del ItemPlan Madre con generación dual de solicitudes OC ante SAP ERP
+  Dado que todos los Itemplan hijos vinculados al ItemPlan Madre "M-26-10-016" cuentan con check verde en DISEÑO y en OPERACIÓN salvo el frente de Operación del último hijo
+  Cuando el Gestor de Integratel emite el dictamen "APROBAR" con comentario válido sobre el último frente pendiente
+  Y presiona el botón "btnAceptarDictamen"
+  Entonces el microservicio backend valida atómicamente el cumplimiento del 100% de aprobación bipartita
+  Y promueve el estado de diseño de todos los Itemplan hijos a "Validado"
+  Y genera automáticamente para el ItemPlan Madre la Solicitud de EDICION OC en estado "PENDIENTE" ante SAP ERP
+  Y genera automáticamente para el ItemPlan Madre la Solicitud de CERTIFICACION OC en estado "EN ESPERA ACTA" ante SAP ERP
+  Y despliega el pop-up modal interactivo "mdlExitoCierreValidacion" con check verde mostrando el mensaje oficial "MSG-FIJ-688": "Validación técnica completada. Se generaron las solicitudes de Edición OC (Pendiente) y Certificación OC (En Espera Acta)"
+  Cuando el usuario presiona el botón "btnOkCierre"
+  Entonces se cierran todos los modales y el ItemPlan Madre "M-26-10-016" desaparece automáticamente de la grilla principal "/banIMadreVali"</pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const vState = {};
+
+    function initPanZoom(id) {
+      const container = document.getElementById('c' + id);
+      const viewport = document.getElementById('v' + id);
+      if (!container || !viewport) return;
+
+      vState[id] = { scale: 1, pX: 0, pY: 0, isDragging: false, sX: 0, sY: 0 };
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        vState[id].isDragging = true;
+        vState[id].sX = e.clientX - vState[id].pX;
+        vState[id].sY = e.clientY - vState[id].pY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!vState[id] || !vState[id].isDragging) return;
+        vState[id].pX = e.clientX - vState[id].sX;
+        vState[id].sY = e.clientY - vState[id].sY;
+        updTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (vState[id]) vState[id].isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        z(id, delta);
+      }, { passive: false });
+    }
+
+    function z(id, delta) {
+      if (!vState[id]) return;
+      vState[id].scale = Math.min(Math.max(vState[id].scale + delta, 0.4), 3.0);
+      updTransform(id);
+    }
+
+    function rz(id) {
+      if (!vState[id]) return;
+      vState[id].scale = 1;
+      vState[id].pX = 0;
+      vState[id].pY = 0;
+      updTransform(id);
+    }
+
+    function updTransform(id) {
+      const c = document.getElementById('c' + id);
+      if (!c || !vState[id]) return;
+      c.style.transform = `translate(${vState[id].pX}px, ${vState[id].pY}px) scale(${vState[id].scale})`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPanZoom(1);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-061 (Técnica): Enlaces Subproyecto - Línea OPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-061: ms-obras-mas-despliegue – Enlaces Subproyecto - Línea OPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-061-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">presupuesto</p>
+      <p class="text-slate-500">Subdominio: Finanzas OPEX</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:presupuesto:subproyecto_linea:read</p>
+      <p class="text-slate-500">Roles: GETEC / Finanzas / Móvil</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Persistencia & DB</span>
+      <p class="font-bold text-emerald-600 text-sm">JdbcTemplate Join + Aurora</p>
+      <p class="text-slate-500">DTO Projections / Index Scans</p>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Secuencia E2E: Consulta y Carga de Catálogos de Asignación</h2>
+        <p class="text-xs text-slate-500">Poblado inicial de filtros desplegables, consulta relacional optimizada con JOINs hacia subproyecto, línea y combinatoria, y renderizado en Angular</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Mermaid Nativo</span>
+    </div>
+
+    <div class="dv" id="seqView">
+      <div class="zt">
+        <button class="zb" onclick="zoomSeq(0.1)" title="Acercar">+</button>
+        <button class="zb" onclick="zoomSeq(-0.1)" title="Alejar">-</button>
+        <button class="zb" onclick="resetSeq()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="seqContainer">
+        <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as "Analista GETEC / Supervisor Finanzas"
+    participant Front as "FrontEnd Angular 18+"
+    participant Gateway as "AWS API Gateway"
+    participant MS as "ms-obras-mas-despliegue"
+    participant Aurora as "Aurora PostgreSQL"
+
+    Usuario ->> Front: Ingresa a /presupuesto/linea-opex/subproyectos
+    Front ->> Gateway: GET /presupuesto/subproyectos-lineas/catalogos (Token JWT)
+    Gateway ->> MS: Reenvía petición con Claims JWT
+    MS ->> Aurora: Consulta subproyectos, líneas y fases activas
+    Aurora -->> MS: Listas maestras
+    MS -->> Gateway: 200 OK (CatalogosFiltrosDTO)
+    Gateway -->> Front: 200 OK (Puebla selectores cboFiltro)
+
+    Front ->> Gateway: GET /presupuesto/subproyectos-lineas?page=0&size=25
+    Gateway ->> MS: Valida Scope 'mas_despliegue:presupuesto:subproyecto_linea:read'
+    MS ->> Aurora: SELECT slc.*, sp.subproyecto_desc, lo.linea_desc, f.fase_desc, c.ceco, c.cuenta, c.area_funcional FROM subproyecto_lineaopex_combinatoria slc JOIN subproyecto sp ON slc.id_subproyecto=sp.id_subproyecto JOIN lineaopex_fase lof ON slc.id_lineaopex_fase=lof.id_lineaopex_fase JOIN combinatoria_opex c ON slc.id_combinatoria=c.id_combinatoria WHERE slc.estado=1 LIMIT 25
+    Aurora -->> MS: Registros de asignación
+    MS -->> Gateway: 200 OK (PaginaSubproyectoLineaDTO)
+    Gateway -->> Front: 200 OK
+    Front -->> Usuario: Renderiza grilla tblEnlacesSubproyectoLinea con 7 columnas
+        </pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contratos OpenAPI y Sentencias DDL -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+    <!-- OpenAPI Spec -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Contrato OpenAPI 3.0 (Endpoints)</h3>
+        <span class="text-[10px] bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded font-mono">YAML</span>
+      </div>
+      <div class="bg-slate-900 rounded-xl p-4 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-96">
+        <pre><code>paths:
+  /presupuesto/subproyectos-lineas:
+    get:
+      summary: Consultar matriz de configuraciones
+      parameters:
+        - name: idSubproyecto
+          in: query
+          schema: { type: integer }
+        - name: idLineaOpex
+          in: query
+          schema: { type: integer }
+        - name: idFase
+          in: query
+          schema: { type: integer }
+        - name: page
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, default: 25 }
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginaSubproyectoLineaDTO'
+
+  /presupuesto/subproyectos-lineas/catalogos:
+    get:
+      summary: Catálogos para selectores de filtros
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogosFiltrosDTO'</code></pre>
+      </div>
+    </div>
+
+    <!-- DDL Aurora PostgreSQL -->
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xs font-bold text-slate-900 uppercase tracking-wider">Persistencia DDL Aurora PostgreSQL</h3>
+        <span class="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-mono">SQL / Flyway</span>
+      </div>
+      <div class="bg-slate-900 rounded-xl p-4 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-96">
+        <pre><code>-- Tabla asociativa Subproyecto - Línea OPEX y Combinatoria Contable
+CREATE TABLE IF NOT EXISTS subproyecto_lineaopex_combinatoria (
+    id_relacion BIGSERIAL PRIMARY KEY,
+    id_subproyecto INT NOT NULL,
+    id_lineaopex_fase INT NOT NULL,
+    id_combinatoria BIGINT NOT NULL,
+    estado SMALLINT NOT NULL DEFAULT 1, -- 1: ACTIVO, 0: INACTIVO
+    id_usuario_registro VARCHAR(60) NOT NULL,
+    fecha_registro TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT uq_subproyecto_linea_comb UNIQUE (id_subproyecto, id_lineaopex_fase, id_combinatoria),
+    CONSTRAINT fk_subproy_rel FOREIGN KEY (id_subproyecto) REFERENCES subproyecto(id_subproyecto),
+    CONSTRAINT fk_lineafase_rel FOREIGN KEY (id_lineaopex_fase) REFERENCES lineaopex_fase(id_lineaopex_fase),
+    CONSTRAINT fk_comb_rel FOREIGN KEY (id_combinatoria) REFERENCES combinatoria_opex(id_combinatoria)
+);
+
+CREATE INDEX IF NOT EXISTS idx_subproy_linea_busqueda 
+ON subproyecto_lineaopex_combinatoria (id_subproyecto, id_lineaopex_fase, estado);</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Consideraciones Técnicas y CoE -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Cumplimiento de Lineamientos CoE y Arquitectura</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">CoE Arquitectura & Rendimiento</span>
+        <p class="text-slate-600">Consulta relacional con <code>INNER JOIN</code> optimizado y DTO projections para evitar overhead en el Hibernate Session. Índice compuesto para scans indexados inmediatos.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">CoE Seguridad & DevSecOps</span>
+        <p class="text-slate-600">Scope OAuth2 estricto <code>mas_despliegue:presupuesto:subproyecto_linea:read</code> validado en Spring Security y queries parametrizadas para evitar inyección SQL.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">CoE Observabilidad & FinOps</span>
+        <p class="text-slate-600">Métricas de latencia y volumen en CloudWatch / Prometheus. Conexiones a BD en modo <code>readOnly = true</code> para reducción de carga transaccional.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+
+  let scale = 1;
+  let p = false;
+  let startX, startY;
+  let tX = 0, tY = 0;
+  const c = document.getElementById('seqContainer');
+  const v = document.getElementById('seqView');
+
+  function update() {
+    c.style.transform = `translate(${tX}px, ${tY}px) scale(${scale})`;
+  }
+
+  function zoomSeq(delta) {
+    scale = Math.min(Math.max(0.4, scale + delta), 2.5);
+    update();
+  }
+
+  function resetSeq() {
+    scale = 1;
+    tX = 0;
+    tY = 0;
+    update();
+  }
+
+  v.addEventListener('mousedown', (e) => {
+    if (e.target.closest('.zt')) return;
+    p = true;
+    startX = e.clientX - tX;
+    startY = e.clientY - tY;
+    v.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mouseup', () => {
+    p = false;
+    v.style.cursor = 'grab';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!p) return;
+    tX = e.clientX - startX;
+    tY = e.clientY - startY;
+    update();
+  });
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-291: Modal de Atención de Materiales, Despacho RPA, Validación Exclusiva y Rechazo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.9); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; transition: all 0.15s ease; }
+    .zb:hover { background: #f1f5f9; color: #0f172a; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Funcional · Transaccional / SoD</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Dominio Fija · Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-291: Modal de Atención de Materiales</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-291-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Módulo: HubLean → Gestión VR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Flujo: FL-FIJ-RT-GETBANDEJASOLICITUDVR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">Épica Madre: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Permiso DB: 128 · Exclusivo: DESPLIEGUE_SOPORTE (106)</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-FIJ-291 — Modal de Atención de Materiales, Despacho RPA, Validación Exclusiva y Rechazo con Sustento</h2>
+      <p class="mt-2 text-slate-600 text-sm leading-relaxed max-w-4xl">
+        Motor operativo de resolución de partidas sobre solicitudes de Vale de Reserva: tabla interna de 10 columnas con activación diferenciada de <code>CHECK RPA</code> (<code>ADICIONAR</code>/<code>DEVOLUCION</code> vs. <code>MODIFICAR</code>), segregación estricta Poka-Yoke en la casilla <code>VALIDAR</code> exclusiva para <code>DESPLIEGUE_SOPORTE</code>, rechazo motivado abierto a todo gestor y consolidación atómica del estado general al completarse el 100% de las partidas.
+      </p>
+    </div>
+
+    <!-- 1. Tres Canales de Resolución -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+        <span>1. Los Tres Canales de Resolución en el Modal de Materiales</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+          <span class="text-blue-800 font-bold block mb-1">Canal A: Despacho RPA (RN-FIJ-VR-002)</span>
+          <p class="text-slate-700 font-semibold">Columna CHECK RPA Diferenciada</p>
+          <p class="text-slate-600 mt-1">Ícono interactivo habilitado en <code>ADICIONAR</code> y <code>DEVOLUCION</code>; celda vacía sin control en <code>MODIFICAR</code> al operar pre-automatizada al 100%.</p>
+        </div>
+        <div class="bg-purple-50 p-4 rounded-xl border border-purple-200">
+          <span class="text-purple-800 font-bold block mb-1">Canal B: Validación Manual (RN-FIJ-VR-001)</span>
+          <p class="text-slate-700 font-semibold">Exclusivo DESPLIEGUE_SOPORTE (ID 106)</p>
+          <p class="text-slate-600 mt-1">Checkbox <code>[ ]</code> en columna <code>VALIDAR</code> visible solo para soporte senior (<code>JROMERO</code>/<code>AROMANI</code> en AS-IS). Para gestores estándar la celda permanece vacía.</p>
+        </div>
+        <div class="bg-rose-50 p-4 rounded-xl border border-rose-200">
+          <span class="text-rose-800 font-bold block mb-1">Canal C: Rechazo Motivado</span>
+          <p class="text-slate-700 font-semibold">Abierto a Todo Gestor Autorizado</p>
+          <p class="text-slate-600 mt-1">Área multilínea <code>txtRechazar</code> con sustento técnico obligatorio (<code>MSG-FIJ-VR-010</code>), mutuamente excluyente con la validación.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Estructura de 10 Columnas del Modal -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>2. Tabla Interna del Modal (<code class="text-indigo-600 font-mono">tblDetalleMateriales</code> — 10 Columnas)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-800 text-white">
+            <tr>
+              <th class="p-2.5">N°</th>
+              <th class="p-2.5">Columna</th>
+              <th class="p-2.5">Identificador UI</th>
+              <th class="p-2.5">Comportamiento y Regla Operativa</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="bg-blue-50/50"><td class="p-2.5 font-mono">1</td><td class="p-2.5 font-bold text-blue-900">CHECK RPA</td><td class="p-2.5 font-mono">btnCheckRpa</td><td class="p-2.5">Ícono interactivo en <code>ADICIONAR</code> / <code>DEVOLUCION</code>; vacío en <code>MODIFICAR</code> (RN-FIJ-VR-002).</td></tr>
+            <tr><td class="p-2.5 font-mono">2</td><td class="p-2.5 font-bold">PTR</td><td class="p-2.5 font-mono">lblPtr</td><td class="p-2.5">Código de orden de trabajo (ej. <code>2026-1991300067</code>). Solo lectura.</td></tr>
+            <tr><td class="p-2.5 font-mono">3</td><td class="p-2.5 font-bold">CÓDIGO</td><td class="p-2.5 font-mono">lblCodigo</td><td class="p-2.5">Correlativo único de solicitud (ej. <code>201936029</code>). Solo lectura.</td></tr>
+            <tr><td class="p-2.5 font-mono">4</td><td class="p-2.5 font-bold">CÓDIGO MATERIAL</td><td class="p-2.5 font-mono">lblCodigoMaterial</td><td class="p-2.5">Código SAP hasta 11 dígitos (ej. <code>10402570070</code>). Solo lectura.</td></tr>
+            <tr><td class="p-2.5 font-mono">5</td><td class="p-2.5 font-bold">MATERIAL</td><td class="p-2.5 font-mono">lblMaterial</td><td class="p-2.5">Denominación técnica oficial del material. Solo lectura.</td></tr>
+            <tr><td class="p-2.5 font-mono">6</td><td class="p-2.5 font-bold">CANTIDAD</td><td class="p-2.5 font-mono">lblCantidad</td><td class="p-2.5">Cantidad solicitada (ej. <code>1</code>, <code>32</code>, <code>0</code>). Solo lectura.</td></tr>
+            <tr><td class="p-2.5 font-mono">7</td><td class="p-2.5 font-bold">TIPO SOLICITUD</td><td class="p-2.5 font-mono">lblTipoSolicitud</td><td class="p-2.5"><code>ADICIONAR</code>, <code>DEVOLUCION</code> o <code>MODIFICAR</code>. Solo lectura.</td></tr>
+            <tr><td class="p-2.5 font-mono">8</td><td class="p-2.5 font-bold">VR</td><td class="p-2.5 font-mono">lblVr</td><td class="p-2.5">Vale de Reserva actual de 7 dígitos (ej. <code>6123443</code>). Solo lectura.</td></tr>
+            <tr class="bg-rose-50/50"><td class="p-2.5 font-mono">9</td><td class="p-2.5 font-bold text-rose-900">RECHAZAR</td><td class="p-2.5 font-mono">txtRechazar</td><td class="p-2.5">Textarea multilínea abierto a todo gestor. Sustento obligatorio para rechazar (<code>MSG-FIJ-VR-010</code>).</td></tr>
+            <tr class="bg-purple-50/50"><td class="p-2.5 font-mono">10</td><td class="p-2.5 font-bold text-purple-900">VALIDAR</td><td class="p-2.5 font-mono">chkValidar</td><td class="p-2.5">Checkbox exclusivo <code>DESPLIEGUE_SOPORTE</code> (RN-FIJ-VR-001). Celda vacía para gestores estándar.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Mensajería Oficial AS-IS vs TO-BE -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-amber-600 rounded-full"></span>
+        <span>3. Mensajería Oficial de Advertencia y Éxito (AS-IS vs. TO-BE — RN-FIJ-VR-005)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Código</th>
+              <th class="p-3 border-b border-slate-200">Evento</th>
+              <th class="p-3 border-b border-slate-200">Texto Literal AS-IS</th>
+              <th class="p-3 border-b border-slate-200">Texto Oficial Saneado TO-BE</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr><td class="p-3 font-mono font-bold text-blue-900">MSG-FIJ-VR-003</td><td class="p-3">Advertencia CHECK RPA</td><td class="p-3 italic text-slate-500">"Al aceptar, se confirmará que este material podrá enviar el robot."</td><td class="p-3 font-semibold text-slate-900">"Al aceptar, se confirmará que este material podrá ser procesado por el robot RPA."</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-emerald-900">MSG-FIJ-VR-005</td><td class="p-3">Éxito CHECK RPA</td><td class="p-3 italic text-slate-500">"se asigno el material: [CODIGO]para el robot" / "correcto"</td><td class="p-3 font-semibold text-slate-900">"Se asignó el material de la solicitud [CODIGO_SOLICITUD] para el robot RPA exitosamente."</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-rose-900">MSG-FIJ-VR-006</td><td class="p-3">Advertencia Validación</td><td class="p-3 italic text-slate-500">"Al validar, ya no podrá modificar"</td><td class="p-3 font-semibold text-slate-900">"Al validar, ya no podrá modificar la solicitud. ¿Está seguro de continuar?"</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-emerald-900">MSG-FIJ-VR-008</td><td class="p-3">Éxito Validación</td><td class="p-3 italic text-slate-500">"ingreso correcto" / "correcto"</td><td class="p-3 font-semibold text-slate-900">"La atención y validación manual de la Solicitud [CODIGO_SOLICITUD] ha sido procesada exitosamente."</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-amber-900">MSG-FIJ-VR-010</td><td class="p-3">Rechazo sin Sustento</td><td class="p-3 italic text-slate-500">Bloqueo en cliente</td><td class="p-3 font-semibold text-slate-900">"Debe ingresar obligatoriamente el sustento de rechazo en la columna RECHAZAR para continuar."</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-900">MSG-FIJ-VR-015</td><td class="p-3">Consolidación 100%</td><td class="p-3 italic text-slate-500">Actualización directa</td><td class="p-3 font-semibold text-slate-900">"Solicitud [CODIGO_SOLICITUD] completada al 100%. Nuevo estado de atención: [ESTADO_CONSOLIDADO]."</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Diagrama de Flujo con Pan & Zoom -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+          <span>4. Diagrama de Flujo de Interacción Funcional (Mermaid Interactivo)</span>
+        </h3>
+        <span class="text-xs text-slate-500 font-medium">Use scroll para zoom y arrastre para desplazar</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.15)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+flowchart TD
+    Start(["🟢 Gestor pulsa btnGestionarMateriales (HU-FIJ-290)"]) --> OpenModal["Abrir mdlGestionMateriales<br/>Encabezado: Itemplan [CÓDIGO] + Tabla 10 columnas"]
+    
+    OpenModal --> RenderControls["Aplicar reglas de visibilidad por fila y rol:<br/>- CHECK RPA solo en ADICIONAR / DEVOLUCION (RN-FIJ-VR-002)<br/>- VALIDAR solo para DESPLIEGUE_SOPORTE (RN-FIJ-VR-001)"]
+    
+    RenderControls --> ChooseChannel{"Canal de Resolución Elegido"}
+    
+    ChooseChannel -- Canal RPA (CHECK RPA) --> ClickRpa["Activar btnCheckRpa y pulsar 'Aceptar'"]
+    ClickRpa --> ConfirmRpa{"mdlAdvertenciaCheckRpa (MSG-FIJ-VR-003)<br/>¿Confirma envío al robot?"}
+    ConfirmRpa -- Cerrar --> RenderControls
+    ConfirmRpa -- Aceptar --> ExecRpa["Encolar partida para robot RPA<br/>Mostrar mdlExitoCheckRpa (MSG-FIJ-VR-005)"]
+    
+    ChooseChannel -- Canal Manual: Validar (Exclusivo Soporte) --> ClickValidar["Marcar chkValidar y pulsar 'Aceptar'"]
+    ClickValidar --> ConfirmManual{"mdlAdvertenciaValidarManual (MSG-FIJ-VR-006)<br/>¿Confirma dictamen irreversible?"}
+    ConfirmManual -- Cerrar --> RenderControls
+    ConfirmManual -- Aceptar --> ExecValidar["Registrar validación manual auditable<br/>Mostrar mdlExitoValidarManual (MSG-FIJ-VR-008)"]
+    
+    ChooseChannel -- Canal Manual: Rechazar (Todo Gestor) --> InputRechazo["Ingresar motivo en txtRechazar y pulsar 'Aceptar'"]
+    InputRechazo --> CheckMotivo{"¿Motivo no vacío?"}
+    CheckMotivo -- No --> WarnMotivo["🔴 Bloquear guardado: MSG-FIJ-VR-010<br/>Sustento obligatorio"]
+    WarnMotivo --> RenderControls
+    CheckMotivo -- Sí --> ConfirmRechazo{"mdlAdvertenciaValidarManual (MSG-FIJ-VR-006)<br/>¿Confirma rechazo definitivo?"}
+    ConfirmRechazo -- Cerrar --> RenderControls
+    ConfirmRechazo -- Aceptar --> ExecRechazo["Registrar rechazo con sustento<br/>Mostrar confirmación de éxito"]
+    
+    ExecRpa --> Check100{"¿100% de partidas dictaminadas?<br/>(RN-FIJ-VR-003)"}
+    ExecValidar --> Check100
+    ExecRechazo --> Check100
+    
+    Check100 -- No --> KeepPending["Mantener cabecera en ATENCIÓN PENDIENTE"]
+    Check100 -- Sí --> Consolidate["Calcular estado consolidado:<br/>ATENCIÓN TOTAL / PARCIAL / RECHAZADA<br/>Notificar MSG-FIJ-VR-015"]
+    
+    KeepPending --> EndFlow(["🟢 Retorno a Bandeja Solicitud VR"])
+    Consolidate --> EndFlow
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Galería Completa de los 10 Assets -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>5. Evidencias Visuales por Tipo de Solicitud, Perfil y Confirmaciones (10 Assets)</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 1: ADICIONAR — Usuario Estándar</span>
+          <img src="assets/Detalle%20Adicionar.png" alt="Detalle Adicionar Estándar" class="w-full rounded-lg border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">Columna VALIDAR completamente vacía; CHECK RPA y RECHAZAR habilitados.</p>
+        </div>
+        <div class="space-y-2 border border-purple-200 rounded-xl p-3 bg-purple-50/40">
+          <span class="text-xs font-bold text-purple-900 block">Figura 2: ADICIONAR — Usuario Especial (DESPLIEGUE_SOPORTE)</span>
+          <img src="assets/Detalle%20Adicionar%20-%20usuario%20especial.png" alt="Detalle Adicionar Especial" class="w-full rounded-lg border border-purple-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">Despliega casilla interactiva [ ] en columna VALIDAR.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 3: DEVOLUCION — Usuario Estándar</span>
+          <img src="assets/Detalle%20Devolver.png" alt="Detalle Devolver Estándar" class="w-full rounded-lg border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">6 partidas con CHECK RPA y RECHAZAR; columna VALIDAR vacía.</p>
+        </div>
+        <div class="space-y-2 border border-purple-200 rounded-xl p-3 bg-purple-50/40">
+          <span class="text-xs font-bold text-purple-900 block">Figura 4: DEVOLUCION — Usuario Especial (DESPLIEGUE_SOPORTE)</span>
+          <img src="assets/Detalle%20Devolver%20-%20usuario%20especial.png" alt="Detalle Devolver Especial" class="w-full rounded-lg border border-purple-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">Casilla interactiva [ ] en VALIDAR para cada una de las 6 partidas.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 5: MODIFICAR — Usuario Estándar</span>
+          <img src="assets/Detalle%20Modificar.png" alt="Detalle Modificar Estándar" class="w-full rounded-lg border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">CHECK RPA vacía (automatizado 100%) y columna VALIDAR vacía.</p>
+        </div>
+        <div class="space-y-2 border border-purple-200 rounded-xl p-3 bg-purple-50/40">
+          <span class="text-xs font-bold text-purple-900 block">Figura 6: MODIFICAR — Usuario Especial (DESPLIEGUE_SOPORTE)</span>
+          <img src="assets/Detalle%20Modificar%20-%20usuario%20especial.png" alt="Detalle Modificar Especial" class="w-full rounded-lg border border-purple-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">CHECK RPA vacía y casilla VALIDAR habilitada para soporte senior.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-2">
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Fig. 7: Advertencia CHECK RPA</span>
+          <img src="assets/Mensaje%20de%20validación%20check%20rpa.png" alt="Advertencia CHECK RPA" class="w-full rounded-lg border border-slate-200 shadow-sm">
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Fig. 8: Éxito CHECK RPA</span>
+          <img src="assets/Mensaje%20confirmación%20check%20rpa.png" alt="Éxito CHECK RPA" class="w-full rounded-lg border border-slate-200 shadow-sm">
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Fig. 9: Advertencia Validación</span>
+          <img src="assets/Mensaje%20validación.png" alt="Advertencia Validación" class="w-full rounded-lg border border-slate-200 shadow-sm">
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Fig. 10: Éxito Validación</span>
+          <img src="assets/Mensaje%20confirmación.png" alt="Éxito Validación" class="w-full rounded-lg border border-slate-200 shadow-sm">
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-291 · Especificación Funcional · Modal de Atención de Materiales · AWS Docs-as-Code Framework
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    const z = { 1: { s: 1, x: 0, y: 0, d: false, lx: 0, ly: 0 } };
+
+    function up(id) {
+      const c = document.getElementById('c' + id);
+      if (c) c.style.transform = `translate(${z[id].x}px, ${z[id].y}px) scale(${z[id].s})`;
+    }
+
+    function zm(id, d) {
+      z[id].s = Math.max(0.4, Math.min(3, z[id].s + d));
+      up(id);
+    }
+
+    function rz(id) {
+      z[id].s = 1; z[id].x = 0; z[id].y = 0;
+      up(id);
+    }
+
+    document.querySelectorAll('.dv').forEach(v => {
+      const id = v.id.replace('v', '');
+      v.addEventListener('wheel', e => {
+        e.preventDefault();
+        zm(id, e.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      v.addEventListener('mousedown', e => {
+        if (e.target.closest('.zt')) return;
+        z[id].d = true;
+        z[id].lx = e.clientX - z[id].x;
+        z[id].ly = e.clientY - z[id].y;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!z[id].d) return;
+        z[id].x = e.clientX - z[id].lx;
+        z[id].y = e.clientY - z[id].ly;
+        up(id);
+      });
+
+      window.addEventListener('mouseup', () => { z[id].d = false; });
+    });
+  </script>
+</body>
+</html>

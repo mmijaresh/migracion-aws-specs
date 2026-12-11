@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-236 (Técnica): Sub-Módulo de Gestión de Obra Pública</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 660px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-236: Gestión de Obra Pública</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-236-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-obras-publicas-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Amazon S3 (40 MB)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permiso DB: 450</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Scope: fija:gestion_ip_madre:write</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Sub-Módulo de Gestión de Obra Pública (Convenios y Facturación)</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend en Spring Boot 3 para la administración integral de cotizaciones, respuestas con compuerta transaccional 'SUSCRITO', persistencia de comprobantes fiscales con validación estricta de base imponible e IGV, y recálculo automático del balance de liquidación final.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-mono font-semibold bg-emerald-900/70 text-emerald-300 border border-emerald-700/50">Transaccional / S3 / Contable</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">PUT /respuesta-cotizacion (Compuerta SUSCRITO)</h3>
+          <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-slate-300 border border-slate-800 overflow-x-auto">
+{
+  "idCotizacion": 5,
+  "numeroCartaRespuesta": "OF-MSI-2026-088",
+  "convenio": true,
+  "estadoGestion": "SUSCRITO",
+  "s3FileKey": "obras_publicas/respuestas/OF-MSI-2026-088.pdf"
+}
+          </pre>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Response 200 OK: Compuerta Habilitada</h3>
+          <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-emerald-400 border border-slate-800 overflow-x-auto">
+{
+  "itemplanMadre": "M-26-08-067",
+  "estadoGestion": "SUSCRITO",
+  "pestañaFacturaHabilitada": true,
+  "message": "Respuesta de cotización actualizada exitosamente."
+}
+          </pre>
+        </div>
+      </div>
+
+      <div class="mt-4 pt-4 border-t border-slate-700 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">PUT /factura (Comprobante EMITIDO)</h3>
+          <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-slate-300 border border-slate-800 overflow-x-auto">
+{
+  "estadoFactura": "EMITIDO",
+  "numeroFactura": "F001-00045231",
+  "cpSinIgv": 123559.75,
+  "montoIgv": 22240.75,
+  "cpConIgv": 145800.50,
+  "importeTotal": 145800.50,
+  "modalidadDetraccionDeposito": "DETRACCION",
+  "montoDetraccion": 17496.06,
+  "montoDeposito": 128304.44,
+  "aplicaDetraccion": true
+}
+          </pre>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Error 409: Intento de Factura sin Convenio</h3>
+          <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-red-400 border border-slate-800 overflow-x-auto">
+{
+  "timestamp": "2026-10-19T23:30:00Z",
+  "status": 409,
+  "error": "Conflict",
+  "code": "MSG-FIJ-698",
+  "message": "La Pestaña de Facturación requiere que la Respuesta de Cotización esté en estado SUSCRITO."
+}
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">2. Diagrama de Secuencia E2E (Compuerta y Facturación)</h2>
+          <p class="text-xs text-slate-400">Interacción Angular 18+, API Gateway, Spring Boot 3, Aurora PostgreSQL y Amazon S3</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50 rounded-md">Mermaid Nativo</span>
+      </div>
+
+      <div class="dv" id="vp-seq">
+        <div class="zt">
+          <button class="zb" onclick="zoom('dc-seq', 0.15)">＋</button>
+          <button class="zb" onclick="zoom('dc-seq', -0.15)">－</button>
+          <button class="zb" onclick="resetZ('dc-seq')">↺</button>
+        </div>
+        <div class="dc" id="dc-seq">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP
+    participant UI as Frontend Angular (HubLean)
+    participant Gateway as API Gateway (Kong / AWS)
+    participant Backend as Backend Spring Boot 3
+    participant DB as Aurora PostgreSQL
+    participant S3 as Amazon S3 (Documental)
+
+    Note over Gestor,S3: Fase 1: Actualización de Respuesta de Cotización (Compuerta)
+    Gestor->>UI: En Pestaña 3, selecciona estado "SUSCRITO" y adjunta PDF
+    UI->>S3: Subir PDF de Respuesta (Multipart Upload <= 40 MB)
+    S3-->>UI: s3Key generado
+    UI->>Gateway: PUT /api/v1/obras-publicas/gestion/{id}/respuesta-cotizacion (JSON con s3Key)
+    Gateway->>Backend: Validar token JWT y scope fija:gestion_ip_madre:write
+    Backend->>DB: INSERT / UPDATE respuesta_cotizacion_madre SET estado_gestion = 'SUSCRITO'
+    DB-->>Backend: Confirmación de persistencia
+    Backend-->>Gateway: HTTP 200 OK { estadoGestion: 'SUSCRITO', pestañaFacturaHabilitada: true }
+    Gateway-->>UI: HTTP 200 OK
+    UI-->>Gestor: Desbloquea reactivamente Pestaña 4 ("DATOS DE FACTURA")
+
+    Note over Gestor,S3: Fase 2: Registro Contable de Factura Emitida
+    Gestor->>UI: Navega a Pestaña 4, selecciona "EMITIDO" y completa campos contables
+    UI->>UI: Validar en cliente: cpSinIgv + montoIgv == cpConIgv
+    UI->>Gateway: PUT /api/v1/obras-publicas/gestion/{id}/factura (JSON contable)
+    Gateway->>Backend: Enrutar petición autenticada
+    Backend->>Backend: Validar que existe convenio en estado 'SUSCRITO' (RN-FIJ-017)
+    Backend->>Backend: Validar cuadre aritmético de impuestos (RN-FIJ-018)
+    Backend->>DB: INSERT / UPDATE factura_convenio_madre
+    DB-->>Backend: Confirmación
+    Backend->>DB: Calcular balance económico consolidado
+    DB-->>Backend: Resumen de costos vs facturado
+    Backend-->>Gateway: HTTP 200 OK (Balance con semáforo Verde/Rojo)
+    Gateway-->>UI: HTTP 200 OK
+    UI-->>Gestor: Muestra balance consolidado en Pestaña 5 con semáforo de saldo
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Script DDL PostgreSQL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white border-b border-slate-700 pb-3">3. Script DDL PostgreSQL (Aurora Serverless v2)</h2>
+      <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-cyan-300 border border-slate-800 overflow-x-auto leading-relaxed">
+-- Tabla de Cotizaciones de Obra Pública
+CREATE TABLE IF NOT EXISTS fija_obras_publicas.cotizacion_obra_madre (
+    id_cotizacion BIGSERIAL PRIMARY KEY,
+    itemplan_madre VARCHAR(20) NOT NULL REFERENCES fija_obras_publicas.itemplan_madre(itemplan_madre),
+    numero_carta_cotizacion VARCHAR(100) NOT NULL,
+    costo_diseno NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    costo_licencia NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    costo_mano_obra NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    costo_materiales NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    costo_total NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    s3_path_pdf VARCHAR(255) NOT NULL,
+    usuario_envio VARCHAR(100) NOT NULL,
+    fecha_envio TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_cotizacion_ipm ON fija_obras_publicas.cotizacion_obra_madre(itemplan_madre);
+
+-- Tabla de Respuestas de Cotización y Convenios
+CREATE TABLE IF NOT EXISTS fija_obras_publicas.respuesta_cotizacion_madre (
+    id_respuesta BIGSERIAL PRIMARY KEY,
+    id_cotizacion BIGINT NOT NULL REFERENCES fija_obras_publicas.cotizacion_obra_madre(id_cotizacion),
+    itemplan_madre VARCHAR(20) NOT NULL REFERENCES fija_obras_publicas.itemplan_madre(itemplan_madre),
+    numero_carta_respuesta VARCHAR(100) NOT NULL,
+    flg_convenio BOOLEAN NOT NULL DEFAULT FALSE,
+    estado_gestion VARCHAR(30) NOT NULL DEFAULT 'EN GESTIÓN',
+    s3_path_pdf VARCHAR(255) NOT NULL,
+    usuario_registro VARCHAR(100) NOT NULL,
+    fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    CONSTRAINT chk_estado_gestion CHECK (estado_gestion IN ('EN GESTIÓN', 'SUSCRITO', 'OBSERVADO'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_respuesta_ipm ON fija_obras_publicas.respuesta_cotizacion_madre(itemplan_madre);
+
+-- Tabla de Comprobantes de Factura y Liquidación Contable
+CREATE TABLE IF NOT EXISTS fija_obras_publicas.factura_convenio_madre (
+    id_factura BIGSERIAL PRIMARY KEY,
+    itemplan_madre VARCHAR(20) NOT NULL REFERENCES fija_obras_publicas.itemplan_madre(itemplan_madre),
+    estado_factura VARCHAR(20) NOT NULL DEFAULT 'SOLICITADO',
+    numero_factura VARCHAR(50),
+    cp_sin_igv NUMERIC(14,2) DEFAULT 0.00,
+    monto_igv NUMERIC(14,2) DEFAULT 0.00,
+    cp_con_igv NUMERIC(14,2) DEFAULT 0.00,
+    importe_total NUMERIC(14,2) DEFAULT 0.00,
+    modalidad_detraccion VARCHAR(30),
+    monto_detraccion NUMERIC(14,2) DEFAULT 0.00,
+    monto_deposito NUMERIC(14,2) DEFAULT 0.00,
+    flg_aplica_detraccion BOOLEAN DEFAULT FALSE,
+    usuario_registro VARCHAR(100) NOT NULL,
+    fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    CONSTRAINT chk_estado_factura CHECK (estado_factura IN ('SOLICITADO', 'EMITIDO'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_factura_ipm ON fija_obras_publicas.factura_convenio_madre(itemplan_madre);
+      </pre>
+    </div>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500 no-print">
+    Framework Docs-as-Code HubLean · Dominio Fija · HU-FIJ-236 Técnica
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    const scales = {};
+    function zoom(id, delta) {
+      scales[id] = (scales[id] || 1) + delta;
+      if (scales[id] < 0.4) scales[id] = 0.4;
+      if (scales[id] > 2.5) scales[id] = 2.5;
+      const el = document.getElementById(id);
+      if (el) el.style.transform = `scale(${scales[id]})`;
+    }
+    function resetZ(id) {
+      scales[id] = 1;
+      const el = document.getElementById(id);
+      if (el) el.style.transform = 'scale(1)';
+    }
+
+    // Pan interaction
+    document.querySelectorAll('.dv').forEach(dv => {
+      const dc = dv.querySelector('.dc');
+      let isDown = false, startX, startY, scrollLeft, scrollTop;
+      dv.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX - dv.offsetLeft;
+        startY = e.pageY - dv.offsetTop;
+        scrollLeft = dv.scrollLeft;
+        scrollTop = dv.scrollTop;
+      });
+      dv.addEventListener('mouseleave', () => isDown = false);
+      dv.addEventListener('mouseup', () => isDown = false);
+      dv.addEventListener('mousemove', (e) => {
+        if(!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - dv.offsetLeft;
+        const y = e.pageY - dv.offsetTop;
+        dv.scrollLeft = scrollLeft - (x - startX);
+        dv.scrollTop = scrollTop - (y - startY);
+      });
+    });
+  </script>
+</body>
+</html>

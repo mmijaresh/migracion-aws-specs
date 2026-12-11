@@ -22,7 +22,7 @@ applicable_business_rules:
   - RN-SIT-024
   - RN-SIT-025
   - RN-SIT-026
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -47,8 +47,8 @@ priority: High
   *(✅ Identificado en el flujo operativo y en la traza técnica de navegación).*
 - **Módulo Funcional:** Códigos Únicos (`Sites Inventory / Códigos Únicos`).  
   *(✅ Módulo verificado en navegación).*
-- **Rol de Usuario (Como):** Usuario del sistema con rol operativo/gestor (ej: Gestor de Operaciones, Gestor de Implementación) que posea el permiso explícito `"crear codigo unico"`.  
-  *(✅ Administrador y Creador C.U son los perfiles con el permiso de "crear codigo unico").*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Operaciones`, `Administrador` o `Implementador` que posea la capacidad oficial `"Crear Codigo Unico"`.  
+  *(✅ Perfiles de `permisos_perfiles.md` facultados para la creación de Códigos Únicos en Core Sites).*
 - **Acción / Necesidad (Quiero):** Registrar manualmente un nuevo Código Único de Sitio a través de un formulario modal estructurado en tres pestañas (`Resumen`, `Torre` y `Propietario`), completando sus atributos mandatorios.  
   *(✅ Definido a partir del flujo de operación verificado).*
 - **Valor / Beneficio (Para):** Incorporar de forma inmediata un nuevo sitio al inventario oficial de infraestructura, asignándole ubicación geográfica validada, características físicas de la torre y condiciones contractuales/propietarias para su posterior uso en despliegues y obras.  

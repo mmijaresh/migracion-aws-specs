@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-034 (Técnica): Validación y Confirmación de Anulación de Posición de OC OPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-034: ms-obras-mas-despliegue – Anulación de Posición OPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-034-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:orden_compra_opex:cancel_position</p>
+      <p class="text-slate-500">Roles: ADMIN_OC / GETEC</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Persistencia & Controles</span>
+      <p class="font-bold text-emerald-600 text-sm">Aurora PostgreSQL Writer</p>
+      <p class="text-slate-500">Baja en planobra + Auditoría (RN-GLO-001)</p>
+    </div>
+  </div>
+
+  <!-- Contratos REST y DDL -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contrato OpenAPI 3.0 & Transacción ACID PostgreSQL</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto space-y-4">
+      <div>
+        <span class="text-indigo-400 font-bold block mb-1"># Endpoint REST Transaccional (ms-obras-mas-despliegue)</span>
+        <pre class="text-slate-300">PUT /api/v1/mas-despliegue/orden-compra/opex/solicitud/{codigoSolicitud}/anular-posicion
+    Authorization: Bearer &lt;JWT&gt; (Scope: mas_despliegue:orden_compra_opex:cancel_position)
+    Body:
+    {
+      "itemplan": "2601004589",
+      "version": 1,
+      "motivoBaja": "Replanificación de zona operativa"
+    }
+
+    → 200 OK:
+    {
+      "codigoSolicitud": "SOL-OPEX-2026-0089",
+      "itemplan": "2601004589",
+      "estadoAnterior": "PENDIENTE",
+      "estadoNuevo": "ATENDIDO",
+      "usuarioValida": "ADMIN_OC_USER",
+      "fechaValida": "2026-11-11T14:35:00Z",
+      "mensaje": "Se confirmó la anulación de la posición de Orden de Compra OPEX satisfactoriamente."
+    }
+    → 400 Bad Request: MSG-MAS-ERR-005 ("Solicitud ya procesada o tipo no coincide.")
+    → 403 Forbidden: "Scope insuficiente o perfil no autorizado."
+    → 404 Not Found: "Solicitud de orden de compra no encontrada."
+    → 409 Conflict: "Conflicto de concurrencia optimista detectado."</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># Transacción Atómica en Base de Datos (RN-MAS-003 / RN-GLO-001 / RN-GLO-002)</span>
+        <pre class="text-slate-300">BEGIN;
+-- 1. Actualizar solicitud a ATENDIDO (2) con control optimista de versión
+UPDATE itemplan_solicitud_orden_compra
+SET id_estado = 2, usuario_valida = :usuario, fecha_valida = NOW(), version = version + 1
+WHERE codigo_solicitud = :codigoSolicitud AND id_estado = 1 AND tipo_solicitud = 4 AND version = :version;
+
+-- 2. Registrar baja de posición en el maestro de obra
+UPDATE planobra
+SET posicion_oc_opex_estado = 'ANULADA', fecha_modificacion = NOW(), usuario_modificacion = :usuario
+WHERE itemplan = :itemplan;
+
+-- 3. Registrar auditoría transaccional inmutable (RN-GLO-001)
+INSERT INTO log_auditoria_transaccional (id_transaccion, entidad, codigo_referencia, accion, detalle, usuario_registro, fecha_registro)
+VALUES (gen_random_uuid(), 'itemplan_solicitud_orden_compra', :codigoSolicitud, 'ANULACION_POSICION_OC_OPEX',
+        jsonb_build_object('itemplan', :itemplan, 'estadoNuevo', 'ATENDIDO'), :usuario, NOW());
+COMMIT;</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Secuencia E2E: Anulación de Posición OPEX</h2>
+        <p class="text-xs text-slate-500">Arrastre con el mouse para desplazarse y use los controles (+ / - / ↺) para zoom.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">ms-obras-mas-despliegue</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Operador (ROLE_ADMIN_OC)
+    participant UI as Angular 18+ (MatDialog)
+    participant GW as AWS API Gateway
+    participant MS as ms-obras-mas-despliegue
+    participant DB as Amazon Aurora PostgreSQL
+
+    Operador->>UI: Clic en icnAnularPosicionOc
+    UI->>UI: Desplegar mdlConfirmarAnulacionOpex
+    Operador->>UI: Clic en btnConfirmarAnulacion
+    UI->>UI: Activar spnProcesandoAnulacion
+    UI->>GW: PUT /solicitud/{codigoSolicitud}/anular-posicion (JWT Bearer)
+    GW->>GW: Validar JWT & Scope: mas_despliegue:orden_compra_opex:cancel_position
+    GW->>MS: Enrutar petición con claims ABAC
+    MS->>DB: SELECT * FROM itemplan_solicitud_orden_compra WHERE codigo_solicitud = ?
+    DB-->>MS: Retorna registro (tipo=4, id_estado=1, version=1)
+    MS->>MS: Verificar versión optimista y estado PENDIENTE
+    alt Conflicto de Versión o Estado Inválido
+        MS-->>GW: 409 Conflict / 400 Bad Request
+        GW-->>UI: Error payload
+        UI->>Operador: Notificar error en pantalla
+    else Validación Exitosa
+        MS->>DB: Iniciar Transacción (@Transactional)
+        MS->>DB: UPDATE itemplan_solicitud_orden_compra SET id_estado = 2, version = version + 1
+        MS->>DB: UPDATE planobra SET posicion_oc_opex_estado = 'ANULADA'
+        MS->>DB: INSERT INTO log_auditoria_transaccional
+        DB-->>MS: Commit Exitoso
+        MS-->>GW: 200 OK (AnularPosicionOpexResponse)
+        GW-->>UI: 200 OK JSON
+        UI->>UI: Cerrar diálogo modal & Actualizar fila a ATENDIDO
+        UI->>Operador: Mostrar tstNotificacionAnulacion (MSG-MAS-SUC-016)
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HU-MAS-062: Asignación Unitaria de Subproyecto a Línea OPEX y Combinatoria Contable - Visor Funcional</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome CDN -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Mermaid.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f0f7ff',
+                            100: '#e0effe',
+                            500: '#0284c7',
+                            600: '#0369a1',
+                            700: '#075985',
+                            800: '#0c4a6e',
+                            900: '#082f49'
+                        }
+                    }
+                }
+            }
+        };
+        mermaid.initialize({
+            startOnLoad: true,
+            theme: 'neutral',
+            securityLevel: 'loose',
+            flowchart: { useMaxWidth: true, htmlLabels: true, curve: 'basis' }
+        });
+    </script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .mermaid svg { max-width: 100% !important; height: auto !important; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+    <!-- Navbar Superior -->
+    <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="bg-brand-600 text-white font-bold px-3 py-1 rounded text-sm tracking-wide">HU-MAS-062</span>
+                <span class="text-slate-400">|</span>
+                <h1 class="text-lg font-semibold text-slate-900 truncate">Asignación Unitaria de Subproyecto a Línea OPEX y Combinatoria Contable</h1>
+            </div>
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    <i class="fa-solid fa-circle-check mr-1.5 text-xs text-emerald-600"></i> Validado Funcional
+                </span>
+                <span class="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded border border-slate-200">8.00 SP (Media)</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+        <!-- Card de Resumen Ejecutivo y Metadatos -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Dominio / Bounded Context</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-layer-group text-brand-500 mr-2"></i> +Despliegue / Presupuesto OPEX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Épica Padre</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-diagram-project text-indigo-500 mr-2"></i> HL-134 - Enlaces Operativos OPEX
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Actores de Negocio</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-users text-amber-500 mr-2"></i> Analista GETEC / Sup. Finanzas
+                    </p>
+                </div>
+                <div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-1">Flujo Vinculado</span>
+                    <p class="text-sm font-medium text-slate-900 flex items-center">
+                        <i class="fa-solid fa-code-merge text-emerald-500 mr-2"></i> FLUJO-MAS-ADM-PRE-CONF-SUBPROY
+                    </p>
+                </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-slate-100 text-sm text-slate-600 leading-relaxed">
+                <strong class="text-slate-800">Objetivo de Negocio:</strong> Proveer un formulario emergente modal asistido (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono text-slate-700">mdlAsignarSubproyectoLinea</code>) que permita vincular formalmente un Subproyecto OPEX a una Línea OPEX Fase y a una Combinatoria Contable oficial, garantizando la imputación financiera precisa y la prevención de duplicidades (<code class="bg-slate-100 px-1.5 py-0.5 rounded text-xs font-mono text-slate-700">RN-MAS-022</code>).
+            </div>
+        </section>
+
+        <!-- Diagrama de Flujo Funcional con Controles de Zoom/Pan -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-diagram-precedence text-brand-600"></i>
+                    <h2 class="text-base font-semibold text-slate-900">Flujo Funcional del Proceso de Asignación</h2>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button id="btnZoomIn" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Acercar">
+                        <i class="fa-solid fa-magnifying-glass-plus"></i>
+                    </button>
+                    <button id="btnZoomOut" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Alejar">
+                        <i class="fa-solid fa-magnifying-glass-minus"></i>
+                    </button>
+                    <button id="btnResetZoom" class="px-2.5 py-1 text-xs bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50 transition" title="Restablecer">
+                        <i class="fa-solid fa-arrows-rotate"></i>
+                    </button>
+                </div>
+            </div>
+            <div id="mermaidContainer" class="p-6 overflow-auto custom-scrollbar flex justify-center bg-white" style="min-height: 380px;">
+                <div id="mermaidChart" class="mermaid w-full">
+flowchart TD
+    subgraph Actores ["Actores de Negocio"]
+        A(["👤 Analista GETEC / Supervisor Finanzas"])
+    end
+
+    subgraph UI ["Interfaz de Usuario (Consola y Modal)"]
+        UI_BTN["1. Clic en 'Asignar Subproyecto' en Consola HU-MAS-061"]
+        UI_MODAL["2. Apertura del Modal 'mdlAsignarSubproyectoLinea'"]
+        UI_SELECT["3. Selección de Subproyecto, Línea OPEX y Combinatoria"]
+        UI_SAVE["4. Clic en 'Guardar Asignación'"]
+        UI_ERR["5a. Despliegue de Alerta de Validación / Duplicidad"]
+        UI_OK["5b. Despliegue de Notificación de Éxito y Cierre de Modal"]
+    end
+
+    subgraph Core ["Motor de Negocio (+Despliegue)"]
+        VAL_REQ{"¿Campos mandatorios completos?"}
+        VAL_OPEX{"¿Subproyecto es de tipo OPEX? (RN-MAS-010)"}
+        VAL_DUP{"¿Combinación ya existe? (RN-MAS-022)"}
+        REG_SAVE["Persistir asignación con estado ACTIVO y Auditoría (RN-GLO-001)"]
+        NOTIF_LISTA["Actualizar y refrescar grilla principal en HU-MAS-061"]
+    end
+
+    A --> UI_BTN
+    UI_BTN --> UI_MODAL
+    UI_MODAL --> UI_SELECT
+    UI_SELECT --> UI_SAVE
+    UI_SAVE --> VAL_REQ
+
+    VAL_REQ -- "No" --> UI_ERR
+    VAL_REQ -- "Sí" --> VAL_OPEX
+
+    VAL_OPEX -- "No" --> UI_ERR
+    VAL_OPEX -- "Sí" --> VAL_DUP
+
+    VAL_DUP -- "Existe duplicado" --> UI_ERR
+    VAL_DUP -- "No existe (Válido)" --> REG_SAVE
+
+    REG_SAVE --> NOTIF_LISTA
+    NOTIF_LISTA --> UI_OK
+    UI_OK --> A
+                </div>
+            </div>
+        </section>
+
+        <!-- Simulación Interactiva del Formulario Modal UI/UX -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-6 py-4 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-window-restore text-brand-600"></i>
+                    <h2 class="text-base font-semibold text-slate-900">Simulador Interactivo de UI: Modal de Asignación</h2>
+                </div>
+                <span class="text-xs bg-brand-50 text-brand-700 px-2.5 py-1 rounded border border-brand-200">
+                    <i class="fa-solid fa-hand-pointer mr-1"></i> Prototipo Interactivo
+                </span>
+            </div>
+
+            <div class="p-6 bg-slate-100 flex justify-center items-center">
+                <!-- Modal Box Simulator -->
+                <div class="w-full max-w-xl bg-white rounded-xl shadow-xl border border-slate-300 overflow-hidden">
+                    <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-link text-brand-400"></i>
+                            <h3 class="text-sm font-semibold">Nueva Asignación de Subproyecto a Línea OPEX</h3>
+                        </div>
+                        <button class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+
+                    <form id="simForm" class="p-6 space-y-4 text-xs" onsubmit="event.preventDefault(); simularGuardado();">
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Subproyecto OPEX <span class="text-rose-500">*</span></label>
+                            <select id="simSubproyecto" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                                <option value="">-- Seleccione el subproyecto OPEX --</option>
+                                <option value="101">SUB-MANT-FO-2024 (Mantenimiento Red Fibra Óptica)</option>
+                                <option value="102">SUB-REPAR-TX-2024 (Reparación Transmisión Microondas)</option>
+                                <option value="103">SUB-ENERG-SIT-2024 (Energía y Climatización Sitios)</option>
+                            </select>
+                            <p class="text-[10px] text-slate-500 mt-1"><i class="fa-solid fa-info-circle mr-1"></i> Solo se listan subproyectos con clasificación OPEX (RN-MAS-010).</p>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Línea OPEX Fase <span class="text-rose-500">*</span></label>
+                            <select id="simLineaOpex" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                                <option value="">-- Seleccione la Línea OPEX Fase --</option>
+                                <option value="201">Fase 2024 - Mantenimiento Preventivo Fibra</option>
+                                <option value="202">Fase 2024 - Soporte Técnico Operativo</option>
+                                <option value="203">Fase 2024 - Gestión de Sitios Celulares</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block font-semibold text-slate-700 mb-1">Combinatoria Contable OPEX <span class="text-rose-500">*</span></label>
+                            <select id="simCombinatoria" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500">
+                                <option value="">-- Seleccione la combinatoria oficial --</option>
+                                <option value="301">CTA: 651010 | CECO: CECO-LIM-NTE | PEP: PEP-MANT-001</option>
+                                <option value="302">CTA: 651020 | CECO: CECO-SUR-AQP | PEP: PEP-TX-002</option>
+                                <option value="303">CTA: 651030 | CECO: CECO-CTR-HYO | PEP: PEP-ENG-003</option>
+                            </select>
+                            <p class="text-[10px] text-slate-500 mt-1"><i class="fa-solid fa-shield-halved mr-1"></i> Imputación validada en catálogo oficial (HU-MAS-058).</p>
+                        </div>
+
+                        <!-- Panel de Alertas en el Simulador -->
+                        <div id="simAlert" class="hidden p-3 rounded-lg border text-xs"></div>
+
+                        <div class="pt-4 border-t border-slate-200 flex items-center justify-end space-x-3">
+                            <button type="button" onclick="resetSimulador()" class="px-4 py-2 border border-slate-300 rounded-lg text-slate-600 hover:bg-slate-50 transition">
+                                Cancelar
+                            </button>
+                            <button type="submit" class="px-4 py-2 bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-lg shadow-sm transition flex items-center space-x-1.5">
+                                <i class="fa-solid fa-floppy-disk mr-1"></i> Guardar Asignación
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Matriz de Reglas de Negocio -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fa-solid fa-scale-balanced text-brand-600 mr-2"></i> Reglas de Negocio Vinculadas
+            </h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs text-slate-600 border-collapse">
+                    <thead class="bg-slate-50 text-slate-800 uppercase font-semibold border-b border-slate-200">
+                        <tr>
+                            <th class="py-3 px-4">Código Regla</th>
+                            <th class="py-3 px-4">Nombre / Título</th>
+                            <th class="py-3 px-4">Descripción y Comportamiento</th>
+                            <th class="py-3 px-4">Tipo</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-022</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Unicidad Subproyecto - Línea - Combinatoria</td>
+                            <td class="py-3 px-4">La combinación de los tres identificadores no puede repetirse en estado activo; de existir, se rechaza la operación (<code class="bg-slate-100 px-1 py-0.5 rounded">MSG-MAS-CFS-002</code>).</td>
+                            <td class="py-3 px-4"><span class="bg-rose-50 text-rose-700 px-2 py-0.5 rounded border border-rose-200 font-medium">Restricción</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-010</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Exclusividad de Subproyectos OPEX</td>
+                            <td class="py-3 px-4">Solo se admiten y listan subproyectos cuya clasificación de gasto sea operativa (OPEX). Quedan excluidos subproyectos CAPEX.</td>
+                            <td class="py-3 px-4"><span class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded border border-indigo-200 font-medium">Filtrado</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-MAS-011</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Vigencia y Estado Activo de Componentes</td>
+                            <td class="py-3 px-4">Los elementos seleccionados deben estar vigentes y con estado ACTIVO en el momento de la asignación.</td>
+                            <td class="py-3 px-4"><span class="bg-amber-50 text-amber-700 px-2 py-0.5 rounded border border-amber-200 font-medium">Validación</span></td>
+                        </tr>
+                        <tr class="hover:bg-slate-50">
+                            <td class="py-3 px-4 font-mono font-bold text-brand-700">RN-GLO-001</td>
+                            <td class="py-3 px-4 font-medium text-slate-900">Auditoría Transaccional Obligatoria</td>
+                            <td class="py-3 px-4">Persistencia inmutable del usuario autenticado, fecha/hora oficial de la transacción y estado inicial ACTIVO.</td>
+                            <td class="py-3 px-4"><span class="bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-200 font-medium">Auditoría</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Escenarios BDD Gherkin -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+            <h2 class="text-base font-semibold text-slate-900 mb-4 flex items-center">
+                <i class="fa-solid fa-list-check text-brand-600 mr-2"></i> Escenarios de Aceptación Funcional (BDD)
+            </h2>
+            <div class="space-y-4">
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mr-2 text-xs font-bold">1</span>
+                        Escenario 1: Asignación unitaria exitosa (Camino Feliz)
+                    </h3>
+                    <p class="text-xs text-slate-600 font-mono leading-relaxed pl-8">
+                        <strong>DADO</strong> que el Analista GETEC completa el formulario modal con Subproyecto, Línea y Combinatoria válidos y no existentes previamente,<br>
+                        <strong>CUANDO</strong> presiona el botón "Guardar Asignación",<br>
+                        <strong>ENTONCES</strong> el sistema valida la completitud y la unicidad (RN-MAS-022), persiste la relación con estado ACTIVO (RN-GLO-001), muestra el mensaje de éxito <span class="text-emerald-700 font-bold">MSG-MAS-SUC-062</span> y actualiza la grilla de consulta.
+                    </p>
+                </div>
+
+                <div class="border border-slate-200 rounded-lg p-4 bg-slate-50">
+                    <h3 class="text-sm font-bold text-slate-800 flex items-center mb-2">
+                        <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center mr-2 text-xs font-bold">2</span>
+                        Escenario 2: Rechazo por combinación duplicada existente (RN-MAS-022)
+                    </h3>
+                    <p class="text-xs text-slate-600 font-mono leading-relaxed pl-8">
+                        <strong>DADO</strong> que ya existe en el sistema una asignación activa idéntica para los 3 parámetros seleccionados,<br>
+                        <strong>CUANDO</strong> el usuario intenta guardar dicha combinación en el modal,<br>
+                        <strong>ENTONCES</strong> el sistema detecta la duplicidad, detiene el guardado, mantiene el modal abierto y muestra la alerta de conflicto <span class="text-rose-700 font-bold">MSG-MAS-CFS-002</span>: "El subproyecto ya se encuentra asociado a esta línea y combinatoria contable."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500">
+        <p>GESOSIS / HubLean Docs-as-Code Framework &copy; 2026. Dominio Más Despliegue.</p>
+    </footer>
+
+    <!-- Script de Interactividad y Simulador -->
+    <script>
+        // Zoom y Pan del Diagrama Mermaid
+        let currentZoom = 1;
+        const mermaidChart = document.getElementById('mermaidChart');
+        document.getElementById('btnZoomIn').addEventListener('click', () => {
+            currentZoom = Math.min(currentZoom + 0.15, 2.0);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnZoomOut').addEventListener('click', () => {
+            currentZoom = Math.max(currentZoom - 0.15, 0.6);
+            mermaidChart.style.transform = `scale(${currentZoom})`;
+            mermaidChart.style.transformOrigin = 'top center';
+        });
+        document.getElementById('btnResetZoom').addEventListener('click', () => {
+            currentZoom = 1;
+            mermaidChart.style.transform = 'scale(1)';
+        });
+
+        // Simulación del Formulario Modal
+        function simularGuardado() {
+            const sub = document.getElementById('simSubproyecto').value;
+            const lin = document.getElementById('simLineaOpex').value;
+            const comb = document.getElementById('simCombinatoria').value;
+            const alertBox = document.getElementById('simAlert');
+
+            alertBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-300', 'bg-rose-50', 'text-rose-800', 'border-rose-300', 'bg-amber-50', 'text-amber-800', 'border-amber-300');
+
+            if (!sub || !lin || !comb) {
+                alertBox.className = 'p-3 rounded-lg border text-xs bg-amber-50 text-amber-800 border-amber-300';
+                alertBox.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1.5"></i> <strong>MSG-MAS-VAL-001:</strong> Por favor complete todos los campos obligatorios antes de continuar.';
+                return;
+            }
+
+            // Simulación de colisión duplicada (Ejemplo: combinación 101, 201, 301)
+            if (sub === '101' && lin === '201' && comb === '301') {
+                alertBox.className = 'p-3 rounded-lg border text-xs bg-rose-50 text-rose-800 border-rose-300';
+                alertBox.innerHTML = '<i class="fa-solid fa-ban mr-1.5"></i> <strong>MSG-MAS-CFS-002:</strong> El subproyecto ya se encuentra asociado a esta línea y combinatoria contable (RN-MAS-022).';
+                return;
+            }
+
+            // Éxito
+            alertBox.className = 'p-3 rounded-lg border text-xs bg-emerald-50 text-emerald-800 border-emerald-300';
+            alertBox.innerHTML = '<i class="fa-solid fa-circle-check mr-1.5"></i> <strong>MSG-MAS-SUC-062:</strong> La asignación del Subproyecto a la Línea OPEX y Combinatoria Contable se registró exitosamente.';
+        }
+
+        function resetSimulador() {
+            document.getElementById('simForm').reset();
+            const alertBox = document.getElementById('simAlert');
+            alertBox.classList.add('hidden');
+        }
+    </script>
+</body>
+</html>
+

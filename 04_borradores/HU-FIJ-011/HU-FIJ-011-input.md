@@ -3,6 +3,7 @@ id: HU-FIJ-011
 title: "Interfaz de Captura de Registro Itemplan Fija: Modo Mantenimiento, Cascada Proyecto-Subproyecto, Contexto Presupuestal y Cupos Preventivos"
 epic: Dominio Fija / Gestion de Obras (PO-001)
 domain: fija
+parent_flow: "FL-FIJ-RT-CONSULTA-OBRAS"
 bounded_context: gestion_obras
 shared_dependencies:
   - usuarios

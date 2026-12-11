@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-025 (Funcional): Carga Masiva: Edición Segmentada del Nombre de Nodo en Celdas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 580px;
+      height: 660px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-025: Edición Segmentada del Nombre de Nodo en Celdas</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-025-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚙️ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice de Secciones</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">1. Control de Versiones</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">3. Flujo del Proceso</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">4. Matriz de Campos</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">6. Catálogo Mensajes</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">7. Criterios BDD</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">8. No Funcionales</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">9. Evidencias As-Is</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">10. Quality Gate</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 font-mono">HU-SIT-025</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Sites Inventory</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ms-cell-inventory</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Carga Masiva: Edición Segmentada del Nombre de Nodo en Celdas</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Asistente transaccional en 3 pasos para la actualización focalizada y masiva del nombre descriptivo del nodo en celdas de telefonía móvil: plantilla ultraligera de 2 columnas, validación estricta de longitud máxima de 127 caracteres con texto libre permisivo (alfanumérico, espacios, caracteres especiales), prohibición de vaciado con "null", total independencia de Códigos Únicos y aislamiento absoluto de parámetros de radiofrecuencia (cero recálculo de PIRE).
+          </p>
+        </div>
+
+        <!-- Section 1: Control de Versiones -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Control de Versiones y Trazabilidad de Negocio</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block font-medium">Versión</span>
+              <span class="text-slate-800 font-bold text-sm">1.0.0 (Docs-as-Code)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block font-medium">Estado del Entregable</span>
+              <span class="text-blue-700 font-bold text-sm">Generado</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="text-slate-400 block font-medium">Última Actualización</span>
+              <span class="text-slate-800 font-bold text-sm">2026-10-28</span>
+            </div>
+          </div>
+          <div class="p-4 bg-blue-50 rounded-xl border border-blue-100 text-xs text-blue-900 leading-relaxed">
+            <strong>Definiciones de Negocio Incorporadas (✅ Resueltas):</strong>
+            1. Longitud máxima estricta de 127 caracteres con soporte universal de caracteres (alfanuméricos, símbolos, signos y espacios sin forzado de mayúsculas).
+            2. Independencia total frente a Códigos Únicos (no valida coincidencia contra el nombre del sitio).
+            3. Prohibición estricta de vaciado con literal "null" y preservación por omisión o blanco en CSV.
+            4. Total aislamiento de radiofrecuencia (cero recálculo de PIRE o haz).
+          </div>
+        </section>
+
+        <!-- Section 2: Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Necesidad de Negocio</h2>
+          </div>
+          <div class="prose prose-slate text-sm max-w-none space-y-3 text-slate-600 leading-relaxed">
+            <p>
+              La opción <strong>"Editar celdas: Nombre Nodo"</strong> del Asistente de Carga Masiva ofrece un canal ágil y desacoplado para actualizar o estandarizar masivamente el nombre descriptivo del nodo de red asociado a las celdas, permitiendo reflejar renombraciones operativas, homogeneizaciones de red o traspasos de sitios.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 my-3 text-xs">
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <span class="font-bold text-slate-800 block mb-1">🏷️ Formato Permisivo y Máximo 127 Caracteres</span>
+                Admite cualquier combinación de texto, dígitos, símbolos especiales y espacios hasta 127 caracteres sin forzar mayúsculas. No depende del nombre registrado en Códigos Únicos.
+              </div>
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <span class="font-bold text-slate-800 block mb-1">🛡️ Cero Vaciado y Aislamiento de Radiofrecuencia</span>
+                Prohíbe dejar celdas sin nombre de nodo mediante "null" (<code class="text-blue-600 font-mono">RN-SIT-135</code>). Operación estrictamente administrativa sin impacto en balances de enlace PIRE (<code class="text-blue-600 font-mono">RN-SIT-136</code>).
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Flujo del Proceso -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Flujo del Proceso (Mermaid Nativo Interactivo)</h2>
+          </div>
+          <p class="text-sm text-slate-600">
+            Diagrama de interacción E2E con soporte de controles Pan & Zoom:
+          </p>
+
+          <div id="flow-viewport" class="diagram-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flow')" title="Restablecer">⟲</button>
+            </div>
+            <div id="flow-content" class="diagram-content">
+              <pre class="mermaid">
+flowchart TD
+    subgraph Paso1 ["Paso 1: Ingesta de Archivo"]
+        p1_start(["🟢 Inicio: Asistente Carga Masiva"]) --> p1_select["Seleccionar opción: 'Editar celdas: Nombre Nodo'"]
+        p1_select --> p1_download{"¿Requiere insumos?"}
+        p1_download -- "Plantilla Base" --> p1_tpl["Descargar plantilla CSV (2 columnas: Celda, Nombre Nodo)"]
+        p1_download -- "Ya posee archivo" --> p1_upload["Arrastrar o adjuntar archivo CSV"]
+        p1_tpl --> p1_upload
+        p1_upload --> p1_validate_file{"¿Archivo CSV <= 10MB y cabecera válida?"}
+        p1_validate_file -- "No" --> p1_err_file["Mostrar Toast Error de Archivo"]
+        p1_validate_file -- "Sí" --> p1_next["Clic en 'Continuar'"]
+    end
+
+    subgraph Paso2 ["Paso 2: Verificación y Validación en Memoria"]
+        p1_next --> p2_parse["Backend parsea las 2 columnas del archivo"]
+        p2_parse --> p2_check_cell{"¿Celda existe en inventario? (RN-SIT-107)"}
+        p2_check_cell -- "No" --> p2_err_cell["Badge ERROR: Celda no existe (MSG-SIT-ERR-078)"]
+        p2_check_cell -- "Sí" --> p2_check_null{"¿Valor es 'null' (vaciado explícito)? (RN-SIT-135)"}
+        p2_check_null -- "Sí" --> p2_err_null["Badge ERROR: Nombre Nodo no admite nulo (MSG-SIT-ERR-097)"]
+        p2_check_null -- "No" --> p2_check_len{"¿Longitud Nombre Nodo <= 127 car.? (RN-SIT-134)"}
+        p2_check_len -- "Excede > 127" --> p2_err_len["Badge ERROR: Longitud excedida (MSG-SIT-ERR-096)"]
+        p2_check_len -- "Válido" --> p2_check_delta{"¿Difiere del nombre actual en BD? (RN-SIT-105)"}
+        p2_check_delta -- "Sin deltas" --> p2_status_nochg["Badge SIN_CAMBIOS: Nombre idéntico"]
+        p2_check_delta -- "Con deltas" --> p2_status_ok["Badge OK: Listo para persistir (RN-SIT-136)"]
+
+        p2_err_cell --> p2_render["Renderizar Grilla de Previsualización con Badges"]
+        p2_err_null --> p2_render
+        p2_err_len --> p2_render
+        p2_status_nochg --> p2_render
+        p2_status_ok --> p2_render
+
+        p2_render --> p2_export_pre{"¿Desea exportar resultados?"}
+        p2_export_pre -- "Sí" --> p2_do_export["Descargar Excel de previsualización"]
+        p2_export_pre -- "No" --> p2_click_confirm["Clic en 'Confirmar e importar' (RN-SIT-095)"]
+        p2_do_export --> p2_click_confirm
+    end
+
+    subgraph Paso3 ["Paso 3: Confirmación y Persistencia"]
+        p2_click_confirm --> p3_filter["Filtrar exclusivamente filas con badge OK"]
+        p3_filter --> p3_tx["Persistir cambios en tabla celdas (nombre_nodo)<br>origen = 'carga masiva' (RN-SIT-099)"]
+        p3_tx --> p3_rf["Aislamiento RF: Cero recálculo de PIRE o haz (RN-SIT-136)"]
+        p3_rf --> p3_kafka["Publicar evento en Kafka MSK: batch.processed.v1"]
+        p3_kafka --> p3_kpi["Presentar Resumen Final KPI: Total, Actualizados, Omitidos"]
+        p3_kpi --> p3_toast["Emitir Toast de Éxito: MSG-SIT-SUC-011"]
+        p3_toast --> p3_eval_err{"¿Hubo registros erróneos?"}
+        p3_eval_err -- "Sí" --> p3_download_err["Botón 'Exportar Errores' habilitado"]
+        p3_eval_err -- "No" --> p3_end(["🔴 Fin del Proceso"])
+        p3_download_err --> p3_end
+    end
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Matriz de Campos -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Matriz de Campos y Controles de Interfaz</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="p-3">Columna en CSV</th>
+                  <th class="p-3">Control Grilla Paso 2</th>
+                  <th class="p-3">Tipo de Dato</th>
+                  <th class="p-3">Obligatorio</th>
+                  <th class="p-3">Validaciones y Comportamiento As-Is</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono font-bold text-slate-900">Celda</td>
+                  <td class="p-3 font-semibold text-slate-800">Código Celda</td>
+                  <td class="p-3">Alfanumérico (C00000000X)</td>
+                  <td class="p-3 font-bold text-emerald-600">Sí</td>
+                  <td class="p-3">Clave mandataria de búsqueda. Si está vacía o no existe en inventario, se rechaza la fila con badge ERROR (RN-SIT-107, MSG-SIT-ERR-078).</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-mono font-bold text-slate-900">Nombre Nodo</td>
+                  <td class="p-3 font-semibold text-slate-800">Columna Nombre Nodo</td>
+                  <td class="p-3">Texto libre (alfanumérico / caracteres especiales / espacios)</td>
+                  <td class="p-3 text-slate-400">Opcional</td>
+                  <td class="p-3">Nombre descriptivo del nodo. Máximo 127 caracteres (RN-SIT-134, MSG-SIT-ERR-096). Admite cualquier combinación de texto y caracteres especiales sin forzado de mayúsculas ni validación contra Códigos Únicos (RN-SIT-136). Prohibido vaciado explícito mediante "null" (RN-SIT-135, MSG-SIT-ERR-097). Si viene vacío, preserva el valor original (RN-SIT-103).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 5: Reglas de Negocio -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Reglas de Negocio Oficiales</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800 block mb-1">RN-SIT-134: Control de Longitud y Formato Permisivo</span>
+              Máximo 127 caracteres. Admite números, letras, caracteres especiales y espacios sin forzar mayúsculas ni exigir coincidencia con Códigos Únicos.
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800 block mb-1">RN-SIT-135: Prohibición de Vaciado en Nombre Nodo</span>
+              Toda celda debe mantener un nombre de nodo descriptivo. Se prohíbe el envío de "null" bajo sanción de rechazo con MSG-SIT-ERR-097.
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800 block mb-1">RN-SIT-136: Aislamiento Técnico</span>
+              Operación puramente administrativa. Cero impacto en parámetros de radiofrecuencia (cero recálculo de PIRE o haz).
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800 block mb-1">RN-SIT-103: Preservación por Campo Vacío</span>
+              Si la columna viene vacía en el CSV, el sistema preserva intacto el valor vigente en base de datos.
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800 block mb-1">RN-SIT-105: Omisión Segura Sin Cambios</span>
+              Si una fila válida no altera el nombre del nodo actual, se clasifica como SIN_CAMBIOS y se omite en la persistencia transaccional.
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-800 block mb-1">RN-SIT-099: Trazabilidad de Origen</span>
+              Toda celda actualizada registra inmutablemente origen = 'carga masiva' y genera bitácora histórica en auditoria_celdas.
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Catálogo Mensajes -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Catálogo Oficial de Mensajes de Feedback</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-xl overflow-hidden">
+              <thead class="bg-slate-100 text-slate-700 font-semibold uppercase">
+                <tr>
+                  <th class="p-3">Código</th>
+                  <th class="p-3">Tipo</th>
+                  <th class="p-3">Texto del Mensaje</th>
+                  <th class="p-3">Causa de Activación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600 font-mono">
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-bold text-emerald-700">MSG-SIT-SUC-011</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">ÉXITO</span></td>
+                  <td class="p-3 font-sans">Archivo procesado con éxito.</td>
+                  <td class="p-3 font-sans">Persistencia atómica confirmada en Paso 3.</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-bold text-red-700">MSG-SIT-ERR-078</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">ERROR</span></td>
+                  <td class="p-3 font-sans">Celda no encontrada: {codigo_celda} no existe en inventario.</td>
+                  <td class="p-3 font-sans">Código de celda no encontrado en inventario (RN-SIT-107).</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-bold text-red-700">MSG-SIT-ERR-096</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">ERROR</span></td>
+                  <td class="p-3 font-sans">Nombre Nodo: Longitud excedida (máx. 127 caracteres): {valor}</td>
+                  <td class="p-3 font-sans">Cadena provista superior a 127 caracteres (RN-SIT-134).</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                  <td class="p-3 font-bold text-red-700">MSG-SIT-ERR-097</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 text-[10px] font-bold">ERROR</span></td>
+                  <td class="p-3 font-sans">Nombre Nodo: No se permite vaciar el nombre del nodo.</td>
+                  <td class="p-3 font-sans">Intento de vaciado con literal "null" (RN-SIT-135).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Criterios BDD -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación BDD (Gherkin)</h2>
+          </div>
+          <div class="bg-slate-900 rounded-xl p-4 sm:p-6 overflow-x-auto text-xs text-slate-100 space-y-4 font-mono leading-relaxed">
+            <div>
+              <span class="gherkin-kw">Scenario:</span> Actualización exitosa de nombre de nodo con texto libre y caracteres especiales<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> el usuario cuenta con permiso de "Editar celdas"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la celda "C000193382" existe en base de datos con "nombre_nodo = NODO_ANTERIOR_01"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> sube un archivo CSV con la fila "C000193382", "NODO SUR / San Borja - Sector 2 (5G)"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> la fila es catalogada con badge "OK"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> hace clic en "Confirmar e importar" en el Paso 3<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema actualiza en BD "nombre_nodo" a "NODO SUR / San Borja - Sector 2 (5G)"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> los parámetros de PIRE, Potencia, Ganancia, Tilts y Frecuencias permanecen intactos (RN-SIT-136)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la grilla muestra la celda con badge "ACTUALIZADO" y el toast "MSG-SIT-SUC-011"
+            </div>
+            <div class="border-t border-slate-800 pt-3">
+              <span class="gherkin-kw">Scenario:</span> Permisividad de nombre de nodo sin exigir coincidencia con Códigos Únicos<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> la celda "C000193383" pertenece al sitio "ESTACION CENTRAL SUR" en Códigos Únicos<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario carga en el archivo CSV "Nombre Nodo = NODO_HIBRIDO_LIMA_NORTE"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> la fila es marcada con badge "OK" bajo las reglas RN-SIT-134 y RN-SIT-136<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> al confirmar se persiste exitosamente el nuevo nombre sin bloqueos
+            </div>
+            <div class="border-t border-slate-800 pt-3">
+              <span class="gherkin-kw">Scenario:</span> Rechazo ante intento de vaciado mediante "null"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario carga en el archivo CSV "Nombre Nodo = null"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> la fila es catalogada con badge "ERROR" con motivo MSG-SIT-ERR-097 (RN-SIT-135)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> se excluye de la persistencia transaccional
+            </div>
+            <div class="border-t border-slate-800 pt-3">
+              <span class="gherkin-kw">Scenario:</span> Rechazo ante nombre de nodo superior a 127 caracteres<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario carga un nombre de nodo de más de 127 caracteres<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> la fila es catalogada con badge "ERROR" con motivo MSG-SIT-ERR-096 (RN-SIT-134)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> se excluye de la persistencia transaccional
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: No Funcionales -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Requisitos No Funcionales (NFR)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 uppercase block">Rendimiento SLA</span>
+              <p class="text-slate-600">Validación y persistencia de lotes de hasta 1,000 celdas en menos de 1.0 segundo en percentil 95.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 uppercase block">Aislamiento Total</span>
+              <p class="text-slate-600">Cero llamadas al motor de PIRE; parámetros de radiofrecuencia e ingeniería totalmente protegidos.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-slate-800 uppercase block">Resiliencia</span>
+              <p class="text-slate-600">Persistencia parcial atómica tolerante a fallos; las filas OK se guardan aun si existen errores.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Evidencias As-Is -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales As-Is</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 p-2">
+              <img src="assets/carga_masiva_cell_inventory_1.png" alt="Paso 1" class="rounded-lg w-full h-auto">
+              <span class="block text-center text-slate-500 mt-2 font-medium">Paso 1: Selector y Zona Drag & Drop</span>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 p-2">
+              <img src="assets/carga_masiva_cell_inventory_2.png" alt="Opción Nombre Nodo" class="rounded-lg w-full h-auto">
+              <span class="block text-center text-slate-500 mt-2 font-medium">Selector: Editar celdas: Nombre Nodo</span>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 p-2">
+              <img src="assets/carga_masiva_cell_inventory_3.png" alt="Modal Catálogos" class="rounded-lg w-full h-auto">
+              <span class="block text-center text-slate-500 mt-2 font-medium">Modal de Descarga de Catálogos Oficiales</span>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 p-2">
+              <img src="assets/carga_masiva_cell_inventory_4.png" alt="Paso 2 Grilla" class="rounded-lg w-full h-auto">
+              <span class="block text-center text-slate-500 mt-2 font-medium">Paso 2: Mapeo de Columnas y Previsualización con Badges</span>
+            </div>
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50 p-2 sm:col-span-2">
+              <img src="assets/carga_masiva_cell_inventory_5.png" alt="Paso 3 Resultados" class="rounded-lg w-full h-auto">
+              <span class="block text-center text-slate-500 mt-2 font-medium">Paso 3: Pantalla Final de Confirmación con Resumen de Celdas Actualizadas</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Quality Gate -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Quality Gates Funcionales (DoR / DoD)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <span class="font-bold text-emerald-800 uppercase block">Definition of Ready (DoR)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Regla de longitud máxima de 127 caracteres y permisividad de formato formalizada.</li>
+                <li>Prohibición estricta de vaciado con literal "null" formalizada.</li>
+                <li>Independencia confirmada frente a Códigos Únicos.</li>
+                <li>Plantilla base CSV de 2 columnas definida.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-2">
+              <span class="font-bold text-blue-800 uppercase block">Definition of Done (DoD)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>100% de escenarios BDD Gherkin especificados sin ambigüedades.</li>
+                <li>Diagrama de flujo Mermaid interactivo validado.</li>
+                <li>Visores interactivos HTML compilados con badge Generado.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const state = {
+      flow: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flow');
+    });
+  </script>
+</body>
+</html>

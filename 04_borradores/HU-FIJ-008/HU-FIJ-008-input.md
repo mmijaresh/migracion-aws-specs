@@ -3,6 +3,7 @@ id: HU-FIJ-008
 title: Inspección y Trazabilidad de Subproyectos y Capacidad por Fase asociados a Proyecto
 epic: Fija / Mantenimiento de Proyectos
 domain: fija
+parent_flow: "FL-FIJ-RT-MANTENIMIENTO_ACTIVIDADES_Y_FIRMANTES_EECC"
 bounded_context: mantenimiento_proyectos
 shared_dependencies:
   - usuarios

@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-015 (Técnica): Carga Masiva: Creación y Alta Masiva de Celdas de Telefonía Móvil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 620px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">ms-cell-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-015: Creación y Alta Masiva de Celdas (26 Columnas)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-015-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">2. Infraestructura Cloud</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">3. Errores y Resiliencia</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">4. Narrativa de Orquestación</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">5. Matriz de Endpoints</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">6. Matriz de Responses DTO</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">7. Payloads JSON</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">8. Eventos Kafka MSK</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">9. Modelo de Datos DDL</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">10. Diagrama de Secuencia</a>
+            <a href="#sec-11" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">11. Quality Gates Técnicos</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 font-mono">HU-SIT-015</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">ms-cell-inventory</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Spring Boot 3.3.x / Java 21</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Creación y Alta Masiva de Celdas de Telefonía Móvil</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Arquitectura transaccional para la creación masiva de celdas celulares: generación de secuencia concurrente <code>seq_codigo_celda</code> (formato <code>C00000000X</code>), autocálculo de parámetros electromagnéticos de propagación (PIRE), inicialización en "En servicio" y persistencia atómica tolerante a fallos.
+          </p>
+        </div>
+
+        <!-- Section 1: Alcance -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Responsabilidades</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Microservicio Responsable</span>
+              <span class="font-bold text-slate-800 font-mono">ms-cell-inventory (Spring Boot 3.3.x / Java 21)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Bounded Context</span>
+              <span class="font-mono font-bold text-slate-800">gestion_celdas (Dominio Sites Inventory)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Seguridad / Autenticación</span>
+              <span class="font-bold text-slate-800">OAuth2 / JWT Bearer (Scope: sites:cells:create)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Secuencia Correlativa</span>
+              <span class="font-mono font-bold text-purple-700">seq_codigo_celda (Inicia en 193382 -> C000193382)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Infraestructura Cloud -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Infraestructura Cloud Target</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <th class="p-3">Componente</th>
+                  <th class="p-3">Recurso AWS</th>
+                  <th class="p-3">Configuración de Producción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="p-3 font-bold">API Gateway</td>
+                  <td class="p-3 font-mono">apigw-sites.telecom.internal</td>
+                  <td class="p-3">Validación de scope sites:cells:create, TLS 1.3</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Amazon ECS Fargate</td>
+                  <td class="p-3 font-mono">ms-cell-inventory</td>
+                  <td class="p-3">2 vCPU / 4 GB RAM, autoescalado de 2 a 8 tareas</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Aurora PostgreSQL 16</td>
+                  <td class="p-3 font-mono">aurora-cell-inventory.cluster.telecom.internal</td>
+                  <td class="p-3">Read-Write, secuencia seq_codigo_celda con cache 20</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Amazon MSK (Kafka)</td>
+                  <td class="p-3 font-mono">msk-cluster.kafka.us-east-1.amazonaws.com:9092</td>
+                  <td class="p-3">Tópico telecom.sites.cellinventory.batch.processed.v1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Narrativa Técnica del Proceso y Orquestación</h2>
+          </div>
+          <div class="p-3 bg-slate-900 text-slate-100 rounded-xl font-mono text-xs space-y-1">
+            <span class="text-purple-400 block">// Estándar de traza corporativa ante excepciones:</span>
+            <span>ms-cell-inventory: code--> {code}:message->{message}</span><br>
+            <span class="text-slate-400">ms-cell-inventory: code--> 400:message->MSG-SIT-ERR-077: El identificador base (Código Único / Código de Celda) no existe en la base de datos.</span><br>
+            <span class="text-slate-400">ms-cell-inventory: code--> 400:message->MSG-SIT-ERR-080: Sector Lógico: El sector lógico es mandatorio para celdas con tecnología LTE y no puede ser nulo.</span>
+          </div>
+          <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+            <p><strong>Generación Atómica de Correlativo (RN-SIT-222):</strong> El motor utiliza la secuencia nativa <code>seq_codigo_celda</code> con <code>CACHE 20</code> para garantizar la emisión ordenada del código <code>C00000000X</code> sin bloqueos de fila en BD. La secuencia inicia en 193382, formateándose como <code>C000193382</code>.</p>
+            <p><strong>Cálculo Automático de PIRE (RN-SIT-100):</strong> En memoria se ejecuta el cálculo $\text{PIRE} = \text{potencia} + \text{gananciaAntena} - \text{perdidaConector}$. Los atributos de antena se extraen de la tabla de modelos en memoria o Redis.</p>
+            <p><strong>Permisividad As-Is (RN-SIT-224):</strong> No se valida unicidad sobre Sector, Banda, Tecnología y Código Único. El sistema permite el alta de celdas con la misma configuración física.</p>
+          </div>
+        </section>
+
+        <!-- Section 7: Payloads JSON -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Payloads JSON: Estructuras de Request y Responses</h2>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <span class="text-xs font-bold text-slate-700 block mb-1">Response HTTP 200 OK: Ejecución de Creación Masiva (/ejecutar)</span>
+              <pre class="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+{
+  "batchId": "b8c4d9f3-1e52-4a8b-9c23-09f6a3b2c4d5",
+  "estadoLote": "PROCESADO_PARCIAL",
+  "totalRegistros": 2,
+  "registrosExitosos": 1,
+  "registrosOmitidos": 1,
+  "celdasCreadas": [
+    {
+      "numeroFila": 1,
+      "codigoCelda": "C000193382",
+      "codigoUnico": "LI07185",
+      "estadoServicio": "En servicio",
+      "origen": "carga masiva",
+      "pire": 58.50
+    }
+  ],
+  "mensaje": "MSG-SIT-SUC-011: Archivo procesado con éxito.",
+  "descargaErroresUrl": "/api/v1/celdas/importacion/errores/b8c4d9f3-1e52-4a8b-9c23-09f6a3b2c4d5"
+}</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: DDL -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (PostgreSQL DDL)</h2>
+          </div>
+          <pre class="bg-slate-900 text-cyan-300 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+CREATE SEQUENCE IF NOT EXISTS seq_codigo_celda
+    START WITH 193382
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 20;
+
+CREATE TABLE IF NOT EXISTS celdas (
+    codigo_celda VARCHAR(10) PRIMARY KEY, -- Formato C00000000X
+    codigo_unico VARCHAR(10) NOT NULL REFERENCES sitios(codigo_unico),
+    sector_fisico INT NOT NULL,
+    sector_logico INT,
+    banda_frecuencia VARCHAR(16) NOT NULL,
+    tecnologia VARCHAR(16) NOT NULL,
+    numero_portadora VARCHAR(32),
+    eutran BIGINT,
+    ci_sac INT,
+    enodeb BIGINT,
+    estado_servicio VARCHAR(32) NOT NULL DEFAULT 'En servicio',
+    fecha_puesta_servicio DATE NOT NULL,
+    nombre_nodo VARCHAR(128) NOT NULL,
+    modelo_equipo VARCHAR(64) NOT NULL,
+    subtipo_ebc VARCHAR(64) NOT NULL,
+    controlador VARCHAR(64),
+    lac_tac INT,
+    codigo_cruce VARCHAR(32),
+    arfcn VARCHAR(200),
+    origen VARCHAR(32) NOT NULL DEFAULT 'carga masiva',
+    usuario_creacion VARCHAR(128) NOT NULL,
+    fecha_creacion TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT chk_estado_servicio CHECK (estado_servicio IN ('En servicio', 'Fuera de servicio'))
+);
+
+CREATE TABLE IF NOT EXISTS antenas_celda (
+    id_antena BIGSERIAL PRIMARY KEY,
+    codigo_celda VARCHAR(10) NOT NULL REFERENCES celdas(codigo_celda) ON DELETE CASCADE,
+    modelo_antena VARCHAR(64) NOT NULL,
+    tilt_mecanico NUMERIC(5, 2) NOT NULL,
+    tilt_electrico NUMERIC(5, 2) NOT NULL,
+    altura_antena NUMERIC(5, 2) NOT NULL,
+    azimuth BIGINT NOT NULL,
+    modelo_jumper VARCHAR(64) NOT NULL,
+    longitud_jumper INT NOT NULL,
+    perdida_conector NUMERIC(5, 2) NOT NULL,
+    potencia NUMERIC(5, 2) NOT NULL,
+    ganancia_antena NUMERIC(5, 2),
+    amplitud_beam NUMERIC(5, 2),
+    pire NUMERIC(6, 2)
+);</pre>
+        </section>
+
+        <!-- Section 10: Diagrama de Secuencia -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          </div>
+          <p class="text-xs text-slate-500">Diagrama interactivo con controles de pan/zoom.</p>
+          <div class="diagram-viewport" id="seq-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('seq', 1.15)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('seq', 0.85)" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetDiagram('seq')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="seq-content">
+              <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Ingeniero RF / Despliegue
+    participant UI as Microfrontend Angular 17+
+    participant APIGW as AWS API Gateway
+    participant Backend as ms-cell-inventory
+    participant DB as Aurora PostgreSQL
+    participant Kafka as Apache Kafka MSK
+
+    Usuario->>UI: Carga CSV con 26 columnas (Crear celdas)
+    UI->>APIGW: POST /api/v1/celdas/importacion/validar (Multipart)
+    APIGW->>Backend: Valida JWT con scope sites:cells:create
+    Backend->>Backend: Parsea las 26 columnas en memoria
+    Backend->>DB: Valida Código Único en sitios y catálogos
+    DB-->>Backend: Confirma sitios válidos
+    Backend->>Backend: Valida LTE/UMTS y calcula PIRE
+    Backend-->>UI: 200 OK con grilla y previsualización (badges OK / ERROR)
+    UI->>Usuario: Muestra Grilla y botón Confirmar habilitado
+
+    Usuario->>UI: Clic en Confirmar (Paso 3)
+    UI->>APIGW: POST /api/v1/celdas/importacion/ejecutar { batchId }
+    APIGW->>Backend: Despacha confirmación de creación
+    Backend->>DB: Inicia @Transactional
+    loop Por cada fila OK
+        Backend->>DB: SELECT nextval('seq_codigo_celda') -> Obtiene N
+        Backend->>Backend: Formatea código como C00000000X (RN-SIT-222)
+        Backend->>Backend: Asigna estado 'En servicio' y origen 'carga masiva'
+        Backend->>DB: INSERT INTO celdas y antenas_celda (con PIRE)
+    end
+    Backend->>DB: Commit de transacción
+    Backend->>Kafka: Publica CellInventoryBatchProcessedEvent
+    Backend-->>UI: 200 OK con celdas creadas (badge CREADO) y toast MSG-SIT-SUC-011
+    UI->>Usuario: Muestra celdas creadas con código asignado
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11: Quality Gates -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates Técnicos (DoR / DoD) y CoE</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200 space-y-2">
+              <span class="font-bold text-purple-800 uppercase block">Lineamientos de Arquitectura CoE</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Secuencia nativa PostgreSQL seq_codigo_celda sin bloqueos.</li>
+                <li>Deducción algorítmica de PIRE en microservicio.</li>
+                <li>Métricas Micrometer de celdas creadas por lote.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-2">
+              <span class="font-bold text-blue-800 uppercase block">Criterios de Aceptación Técnica (DoD)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Cobertura de pruebas unitarias y de integración &ge; 85%.</li>
+                <li>Persistencia atómica de altas con correlativo unívoco C00000000X.</li>
+                <li>Visor interactivo técnico con diagramas nativos Mermaid validados.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      sequence: { useMaxWidth: false, showSequenceNumbers: true }
+    });
+
+    const state = {
+      seq: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('seq');
+    });
+  </script>
+</body>
+</html>

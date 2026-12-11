@@ -3,6 +3,7 @@ id: HU-FIJ-002
 title: Gestión del Ciclo de Vida del Subproyecto, Inactivación Controlada y Trazabilidad de Cambios
 epic: Dominio Fija / Mantenimiento de Maestros
 domain: fija
+parent_flow: "FL-FIJ-RT-MANTENIMIENTO_ACTIVIDADES_Y_FIRMANTES_EECC"
 bounded_context: mantenimiento_subproyectos
 shared_dependencies:
   - usuarios

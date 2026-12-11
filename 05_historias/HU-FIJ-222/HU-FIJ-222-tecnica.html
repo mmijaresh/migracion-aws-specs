@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-222 (Técnica): Consulta y Filtrado de ItemPlan Madre Observados</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-222: Consulta y Filtrado de ItemPlan Madre Observados</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-222-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-obras-publicas-fija</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Apache Kafka MSK</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">OAuth2 Scope: fija:observacion_itemplan_madre:read</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Legacy Permiso: 300</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Consulta y Filtrado de ItemPlan Madre Observados</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura cloud target para consulta reactiva y paginada de expedientes observados, con aislamiento multi-tenant por contrata y subconsulta EXISTS para validación técnica.</p>
+    </div>
+
+    <!-- Contrato REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contrato REST OpenAPI 3.0</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-emerald-950 text-emerald-400 border border-emerald-800">GET</span>
+      </div>
+
+      <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-1">
+        <p class="text-purple-400 font-bold">GET /api/v1/obras-publicas/itemplan-madre/observados</p>
+        <p class="text-slate-400">Authorization: Bearer &lt;JWT&gt;</p>
+        <p class="text-slate-500">Query Params: ?itemplanMadre=M-26-10-016&page=0&size=15&sort=fechaRecepcion,desc</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+        <div>
+          <span class="text-emerald-400 font-bold block mb-2">200 OK — Payload de Respuesta (PageResponseDTO)</span>
+          <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "content": [
+    {
+      "itemplanMadre": "M-26-10-016",
+      "cantidadHijos": 4,
+      "nombre": "REUBICACION DE REDES AV JAVIER PRADO",
+      "proyecto": "OBRAS PUBLICAS",
+      "subproyecto": "MTC",
+      "prioridad": "SI",
+      "monto": 458200.50,
+      "codigoSolicitud": "SOL-2026-00481",
+      "ordenCompra": "4500891234",
+      "eecc": "DOMINION PERU S.A.C.",
+      "eeccId": 12,
+      "encargado": "JUAN CARLOS PEREZ GOMEZ",
+      "numeroCarta": "OFICIO-MTC-2026-4412",
+      "fechaRecepcion": "2026-02-15"
+    }
+  ],
+  "pageNumber": 0,
+  "pageSize": 15,
+  "totalElements": 1,
+  "totalPages": 1
+}</pre>
+        </div>
+
+        <div>
+          <span class="text-amber-400 font-bold block mb-2">400 Bad Request — Error de Validación (MSG-FIJ-651)</span>
+          <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "timestamp": "2026-10-19T16:15:00Z",
+  "status": 400,
+  "error": "Bad Request",
+  "errorCode": "MSG-FIJ-651",
+  "message": "Debe ingresar un código de ItemPlan Madre válido para consultar.",
+  "path": "/api/v1/obras-publicas/itemplan-madre/observados"
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- DDL PostgreSQL Aurora y Query Optimizado -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white border-b border-slate-700 pb-3">2. Persistencia Relacional (DDL PostgreSQL Aurora) y Consulta SQL</h2>
+      <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+-- Consulta optimizada con filtro de existencia de rechazos (RN-FIJ-015) y multi-tenancy
+SELECT 
+    m.itemplan_madre,
+    COUNT(DISTINCT p.itemplan) AS cantidad_hijos,
+    m.nombre,
+    m.proyecto,
+    sp.nombre_subproyecto AS subproyecto,
+    m.prioridad,
+    m.monto,
+    m.codigo_solicitud,
+    m.orden_compra,
+    e.nombre_eecc AS eecc,
+    m.eecc_id,
+    u.nombre_completo AS encargado,
+    m.numero_carta,
+    m.fecha_recepcion
+FROM itemplan_madre m
+INNER JOIN subproyecto sp ON sp.id = m.subproyecto_id
+INNER JOIN eecc e ON e.id = m.eecc_id
+LEFT JOIN usuario u ON u.id = m.supervisor_tdp_id
+LEFT JOIN planobra p ON p.id_madre = m.id
+WHERE EXISTS (
+    SELECT 1 FROM itemplan_vali_madre v 
+    WHERE v.itemplan_madre = m.itemplan_madre 
+      AND (v.estado_di = 'RECHAZAR' OR v.estado_ope = 'RECHAZAR')
+      AND v.subsanado = FALSE
+)
+AND (:eeccId IS NULL OR m.eecc_id = :eeccId)
+AND (:codigoMadre IS NULL OR m.itemplan_madre = :codigoMadre)
+GROUP BY m.id, sp.nombre_subproyecto, e.nombre_eecc, u.nombre_completo
+ORDER BY m.fecha_recepcion DESC;</pre>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E en Mermaid -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-lg font-bold text-white">3. Diagrama de Secuencia E2E</h2>
+        <span class="text-xs text-purple-400 bg-purple-950/60 px-2.5 py-0.5 rounded border border-purple-800 no-print">💡 Arrastra para mover o usa los botones para zoom</span>
+      </div>
+
+      <div class="dv" id="vp">
+        <div class="zt">
+          <button class="zb" onclick="zi()" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zo()" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="rz()" title="Restablecer Posición">⟲</button>
+        </div>
+        <div class="dc" id="dc">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Operador (EECC / Gestor TDP)
+    participant UI as Angular SPA (/banIMadreObs)
+    participant GW as AWS API Gateway
+    participant MS as Core ms-obras-publicas
+    participant DB as Aurora PostgreSQL
+
+    Usuario->>UI: Accede a la URL /banIMadreObs
+    UI->>GW: GET /api/v1/obras-publicas/itemplan-madre/observados?page=0&size=15
+    Note over UI,GW: Cabecera Authorization: Bearer JWT
+    GW->>GW: Validar firma JWT y expiración
+    GW->>MS: Enrutar con claims validados
+    
+    MS->>MS: Validar scope 'fija:observacion_itemplan_madre:read' y permiso 300
+    alt Usuario Contrata (EECC)
+        MS->>MS: Extraer claim custom:eecc_id para filtro mandatorio
+    else Gestor TDP / Soporte
+        MS->>MS: Habilitar consulta abierta global
+    end
+
+    MS->>DB: SELECT con subconsulta EXISTS de rechazos (RN-FIJ-015)
+    DB-->>MS: Retorna Page con registros coincidentes
+    MS-->>GW: 200 OK PageResponseDTO
+    GW-->>UI: Payload JSON estructurado
+    
+    UI->>UI: Renderizar grilla con 14 columnas oficiales
+    Note over UI: En Columna 1 pinta EXCLUSIVAMENTE flecha circular (RN-FIJ-016)
+
+    opt Búsqueda puntual por código
+        Usuario->>UI: Ingresa 'M-26-10-016' en txtItemplanMadre y pulsa btnConsultar
+        UI->>UI: Validar sintaxis regex M-AA-MM-XXX
+        alt Sintaxis Inválida
+            UI-->>Usuario: Alerta modal MSG-FIJ-651
+        else Sintaxis Conforme
+            UI->>GW: GET .../observados?itemplanMadre=M-26-10-016
+            GW->>MS: Enrutar filtro
+            MS->>DB: Consulta filtrada por itemplan_madre
+            DB-->>MS: Resultado exacto
+            MS-->>UI: 200 OK con registro filtrado
+            UI->>UI: Actualiza grilla con la obra localizada
+        end
+    end
+
+    Usuario->>UI: Clic en flecha circular 'Ver hijo de Itemplan Madre'
+    UI->>UI: Abre modal de inspección de hijos (#modalItemplanHijos - HU-FIJ-223)
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Evento Kafka de Auditoría -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white border-b border-slate-700 pb-3">4. Evento Asíncrono de Auditoría (Apache Kafka)</h2>
+      <div class="p-3 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-400">
+        <span class="text-purple-400 font-bold block mb-1">Tópico: telecom.fija.obraspublicas.trazabilidad.v1</span>
+        <pre class="text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "eventId": "c7a8b421-12df-4bc9-93e8-5421ad990011",
+  "eventType": "com.telefonica.fija.obraspublicas.consulta_observados",
+  "timestamp": "2026-10-19T16:15:30Z",
+  "userId": "JPEREZG",
+  "userRole": "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR",
+  "filterApplied": { "itemplanMadre": "M-26-10-016", "page": 0, "size": 15 },
+  "recordsReturned": 1
+}</pre>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    let sc = 1, px = 0, py = 0, drg = false, sx = 0, sy = 0;
+    const vp = document.getElementById('vp');
+    const dc = document.getElementById('dc');
+
+    function upd() { dc.style.transform = `translate(${px}px, ${py}px) scale(${sc})`; }
+    function zi() { sc = Math.min(sc * 1.2, 3); upd(); }
+    function zo() { sc = Math.max(sc / 1.2, 0.4); upd(); }
+    function rz() { sc = 1; px = 0; py = 0; upd(); }
+
+    vp.addEventListener('mousedown', e => { drg = true; sx = e.clientX - px; sy = e.clientY - py; });
+    window.addEventListener('mousemove', e => { if (drg) { px = e.clientX - sx; py = e.clientY - sy; upd(); } });
+    window.addEventListener('mouseup', () => { drg = false; });
+    vp.addEventListener('wheel', e => { e.preventDefault(); e.deltaY < 0 ? zi() : zo(); }, { passive: false });
+  </script>
+</body>
+</html>

@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-003 (Técnica): Creación manual de Código Único de Sitio desde Formulario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 580px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">ms-sites-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-003: Creación manual de Código Único (SDD)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-003-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">2. Infraestructura Cloud</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">3. Errores y Resiliencia</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">4. Narrativa Transaccional</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">5. Matriz de Endpoints</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">6. Parámetros de Salida</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">7. Payloads JSON E2E</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">8. Eventos Kafka MSK</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">9. Modelo de Datos DDL</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">10. Diagrama Secuencia E2E</a>
+            <a href="#sec-11" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-brand-50 transition">11. DoR / DoD Técnico</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">DoR Técnico Aprobado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Spring Boot 3.3.x / Java 21</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Aurora PostgreSQL 16</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Apache Kafka MSK 3.6</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-SIT-003: Especificación Técnica de Creación de Sitio (SDD)</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Diseño arquitectural, endpoints REST OpenAPI, esquemas DDL relacionales con secuencias nativas por departamento, lógica de validación simétrica multi-pestaña y publicación de eventos asíncronos en Amazon MSK para la persistencia transaccional del sitio.
+          </p>
+        </div>
+
+        <!-- Section 1: Alcance General -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">🏗️</span>
+            <h2 class="text-lg font-bold text-slate-900">1. Alcance General y Stack de Microservicio</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-500 uppercase">Microservicio</span>
+              <p class="font-mono font-bold text-purple-700 text-sm mt-1">ms-sites-inventory</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-500 uppercase">Runtime / Framework</span>
+              <p class="font-bold text-slate-900 text-sm mt-1">Java 21 / Spring Boot 3.3.x</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-500 uppercase">Base de Datos</span>
+              <p class="font-bold text-slate-900 text-sm mt-1">Aurora PG 16 Serverless v2</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-slate-500 uppercase">Event Streaming</span>
+              <p class="font-bold text-slate-900 text-sm mt-1">Amazon MSK (Kafka 3.6)</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Infraestructura -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">☁️</span>
+            <h2 class="text-lg font-bold text-slate-900">2. Datos de Legado / Conexión / Infraestructura</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <h4 class="font-bold text-slate-900 uppercase font-sans text-xs">Aurora PostgreSQL (Cluster Writer)</h4>
+              <p class="text-slate-600">Endpoint: <span class="text-purple-700">aurora-pg-sitios-prod.cluster-telecom.rds.amazonaws.com:5432</span></p>
+              <p class="text-slate-600">Database: <span class="text-slate-900">bd_sitios_inventory</span> | Schema: <span class="text-slate-900">sites_inventory</span></p>
+              <p class="text-slate-600">HikariCP: max-pool: 25, min-idle: 10, timeout: 30000ms</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <h4 class="font-bold text-slate-900 uppercase font-sans text-xs">Amazon MSK Broker (TLS)</h4>
+              <p class="text-slate-600">Brokers: <span class="text-purple-700">b-1.msk-telecom.prod.kafka:9094</span></p>
+              <p class="text-slate-600">Tópico Dominio: <span class="text-slate-900 font-bold">telecom.sites.eventos.v1</span></p>
+              <p class="text-slate-600">Config: acks=all, enable.idempotence=true, retries=5</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Errores y Resiliencia -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">🛡️</span>
+            <h2 class="text-lg font-bold text-slate-900">3. Tabla de Errores y Estrategias de Resiliencia</h2>
+          </div>
+          <div class="overflow-x-auto text-xs">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-semibold">
+                  <th class="p-2 border border-slate-200">Error</th>
+                  <th class="p-2 border border-slate-200">Causa Raíz</th>
+                  <th class="p-2 border border-slate-200">Impacto</th>
+                  <th class="p-2 border border-slate-200">Mitigación / Resilience4j</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-2 border font-mono font-bold text-red-700">DB-CONN-TIMEOUT</td>
+                  <td class="p-2 border">Saturación en pool HikariCP</td>
+                  <td class="p-2 border">Falla en persistencia de nuevo sitio</td>
+                  <td class="p-2 border text-slate-600">Circuit Breaker con fallback controlado y reintentos exponenciales.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-mono font-bold text-red-700">MSK-PRODUCE-TIMEOUT</td>
+                  <td class="p-2 border">Indisponibilidad temporal broker MSK</td>
+                  <td class="p-2 border">Fallo en emisión de SitioCreadoEvent</td>
+                  <td class="p-2 border text-slate-600">Patrón Transaccional Outbox en PostgreSQL; delivery asíncrono garantizado.</td>
+                </tr>
+                <tr>
+                  <td class="p-2 border font-mono font-bold text-red-700">SEC-SEQ-LOCK-ERROR</td>
+                  <td class="p-2 border">Contención por generación simultánea</td>
+                  <td class="p-2 border">Demora al calcular correlativo LI00045</td>
+                  <td class="p-2 border text-slate-600">Secuencias nativas PostgreSQL dedicadas por departamento (ej. seq_sitios_li).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa Transaccional -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">⚙️</span>
+            <h2 class="text-lg font-bold text-slate-900">4. Narrativa Transaccional y Lógica de Negocio</h2>
+          </div>
+          <div class="space-y-3 text-xs text-slate-600 leading-relaxed">
+            <p><strong>1. Validación Simétrica en Spring:</strong> El controlador recibe el payload <code class="font-mono">CrearSitioRequestDTO</code> y activa el validador personalizado <code class="font-mono">SitioCreationValidator</code> que ejecuta en memoria las reglas condicionales: exigencia de fechas P.E.S. para estado finalizado (<code class="font-mono">RN-SIT-020</code>), exigencia de altura de edificio para clasificación Rooftop (<code class="font-mono">RN-SIT-026</code>) y formato decimal de coordenadas (<code class="font-mono">RN-SIT-013</code>).</p>
+            <p><strong>2. Validación de Unicidad (Anti-colisión):</strong> Consulta el repositorio de sitios para descartar que exista una estación con el mismo nombre en base de datos (<code class="font-mono">RN-SIT-006</code>). Ante colisión emite <code class="font-mono">HTTP 409 Conflict</code> con <code class="font-mono">MSG-SIT-ERR-007</code>.</p>
+            <p><strong>3. Generación Correlativa Atómica:</strong> Obtiene el siguiente valor de la secuencia departamental <code class="font-mono">SELECT nextval('seq_sitios_' || lower(prefijo))</code> concatenando el prefijo de 2 letras y 5 dígitos numéricos sin espacios (<code class="font-mono">RN-SIT-001</code>).</p>
+            <p><strong>4. Persistencia en Cascada:</strong> Inserta transaccionalmente la cabecera en <code class="font-mono">sitios</code> y los registros relacionados en <code class="font-mono">ubicaciones_sitio</code>, <code class="font-mono">torres_sitio</code>, <code class="font-mono">estaciones_moviles</code> y <code class="font-mono">propietarios_sitio</code>.</p>
+            <p><strong>5. Publicación de Evento Kafka:</strong> Emite <code class="font-mono">SitioCreadoEvent</code> al tópico <code class="font-mono">telecom.sites.eventos.v1</code> con clave de partición igual a <code class="font-mono">codigoUnico</code>.</p>
+          </div>
+        </section>
+
+        <!-- Section 5: Matriz de Endpoints -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">🔌</span>
+            <h2 class="text-lg font-bold text-slate-900">5. Matriz de Endpoints y Parámetros de Entrada</h2>
+          </div>
+          <div class="p-3 bg-purple-50/60 rounded-xl border border-purple-200">
+            <div class="flex items-center space-x-2">
+              <span class="px-2 py-0.5 rounded font-mono font-bold bg-emerald-600 text-white text-xs">POST</span>
+              <span class="font-mono font-bold text-xs text-slate-900">/api/v1/sitios</span>
+              <span class="text-[11px] text-purple-700 ml-auto font-medium">Scope: sites_inventory:sites:create</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-2">Registra un nuevo Código Único de Sitio de forma transaccional a partir del formulario modal de tres pestañas.</p>
+          </div>
+        </section>
+
+        <!-- Section 7: Payloads JSON -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">📦</span>
+            <h2 class="text-lg font-bold text-slate-900">7. Payloads JSON: Estructura de Request y Responses</h2>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <span class="text-xs font-bold text-slate-500 uppercase">Request JSON (201 Payload)</span>
+              <pre class="mt-1 p-4 bg-slate-900 text-slate-100 rounded-xl font-mono text-[11px] overflow-x-auto"><code>{
+  "resumen": {
+    "nombreEstacion": "LIMA_SURCO_OVALO_1",
+    "tipoEstacion": "EBC",
+    "medioTx": "FIBRA_OPTICA",
+    "tipoAdquisicion": "PROPIO",
+    "propietarioServicio": "INTEGRATEL PERU S.A.A.",
+    "codigoMtc": "MTC-SUR-0092",
+    "estacionMovil": {
+      "estadoRequerimientoAlta": "FINALIZADO_IMPLEMENTACION",
+      "fechaPes": "2026-10-02",
+      "fechaTrafico": "2026-10-02"
+    },
+    "ubicacion": {
+      "direccion": "Av. Santiago de Surco 450",
+      "latitud": -12.145678,
+      "longitud": -76.987654,
+      "departamentoId": "15",
+      "provinciaId": "1501",
+      "distritoId": "150140",
+      "centroPobladoId": "1501400001",
+      "msnm": 75
+    }
+  },
+  "torre": {
+    "ubicacionTorre": "OUTDOOR",
+    "clasificacionTorre": "GREENFIELD",
+    "tipoTorre": "Autosoportada",
+    "alturaTorre": 35.00,
+    "mimetizadoTipo": "NO_REQUIERE",
+    "mimetizado": "NO APLICA"
+  },
+  "propietario": {
+    "infraestructura": { "indicativoRenta": "SIN_RENTA", "tipoAdquisicion": "PROPIO", "razonSocial": "INTEGRATEL PERU S.A.A." },
+    "piso": { "indicativoRenta": "SIN_RENTA", "tipoAdquisicion": "PROPIO", "razonSocial": "INTEGRATEL PERU S.A.A." }
+  }
+}</code></pre>
+            </div>
+
+            <div>
+              <span class="text-xs font-bold text-slate-500 uppercase">Response JSON (HTTP 201 Created)</span>
+              <pre class="mt-1 p-4 bg-slate-900 text-slate-100 rounded-xl font-mono text-[11px] overflow-x-auto"><code>{
+  "codigoUnico": "LI00045",
+  "nombreEstacion": "LIMA_SURCO_OVALO_1",
+  "estadoGlobal": "ACTIVO",
+  "operatividadGlobal": "OPERATIVO",
+  "ubigeo": "1501400001",
+  "tipoZona": "URBANA",
+  "mensaje": "El Código Único LIMA_SURCO_OVALO_1 ha sido registrado exitosamente.",
+  "creadoEn": "2026-10-02T17:35:10.123Z"
+}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Eventos Kafka -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">📡</span>
+            <h2 class="text-lg font-bold text-slate-900">8. Publicación de Eventos en Amazon MSK</h2>
+          </div>
+          <div class="p-4 bg-slate-900 text-slate-100 rounded-xl font-mono text-[11px] overflow-x-auto">
+            <p class="text-purple-400 font-bold">// Tópico: telecom.sites.eventos.v1 | Key: LI00045</p>
+            <code>{
+  "eventId": "a7b3c4d5-8e9f-4a1b-9c2d-3e4f5a6b7c8d",
+  "eventType": "SITIO_CREADO",
+  "timestamp": "2026-10-02T17:35:10.123Z",
+  "payload": {
+    "codigoUnico": "LI00045",
+    "nombreEstacion": "LIMA_SURCO_OVALO_1",
+    "departamento": "LIMA",
+    "tipoEstacion": "EBC",
+    "estadoGlobal": "ACTIVO",
+    "operatividadGlobal": "OPERATIVO",
+    "latitud": -12.145678,
+    "longitud": -76.987654,
+    "ubigeo": "1501400001",
+    "creadoPor": "calvarado@telecom.pe"
+  }
+}</code>
+          </div>
+        </section>
+
+        <!-- Section 9: Modelo Relacional ERD -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="text-lg">🗄️</span>
+              <h2 class="text-lg font-bold text-slate-900">9. Modelo de Datos Relacional (Aurora PostgreSQL)</h2>
+            </div>
+            <span class="text-xs font-medium text-slate-500">Pan & Zoom Interactivo</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-erd">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInErd()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutErd()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomErd()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content-erd">
+              <div class="mermaid">
+erDiagram
+    SITIOS ||--o| ESTACIONES_MOVILES : "posee (condicional)"
+    SITIOS ||--|| UBICACIONES_SITIO : "localizado en"
+    SITIOS ||--|| TORRES_SITIO : "soporte estructural"
+    SITIOS ||--o{ PROPIETARIOS_SITIO : "desglose tenencia"
+    SITIOS ||--o| SUMINISTROS_ELECTRICOS_SITIO : "abastecimiento energia"
+
+    SITIOS {
+        bigint id PK
+        string codigo_unico UK
+        string nombre_estacion UK
+        string tipo_estacion
+        string medio_tx
+        string tipo_adquisicion
+        string propietario_servicio
+        string estado_global
+        string operatividad_global
+    }
+
+    ESTACIONES_MOVILES {
+        bigint id PK
+        bigint sitio_id FK
+        string estado_requerimiento_alta
+        date fecha_pes
+        date fecha_trafico
+        date fecha_trunco
+    }
+
+    UBICACIONES_SITIO {
+        bigint id PK
+        bigint sitio_id FK
+        string direccion
+        numeric latitud
+        numeric longitud
+        string ubigeo
+        string tipo_zona
+        int msnm
+    }
+
+    TORRES_SITIO {
+        bigint id PK
+        bigint sitio_id FK
+        string ubicacion_torre
+        string clasificacion_torre
+        string tipo_torre
+        numeric altura_torre
+        numeric altura_edificio
+        string mimetizado_tipo
+    }
+
+    PROPIETARIOS_SITIO {
+        bigint id PK
+        bigint sitio_id FK
+        string componente
+        string indicativo_renta
+        string tipo_adquisicion
+        string clasificacion_tercero
+        string razon_social
+    }
+
+    SUMINISTROS_ELECTRICOS_SITIO {
+        bigint id PK
+        bigint sitio_id FK
+        string empresa_suministro
+        string numero_suministro
+        string tarifa
+        numeric potencia_contratada_kw
+    }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Diagrama de Secuencia E2E -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="text-lg">📊</span>
+              <h2 class="text-lg font-bold text-slate-900">10. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs font-medium text-slate-500">Pan & Zoom Interactivo</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-seq">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInSeq()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutSeq()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomSeq()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content-seq">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Autorizado
+    participant Web as Angular 17 SPA
+    participant GW as Spring Cloud Gateway
+    participant API as ms-sites-inventory
+    participant Val as Domain Validator
+    participant DB as Aurora PostgreSQL
+    participant KFK as Amazon MSK
+
+    Gestor->>Web: Completa 3 pestañas y pulsa "GUARDAR"
+    Web->>Web: Validación Reactiva en Cliente (FormGroup)
+    alt Controles vacíos o inválidos
+        Web-->>Gestor: Resalta errores en rojo y emite MSG-SIT-ERR-005
+    else Formulario Válido
+        Web->>GW: POST /api/v1/sitios (Bearer JWT)
+        GW->>GW: Valida token JWT y scope sites_inventory:sites:create
+        GW->>API: Rutea petición HTTP autorizada
+        
+        API->>Val: Valida reglas RN-SIT-013, 018, 020, 024, 025, 026
+        alt Violación de reglas de negocio
+            Val-->>API: Validación rechazada
+            API-->>GW: HTTP 400 Bad Request (MSG-SIT-ERR-005 / 006 / 008)
+            GW-->>Web: Error 400 Problem Details
+            Web-->>Gestor: Muestra banner de error
+        else Validación Conforme
+            API->>DB: Verifica unicidad nombre_estacion (RN-SIT-006)
+            alt Nombre Duplicado
+                DB-->>API: Registro colisiona
+                API-->>GW: HTTP 409 Conflict (MSG-SIT-ERR-007)
+                GW-->>Web: Error 409
+                Web-->>Gestor: Muestra alerta de estación duplicada
+            else Nombre Disponible
+                API->>DB: Obtiene nextval('seq_sitios_dep') para prefijo (RN-SIT-001)
+                DB-->>API: Correlativo generado (ej. LI00045)
+                API->>API: Deriva Estado y Operatividad (RN-SIT-002, 020)
+                API->>DB: BEGIN TRANSACTION -> INSERT sitios, ubicaciones, torres, propietarios
+                DB-->>API: COMMIT exitoso
+                API->>KFK: Publica SitioCreadoEvent en telecom.sites.eventos.v1
+                KFK-->>API: Ack recibido (acks=all)
+                API-->>GW: HTTP 201 Created (SitioCreadoResponseDTO)
+                GW-->>Web: 201 Created
+                Web->>Web: Cierra modal e inserta nuevo registro en Grilla
+                Web-->>Gestor: Toast verde: MSG-SIT-SUC-001
+            end
+        end
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11: DoR / DoD Técnico -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="text-lg">✅</span>
+            <h2 class="text-lg font-bold text-slate-900">11. Quality Gates y Criterios DoR / DoD Técnico</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 uppercase text-[11px] mb-2">Definition of Ready (DoR) Técnico</h4>
+              <ul class="space-y-1.5 text-slate-600">
+                <li class="flex items-center text-emerald-700 font-medium">✓ OpenAPI 3.0 para POST /api/v1/sitios estructurado</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ DDL SQL para Aurora PostgreSQL definido</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Mecanismo de secuencias departamentales nativas</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Evento Kafka SitioCreadoEvent tipado</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 uppercase text-[11px] mb-2">Definition of Done (DoD) Técnico</h4>
+              <ul class="space-y-1.5 text-slate-600">
+                <li class="flex items-center text-slate-500">○ Implementación de controladores y servicios Spring Boot</li>
+                <li class="flex items-center text-slate-500">○ Pruebas unitarias de validación con JUnit 5 (&ge; 85%)</li>
+                <li class="flex items-center text-slate-500">○ Pruebas de integración con Testcontainers</li>
+                <li class="flex items-center text-slate-500">○ Integración con Amazon MSK verificada</li>
+                <li class="flex items-center text-slate-500">○ Despliegue en Staging sin vulnerabilidades SonarQube</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Pan & Zoom Scripts for Mermaid -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    function setupPanZoom(viewportId, contentId) {
+      let scale = 1, tx = 0, ty = 0, isDragging = false, startX, startY;
+      const vp = document.getElementById(viewportId);
+      const ct = document.getElementById(contentId);
+
+      function update() { ct.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; }
+
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true; startX = e.clientX - tx; startY = e.clientY - ty;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        tx = e.clientX - startX; ty = e.clientY - startY;
+        update();
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = 1.1;
+        if (e.deltaY < 0) scale = Math.min(scale * factor, 3);
+        else scale = Math.max(scale / factor, 0.4);
+        update();
+      }, { passive: false });
+
+      return {
+        zoomIn: () => { scale = Math.min(scale * 1.2, 3); update(); },
+        zoomOut: () => { scale = Math.max(scale / 1.2, 0.4); update(); },
+        reset: () => { scale = 1; tx = 0; ty = 0; update(); }
+      };
+    }
+
+    const erdControl = setupPanZoom('viewport-erd', 'diagram-content-erd');
+    function zoomInErd() { erdControl.zoomIn(); }
+    function zoomOutErd() { erdControl.zoomOut(); }
+    function resetZoomErd() { erdControl.reset(); }
+
+    const seqControl = setupPanZoom('viewport-seq', 'diagram-content-seq');
+    function zoomInSeq() { seqControl.zoomIn(); }
+    function zoomOutSeq() { seqControl.zoomOut(); }
+    function resetZoomSeq() { seqControl.reset(); }
+  </script>
+</body>
+</html>

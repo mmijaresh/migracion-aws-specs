@@ -25,7 +25,7 @@ applicable_business_rules:
   - RN-SIT-046
   - RN-SIT-047
   - RN-SIT-048
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -56,8 +56,8 @@ priority: High
   *(✅ Identificado en el controlador backend y en las pantallas operativas).*
 - **Módulo Funcional:** Códigos Únicos > Submódulo "IMPORTADOR MASIVO" - Capa de Georreferenciación, Ubicación y Cumplimiento Regulatorio sobre el Motor Base `HU-SIT-005`.  
   *(✅ Módulo verificado en la estructura de navegación y arquitectura de componentes).*
-- **Rol de Usuario (Como):** Gestor de Operaciones.  
-  *(✅ Rol operativo autorizado según matriz RBAC estricta).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Operaciones` o `Administrador` autorizado para la actualización masiva de georreferenciación, parámetros de ubicación y cumplimiento regulatorio.  
+  *(✅ Roles oficiales catalogados en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Matriz de Roles y Permisos Requeridos (RBAC):**  
   * Para Leyenda de ubicación: Rol `Operaciones` / Permiso `Edit Leyenda ubicacion`. *(✅ Confirmado).*  
   * Para Alrededor penitenciarios: Rol `Operaciones`. *(✅ Confirmado).*  

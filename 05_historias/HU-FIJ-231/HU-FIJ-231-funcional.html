@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-231 (Funcional): Carga Automática y Consulta de ItemPlan Madre para Validación Técnica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Validación Técnica</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-231: Carga Automática y Consulta</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-231-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-231</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Estado: Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-001 / RN-FIJ-015 / RN-FIJ-016</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:validacion_itemplan_madre:read</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Carga Automática y Consulta de ItemPlan Madre para Validación Técnica</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola interactiva de visualización inmediata (autoLoad) de obras públicas macro en fase de diseño con hijos en "Diseño Ejecutado", con 14 columnas oficiales, filtro puntual por código canónico y acceso a la evaluación técnica por frentes.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfil titular con permiso DB 299</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Visualizar automáticamente las obras macro con hijos en "Diseño Ejecutado" y filtrar por código</p>
+        <span class="text-xs text-slate-500 mt-2 block">Accediendo a la bandeja /banIMadreVali</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Identificar proactivamente los expedientes listos para evaluación técnica por frentes</p>
+        <span class="text-xs text-slate-500 mt-2 block">Previo al compromiso de órdenes de compra</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles y 14 Columnas Oficiales -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Matriz de Controles UI y Columnas Oficiales</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Controles de Búsqueda y Navegación</h3>
+          <ul class="text-xs space-y-2 text-slate-600">
+            <li><strong class="font-mono text-blue-600">txtItemplanMadre:</strong> Cuadro de texto para búsqueda puntual por código maestro (<code class="font-mono">M-AA-MM-XXX</code>).</li>
+            <li><strong class="font-mono text-blue-600">btnConsultar:</strong> Botón primario que ejecuta la consulta en servidor con spinner reactivo.</li>
+            <li><strong class="font-mono text-blue-600">txtBuscar:</strong> Filtro rápido del lado cliente sobre las filas visibles en grilla.</li>
+            <li><strong class="font-mono text-blue-600">cboPaginacion:</strong> Selector reactivo con 15 filas predeterminadas (15, 25, 50, 100).</li>
+            <li><strong class="font-mono text-blue-600">Utilitarios:</strong> Botones de Impresión, Pantalla Completa y Exportación a Excel/CSV.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Comportamiento Inicial (AutoLoad)</h3>
+          <div class="p-3 bg-blue-50/80 rounded-xl border border-blue-200 text-xs text-blue-900 space-y-1">
+            <span class="font-bold block">Regla RN-FIJ-015: Carga Automática Inmediata</span>
+            <p>Al acceder a <code class="font-mono">/banIMadreVali</code>, el sistema no requiere selección obligatoria de filtros; carga de forma inmediata y automática todos los Itemplan Madre en fase de diseño cuyos hijos están en estado <em>"Diseño Ejecutado"</em>.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider pt-4">Catálogo de las 14 Columnas Oficiales</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-2.5 font-semibold">N°</th>
+              <th class="p-2.5 font-semibold">Columna</th>
+              <th class="p-2.5 font-semibold">Tipo Dato</th>
+              <th class="p-2.5 font-semibold">Descripción y Regla de Negocio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">1</td>
+              <td class="p-2.5 font-semibold">Acciones</td>
+              <td class="p-2.5">Ícono</td>
+              <td class="p-2.5 text-slate-600">Ícono interactivo de organigrama <code>Ver ItemPlan Hijos</code>. Abre el modal de evaluación bipartita (HU-FIJ-232).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">2</td>
+              <td class="p-2.5 font-semibold">ITEMPLAN MADRE</td>
+              <td class="p-2.5 font-mono">Alfanumérico</td>
+              <td class="p-2.5 text-slate-600">Código canónico maestro (<code>M-AA-MM-XXX</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">3</td>
+              <td class="p-2.5 font-semibold">ITEMPLAN HIJOS</td>
+              <td class="p-2.5">Entero</td>
+              <td class="p-2.5 text-slate-600">Cantidad total de obras hijas asociadas a la madre.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">4</td>
+              <td class="p-2.5 font-semibold">NOMBRE</td>
+              <td class="p-2.5">Texto</td>
+              <td class="p-2.5 text-slate-600">Denominación descriptiva de la obra pública.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">5</td>
+              <td class="p-2.5 font-semibold">PROYECTO</td>
+              <td class="p-2.5">Texto Fijo</td>
+              <td class="p-2.5 text-slate-600">Inmutablemente <code>OBRAS PUBLICAS</code> (RN-FIJ-020).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">6</td>
+              <td class="p-2.5 font-semibold">SUB PROYECTO</td>
+              <td class="p-2.5">Texto</td>
+              <td class="p-2.5 text-slate-600">Subproyecto asignado (ej: <code>MUNICIPALIDADES</code>, <code>INTERFERENCIAS</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">7</td>
+              <td class="p-2.5 font-semibold">PRIORIDAD</td>
+              <td class="p-2.5">Badge</td>
+              <td class="p-2.5 text-slate-600">Badge semántico indicando <code>SI</code> o <code>NO</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">8</td>
+              <td class="p-2.5 font-semibold">MONTO</td>
+              <td class="p-2.5">Moneda</td>
+              <td class="p-2.5 text-slate-600">Presupuesto total referencial formateado en moneda local (S/).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">9</td>
+              <td class="p-2.5 font-semibold">SOLICITUD</td>
+              <td class="p-2.5 font-mono">Alfanumérico</td>
+              <td class="p-2.5 text-slate-600">Código de solicitud presupuestal vinculado.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">10</td>
+              <td class="p-2.5 font-semibold">ORDEN DE COMPRA</td>
+              <td class="p-2.5 font-mono">Alfanumérico</td>
+              <td class="p-2.5 text-slate-600">Número de OC registrada en SAP ERP (si aplica).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">11</td>
+              <td class="p-2.5 font-semibold">EECC</td>
+              <td class="p-2.5">Texto</td>
+              <td class="p-2.5 text-slate-600">Empresa Colaboradora contratista responsable.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">12</td>
+              <td class="p-2.5 font-semibold">ENCARGADO</td>
+              <td class="p-2.5">Texto</td>
+              <td class="p-2.5 text-slate-600">Supervisor o gestor técnico de TDP asignado.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">13</td>
+              <td class="p-2.5 font-semibold">NÚMERO DE CARTA</td>
+              <td class="p-2.5">Texto</td>
+              <td class="p-2.5 text-slate-600">Número de carta u oficio de la entidad requirente.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">14</td>
+              <td class="p-2.5 font-semibold">FECHA DE RECEPCIÓN</td>
+              <td class="p-2.5 font-mono">Fecha</td>
+              <td class="p-2.5 text-slate-600">Fecha formal de recepción (<code>DD/MM/YYYY</code>).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio y Mensajería Oficial -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">2. Reglas de Negocio Oficiales</h2>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-GLO-001 & RN-FIJ-001: Control de Acceso y SoD</span>
+            <p class="text-slate-600 mt-1">Exclusivo para Gestores TDP con permiso DB 299. Las contratas (EECC, ID 127) están excluidas de esta bandeja bajo política SoD.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-015: Carga Automática Inmediata</span>
+            <p class="text-slate-600 mt-1">Lista automáticamente ItemPlan Madre en fase de diseño con tramos hijos en estado "Diseño Ejecutado".</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-016: Persistencia ante Rechazos</span>
+            <p class="text-slate-600 mt-1">Los rechazos en Diseño u Operación no retiran la obra de la bandeja; permanece listada para reevaluación tras subsanación.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">3. Mensajería Oficial del Sistema</h2>
+        <div class="space-y-2 text-xs">
+          <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200">
+            <span class="font-mono font-bold text-rose-800">MSG-FIJ-681 (Error Consulta)</span>
+            <p class="text-rose-900 mt-0.5"><em>"Hubo problemas al mostrar datos solicitados"</em></p>
+          </div>
+          <div class="p-2.5 bg-amber-50 rounded-lg border border-amber-200">
+            <span class="font-mono font-bold text-amber-800">MSG-FIJ-691 (Seguridad)</span>
+            <p class="text-amber-900 mt-0.5"><em>"Su sesión ha expirado, ingrese nuevamente al sistema."</em></p>
+          </div>
+          <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200">
+            <span class="font-mono font-bold text-rose-800">MSG-FIJ-692 (Seguridad)</span>
+            <p class="text-rose-900 mt-0.5"><em>"Acceso denegado: No cuenta con el permiso requerido para esta acción."</em></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de Flujo Interactivo con Pan/Zoom -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">4. Diagrama del Flujo de Consulta y Validación</h2>
+          <p class="text-xs text-slate-500">Navegue con arrastre (drag) o use los botones de zoom.</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-blue-100 text-blue-800 rounded-md">Mermaid Nativo</span>
+      </div>
+
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="z(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="z(1, -0.15)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Gestor TDP accede a /banIMadreVali"]) --> CheckPermiso{"¿Cuenta con Permiso 299 y scope fija:read?"}
+    
+    CheckPermiso -- No --> DenyAccess["🔴 Error 403: Acceso Denegado (MSG-FIJ-692)"]
+    DenyAccess --> EndDeny(["🔴 Fin: Bloqueado"])
+    
+    CheckPermiso -- Sí --> AutoLoadQuery["Ejecutar consulta automática inicial (autoLoad)"]
+    AutoLoadQuery --> QueryStatus{"¿Respuesta 200 OK exitosa?"}
+    
+    QueryStatus -- No --> ShowError681["🔴 Alerta de Error: 'Hubo problemas al mostrar datos...' (MSG-FIJ-681)"]
+    ShowError681 --> EndErr(["🔴 Fin: Error Servidor"])
+    
+    QueryStatus -- Sí --> RenderDataTable["Renderizar grilla tblItemplanMadreVali con 14 columnas oficiales"]
+    RenderDataTable --> FilterDesignState["Exhibir ItemPlan Madre en fase de diseño con hijos en 'Diseño Ejecutado'"]
+    FilterDesignState --> SetPageSize["Aplicar paginación fija a 15 registros por página"]
+    
+    SetPageSize --> UserInteraction{"¿Qué acción realiza el Gestor?"}
+    
+    UserInteraction -- "Ingresa código y Clic en Consultar" --> QueryByCode["Filtrar en backend por coincidencia exacta de Itemplan Madre"]
+    QueryByCode --> RenderDataTable
+    
+    UserInteraction -- "Escribe en Buscar (txtBuscar)" --> ClientFilter["Filtrado instantáneo en memoria sobre las 14 columnas"]
+    ClientFilter --> UserInteraction
+    
+    UserInteraction -- "Clic en Utilidades (Print / Fullscreen / Excel)" --> TriggerUtil["Disparar utilidad seleccionada"]
+    TriggerUtil --> UserInteraction
+    
+    UserInteraction -- "Clic en Organigrama (icnVerHijos) en Columna 1" --> OpenDetailModal["Capturar código macro y abrir modal de hijos (#modalItemplanHijos)"]
+    OpenDetailModal --> TransitionHU232["🟢 Transición hacia HU-FIJ-232: Evaluación Bipartita por Frentes"]
+    TransitionHU232 --> EndFlow(["🟢 Fin de Acción"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">5. Criterios de Aceptación (BDD Gherkin)</h2>
+      <pre class="bg-slate-900 text-slate-200 p-5 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+@HU-FIJ-231 @smoke @happy_path @auto_load
+Escenario: Carga inicial automática de expedientes pendientes de validación técnica
+  Dado que el usuario autenticado con perfil "TERRITORIO_INGENIERIA_PUBLICAS_GESTOR" posee el permiso DB 299 y scope "fija:validacion_itemplan_madre:read"
+  Cuando accede a la ruta de la bandeja "/banIMadreVali"
+  Entonces el sistema ejecuta la consulta automática inicial sin requerir interacción previa del usuario
+  Y renderiza la grilla de datos mostrando los ItemPlan Madre en fase de diseño con hijos en estado "Diseño Ejecutado"
+  Y la tabla despliega sus 14 columnas oficiales: Acciones, ITEMPLAN MADRE, ITEMPLAN HIJOS, NOMBRE, PROYECTO, SUB PROYECTO, PRIORIDAD, MONTO, SOLICITUD, ORDEN DE COMPRA, EECC, ENCARGADO, NÚMERO DE CARTA y FECHA DE RECEPCIÓN
+  Y la primera columna muestra el ícono interactivo de organigrama "Ver ItemPlan Hijos"
+  Y el paginador fija la visualización en 15 registros por página
+
+@HU-FIJ-231 @happy_path @filter
+Escenario: Filtrado puntual por código canónico de ItemPlan Madre
+  Dado que el Gestor se encuentra en la bandeja "/banIMadreVali"
+  Cuando ingresa el código "M-26-10-016" en el campo "txtItemplanMadre" y presiona el botón "btnConsultar"
+  Entonces el microservicio backend retorna exclusivamente el expediente coincidente
+  Y la grilla actualiza sus filas mostrando únicamente la obra "M-26-10-016" con su conteo de hijos y metadatos asociados
+
+@HU-FIJ-231 @happy_path @open_modal_hijos
+Escenario: Apertura del modal de hijos mediante ícono de organigrama
+  Dado que el Gestor visualiza un expediente en la grilla principal
+  Cuando presiona el ícono de organigrama "icnVerHijos" en la columna Acciones
+  Entonces el sistema captura el código de la obra madre
+  Y abre el diálogo modal "mdlItemplanHijos" ("ITEMPLAN HIJOS DEL ITEMPLAN MADRE") para iniciar la evaluación técnica</pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const vState = {};
+
+    function initPanZoom(id) {
+      const container = document.getElementById('c' + id);
+      const viewport = document.getElementById('v' + id);
+      if (!container || !viewport) return;
+
+      vState[id] = { scale: 1, pX: 0, pY: 0, isDragging: false, sX: 0, sY: 0 };
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        vState[id].isDragging = true;
+        vState[id].sX = e.clientX - vState[id].pX;
+        vState[id].sY = e.clientY - vState[id].pY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!vState[id] || !vState[id].isDragging) return;
+        vState[id].pX = e.clientX - vState[id].sX;
+        vState[id].pY = e.clientY - vState[id].sY;
+        updTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (vState[id]) vState[id].isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        z(id, delta);
+      }, { passive: false });
+    }
+
+    function z(id, delta) {
+      if (!vState[id]) return;
+      vState[id].scale = Math.min(Math.max(vState[id].scale + delta, 0.4), 3.0);
+      updTransform(id);
+    }
+
+    function rz(id) {
+      if (!vState[id]) return;
+      vState[id].scale = 1;
+      vState[id].pX = 0;
+      vState[id].pY = 0;
+      updTransform(id);
+    }
+
+    function updTransform(id) {
+      const c = document.getElementById('c' + id);
+      if (!c || !vState[id]) return;
+      c.style.transform = `translate(${vState[id].pX}px, ${vState[id].pY}px) scale(${vState[id].scale})`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPanZoom(1);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-007 (Técnica): Actualización Masiva de Ubicación y Regulación</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 600: '#7c3aed', 700: '#6d28d9', 900: '#4c1d95' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 580px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">ms-sites-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-007: Actualización de Ubicación y PostGIS (SDD)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-007-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-brand-300 text-xs font-medium rounded-lg text-brand-700 bg-brand-50 hover:bg-brand-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">2. Infraestructura & Conexión</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">3. Errores & Resiliencia</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">4. Narrativa Técnica</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">5. Matriz de Endpoints</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">6. Parámetros de Salida</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">7. Payloads JSON (OpenAPI)</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">8. Eventos Kafka</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">9. Modelo de Datos & ERD</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">10. Secuencia E2E</a>
+            <a href="#sec-11" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">11. Quality Gates (DoR/DoD)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-10">
+
+        <!-- 1. Alcance General -->
+        <section id="sec-1" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 1</span>
+              <h2 class="text-xl font-bold text-slate-900">Alcance General</h2>
+            </div>
+            <span class="text-xs font-mono bg-purple-50 text-purple-700 px-3 py-1 rounded-full font-semibold">PostGIS / Java 21 LTS</span>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Esta especificación técnica diseña la arquitectura, contratos OpenAPI, motor de validación geográfica y territorial jerárquica (<code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-purple-700 font-bold">RN-SIT-043</code>, <code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-purple-700 font-bold">RN-SIT-044</code>), algoritmo de resolución espacial automática de centros poblados por proximidad (<code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-purple-700 font-bold">RN-SIT-045</code>), inserción atómica de inspecciones técnicas (<code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-purple-700 font-bold">RN-SIT-047</code>), persistencia en Amazon Aurora PostgreSQL con extensión PostGIS y auditoría atómica (<code class="text-xs bg-slate-100 px-1 py-0.5 rounded text-purple-700 font-bold">RN-SIT-036</code>) para las casuísticas de ubicación y regulación penitenciaria en <code class="text-xs bg-slate-100 px-1 py-0.5 rounded">ms-sites-inventory</code>.
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block font-bold uppercase text-[10px]">Servicio</span>
+              <span class="font-bold text-slate-900">ms-sites-inventory</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block font-bold uppercase text-[10px]">Motor Espacial</span>
+              <span class="font-bold text-slate-900">PostGIS 3.4 / Hibernate Spatial</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-slate-400 block font-bold uppercase text-[10px]">Capa Frontend</span>
+              <span class="font-bold text-slate-900">Angular 17 / Guardias RBAC</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Infraestructura y Conexión -->
+        <section id="sec-2" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 2</span>
+            <h2 class="text-xl font-bold text-slate-900">Datos de Conexión e Infraestructura AWS</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-900 block text-sm">🐘 Aurora PostgreSQL + PostGIS</span>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Cluster:</span> aurora-pg-sitios-prod</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Extensión:</span> PostGIS 3.4 espacial</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">SRID:</span> 4326 (WGS84 Geográfico)</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-900 block text-sm">⚡ ElastiCache Redis</span>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Cluster:</span> redis-sitios-catalogos-prod</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Propósito:</span> Caché de ubigeo y CCPP</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Latencia:</span> Sub-milisegundo</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-900 block text-sm">📨 Amazon MSK (Kafka)</span>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Tópico:</span> telecom.sites.eventos.v1</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Evento:</span> UbicacionCompletadaEvent</p>
+              <p class="text-slate-600"><span class="font-semibold text-slate-700">Partición:</span> sessionImportId</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. Errores y Resiliencia -->
+        <section id="sec-3" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 3</span>
+            <h2 class="text-xl font-bold text-slate-900">Tabla de Errores de Conectividad y Salud</h2>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-2.5 text-left">Código Error</th>
+                  <th class="px-4 py-2.5 text-left">Origen / Causa</th>
+                  <th class="px-4 py-2.5 text-left">Impacto</th>
+                  <th class="px-4 py-2.5 text-left">Estrategia de Mitigación / Resiliencia</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2.5 font-mono font-bold text-red-600">DB-CONN-TIMEOUT</td>
+                  <td class="px-4 py-2.5">Saturación en pool HikariCP en guardado masivo</td>
+                  <td class="px-4 py-2.5">Falla en persistencia del lote</td>
+                  <td class="px-4 py-2.5">Reintentos configurados (3x con backoff 500ms). Rollback de chunk y error 503.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2.5 font-mono font-bold text-red-600">AUDIT-LOG-FAIL</td>
+                  <td class="px-4 py-2.5">Error en persistencia de tabla de auditoría</td>
+                  <td class="px-4 py-2.5">Bloqueo estricto de guardado</td>
+                  <td class="px-4 py-2.5">Rollback atómico del registro según RN-SIT-036 y emisión de MSG-SIT-ERR-013.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2.5 font-mono font-bold text-amber-600">INVALID-COORDINATES</td>
+                  <td class="px-4 py-2.5">Coordenadas con comas o formato no decimal</td>
+                  <td class="px-4 py-2.5">Rechazo en Paso 2</td>
+                  <td class="px-4 py-2.5">Marcación de fila como ERROR con MSG-SIT-ERR-032 a 035.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2.5 font-mono font-bold text-amber-600">UBIGEO-HIERARCHY-ERROR</td>
+                  <td class="px-4 py-2.5">Provincia, distrito o CCPP no coincidentes</td>
+                  <td class="px-4 py-2.5">Rechazo en Paso 2</td>
+                  <td class="px-4 py-2.5">Marcación de fila como ERROR con MSG-SIT-ERR-037 a 039.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="px-4 py-2.5 font-mono font-bold text-blue-600">SPATIAL-CALC-FAIL</td>
+                  <td class="px-4 py-2.5">Falla en función de distancia PostGIS</td>
+                  <td class="px-4 py-2.5">Fallback centro poblado</td>
+                  <td class="px-4 py-2.5">Asigna centro poblado capital del distrito y genera warning en log.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Narrativa Técnica -->
+        <section id="sec-4" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 4</span>
+            <h2 class="text-xl font-bold text-slate-900">Narrativa Técnica del Proceso</h2>
+          </div>
+          <div class="text-sm text-slate-600 space-y-3 leading-relaxed">
+            <p>
+              El flujo de procesamiento geográfico y regulatorio opera en tres fases desacopladas mediante <code class="font-mono text-purple-700 font-bold">sessionImportId</code> (UUIDv4):
+            </p>
+            <ol class="list-decimal list-inside space-y-2 text-xs text-slate-700">
+              <li><strong>Validación Geográfica y Ubigeo (Paso 2):</strong> Comprueba coordenadas con regex <code class="font-mono">/^-?\d+\.\d+$/</code> (<code class="font-bold">RN-SIT-043</code>) y jerarquía territorial en cascada (<code class="font-bold">RN-SIT-044</code>).</li>
+              <li><strong>Resolución Espacial Automática (Fallback CCPP):</strong> Si la columna <code class="font-mono">centro_poblado</code> viene vacía, el motor invoca PostGIS calculando la menor distancia euclidiana/geodésica contra la tabla de centros poblados del distrito (<code class="font-bold">RN-SIT-045</code>), marcando la fila como <code class="font-bold text-emerald-600">OK</code> con el centro resuelto.</li>
+              <li><strong>Persistencia y Trazabilidad (Paso 3):</strong> Recupera únicamente filas <code class="font-bold text-emerald-600">OK</code> (<code class="font-bold">RN-SIT-035</code>) y ejecuta chunks de 100 registros. Inserta de forma atómica la inspección técnica (<code class="font-bold">RN-SIT-047</code>) y el log de auditoría con origen <code class="font-semibold">"IMPORTACIÓN MASIVA"</code> (<code class="font-bold">RN-SIT-036</code>).</li>
+              <li><strong>Event Streaming:</strong> Publica en Apache Kafka MSK el evento <code class="font-mono">ImportacionMasivaUbicacionCompletadaEvent</code>.</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- 5. Matriz de Endpoints -->
+        <section id="sec-5" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 5</span>
+            <h2 class="text-xl font-bold text-slate-900">Matriz de Endpoints y Parámetros de Entrada</h2>
+          </div>
+          <div class="space-y-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold font-mono">POST</span>
+                <span class="font-mono font-bold text-slate-900">/api/v1/sitios/importacion-masiva/ubicacion/validar</span>
+                <span class="text-slate-400">| multipart/form-data</span>
+              </div>
+              <p class="text-slate-600">Parámetros: <code class="font-mono font-bold">file</code> (Binario), <code class="font-mono font-bold">casuistica</code> (LEYENDA_UBICACION o ALREDEDOR_PENITENCIARIOS), <code class="font-mono font-bold">mapeoColumnas</code> (JSON opcional).</p>
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold font-mono">POST</span>
+                <span class="font-mono font-bold text-slate-900">/api/v1/sitios/importacion-masiva/ubicacion/ejecutar</span>
+                <span class="text-slate-400">| application/json</span>
+              </div>
+              <p class="text-slate-600">Payload: <code class="font-mono font-bold">sessionImportId</code> (UUID), <code class="font-mono font-bold">casuistica</code> (String), <code class="font-mono font-bold">confirmadoPorUsuario</code> (Boolean true).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Parámetros de Salida -->
+        <section id="sec-6" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 6</span>
+            <h2 class="text-xl font-bold text-slate-900">Matriz de Parámetros de Salida (Responses)</h2>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl text-xs">
+            <table class="min-w-full divide-y divide-slate-200">
+              <thead class="bg-slate-50 font-bold text-slate-700">
+                <tr>
+                  <th class="px-4 py-2 text-left">Endpoint</th>
+                  <th class="px-4 py-2 text-left">Campo Salida</th>
+                  <th class="px-4 py-2 text-left">Tipo</th>
+                  <th class="px-4 py-2 text-left">Descripción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr>
+                  <td class="px-4 py-2 font-mono font-bold text-slate-900" rowspan="3">POST /validar</td>
+                  <td class="px-4 py-2 font-mono">sessionImportId</td>
+                  <td class="px-4 py-2">UUID</td>
+                  <td class="px-4 py-2">Identificador de sesión para enlazar la ejecución.</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono">totalValidos / totalErrores</td>
+                  <td class="px-4 py-2">Integer</td>
+                  <td class="px-4 py-2">Conteo de filas conformes (OK) e inconsistentes (ERROR).</td>
+                </tr>
+                <tr>
+                  <td class="px-4 py-2 font-mono">resultados[].centroPobladoAutoResuelto</td>
+                  <td class="px-4 py-2">String</td>
+                  <td class="px-4 py-2">Nombre del CCPP resuelto automáticamente por proximidad PostGIS.</td>
+                </tr>
+                <tr class="bg-slate-50/50">
+                  <td class="px-4 py-2 font-mono font-bold text-slate-900" rowspan="3">POST /ejecutar</td>
+                  <td class="px-4 py-2 font-mono">totalActualizados</td>
+                  <td class="px-4 py-2">Integer</td>
+                  <td class="px-4 py-2">Conteo de sitios actualizados en base de datos.</td>
+                </tr>
+                <tr class="bg-slate-50/50">
+                  <td class="px-4 py-2 font-mono">totalOmitidos</td>
+                  <td class="px-4 py-2">Integer</td>
+                  <td class="px-4 py-2">Conteo de filas omitidas por contener inconsistencias.</td>
+                </tr>
+                <tr class="bg-slate-50/50">
+                  <td class="px-4 py-2 font-mono">mensaje</td>
+                  <td class="px-4 py-2">String</td>
+                  <td class="px-4 py-2">Mensaje oficial MSG-SIT-SUC-003.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7. Payloads JSON -->
+        <section id="sec-7" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 7</span>
+            <h2 class="text-xl font-bold text-slate-900">Payloads JSON: Estructura de Request y Responses</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div class="bg-slate-900 text-slate-100 p-4 rounded-xl space-y-2">
+              <span class="text-purple-400 font-bold block">// Response POST /ubicacion/validar</span>
+              <pre><code>{
+  "sessionImportId": "8f1a2345-67bc-4890-a123-456789abcdef",
+  "casuistica": "LEYENDA_UBICACION",
+  "totalFilas": 25,
+  "totalValidos": 24,
+  "totalErrores": 1,
+  "resultados": [
+    {
+      "filaNumero": 2,
+      "codigoUnico": "LI07395",
+      "estado": "ERROR",
+      "observacion": "El campo latitud debe tener el formato correcto (ejemplo: -14.958982)."
+    },
+    {
+      "filaNumero": 3,
+      "codigoUnico": "LI01044",
+      "estado": "OK",
+      "observacion": null,
+      "centroPobladoAutoResuelto": "SANTA ROSA"
+    }
+  ]
+}</code></pre>
+            </div>
+
+            <div class="bg-slate-900 text-slate-100 p-4 rounded-xl space-y-2">
+              <span class="text-emerald-400 font-bold block">// Response POST /ubicacion/ejecutar</span>
+              <pre><code>{
+  "sessionImportId": "8f1a2345-67bc-4890-a123-456789abcdef",
+  "casuistica": "LEYENDA_UBICACION",
+  "totalActualizados": 24,
+  "totalOmitidos": 1,
+  "mensaje": "Importación masiva completada exitosamente. Se actualizaron 24 registros.",
+  "timestamp": "2026-10-02T13:55:00.123Z"
+}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- 8. Eventos Kafka -->
+        <section id="sec-8" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 8</span>
+            <h2 class="text-xl font-bold text-slate-900">Matriz de Mapeo Asíncrono (Kafka)</h2>
+          </div>
+          <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono space-y-2">
+            <span class="text-amber-400 font-bold block">// Evento: ImportacionMasivaUbicacionCompletadaEvent</span>
+            <pre><code>{
+  "eventId": "f2345678-90ab-cdef-1234-567890abcdef",
+  "eventType": "ImportacionMasivaUbicacionCompletadaEvent",
+  "timestamp": "2026-10-02T13:55:00.150Z",
+  "sessionImportId": "8f1a2345-67bc-4890-a123-456789abcdef",
+  "casuistica": "LEYENDA_UBICACION",
+  "totalActualizados": 24,
+  "totalOmitidos": 1,
+  "usuarioId": "USR_OPERACIONES_01",
+  "origen": "IMPORTACIÓN MASIVA"
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- 9. Modelo de Datos y ERD -->
+        <section id="sec-9" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 9</span>
+              <h2 class="text-xl font-bold text-slate-900">Modelo de Datos y Persistencia (PostGIS)</h2>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">Pan & Zoom Interactivo</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-erd">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInErd()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutErd()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomErd()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content-erd">
+              <div class="mermaid">
+erDiagram
+    sitios ||--o{ ubicaciones_sitio : "georreferenciado en"
+    sitios ||--o{ sitios_inspecciones : "registra"
+    sitios ||--o{ sitios_auditoria_log : "audita cambios"
+    
+    sitios {
+        varchar codigo_unico PK
+        varchar nombre_estacion
+        varchar estado_global
+        varchar operatividad_global
+    }
+
+    ubicaciones_sitio {
+        bigint id PK
+        varchar codigo_unico FK
+        text direccion
+        numeric latitud
+        numeric longitud
+        numeric msnm
+        varchar departamento
+        varchar provincia
+        varchar distrito
+        varchar centro_poblado
+        boolean al_penitenciario
+        geometry geom
+    }
+
+    sitios_inspecciones {
+        bigint id PK
+        varchar codigo_unico FK
+        varchar tipo_inspeccion
+        date fecha_inspeccion
+        varchar usuario_id
+        varchar fuente
+        timestamp created_at
+    }
+
+    sitios_auditoria_log {
+        bigint id PK
+        varchar codigo_unico FK
+        varchar entidad_modificada
+        varchar campo_modificado
+        text valor_anterior
+        text valor_nuevo
+        varchar origen_cambio
+        varchar usuario_id
+        timestamp created_at
+    }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Diagrama de Secuencia E2E -->
+        <section id="sec-10" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 10</span>
+              <h2 class="text-xl font-bold text-slate-900">Diagrama de Secuencia End-to-End</h2>
+            </div>
+            <span class="text-xs text-slate-500 font-medium">Pan & Zoom Interactivo</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-seq">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomInSeq()" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOutSeq()" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoomSeq()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="diagram-content-seq">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Gestor de Operaciones
+    participant Front as Frontend (Angular 17)
+    participant GW as AWS API Gateway
+    participant Ctrl as UbicationImportController
+    participant ValEngine as SitioUbicationValidationEngine
+    participant SpatialResolver as CentroPobladoSpatialResolver
+    participant BatchService as UbicationBatchExecutionService
+    participant DB as Aurora PostgreSQL (PostGIS)
+    participant Kafka as MSK Apache Kafka
+
+    %% Paso 1 y Paso 2: Validación
+    Usuario->>Front: Carga archivo .xlsx y presiona 'VERIFICAR Y VALIDAR'
+    Front->>GW: POST /api/v1/sitios/importacion-masiva/ubicacion/validar
+    GW->>Ctrl: Petición con Claims JWT
+    Ctrl->>ValEngine: validarLoteUbicacion(archivo, casuistica)
+    ValEngine->>DB: Validar formato decimal WGS84 y ubigeo jerárquico (RN-SIT-043, 044)
+    DB-->>ValEngine: Departamentos, provincias y distritos
+    
+    opt Centro Poblado vacío en archivo
+        ValEngine->>SpatialResolver: resolverCCPPPorProximidad(lat, lon, distrito)
+        SpatialResolver->>DB: Consulta PostGIS ST_Distance contra centros_poblados (RN-SIT-045)
+        DB-->>SpatialResolver: Retorna CCPP más cercano
+        SpatialResolver-->>ValEngine: Asigna centro poblado resuelto
+    end
+    
+    ValEngine->>DB: Persiste sitio_importacion_lotes y sitio_importacion_filas
+    DB-->>ValEngine: Confirmación de persistencia
+    ValEngine-->>Ctrl: ValidationResultDTO (OK: 24, ERROR: 1)
+    Ctrl-->>Front: 200 OK con sessionImportId y grilla de resultados
+    Front-->>Usuario: Muestra Grilla con Badges OK/ERROR y Badge 'Cantidad de errores: 1'
+
+    %% Paso 3: Confirmación y Ejecución
+    Usuario->>Front: Presiona 'CONFIRMAR Y COMENZAR IMPORTACIÓN' y confirma modal
+    Front->>GW: POST /api/v1/sitios/importacion-masiva/ubicacion/ejecutar
+    GW->>Ctrl: Delegación a controlador
+    Ctrl->>BatchService: ejecutarLoteUbicacion(sessionImportId)
+    BatchService->>DB: SELECT filas WHERE session_import_id=? AND estado='OK' (RN-SIT-035)
+    DB-->>BatchService: Retorna 24 registros conformes
+    
+    loop Chunks de 100 registros
+        BatchService->>DB: UPDATE masivo en ubicaciones_sitio (coordenadas, ubigeo, penitenciario)
+        BatchService->>DB: INSERT en sitios_inspecciones con fuente 'actualizacion_masiva_codigos_unicos' (RN-SIT-047)
+        BatchService->>DB: INSERT en sitios_auditoria_log con origen 'IMPORTACIÓN MASIVA' (RN-SIT-036)
+    end
+    
+    BatchService->>DB: UPDATE sitio_importacion_lotes SET estado='COMPLETADO'
+    BatchService->>Kafka: Publish ImportacionMasivaUbicacionCompletadaEvent
+    BatchService-->>Ctrl: ExecutionResultDTO (24 actualizados, 1 omitido)
+    Ctrl-->>Front: 200 OK con MSG-SIT-SUC-003
+    Front-->>Usuario: Refresca grilla con 'ACTUALIZADO CORRECTAMENTE' y Toast de Éxito
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. Quality Gates (DoR/DoD) -->
+        <section id="sec-11" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="border-b border-slate-100 pb-3">
+            <span class="text-xs font-bold text-purple-600 uppercase tracking-wider">Sección 11</span>
+            <h2 class="text-xl font-bold text-slate-900">Quality Gates y Criterios de Listo (DoR / DoD Técnico)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50/50 rounded-xl border border-emerald-200">
+              <h4 class="font-bold text-slate-900 uppercase text-[11px] mb-2">Definition of Ready (DoR) Técnico</h4>
+              <ul class="space-y-1.5 text-slate-600">
+                <li class="flex items-center text-emerald-700 font-medium">✓ Contratos OpenAPI 3.0 para validación y ejecución de ubicación</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Reglas WGS84, ubigeo jerárquico y PostGIS modeladas</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Extensión PostGIS y DDL con índice GiST preparados</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Estrategia de fallback espacial por proximidad acordada</li>
+                <li class="flex items-center text-emerald-700 font-medium">✓ Esquema Kafka UbicacionCompletadaEvent formalizado</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <h4 class="font-bold text-slate-900 uppercase text-[11px] mb-2">Definition of Done (DoD) Técnico</h4>
+              <ul class="space-y-1.5 text-slate-600">
+                <li class="flex items-center text-slate-500">○ SitioUbicationValidationEngine en Spring Boot (&ge; 85% cobertura)</li>
+                <li class="flex items-center text-slate-500">○ Pruebas unitarias de proximidad espacial en PostGIS</li>
+                <li class="flex items-center text-slate-500">○ Inserción transaccional de inspecciones en sitios_inspecciones probada</li>
+                <li class="flex items-center text-slate-500">○ Pruebas unitarias de reglas WGS84 y ubigeo con JUnit 5</li>
+                <li class="flex items-center text-slate-500">○ Directivas RBAC Angular 17 para Operaciones operativas</li>
+                <li class="flex items-center text-slate-500">○ Pipeline CI/CD superado sin vulnerabilidades SonarQube</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Pan & Zoom Scripts for Mermaid -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    function setupPanZoom(viewportId, contentId) {
+      let scale = 1, tx = 0, ty = 0, isDragging = false, startX, startY;
+      const vp = document.getElementById(viewportId);
+      const ct = document.getElementById(contentId);
+
+      function update() { ct.style.transform = `translate(${tx}px, ${ty}px) scale(${scale})`; }
+
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        isDragging = true; startX = e.clientX - tx; startY = e.clientY - ty;
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        tx = e.clientX - startX; ty = e.clientY - startY;
+        update();
+      });
+      window.addEventListener('mouseup', () => { isDragging = false; });
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = 1.1;
+        if (e.deltaY < 0) scale = Math.min(scale * factor, 3);
+        else scale = Math.max(scale / factor, 0.4);
+        update();
+      }, { passive: false });
+
+      return {
+        zoomIn: () => { scale = Math.min(scale * 1.2, 3); update(); },
+        zoomOut: () => { scale = Math.max(scale / 1.2, 0.4); update(); },
+        reset: () => { scale = 1; tx = 0; ty = 0; update(); }
+      };
+    }
+
+    const erdControl = setupPanZoom('viewport-erd', 'diagram-content-erd');
+    function zoomInErd() { erdControl.zoomIn(); }
+    function zoomOutErd() { erdControl.zoomOut(); }
+    function resetZoomErd() { erdControl.reset(); }
+
+    const seqControl = setupPanZoom('viewport-seq', 'diagram-content-seq');
+    function zoomInSeq() { seqControl.zoomIn(); }
+    function zoomOutSeq() { seqControl.zoomOut(); }
+    function resetZoomSeq() { seqControl.reset(); }
+  </script>
+</body>
+</html>

@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-232 (Funcional): Evaluación Técnica Bipartita por Frentes y Circuito de Observaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Dictamen Técnico</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-232: Evaluación Técnica Bipartita</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-232-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-232</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Estado: Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-015 / RN-FIJ-016 / RN-FIJ-017</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:validacion_itemplan_madre:evaluate</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Evaluación Técnica Bipartita por Frentes y Circuito de Observaciones</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Modal de inspección de obras hijas en estado "Diseño Ejecutado", dictámenes independientes en Diseño y Operación con comentario obligatorio, check verde / aspa roja, derivación automática a observaciones ante rechazos y reactivación del lápiz tras subsanación.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Gestor de Integratel (TDP)</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfil titular con permiso DB 299</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Evaluar en Diseño y Operación cada tramo hijo de la obra macro mediante dictamen modal</p>
+        <span class="text-xs text-slate-500 mt-2 block">Con comentario y acción obligatoria</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Certificar la ingeniería y viabilidad en campo, derivando observaciones ante rechazos</p>
+        <span class="text-xs text-slate-500 mt-2 block">Garantizando la reevaluación técnica</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles y Componentes de Interfaz -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Matriz de Controles UI y Modales</h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">A. Modal de Inspección de Hijos (<code>mdlItemplanHijos</code>)</h3>
+          <ul class="text-xs space-y-2 text-slate-600">
+            <li><strong class="font-mono text-blue-600">tblItemplanHijos:</strong> Grilla DataTable con 10 columnas oficiales de obras hijas en <em>"Diseño Ejecutado"</em>.</li>
+            <li><strong class="font-mono text-blue-600">icnEditarDiseno / icnEditarOperacion:</strong> Íconos de lápiz interactivo por fila que abren el modal de dictamen respectivo.</li>
+            <li><strong class="font-mono text-blue-600">Check Verde / Aspa Roja:</strong> Indicadores de resultado que sustituyen al lápiz tras registrar APROBAR o RECHAZAR.</li>
+            <li><strong class="font-mono text-blue-600">btnAnalisisEconomico ($):</strong> Botón por fila condicionado a permiso para auditar costos de partidas.</li>
+            <li><strong class="font-mono text-blue-600">Fila de Totales:</strong> Totalizadores al pie computando la sumatoria de Materiales y Mano de Obra.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">B. Modal de Dictamen Técnico (<code>mdlDictamen</code>)</h3>
+          <ul class="text-xs space-y-2 text-slate-600">
+            <li><strong class="font-mono text-blue-600">cboAccion:</strong> Selector obligatorio (<code class="font-mono">APROBAR</code> / <code class="font-mono">RECHAZAR</code>). Si no se elige, emite <code class="font-mono">MSG-FIJ-683</code>.</li>
+            <li><strong class="font-mono text-blue-600">txtComentario:</strong> Justificación técnica obligatoria. Si está vacío, emite <code class="font-mono">MSG-FIJ-682</code>.</li>
+            <li><strong class="font-mono text-blue-600">btnAceptarDictamen:</strong> Valida y persiste la evaluación; emite toast <code class="font-mono">MSG-FIJ-684</code>.</li>
+            <li><strong class="font-mono text-blue-600">Derivación Automática:</strong> Si se rechaza, deriva a <code class="font-mono">banIMadreObs</code> (<code class="font-mono">MSG-FIJ-687</code>) y mantiene visible la obra madre.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider pt-4">Catálogo de las 10 Columnas Oficiales del Modal de Hijos</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-2.5 font-semibold">N°</th>
+              <th class="p-2.5 font-semibold">Columna</th>
+              <th class="p-2.5 font-semibold">Tipo Control</th>
+              <th class="p-2.5 font-semibold">Descripción y Comportamiento Reactivo</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">1</td>
+              <td class="p-2.5 font-semibold">DISEÑO</td>
+              <td class="p-2.5">Ícono Interactivo</td>
+              <td class="p-2.5 text-slate-600">Lápiz inicial. Tras dictamen, renderiza Check Verde (Aprobado) o Aspa Roja X (Rechazado).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">2</td>
+              <td class="p-2.5 font-semibold">OPERACIÓN</td>
+              <td class="p-2.5">Ícono Interactivo</td>
+              <td class="p-2.5 text-slate-600">Lápiz inicial. Tras dictamen, renderiza Check Verde (Aprobado) o Aspa Roja X (Rechazado).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">3</td>
+              <td class="p-2.5 font-semibold">$ (Análisis Económico)</td>
+              <td class="p-2.5">Botón</td>
+              <td class="p-2.5 text-slate-600">Redirige a <code>/getAnalisisEconomico?itemplan=[codigo]</code> para auditar partidas (RN-FIJ-020).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">4</td>
+              <td class="p-2.5 font-semibold">ITEMPLAN</td>
+              <td class="p-2.5 font-mono">Alfanumérico</td>
+              <td class="p-2.5 text-slate-600">Código identificador único del tramo hijo.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">5</td>
+              <td class="p-2.5 font-semibold">PROYECTO</td>
+              <td class="p-2.5">Texto Fijo</td>
+              <td class="p-2.5 text-slate-600">Inmutablemente <code>OBRAS PUBLICAS</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">6</td>
+              <td class="p-2.5 font-semibold">SUBPROYECTO</td>
+              <td class="p-2.5">Texto</td>
+              <td class="p-2.5 text-slate-600">Subproyecto técnico específico asignado.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">7</td>
+              <td class="p-2.5 font-semibold">EECC</td>
+              <td class="p-2.5">Texto</td>
+              <td class="p-2.5 text-slate-600">Empresa Colaboradora contratista responsable del tramo.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">8</td>
+              <td class="p-2.5 font-semibold">ESTADO</td>
+              <td class="p-2.5">Badge Inmutable</td>
+              <td class="p-2.5 text-slate-600">Fijado permanentemente en <strong>Diseño Ejecutado</strong>.</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">9</td>
+              <td class="p-2.5 font-semibold">COSTO MATERIALES</td>
+              <td class="p-2.5 font-mono">Moneda (S/)</td>
+              <td class="p-2.5 text-slate-600">Importe acumulado de materiales (MAT).</td>
+            </tr>
+            <tr>
+              <td class="p-2.5 font-mono text-blue-600 font-bold">10</td>
+              <td class="p-2.5 font-semibold">COSTO MANO DE OBRA</td>
+              <td class="p-2.5 font-mono">Moneda (S/)</td>
+              <td class="p-2.5 text-slate-600">Importe acumulado de mano de obra (MO).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio y Mensajería Oficial -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">2. Reglas de Negocio Oficiales</h2>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-015: Validación Bipartita e Independiente</span>
+            <p class="text-slate-600 mt-1">Cada tramo hijo debe ser evaluado y aprobado de forma independiente en Diseño y Operación. Ambos frentes deben lucir check verde.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-016: Persistencia y Derivación ante Rechazo</span>
+            <p class="text-slate-600 mt-1">El rechazo en cualquier frente no retira la obra macro de /banIMadreVali; marca aspa roja (X) y deriva el caso a banIMadreObs.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-017: Reactivación del Lápiz</span>
+            <p class="text-slate-600 mt-1">Cuando la EECC subsana la observación en banIMadreObs, el sistema rehabilita automáticamente el lápiz en la bandeja para reevaluación.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">3. Mensajería Oficial del Sistema</h2>
+        <div class="space-y-2 text-xs">
+          <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200">
+            <span class="font-mono font-bold text-emerald-800">MSG-FIJ-684 (Éxito Toast)</span>
+            <p class="text-emerald-900 mt-0.5"><em>"Se valido correctamente"</em></p>
+          </div>
+          <div class="p-2.5 bg-blue-50 rounded-lg border border-blue-200">
+            <span class="font-mono font-bold text-blue-800">MSG-FIJ-687 (Informativo Derivación)</span>
+            <p class="text-blue-900 mt-0.5"><em>"ItemPlan derivado a Bandeja de Observación por rechazo técnico"</em></p>
+          </div>
+          <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200">
+            <span class="font-mono font-bold text-rose-800">MSG-FIJ-682 (Bloqueante)</span>
+            <p class="text-rose-900 mt-0.5"><em>"Ingrese comentario"</em></p>
+          </div>
+          <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200">
+            <span class="font-mono font-bold text-rose-800">MSG-FIJ-683 (Bloqueante)</span>
+            <p class="text-rose-900 mt-0.5"><em>"Selecione accion"</em></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de Flujo Interactivo con Pan/Zoom -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">4. Diagrama del Flujo de Evaluación y Observaciones</h2>
+          <p class="text-xs text-slate-500">Navegue con arrastre (drag) o use los botones de zoom.</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-amber-100 text-amber-800 rounded-md">Mermaid Nativo</span>
+      </div>
+
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="z(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="z(1, -0.15)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Gestor abre modal mdlItemplanHijos"]) --> RenderTable["Renderizar obras hijas en estado 'Diseño Ejecutado' y calcular totales"]
+    RenderTable --> ChooseAction{"¿Qué acción ejecuta el Gestor?"}
+    
+    ChooseAction -- "Clic en botón $" --> CheckEco{"¿Permiso Analisis Economico?"}
+    CheckEco -- Sí --> OpenEco["Abrir vista /getAnalisisEconomico?itemplan=codigo"]
+    CheckEco -- No --> AlertNoEco["Mostrar advertencia de permiso (MSG-FIJ-692)"]
+    OpenEco --> ChooseAction
+    AlertNoEco --> ChooseAction
+    
+    ChooseAction -- "Clic en lápiz de DISEÑO u OPERACIÓN" --> OpenDictamen["Abrir modal mdlDictamen según frente elegido"]
+    OpenDictamen --> FillInputs["Ingresar comentario pericial y seleccionar acción (APROBAR / RECHAZAR)"]
+    
+    FillInputs --> SubmitDictamen["Clic en botón Aceptar (btnAceptarDictamen)"]
+    SubmitDictamen --> CheckComment{"¿Comentario completado?"}
+    CheckComment -- No --> AlertComment["🔴 Bloqueante: 'Ingrese comentario' (MSG-FIJ-682)"]
+    AlertComment --> FillInputs
+    
+    CheckComment -- Sí --> CheckAccion{"¿Acción seleccionada?"}
+    CheckAccion -- No --> AlertAccion["🔴 Bloqueante: 'Selecione accion' (MSG-FIJ-683)"]
+    AlertAccion --> FillInputs
+    
+    CheckAccion -- Sí --> SaveEvaluation["Persistir dictamen en base de datos y bitácora de auditoría"]
+    SaveEvaluation --> EvaluatedAction{"¿Cuál fue el dictamen?"}
+    
+    EvaluatedAction -- "RECHAZAR" --> MarkCross["1. Renderizar aspa roja X en la columna"]
+    MarkCross --> DeriveObsBandeja["2. Derivar caso a Bandeja de Observaciones (banIMadreObs)"]
+    DeriveObsBandeja --> ToastObs["3. Notificar: 'ItemPlan derivado a Observación...' (MSG-FIJ-687)"]
+    ToastObs --> KeepVisible["4. Mantener obra madre visible en /banIMadreVali"]
+    KeepVisible --> SubsanarEECC["EECC subsana observación técnica en banIMadreObs"]
+    SubsanarEECC --> ReactivatePencil["Reactivar automáticamente ícono de lápiz en /banIMadreVali"]
+    ReactivatePencil --> RenderTable
+    
+    EvaluatedAction -- "APROBAR" --> MarkCheck["Renderizar Check Verde en la columna evaluada"]
+    MarkCheck --> ToastSuccess["Mostrar toast: 'Se valido correctamente' (MSG-FIJ-684)"]
+    ToastSuccess --> CheckFullAll{"¿100% de hijos con check verde en Diseño y Operación?"}
+    
+    CheckFullAll -- No --> KeepModal["Mantener modal abierto para continuar evaluando frentes"]
+    KeepModal --> ChooseAction
+    
+    CheckFullAll -- Sí --> TransitionClosure["🟢 Transición hacia HU-FIJ-233: Cierre de Validación y Disparo Dual OC"]
+    TransitionClosure --> EndFlow(["🟢 Fin de Evaluación"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">5. Criterios de Aceptación (BDD Gherkin)</h2>
+      <pre class="bg-slate-900 text-slate-200 p-5 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+@HU-FIJ-232 @smoke @happy_path @aprobar
+Escenario: Dictamen aprobatorio exitoso en el frente de Diseño de un Itemplan hijo
+  Dado que el Gestor de Integratel se encuentra en el modal "mdlItemplanHijos" visualizando un hijo en estado "Diseño Ejecutado"
+  Cuando presiona el ícono de lápiz "icnEditarDiseno" en la columna "DISEÑO"
+  Entonces se abre el diálogo modal "mdlDictamen" con el título "VALIDACIÓN DE DISEÑO"
+  Cuando selecciona la acción "APROBAR" en "cboAccion" e ingresa el comentario "Ingeniería de detalle conforme" en "txtComentario"
+  Y presiona el botón "btnAceptarDictamen"
+  Entonces el microservicio backend persiste el dictamen aprobatorio en base de datos
+  Y despliega la notificación toast oficial "MSG-FIJ-684": "Se valido correctamente"
+  Y cierra el diálogo "mdlDictamen"
+  Y la columna "DISEÑO" de ese hijo reemplaza el lápiz por un check de color verde ("icnCheckDiseno")
+
+@HU-FIJ-232 @happy_path @rechazar
+Escenario: Dictamen de rechazo, derivación automática a observaciones y permanencia en bandeja
+  Dado que el Gestor presiona el lápiz de "OPERACIÓN" de un Itemplan hijo
+  Cuando selecciona la acción "RECHAZAR" en "cboAccion" e ingresa el sustento "No cumple con permisos de cruce en ATU"
+  Y presiona el botón "btnAceptarDictamen"
+  Entonces el sistema persiste el rechazo y deriva automáticamente el ItemPlan Madre a "banIMadreObs"
+  Y despliega la notificación informativa oficial "MSG-FIJ-687": "ItemPlan derivado a Bandeja de Observación por rechazo técnico"
+  Y la columna "OPERACIÓN" del modal reemplaza el lápiz por una marca de aspa roja X ("icnAspaOperacion")
+  Y el ItemPlan Madre permanece listado y visible en la bandeja principal "/banIMadreVali"</pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const vState = {};
+
+    function initPanZoom(id) {
+      const container = document.getElementById('c' + id);
+      const viewport = document.getElementById('v' + id);
+      if (!container || !viewport) return;
+
+      vState[id] = { scale: 1, pX: 0, pY: 0, isDragging: false, sX: 0, sY: 0 };
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        vState[id].isDragging = true;
+        vState[id].sX = e.clientX - vState[id].pX;
+        vState[id].sY = e.clientY - vState[id].pY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!vState[id] || !vState[id].isDragging) return;
+        vState[id].pX = e.clientX - vState[id].sX;
+        vState[id].pY = e.clientY - vState[id].sY;
+        updTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (vState[id]) vState[id].isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        z(id, delta);
+      }, { passive: false });
+    }
+
+    function z(id, delta) {
+      if (!vState[id]) return;
+      vState[id].scale = Math.min(Math.max(vState[id].scale + delta, 0.4), 3.0);
+      updTransform(id);
+    }
+
+    function rz(id) {
+      if (!vState[id]) return;
+      vState[id].scale = 1;
+      vState[id].pX = 0;
+      vState[id].pY = 0;
+      updTransform(id);
+    }
+
+    function updTransform(id) {
+      const c = document.getElementById('c' + id);
+      if (!c || !vState[id]) return;
+      c.style.transform = `translate(${vState[id].pX}px, ${vState[id].pY}px) scale(${vState[id].scale})`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPanZoom(1);
+    });
+  </script>
+</body>
+</html>

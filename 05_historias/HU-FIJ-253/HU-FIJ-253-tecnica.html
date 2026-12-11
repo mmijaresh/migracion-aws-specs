@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-253 (Técnica): Auditoría Técnica de Partidas y Descarga de Evidencias en Validación PIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-253: Auditoría Técnica de Partidas y Descarga de Evidencias</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-253-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-planta-interna-fija</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">AWS S3 (Presigned URLs)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">OAuth2: fija:validacion_pin:read</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permiso DB: 99</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Auditoría Técnica de Partidas y Descarga de Evidencias</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura cloud target para consultas analíticas de solo lectura (@Transactional(readOnly = true)), erradicación de terminología legacy "EDITAR" en To-Be, generación de URLs prefirmadas en AWS S3 con expiración en 15 minutos y persistencia relacional optimizada.</p>
+    </div>
+
+    <!-- Contrato REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0 (Spring Boot 3)</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-mono font-bold bg-emerald-950 text-emerald-400 border border-emerald-800">GET (Solo Lectura)</span>
+      </div>
+
+      <!-- Endpoint 1 -->
+      <div class="space-y-2">
+        <span class="text-xs font-bold text-purple-300 block">1.1 Consulta de Partidas de PTR para Auditoría</span>
+        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-1">
+          <p class="text-emerald-400 font-bold">GET /api/v1/fija/planta-interna/validaciones/{itemplan}/partidas</p>
+          <p class="text-slate-400">Authorization: Bearer &lt;JWT&gt;</p>
+          <p class="text-slate-500">Headers: Accept: application/json | X-Correlation-ID: &lt;UUID&gt;</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono pt-2">
+          <div>
+            <span class="text-emerald-400 font-bold block mb-2">200 OK — Payload de Respuesta (ConsultaPartidasPtrResponseDTO)</span>
+            <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "itemplan": "2026-01004523",
+  "estado": "Pre Liquidado",
+  "ptrs": [
+    {
+      "codigoPtr": "2026-2131300004",
+      "totalLiquidado": 2112.30,
+      "moneda": "PEN",
+      "partidasAsociadas": [
+        {
+          "idPartida": 10452,
+          "actividad": "TECHNICAL SITE SURVEY (TSS)...",
+          "precio": 46.94,
+          "baremo": 5.0,
+          "cantidadInicial": 1.0,
+          "cantidadFinal": 1.0,
+          "costoMo": 234.70,
+          "precioKit": 0.00,
+          "costoMat": 0.00,
+          "total": 234.70
+        },
+        {
+          "idPartida": 10488,
+          "actividad": "Migración de cableado coaxial x SITE",
+          "precio": 46.94,
+          "baremo": 10.0,
+          "cantidadInicial": 4.0,
+          "cantidadFinal": 4.0,
+          "costoMo": 1877.60,
+          "precioKit": 0.00,
+          "costoMat": 0.00,
+          "total": 1877.60
+        }
+      ]
+    }
+  ]
+}</pre>
+          </div>
+          <div>
+            <span class="text-amber-400 font-bold block mb-2">403 Forbidden — Segregación SoD (MSG-FIJ-754)</span>
+            <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "timestamp": "2026-11-09T18:05:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "errorCode": "MSG-FIJ-754",
+  "message": "Acceso denegado: este módulo está reservado exclusivamente al Gestor de Integratel.",
+  "path": "/api/v1/fija/planta-interna/validaciones/2026-01004523/partidas"
+}</pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Endpoint 2 y 3 -->
+      <div class="space-y-2 pt-4 border-t border-slate-700">
+        <span class="text-xs font-bold text-blue-300 block">1.2 Consulta de Evidencias y Descarga Segura AWS S3</span>
+        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-1">
+          <p class="text-emerald-400 font-bold">GET /api/v1/fija/planta-interna/validaciones/{itemplan}/evidencias</p>
+          <p class="text-emerald-400 font-bold">GET /api/v1/fija/planta-interna/validaciones/{itemplan}/evidencias/{idEvidencia}/url-descarga</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono pt-2">
+          <div>
+            <span class="text-emerald-400 font-bold block mb-2">200 OK — URL Prefirmada S3 (PresignedUrlResponseDTO)</span>
+            <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "idEvidencia": 8801,
+  "nombreArchivo": "INFORME_OTDR_PIN_2026_01004523.pdf",
+  "presignedUrl": "https://integratel-fija-evidencias-prod.s3.amazonaws.com/planta-interna/2026-01004523/INFORME_OTDR_PIN.pdf?X-Amz-Expires=900...",
+  "expiracionSegundos": 900
+}</pre>
+          </div>
+          <div>
+            <span class="text-red-400 font-bold block mb-2">404 Not Found — Archivo No Disponible (MSG-FIJ-725)</span>
+            <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed">
+{
+  "timestamp": "2026-11-09T18:05:30Z",
+  "status": 404,
+  "error": "Not Found",
+  "errorCode": "MSG-FIJ-725",
+  "message": "El archivo de evidencia técnica no se encuentra disponible para descarga.",
+  "path": "/api/v1/fija/planta-interna/validaciones/2026-01004523/evidencias/9999/url-descarga"
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DDL PostgreSQL Aurora -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">2. Persistencia Relacional (PostgreSQL Aurora Serverless v2)</h2>
+        <span class="text-xs text-slate-400 font-mono">DDL & Índices B-Tree</span>
+      </div>
+      <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto text-[11px] leading-relaxed"><code>-- Tablas maestras y detalle analítico de auditoría pasiva
+CREATE TABLE IF NOT EXISTS planobra (
+    itemplan VARCHAR(10) PRIMARY KEY,
+    nombre_plan VARCHAR(255) NOT NULL,
+    id_subproyecto BIGINT NOT NULL,
+    id_estado_plan INTEGER NOT NULL, -- 9 = PRE-LIQUIDADO, 4 = TERMINADO
+    id_tipo_planta INTEGER NOT NULL DEFAULT 2, -- 2 = PIN
+    fecha_pre_liquidacion TIMESTAMP WITH TIME ZONE
+);
+
+CREATE TABLE IF NOT EXISTS po (
+    codigo_po VARCHAR(25) PRIMARY KEY,
+    itemplan VARCHAR(10) NOT NULL REFERENCES planobra(itemplan),
+    estado_po VARCHAR(20) NOT NULL DEFAULT 'Pre-Liquidado',
+    costo_total NUMERIC(14,2) NOT NULL DEFAULT 0.00
+);
+
+CREATE TABLE IF NOT EXISTS detalle_po (
+    id_detalle_po BIGSERIAL PRIMARY KEY,
+    codigo_po VARCHAR(25) NOT NULL REFERENCES po(codigo_po),
+    codigo_partida VARCHAR(20) NOT NULL REFERENCES partida(codigo_partida),
+    cantidad_inicial NUMERIC(12,4) NOT NULL DEFAULT 0.0000, -- Cotizado (Resaltado Amarillo)
+    cantidad_final NUMERIC(12,4) NOT NULL DEFAULT 0.0000,   -- Liquidado (Resaltado Amarillo)
+    costo_mo NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    precio_kit NUMERIC(10,2) NOT NULL DEFAULT 0.00,
+    costo_mat NUMERIC(14,2) NOT NULL DEFAULT 0.00,
+    total NUMERIC(14,2) NOT NULL DEFAULT 0.00
+);
+
+CREATE TABLE IF NOT EXISTS evidencia_obra (
+    id_evidencia BIGSERIAL PRIMARY KEY,
+    itemplan VARCHAR(10) NOT NULL REFERENCES planobra(itemplan),
+    estacion VARCHAR(10) NOT NULL DEFAULT 'PIN',
+    tipo_evidencia VARCHAR(50) NOT NULL,
+    nombre_archivo VARCHAR(255) NOT NULL,
+    s3_key VARCHAR(500) NOT NULL,
+    tamano_bytes BIGINT NOT NULL,
+    mime_type VARCHAR(100) NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_po_itemplan ON po(itemplan);
+CREATE INDEX IF NOT EXISTS idx_detalle_po_codigo_po ON detalle_po(codigo_po);
+CREATE INDEX IF NOT EXISTS idx_evidencia_obra_itemplan ON evidencia_obra(itemplan);</code></pre>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E Nativo Mermaid -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">3. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+        <span class="text-xs text-blue-400 bg-blue-950 px-2 py-0.5 rounded border border-blue-800 no-print">💡 Secuencia E2E Nativa con pan & zoom</span>
+      </div>
+
+      <div class="dv" id="viewport-tech">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="content-tech">
+          <div class="mermaid text-xs">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel (TDP)
+    participant UI as Bandeja Validación PIN (Angular 18+)
+    participant Gateway as AWS API Gateway
+    participant Core as ms-planta-interna-fija (Spring Boot 3)
+    participant DB as PostgreSQL Aurora Serverless
+    participant S3 as Amazon S3 Bucket
+    participant Kafka as Amazon MSK Broker
+
+    Note over Gestor,UI: 1. Auditoría de Partidas PTR (Ícono "$")
+    Gestor->>UI: Clic en ícono "$" en grilla principal
+    UI->>Gateway: GET /api/v1/fija/planta-interna/validaciones/{itemplan}/partidas
+    Gateway->>Gateway: Valida JWT y evalúa scope "fija:validacion_pin:read"
+    Gateway->>Core: Reenvía petición con claims
+    Core->>Core: Verifica RN-GLO-001 (SoD: usuario TDP autorizado)
+    Core->>DB: SELECT po, detalle_po, partida WHERE itemplan = :itemplan
+    DB-->>Core: Retorna lista de PTRs y partidas asociadas
+    Core->>Kafka: Produce AuditoriaConsultaEvent (Tópico auditoria.validacion)
+    Core-->>Gateway: HTTP 200 OK con ConsultaPartidasPtrResponseDTO
+    Gateway-->>UI: Devuelve JSON de partidas
+    UI-->>Gestor: Abre modal "AUDITORÍA DE PARTIDAS PTR" y botón "Ver Partidas"
+    Gestor->>UI: Pulsa botón "Ver Partidas"
+    UI-->>Gestor: Despliega tabla "PTRs Asociadas" con CANTIDAD INICIAL y FINAL en amarillo
+
+    Note over Gestor,UI: 2. Consulta y Descarga de Evidencias (Ícono Carpeta)
+    Gestor->>UI: Clic en ícono de carpeta en grilla principal
+    UI->>Gateway: GET /api/v1/fija/planta-interna/validaciones/{itemplan}/evidencias
+    Gateway->>Core: Enruta con validación de seguridad
+    Core->>DB: SELECT * FROM evidencia_obra WHERE itemplan = :itemplan
+    DB-->>Core: Retorna registros de informe OTDR y panel fotográfico
+    Core-->>Gateway: HTTP 200 OK con lista de evidencias
+    Gateway-->>UI: Devuelve metadatos de evidencias
+    UI-->>Gestor: Abre modal "Evidencias" con enlaces "Descargar Evidencia N"
+
+    Note over Gestor,S3: 3. Descarga Segura de Archivo
+    Gestor->>UI: Pulsa enlace "Descargar Evidencia 1"
+    UI->>Gateway: GET /api/v1/fija/planta-interna/validaciones/{itemplan}/evidencias/8801/url-descarga
+    Gateway->>Core: Solicita enlace temporal
+    Core->>DB: Obtiene s3_key del archivo 8801
+    Core->>S3: Invoca S3Presigner (SigV4, duración 15 minutos)
+    S3-->>Core: Retorna Presigned URL temporal
+    Core-->>Gateway: HTTP 200 OK con URL prefirmada
+    Gateway-->>UI: Devuelve JSON con Presigned URL
+    UI->>S3: Descarga directa vía HTTPS GET usando Presigned URL
+    S3-->>UI: Stream de bytes del archivo (PDF / ZIP)
+    UI-->>Gestor: Archivo descargado en equipo local
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-slate-900 border-t border-slate-800 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico Oficial HU-FIJ-253
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('viewport-tech');
+    const content = document.getElementById('content-tech');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

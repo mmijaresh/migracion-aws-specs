@@ -3,6 +3,7 @@ id: HU-FIJ-020
 title: "Registro Individual de Itemplan O&M: Umbral Financiero, Gestión de Quiebres SAP y Auditoría Zonal"
 epic: Dominio Fija / Operaciones y Mantenimiento (PO-001)
 domain: fija
+parent_flow: "FL-FIJ-RT-ACTIVIDADES_Y_FIRMANTES_EECC"
 bounded_context: operaciones_mantenimiento
 shared_dependencies:
   - usuarios

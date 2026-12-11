@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-245 (Funcional): Creación de PTR de Planta Interna y Cotización por Estación y Área</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Planta Interna · Hito 9.2 Cotización de Obra</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-245: Creación de PTR PIN</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-245-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-245</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-GLO-001 / RN-GLO-002 / RN-FIJ-001 / RN-FIJ-002 / RN-FIJ-011 / RN-FIJ-020</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Permiso DB: 96</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Scope: fija:cotizacion_pin:write</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Creación de PTR de Planta Interna y Cotización de Partidas por Estación y Área</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Permite al operador de la Empresa Colaboradora (EECC) navegar desde la Bandeja de Cotización al Detalle del Itemplan, seleccionar el área técnica de Mano de Obra (<code>MO_PIN</code>) en la estación <code>PIN</code>, interactuar con la pantalla de doble grilla "CREACION PTR DEL ITEMPLAN", seleccionar actividades mediante <code>CHECK</code>, capturar metrados con cómputo reactivo de Mano de Obra y Kits de Materiales, y persistir la Petición de Trabajo reflejándola bajo la etapa operativa inicial "No Aprobado" para su fiscalización en la Bandeja de Aprobación PIN.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Operador de Empresa Colaboradora (EECC) titular autorizada con perfil <code>TERRITORIO_INGENIERIA_CONTRATAS</code> (ID 127) y scope <code>fija:cotizacion_pin:write</code> (Permiso DB ID 96).</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-indigo-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Acceder al Detalle de Itemplan, ingresar a la estación PIN área <code>MO_PIN</code>, seleccionar actividades en el catálogo superior, ingresar cantidades en la tabla inferior calculando costos en tiempo real y guardar la cotización.</p>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-emerald-600 block uppercase text-xs mb-1">Para</span>
+        <p class="text-xs text-slate-600 leading-relaxed">Formular con exactitud técnica y tarifaria la cotización de la PTR de Planta Interna, reflejándola en la etapa inicial de PTR "No Aprobado" en el detalle de obra (transicionando el Itemplan de <code>PRE-DISEÑO</code> a <code>DISEÑO</code>) y encolándola en la Bandeja de Aprobación PIN para el dictamen del Gestor TDP.</p>
+      </div>
+    </div>
+
+    <!-- Sección 2: Necesidad de Negocio y Matriz de Componentes UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">1. Necesidad de Negocio y Matriz de Componentes UI</h2>
+          <p class="text-xs text-slate-500">Mapeo de controles, tablas y wireframes según estándares Java/.NET y Angular 18+</p>
+        </div>
+        <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-md">Hito 9.2 PIN</span>
+      </div>
+
+      <!-- Wireframe DetalleIP -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">Wireframe Conceptual 1: Pantalla Intermedia Detalle Itemplan (<code>/detalleIP</code>)</h3>
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+----------------------------------------------------------------------------------------------------------------------------------+
+| DETALLE ITEMPLAN: 26-9913427334                                                                                 [EECC / TDP] [X] |
++----------------------------------------------------------------------------------------------------------------------------------+
+| BARRA HORIZONTAL DE PROGRESIÓN DE ETAPAS DE LA PTR / ESTACIÓN (stpProgresionEstados):                                        |
+| [ No Aprobado ]---[ Aprobado ]---[ Pendiente de validacion ]---[ Liquidado ]---[ Certificado ]---[ Cancelado ]---[ No tiene det ] |
+| (Etapa operativa activa de PTR resaltada; distinta a los 7 estados macro del Itemplan en planobra)                               |
++----------------------------------------------------------------------------------------------------------------------------------+
+| ESTACIONES TÉCNICAS DE LA OBRA:                                                                                                  |
+| +------------------------------------------------------------------------------------------------------------------------------+ |
+| | TARJETA ESTACIÓN: PIN (#crdEstacionPin)                                                                                      | |
+| | Subdivisión por Áreas Técnicas:                                                                                              | |
+| |                                                                                                                              | |
+| | [ MAT_PIN ] (Solo lectura / Materiales integrados en partidas)                                                               | |
+| |                                                                                                                              | |
+| | [ MO_PIN  ] (#btnAreaMoPin - Clic navega a pantalla 'CREACION PTR DEL ITEMPLAN')                                             | |
+| |                                                                                                                              | |
+| | (Tras guardar la cotización, aquí se renderiza la tarjeta de la PTR generada: ej. '2026-001928' en etapa 'No Aprobado')      | |
+| +------------------------------------------------------------------------------------------------------------------------------+ |
++----------------------------------------------------------------------------------------------------------------------------------+</pre>
+      </div>
+
+      <!-- Wireframe Creación PTR -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-800">Wireframe Conceptual 2: Pantalla "CREACION PTR DEL ITEMPLAN"</h3>
+        <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">+----------------------------------------------------------------------------------------------------------------------------------+
+| CREACION PTR DEL ITEMPLAN: 26-9913427334                                                                        [EECC / TDP] [X] |
++----------------------------------------------------------------------------------------------------------------------------------+
+| TABLA SUPERIOR: CATÁLOGO DE ACTIVIDADES DISPONIBLES (tblCatalogoActividades)                                                     |
+| Toolbar: [Q Buscar registros...                    ]                              [= 5 Filas |v]   [Imprimir] [Expandir] [Export]|
+| +-------------------------------------------------------------------+--------+-----------+-------+                               |
+| | ACTIVIDAD                                                         | BAREMO | COSTO KIT | CHECK |                               |
+| +-------------------------------------------------------------------+--------+-----------+-------+                               |
+| | ACTUALIZACION DE RED HFC                                          |   10.7 |     31.60 |  [ ]  |                               |
+| | ADECUACIONES COBRE XDSL EFM CENTRAL HASTA 12M                     |    7.0 |   1359.93 |  [ ]  |                               |
+| | ADECUACIONES COBRE XDSL EFM URA HASTA 7.5M                        |    5.5 |    804.25 |  [ ]  |                               |
+| | ADECUACIONES FIBRA ÓPTICA EN CENTRAL HASTA 12M                    |    7.5 |    857.61 |  [X]  | ---> (Seleccionada)           |
+| | ADECUACIONES FIBRA ÓPTICA EN URA HASTA 7.5M                       |    6.5 |    620.52 |  [ ]  |                               |
+| +-------------------------------------------------------------------+--------+-----------+-------+                               |
+| Mostrando 1 a 5 de 259 registros                                             [ &lt; ] (1) [2] [3] [4] [5] ... [52] [ &gt; ]            |
++----------------------------------------------------------------------------------------------------------------------------------+
+|                                                                                                                                  |
+| TABLA INFERIOR: DESGLOSE DE COTIZACIÓN DE LA PTR (tblCotizacionPtr)                                                              |
+| +--------------------------------+--------+--------+----------+----------+------------+-----------+----------+--------+          |
+| | PARTIDA                        | PRECIO | BAREMO | CANTIDAD | COSTO MO | PRECIO KIT | COSTO MAT | TOTAL    | ACCIÓN |          |
+| +--------------------------------+--------+--------+----------+----------+------------+-----------+----------+--------+          |
+| | ADECUACIONES FIBRA ÓPTICA C... |  43.19 |    7.5 | [  2   ] |   647.85 |     857.61 |   1715.22 |  2363.07 |  (🗑)  |          |
+| +--------------------------------+--------+--------+----------+----------+------------+-----------+----------+--------+          |
+|                                                                                                                                  |
+| FILA DE CIERRE Y CONSOLIDADO:                                                                                                    |
+| [ Guardar ] (#btnGuardarPtr)                                                                        TOTAL: S/ 2,363.07           |
++----------------------------------------------------------------------------------------------------------------------------------+</pre>
+      </div>
+
+      <!-- Zona A: DetalleIP -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-blue-600"></span> Zona A: Vista Intermedia Detalle Itemplan (<code>/detalleIP</code>)
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+            <thead class="bg-slate-50 font-bold text-slate-600">
+              <tr>
+                <th class="px-3 py-2.5">Identificador</th>
+                <th class="px-3 py-2.5">Cabecera / Elemento</th>
+                <th class="px-3 py-2.5">Tipo de Control</th>
+                <th class="px-3 py-2.5 text-center">¿Obligatorio?</th>
+                <th class="px-3 py-2.5">Función Operativa y Evento Disparador</th>
+                <th class="px-3 py-2.5">Comportamiento y Validación</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">pnlDetalleItemplan</td>
+                <td class="px-3 py-2 font-medium">DETALLE ITEMPLAN</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Panel</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Aloja la cabecera del Itemplan, barra de progreso y tarjetas técnicas.</td>
+                <td class="px-3 py-2 text-slate-600">Despliega el identificador de obra de 10 dígitos y datos generales.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">stpProgresionEstados</td>
+                <td class="px-3 py-2 font-medium">Barra de Progresión</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Stepper</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Visualiza las 7 etapas operativas de la PTR/Estación (distintas a los 7 estados macro del Itemplan en <code>planobra</code>).</td>
+                <td class="px-3 py-2 text-slate-600">Etapas PTR: No Aprobado, Aprobado, Pendiente de validacion, Liquidado, Certificado, Cancelado, No tiene det.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">crdEstacionPin</td>
+                <td class="px-3 py-2 font-medium">Estación PIN</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Tarjeta UI</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Contenedor de la estación de Planta Interna que organiza sus áreas técnicas.</td>
+                <td class="px-3 py-2 text-slate-600">Agrupa los accesos a MAT_PIN y MO_PIN.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">btnAreaMatPin</td>
+                <td class="px-3 py-2 font-medium">MAT_PIN</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Enlace / Botón</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Área técnica de Materiales. Solo informativo.</td>
+                <td class="px-3 py-2 text-slate-600">En Planta Interna, los materiales se cotizan integrados dentro de las actividades de Mano de Obra.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">btnAreaMoPin</td>
+                <td class="px-3 py-2 font-medium">MO_PIN</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-mono font-semibold">Botón Primario</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Disparador de acceso a cotización (onClick).</td>
+                <td class="px-3 py-2 text-slate-600">Redirige inmediatamente a la consola "CREACION PTR DEL ITEMPLAN".</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">crdPtrGenerada</td>
+                <td class="px-3 py-2 font-medium">Tarjeta PTR Creada</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Card de Estado</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Renderizado dinámico post-guardado en la columna/etapa de PTR No Aprobado.</td>
+                <td class="px-3 py-2 text-slate-600">Muestra el código correlativo oficial generado para la PTR (ej. 2026-00192837).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Zona B: Catálogo de Actividades -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Zona B: Tabla Superior - Catálogo de Actividades Disponibles
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+            <thead class="bg-slate-50 font-bold text-slate-600">
+              <tr>
+                <th class="px-3 py-2.5">Identificador</th>
+                <th class="px-3 py-2.5">Cabecera / Elemento</th>
+                <th class="px-3 py-2.5">Tipo de Control</th>
+                <th class="px-3 py-2.5 text-center">¿Obligatorio?</th>
+                <th class="px-3 py-2.5">Función Operativa y Comportamiento</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">txtBuscarActividad</td>
+                <td class="px-3 py-2 font-medium">Buscar registros...</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Cuadro de Texto</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Filtro reactivo instantáneo con debounce de 300 ms sobre la descripción de tareas.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">cboPaginacionCatalogo</td>
+                <td class="px-3 py-2 font-medium">5 Filas</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Selector Desplegable</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Selector de tamaño de página (5, 10, 25, 50 registros). Por defecto 5 filas.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">tblCatalogoActividades</td>
+                <td class="px-3 py-2 font-medium">Catálogo de Actividades</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Grilla DataTable</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Grilla superior con las tareas autorizadas del tarifario de Planta Interna.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblColActividadDesc</td>
+                <td class="px-3 py-2 font-medium">ACTIVIDAD</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Etiqueta Texto</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Descripción homologada de la tarea técnica (ej. ADECUACIONES FIBRA ÓPTICA EN CENTRAL HASTA 12M).</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblColBaremoCatalogo</td>
+                <td class="px-3 py-2 font-medium">BAREMO</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Numérico Decimal</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Factor multiplicador técnico asignado según dificultad (ej. 7.5).</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblColCostoKit</td>
+                <td class="px-3 py-2 font-medium">COSTO KIT</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Moneda Decimal</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Costo base homologado del kit estándar de materiales (ej. S/ 857.61).</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">chkSeleccionActividad</td>
+                <td class="px-3 py-2 font-medium">CHECK</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-mono font-semibold">Casilla Verificación</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Al marcar, transfiere la actividad a la tabla inferior. Al desmarcar, la retira.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Zona C: Desglose Cotización -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-indigo-600"></span> Zona C: Tabla Inferior - Desglose de Cotización de la PTR
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+            <thead class="bg-slate-50 font-bold text-slate-600">
+              <tr>
+                <th class="px-3 py-2.5">Identificador</th>
+                <th class="px-3 py-2.5">Cabecera Oficial</th>
+                <th class="px-3 py-2.5">Tipo de Control</th>
+                <th class="px-3 py-2.5 text-center">Editable</th>
+                <th class="px-3 py-2.5">Función Operativa y Regla de Cálculo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">tblCotizacionPtr</td>
+                <td class="px-3 py-2 font-medium">Desglose Cotización</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Grilla DataTable</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Tabla inferior que lista las partidas incorporadas para la nueva PTR.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblColPartidaNombre</td>
+                <td class="px-3 py-2 font-medium">PARTIDA</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Etiqueta Texto</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Nombre descriptivo transferido desde el catálogo superior.</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblColPrecioBase</td>
+                <td class="px-3 py-2 font-medium">PRECIO</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Moneda Decimal</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Tarifa unitaria base contractual pactada con la contrata (ej. 43.19).</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblColBaremoPartida</td>
+                <td class="px-3 py-2 font-medium">BAREMO</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Numérico Decimal</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Coeficiente técnico de baremo heredado de la actividad (ej. 7.5).</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">txtCantidadPartida</td>
+                <td class="px-3 py-2 font-medium">CANTIDAD</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono font-bold">Input Numérico</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Metrado solicitado. Al escribir dispara recálculo reactivo de MO, MAT y TOTAL.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblColCostoMoPartida</td>
+                <td class="px-3 py-2 font-medium">COSTO MO</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Moneda Decimal</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Monto calculado: PRECIO * BAREMO * CANTIDAD (ej. 647.85).</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblColPrecioKitPartida</td>
+                <td class="px-3 py-2 font-medium">PRECIO KIT</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Moneda Decimal</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Precio unitario del paquete de materiales complementario (ej. 857.61).</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblColCostoMatPartida</td>
+                <td class="px-3 py-2 font-medium">COSTO MAT</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Moneda Decimal</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Monto calculado de Materiales: PRECIO KIT * CANTIDAD (ej. 1715.22).</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblColTotalPartida</td>
+                <td class="px-3 py-2 font-medium">TOTAL</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Moneda Decimal</span></td>
+                <td class="px-3 py-2 text-center text-slate-400">No</td>
+                <td class="px-3 py-2 text-slate-600">Importe total de la partida: COSTO MO + COSTO MAT (ej. 2363.07).</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">btnEliminarPartida</td>
+                <td class="px-3 py-2 font-medium">ACCIÓN</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-red-100 text-red-700 font-mono font-semibold">Botón Ícono (🗑)</span></td>
+                <td class="px-3 py-2 text-center text-emerald-600 font-bold">Sí</td>
+                <td class="px-3 py-2 text-slate-600">Remueve la fila, desmarca el CHECK en catálogo y recalcula el consolidado.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Zona D: Consolidado y Guardado -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-purple-600"></span> Zona D: Barra Consolidada y Controles de Acción
+        </h3>
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+            <thead class="bg-slate-50 font-bold text-slate-600">
+              <tr>
+                <th class="px-3 py-2.5">Identificador</th>
+                <th class="px-3 py-2.5">Control / Etiqueta</th>
+                <th class="px-3 py-2.5">Tipo de Control</th>
+                <th class="px-3 py-2.5">Comportamiento y Efecto Operativo</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">lblTotalConsolidado</td>
+                <td class="px-3 py-2 font-medium">TOTAL: S/ [Importe]</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Etiqueta Numérica</span></td>
+                <td class="px-3 py-2 text-slate-600">Sumatoria automática en tiempo real de la columna TOTAL de todas las partidas añadidas.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">btnGuardarPtr</td>
+                <td class="px-3 py-2 font-medium">Guardar</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-600 text-white font-mono font-semibold">Botón Primario</span></td>
+                <td class="px-3 py-2 text-slate-600">Valida partidas > 0, autogenera el código correlativo de PTR, transiciona el Itemplan de PRE-DISEÑO a DISEÑO (ID 2), retorna a /detalleIP e inserta tarjeta de PTR en etapa "No Aprobado".</td>
+              </tr>
+              <tr>
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">spnGuardandoPtr</td>
+                <td class="px-3 py-2 font-medium">Spinner de Progreso</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Indicador UI</span></td>
+                <td class="px-3 py-2 text-slate-600">Bloquea la interfaz mientras se confirma la transacción en base de datos.</td>
+              </tr>
+              <tr class="bg-slate-50/50">
+                <td class="px-3 py-2 font-mono font-semibold text-indigo-700">tstPtrGenerada</td>
+                <td class="px-3 py-2 font-medium">Toast de Notificación</td>
+                <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">Notificación Flotante</span></td>
+                <td class="px-3 py-2 text-slate-600">Mensaje de éxito con el código autogenerado (MSG-FIJ-726).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Reglas de Negocio Oficiales y Mensajería -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">2. Reglas de Negocio Oficiales y Mensajería</h2>
+          <p class="text-xs text-slate-500">Validaciones algorítmicas, políticas de seguridad y catálogo unificado de mensajes</p>
+        </div>
+        <span class="text-xs bg-amber-50 text-amber-700 font-semibold px-2.5 py-1 rounded-md">SSOT Glosario</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-200 text-xs text-left">
+          <thead class="bg-slate-50 font-bold text-slate-600">
+            <tr>
+              <th class="px-3 py-2.5">Código</th>
+              <th class="px-3 py-2.5">Nombre Oficial</th>
+              <th class="px-3 py-2.5">Tipo</th>
+              <th class="px-3 py-2.5">Condición Lógica / Validación Algorítmica</th>
+              <th class="px-3 py-2.5">Mensaje Asociado</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-blue-700">RN-GLO-001</td>
+              <td class="px-3 py-2 font-medium">Control de Acceso RBAC y SoD</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Seguridad / Bloqueante</span></td>
+              <td class="px-3 py-2 text-slate-600">Creación y guardado de PTR reservado a la contrata titular asignada (TERRITORIO_INGENIERIA_CONTRATAS [127], scope fija:cotizacion_pin:write).</td>
+              <td class="px-3 py-2 font-mono text-slate-700">MSG-FIJ-722</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-blue-700">RN-GLO-002</td>
+              <td class="px-3 py-2 font-medium">Integridad y Trazabilidad Transaccional</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Auditoría</span></td>
+              <td class="px-3 py-2 text-slate-600">El alta de la PTR y su desglose económico se registra con estampa de tiempo UTC y usuario en la bitácora transaccional.</td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-blue-700">RN-FIJ-001</td>
+              <td class="px-3 py-2 font-medium">Validación de Itemplan y Estado Operativo</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Integridad de Datos</span></td>
+              <td class="px-3 py-2 text-slate-600">El Itemplan debe encontrarse en estado PRE-DISEÑO (ID 1), o en DISEÑO (ID 2) con cotización/PTR rechazada desde la Bandeja de Aprobación PIN, para permitir cotizar o recotizar la estación PIN.</td>
+              <td class="px-3 py-2 font-mono text-slate-700">MSG-FIJ-728</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-blue-700">RN-FIJ-002</td>
+              <td class="px-3 py-2 font-medium">Integración Automática de Materiales en PIN</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-semibold">Modelo de Costos</span></td>
+              <td class="px-3 py-2 text-slate-600">Las partidas de Planta Interna incorporan su kit de materiales estándar dentro del catálogo técnico (COSTO MAT = PRECIO KIT * CANTIDAD).</td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-blue-700">RN-FIJ-011</td>
+              <td class="px-3 py-2 font-medium">Flujo Directo de Planta Interna PIN</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Dominio Operativo</span></td>
+              <td class="px-3 py-2 text-slate-600">La PTR avanza en circuito de aprobación interna sin requerir licencias municipales de interferencia de vías.</td>
+              <td class="px-3 py-2 text-slate-400">—</td>
+            </tr>
+            <tr class="bg-slate-50/50">
+              <td class="px-3 py-2 font-mono font-bold text-blue-700">RN-FIJ-020</td>
+              <td class="px-3 py-2 font-medium">Enlace Bidireccional con Detalle de Obra</td>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">Navegabilidad / UX</span></td>
+              <td class="px-3 py-2 text-slate-600">Retorno fluido entre la consola de Detalle de Itemplan y la pantalla de cotización, transicionando el Itemplan de PRE-DISEÑO a DISEÑO (ID 2) al guardar y renderizando la tarjeta de PTR en la etapa operativa inicial No Aprobado.</td>
+              <td class="px-3 py-2 font-mono text-slate-700">MSG-FIJ-726</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Cuadro de Mensajes -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-2">
+          <span class="font-bold text-amber-800 text-xs uppercase tracking-wider block">Validaciones de Formulario</span>
+          <div class="text-xs text-amber-900 space-y-1">
+            <p><strong>MSG-FIJ-727:</strong> "Debe ingresar una cantidad mayor a cero para las partidas seleccionadas."</p>
+            <p><strong>MSG-FIJ-728:</strong> "Debe seleccionar al menos una actividad del catálogo para generar la cotización de la PTR."</p>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2">
+          <span class="font-bold text-emerald-800 text-xs uppercase tracking-wider block">Éxito y Seguridad</span>
+          <div class="text-xs text-emerald-900 space-y-1">
+            <p><strong>MSG-FIJ-726:</strong> "Operación exitosa: Se generó la PTR [CÓDIGO_PTR] para el Itemplan [CÓDIGO_ITEMPLAN] correctamente."</p>
+            <p><strong>MSG-FIJ-722:</strong> "Acceso denegado: No cuenta con permisos para formular cotizaciones de PTR."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 4: Flujo Operativo en Diagramas Mermaid Nativo -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">3. Flujo Operativo Funcional</h2>
+          <p class="text-xs text-slate-500">Secuencia de navegación, selección de partidas, cómputo algorítmico y persistencia</p>
+        </div>
+        <span class="text-xs text-blue-600 bg-blue-50 px-2 py-1 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda para zoom</span>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <div class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Operador EECC en Bandeja de Cotización"]) --> ClickItemplan["Hacer clic en código de Itemplan ej. 26-9913427334"]
+    ClickItemplan --> OpenDetalle["Abrir consola DETALLE ITEMPLAN /detalleIP"]
+    
+    OpenDetalle --> ValidateState{"¿Itemplan en PRE-DISEÑO o con cotización rechazada en Aprobación PIN?"}
+    ValidateState -->|No| BlockEdit["Visualización en solo lectura sin opción de cotizar"]
+    BlockEdit --> EndRead(["🔴 Fin: Modo Consulta"])
+    
+    ValidateState -->|Sí| ViewStation["Visualizar tarjeta de estación PIN"]
+    ViewStation --> ClickMoPin["Pulsar botón MO_PIN en área técnica"]
+    
+    ClickMoPin --> OpenCreacionPtr["Abrir pantalla CREACION PTR DEL ITEMPLAN"]
+    OpenCreacionPtr --> LoadCatalogo["Cargar catálogo superior tblCatalogoActividades (5 filas por defecto)"]
+    
+    LoadCatalogo --> UserAction{"¿Qué acción realiza el operador?"}
+    
+    UserAction -->|Buscar / Paginar| FilterCatalogo["Usa txtBuscarActividad o cambia selector cboPaginacionCatalogo"]
+    FilterCatalogo --> LoadCatalogo
+    
+    UserAction -->|Marcar Actividad| CheckItem["Marcar casilla CHECK de una actividad"]
+    CheckItem --> AddRow["Incorporar partida en tabla inferior tblCotizacionPtr"]
+    AddRow --> InputCantidad["Ingresar CANTIDAD requerida en txtCantidadPartida"]
+    
+    InputCantidad --> CalcLive["Cálculo algorítmico inmediato de COSTO MO, COSTO MAT y TOTAL"]
+    CalcLive --> UpdateConsolidado["Actualizar sumatoria global en TOTAL: S/"]
+    UpdateConsolidado --> UserAction
+    
+    UserAction -->|Eliminar Partida| DeleteItem["Pulsar botón tacho rojo btnEliminarPartida"]
+    DeleteItem --> RemoveRow["Remover fila de tblCotizacionPtr"]
+    RemoveRow --> UncheckCatalogo["Desmarcar casilla CHECK en catálogo superior"]
+    UncheckCatalogo --> UpdateConsolidado
+    
+    UserAction -->|Guardar Cotización| ClickGuardar["Pulsar botón azul Guardar (btnGuardarPtr)"]
+    ClickGuardar --> ValidatePartidas{"¿Tabla inferior tiene partidas con CANTIDAD > 0?"}
+    
+    ValidatePartidas -->|Sin partidas| ErrorNoPartidas["Mostrar advertencia MSG-FIJ-728"]
+    ErrorNoPartidas --> UserAction
+    
+    ValidatePartidas -->|Cantidad inválida| ErrorCantidad["Mostrar advertencia MSG-FIJ-727"]
+    ErrorCantidad --> UserAction
+    
+    ValidatePartidas -->|Válido| PersistPtr["Backend genera código unívoco de PTR ej. 2026-00192837"]
+    PersistPtr --> SaveDetail["Persistir partidas, importes y registrar bitácora de auditoría"]
+    SaveDetail --> EmitEvent["Emitir evento asíncrono PtrCreadaEvent hacia Kafka"]
+    EmitEvent --> RedirectDetalle["Redirigir automáticamente a consola /detalleIP"]
+    RedirectDetalle --> RenderCard["Renderizar tarjeta de PTR en área MO_PIN bajo etapa operativa No Aprobado"]
+    RenderCard --> EnqueueApproval["Expediente disponible en Bandeja de Aprobación PIN para Gestor TDP"]
+    EnqueueApproval --> EndSuccess(["🟢 Fin: PTR Generada Exitosamente"])
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 5: Prototipos y Estados To-Be de la Interfaz -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">4. Prototipos y Estados To-Be de la Interfaz</h2>
+          <p class="text-xs text-slate-500">Modelo reactivo en Angular 18+, algoritmos matemáticos y renderizado en Detalle de Obra</p>
+        </div>
+        <span class="text-xs bg-emerald-50 text-emerald-700 font-semibold px-2.5 py-1 rounded-md">Angular 18+ Signals</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-3">
+          <h3 class="text-sm font-bold text-slate-800">Fórmulas Algorítmicas de Liquidación</h3>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-2">
+            <p><strong>1. Mano de Obra (MO):</strong></p>
+            <p class="font-mono text-indigo-700">COSTO MO = PRECIO * BAREMO * CANTIDAD</p>
+            <p class="text-slate-500">Ejemplo: 43.19 * 7.5 * 2 = 647.85</p>
+
+            <p class="pt-2"><strong>2. Materiales (MAT):</strong></p>
+            <p class="font-mono text-indigo-700">COSTO MAT = PRECIO KIT * CANTIDAD</p>
+            <p class="text-slate-500">Ejemplo: 857.61 * 2 = 1715.22</p>
+
+            <p class="pt-2"><strong>3. Total Partida:</strong></p>
+            <p class="font-mono text-indigo-700">TOTAL = COSTO MO + COSTO MAT</p>
+            <p class="text-slate-500">Ejemplo: 647.85 + 1715.22 = 2363.07</p>
+
+            <p class="pt-2"><strong>4. Consolidado General:</strong></p>
+            <p class="font-mono text-emerald-700">TOTAL S/ = Sumatoria de TOTAL de cada partida</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h3 class="text-sm font-bold text-slate-800">Comportamiento Post-Transaccional To-Be</h3>
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs space-y-3">
+            <div>
+              <span class="font-semibold text-slate-800 block">Autogeneración de PTR:</span>
+              <p class="text-slate-600">El backend asigna correlativo unívoco institucional en formato [AÑO]-[CORRELATIVO] (ej. <code>2026-00192837</code>).</p>
+            </div>
+            <div>
+              <span class="font-semibold text-slate-800 block">Tarjeta en Detalle de Obra:</span>
+              <p class="text-slate-600">Al retornar a <code>/detalleIP</code>, el área <code>MO_PIN</code> renderiza la tarjeta de la PTR bajo la columna de etapa operativa <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">No Aprobado</span> (transicionando el Itemplan de <code>PRE-DISEÑO</code> a <code>DISEÑO</code>).</p>
+            </div>
+            <div>
+              <span class="font-semibold text-slate-800 block">Encolado Downstream:</span>
+              <p class="text-slate-600">El expediente avanza automáticamente al Hito 9.3 ingresando a la Bandeja de Aprobación PIN para el dictamen del Gestor TDP.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 6: Criterios de Aceptación (Gherkin BDD) -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">5. Criterios de Aceptación (Gherkin BDD)</h2>
+          <p class="text-xs text-slate-500">Escenarios automatizables de prueba funcional y control de calidad</p>
+        </div>
+        <span class="text-xs bg-purple-50 text-purple-700 font-semibold px-2.5 py-1 rounded-md">Cucumber / Gherkin</span>
+      </div>
+
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">@HU-FIJ-245 @smoke @happy_path
+Escenario: Acceso a la consola de Detalle de Itemplan y apertura de creación de PTR
+  Dado que el operador de la EECC con rol "TERRITORIO_INGENIERIA_CONTRATAS" está autenticado
+  Y el Itemplan "26-9913427334" se encuentra en estado "PRE-DISEÑO"
+  Cuando pulsa sobre el enlace del Itemplan en la Bandeja de Cotización
+  Entonces el sistema navega a la vista "/detalleIP?item=26-9913427334"
+  Y muestra la barra horizontal de 7 etapas de PTR y la tarjeta técnica "PIN"
+  Cuando el operador hace clic sobre el área "MO_PIN"
+  Entonces el sistema abre la pantalla "CREACION PTR DEL ITEMPLAN: 26-9913427334"
+  Y presenta la tabla superior "tblCatalogoActividades" con paginador de 5 filas
+  Y la tabla inferior "tblCotizacionPtr" vacía con totalizador "TOTAL: S/ 0.00".
+
+@HU-FIJ-245 @happy_path @calculation
+Escenario: Selección de actividad técnica, ingreso de metrado y cálculo reactivo en tiempo real
+  Dado que el operador visualiza la actividad "ADECUACIONES FIBRA ÓPTICA EN CENTRAL HASTA 12M"
+  Y dicha actividad registra PRECIO contractual 43.19, BAREMO 7.5 y COSTO KIT 857.61
+  Cuando marca la casilla "CHECK" de la fila en el catálogo superior
+  Entonces la actividad se incorpora inmediatamente a la tabla inferior de cotización
+  Cuando el operador ingresa "2" en el campo CANTIDAD
+  Entonces el sistema computa de forma sincrónica:
+    * COSTO MO  = 43.19 * 7.5 * 2 = 647.85
+    * COSTO MAT = 857.61 * 2       = 1715.22
+    * TOTAL     = 647.85 + 1715.22 = 2363.07
+  Y actualiza la sumatoria global al pie de la tabla a "TOTAL: S/ 2,363.07".
+
+@HU-FIJ-245 @happy_path @delete
+Escenario: Eliminación de partida desde la grilla inferior y desmarcado en catálogo
+  Dado que la tabla inferior contiene una partida seleccionada con TOTAL "2363.07"
+  Cuando el operador pulsa el botón con ícono de tacho rojo en la columna ACCIÓN
+  Entonces la partida es eliminada de la tabla inferior
+  Y la casilla "CHECK" de la actividad en el catálogo superior se desmarca automáticamente
+  Y el consolidado al pie de la tabla se actualiza a "TOTAL: S/ 0.00".
+
+@HU-FIJ-245 @happy_path @save
+Escenario: Guardado exitoso de cotización, persistencia de PTR y visualización en etapa No Aprobado
+  Dado que la tabla inferior registra partidas con cantidades válidas mayores a cero
+  Cuando el operador pulsa el botón azul "Guardar"
+  Entonces el backend genera el código correlativo de PTR unívoco "2026-00192837"
+  Y persiste el desglose de partidas y la bitácora transaccional
+  Y redirige al operador a la consola "/detalleIP"
+  Y en el área "MO_PIN" de la estación "PIN" renderiza una tarjeta con la PTR "2026-00192837" bajo la etapa operativa "No Aprobado"
+  Y la orden queda disponible en la Bandeja de Aprobación PIN para el Gestor TDP.
+
+@HU-FIJ-245 @negative @validation
+Escenario: Validación bloqueante al intentar guardar sin partidas o con cantidad cero
+  Dado que el operador se encuentra en la pantalla de cotización sin partidas agregadas
+  Cuando pulsa el botón "Guardar"
+  Entonces el sistema bloquea la operación y despliega el mensaje "MSG-FIJ-728"
+  Y cuando agrega una partida pero mantiene la CANTIDAD en cero
+  Entonces el sistema bloquea el guardado y despliega el mensaje "MSG-FIJ-727".
+
+@HU-FIJ-245 @negative @security
+Escenario: Bloqueo de formulación a perfiles no autorizados
+  Dado que un usuario sin scope "fija:cotizacion_pin:write" intenta ejecutar el guardado de la PTR
+  Cuando el sistema evalúa sus permisos
+  Entonces deniega el acceso con error HTTP 403 Forbidden
+  Y despliega la alerta de seguridad "MSG-FIJ-722".</pre>
+    </div>
+
+    <!-- Sección 7: Evidencias Visuales y Referencias As-Is -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">6. Evidencias Visuales As-Is del Sistema en Producción</h2>
+          <p class="text-xs text-slate-500">Capturas del entorno productivo que sustentan la especificación funcional</p>
+        </div>
+        <span class="text-xs bg-slate-100 text-slate-700 font-semibold px-2.5 py-1 rounded-md">Assets de Producción</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase">Detalle de Itemplan y Áreas Técnicas PIN (/detalleIP)</h4>
+          <a href="assets/DetallePI.png" target="_blank" class="block border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition">
+            <img src="assets/DetallePI.png" alt="Detalle de Itemplan y Áreas Técnicas PIN" class="w-full h-auto object-cover" />
+          </a>
+          <p class="text-xs text-slate-500">Muestra la barra de 7 etapas de PTR y los accesos a las áreas <code>MAT_PIN</code> y <code>MO_PIN</code>.</p>
+        </div>
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase">Pantalla "CREACION PTR DEL ITEMPLAN"</h4>
+          <a href="assets/Creacion%20PTR.png" target="_blank" class="block border border-slate-200 rounded-xl overflow-hidden hover:shadow-md transition">
+            <img src="assets/Creacion%20PTR.png" alt="Creación de PTR y Cotización de Partidas" class="w-full h-auto object-cover" />
+          </a>
+          <p class="text-xs text-slate-500">Muestra la doble tabla de catálogo con <code>CHECK</code> y desglose de cotización con botón de tacho rojo y totalizador.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 8: Quality Gates y Criterios DoR / DoD -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+          <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+          <h3 class="font-bold text-slate-900 text-sm">Definition of Ready (DoR) Funcional</h3>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+          <li>Requerimiento contrastado contra capturas de producción (<code>DetallePI.png</code> y <code>Creacion PTR.png</code>).</li>
+          <li>Matriz exhaustiva de componentes UI con nomenclatura oficial Java/.NET (<code>lnk</code>, <code>pnl</code>, <code>stp</code>, <code>crd</code>, <code>btn</code>, <code>tbl</code>, <code>lbl</code>, <code>txt</code>, <code>chk</code>, <code>spn</code>, <code>tst</code>).</li>
+          <li>Fórmulas de cálculo algorítmico de Mano de Obra y Kits de Materiales conciliadas.</li>
+          <li>Catálogo de 6 reglas de negocio (RN) y 4 mensajes (MSG) desduplicados.</li>
+        </ul>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-100 pb-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h3 class="font-bold text-slate-900 text-sm">Definition of Done (DoD) Funcional</h3>
+        </div>
+        <ul class="text-xs text-slate-600 space-y-1.5 list-disc list-inside">
+          <li>6 escenarios BDD Gherkin especificados con cobertura de validación y seguridad.</li>
+          <li>Diagrama Mermaid interactivo con pan/zoom y sintaxis Poka-Yoke validada.</li>
+          <li>Estado oficial establecido en <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Generado</span>.</li>
+          <li>Suite documental completa generada en <code>05_historias/HU-FIJ-245/</code> sin errores de formato.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Funcional Oficial · Red Fija · Planta Interna
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

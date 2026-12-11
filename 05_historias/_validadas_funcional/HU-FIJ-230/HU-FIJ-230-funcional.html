@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-230 (Funcional): Liquidación con Asignación de PEP1 y Disparo Automático de Solicitud de OC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Obras Públicas · Liquidación Presupuestal</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-230: Liquidación y Disparo de OC</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-230-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-230</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Estado: Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Reglas: RN-FIJ-018 / RN-FIJ-019 / RN-FIJ-020</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Scope: fija:habilitacion_presupuestal:settle</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Liquidación con Asignación de PEP1 y Disparo Automático de Solicitud de OC</h1>
+      <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Imputación interactiva del Elemento PEP1 con presupuesto en SAP ERP sobre solicitudes gestionadas, ratificación preventiva, transición a ATENDIDO, vinculación en el expediente macro y disparo automático de la Solicitud de Creación de Orden de Compra.</p>
+    </div>
+
+    <!-- Declaración Como / Quiero / Para -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Como</span>
+        <p class="font-semibold text-slate-800 text-sm">Controlador FinOps / Jefe TDP / Gestor</p>
+        <span class="text-xs text-slate-500 mt-2 block">Perfiles autorizados con Permiso DB 406</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Quiero</span>
+        <p class="font-semibold text-slate-800 text-sm">Ingresar la clave PEP1 en modal interactivo y confirmar la liquidación presupuestal</p>
+        <span class="text-xs text-slate-500 mt-2 block">Transicionando la solicitud a ATENDIDO</span>
+      </div>
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+        <span class="font-bold text-blue-600 block uppercase text-xs mb-1">Para</span>
+        <p class="font-semibold text-slate-800 text-sm">Imputar los fondos oficiales a la obra y disparar automáticamente la Solicitud de OC ante SAP ERP</p>
+        <span class="text-xs text-slate-500 mt-2 block">Automatizando el trámite ante GETEC</span>
+      </div>
+    </div>
+
+    <!-- Matriz de Controles UI -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+      <h2 class="text-lg font-bold text-slate-900 border-b border-slate-100 pb-3">1. Matriz de Controles y Componentes de Interfaz</h2>
+
+      <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider">A. Modal LIQUIDAR SOLICITUD (<code>mdlLiquidarSolicitud</code>)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">lblSolicitudHeader</td>
+              <td class="p-3">Etiqueta</td>
+              <td class="p-3">Identificador en cabecera del modal</td>
+              <td class="p-3 text-slate-600">Solo lectura. Refleja el código de la solicitud (ej: <code>SOLICITUD: SHP-2026-001042</code>).</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">txtPep1</td>
+              <td class="p-3">Input con Máscara</td>
+              <td class="p-3">Captura el código del Elemento PEP1 asignado en SAP ERP</td>
+              <td class="p-3 text-slate-600"><strong>Regla RN-FIJ-018: Mandatorio.</strong> Validación alfanumérica. Si está vacío emite <code>MSG-FIJ-673</code>. Si la sintaxis no es válida emite <code>MSG-FIJ-674</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnLiquidar</td>
+              <td class="p-3">Botón Primario</td>
+              <td class="p-3">Valida sintaxis y abre el pop-up preventivo</td>
+              <td class="p-3 text-slate-600">Evalúa la clave PEP1; si es válida, despliega <code>mdlConfirmacionPreventiva</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnCancelarLiquidacion</td>
+              <td class="p-3">Botón Secundario</td>
+              <td class="p-3">Descarta y cierra el modal</td>
+              <td class="p-3 text-slate-600">Cierra la ventana modal sin alterar el estado ni registrar cambios en base de datos.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider pt-4">B. Pop-up Preventivo de Confirmación (<code>mdlConfirmacionPreventiva</code>)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnConfirmarSi</td>
+              <td class="p-3">Botón Primario</td>
+              <td class="p-3">Ratifica la operación de liquidación</td>
+              <td class="p-3 text-slate-600">Despacha la transacción PUT al microservicio, activa spinner y, al retornar éxito, abre <code>mdlExitoLiquidacion</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnConfirmarNo</td>
+              <td class="p-3">Botón Secundario</td>
+              <td class="p-3">Cancela la ratificación preventiva</td>
+              <td class="p-3 text-slate-600">Cierra el pop-up preventivo y retorna al modal de liquidación preservando la PEP en <code>txtPep1</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wider pt-4">C. Pop-up Modal de Confirmación de Liquidación (<code>mdlExitoLiquidacion</code>)</h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-700">
+              <th class="p-3 font-semibold">Identificador</th>
+              <th class="p-3 font-semibold">Elemento UI</th>
+              <th class="p-3 font-semibold">Función Operativa</th>
+              <th class="p-3 font-semibold">Comportamiento y Validación Reactiva</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">lblMensajeExito</td>
+              <td class="p-3">Etiqueta con Check Verde</td>
+              <td class="p-3">Certifica la liquidación y disparo de OC</td>
+              <td class="p-3 text-slate-600">Muestra texto oficial <code>MSG-FIJ-676</code>: <em>"Se liquidó con éxito la solicitud"</em>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-mono font-semibold text-blue-600">btnOkPopup</td>
+              <td class="p-3">Botón Primario</td>
+              <td class="p-3">Cierra el diálogo y refresca la bandeja</td>
+              <td class="p-3 text-slate-600">Cierra todas las ventanas emergentes y actualiza reactivamente la grilla exhibiendo el estado <code>ATENDIDO</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Reglas de Negocio y Mensajería Oficial -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">2. Reglas de Negocio Oficiales</h2>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-GLO-001 & RN-FIJ-001: Control de Acceso y SoD</span>
+            <p class="text-slate-600 mt-1">Exclusivo para FinOps, Jefes TDP y Gestores. Las contratas colaboradoras (EECC, ID 127) están tajantemente excluidas de liquidaciones y generación de OC.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-002: Auditoría Inmutable</span>
+            <p class="text-slate-600 mt-1">Registra usuario_atencion, fecha_atencion = NOW() y código PEP1 en bitácora histórica de auditoría.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-018: Asignación Formal de PEP1</span>
+            <p class="text-slate-600 mt-1">Exige estado GESTIONADO, código PEP1 obligatorio y no duplicidad de Solicitud de OC previa en el Itemplan Madre.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <span class="font-bold text-slate-800">RN-FIJ-019: Disparo Automático de Solicitud de OC</span>
+            <p class="text-slate-600 mt-1">Al transicionar a ATENDIDO, genera automáticamente para el Itemplan Madre su Solicitud de OC en estado PENDIENTE ante SAP ERP preservando el importe original.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+        <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">3. Mensajería Oficial del Sistema</h2>
+        <div class="space-y-2 text-xs">
+          <div class="p-2.5 bg-emerald-50 rounded-lg border border-emerald-200">
+            <span class="font-mono font-bold text-emerald-800">MSG-FIJ-676 (Éxito Pop-up)</span>
+            <p class="text-emerald-900 mt-0.5"><em>"Se liquidó con éxito la solicitud"</em></p>
+          </div>
+          <div class="p-2.5 bg-amber-50 rounded-lg border border-amber-200">
+            <span class="font-mono font-bold text-amber-800">MSG-FIJ-678 (Confirmación)</span>
+            <p class="text-amber-900 mt-0.5"><em>"¿Está seguro de realizar la siguiente operación? Asegúrese de validar la información"</em></p>
+          </div>
+          <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200">
+            <span class="font-mono font-bold text-rose-800">MSG-FIJ-673 (Bloqueante)</span>
+            <p class="text-rose-900 mt-0.5"><em>"Debe ingresar una PEP1 para liquidar la solicitud presupuestal."</em></p>
+          </div>
+          <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200">
+            <span class="font-mono font-bold text-rose-800">MSG-FIJ-674 (Bloqueante)</span>
+            <p class="text-rose-900 mt-0.5"><em>"El formato de la PEP1 esta errado. Debe contener una estructura alfanumérica válida."</em></p>
+          </div>
+          <div class="p-2.5 bg-rose-50 rounded-lg border border-rose-200">
+            <span class="font-mono font-bold text-rose-800">MSG-FIJ-675 (Bloqueante)</span>
+            <p class="text-rose-900 mt-0.5"><em>"No puede liquidar, el Itemplan Madre ya cuenta con una solicitud de OC previa."</em></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de Flujo Interactivo con Pan/Zoom -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">4. Diagrama del Flujo de Liquidación y Disparo de OC</h2>
+          <p class="text-xs text-slate-500">Navegue con arrastre (drag) o use los botones de zoom.</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-md">Mermaid Nativo</span>
+      </div>
+
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="z(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="z(1, -0.15)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Inicio: Operador en /getSolHabiPres"]) --> ClickLiqui["Clic en ícono de herramienta (icnLiquidar)"]
+    ClickLiqui --> CheckPermiso{"¿Perfil autorizado y scope fija:settle?"}
+    CheckPermiso -- No --> ErrorPermiso["🔴 Denegar acción: Error 403 (MSG-FIJ-692)"]
+    ErrorPermiso --> EndDeny(["🔴 Fin: Denegado"])
+    
+    CheckPermiso -- Sí --> OpenModal["Abrir modal LIQUIDAR SOLICITUD (mdlLiquidarSolicitud)"]
+    OpenModal --> InputPEP["Operador ingresa clave PEP en txtPep1"]
+    InputPEP --> PressLiquidar["Presionar botón 'Liquidar' (btnLiquidar)"]
+    
+    PressLiquidar --> ValidaVacio{"¿PEP1 vacía?"}
+    ValidaVacio -- Sí --> ShowMsg673["Mostrar alerta: 'Debe ingresar una PEP1...' (MSG-FIJ-673)"]
+    ShowMsg673 --> InputPEP
+    
+    ValidaVacio -- No --> ValidaFormato{"¿Formato canónico válido?"}
+    ValidaFormato -- No --> ShowMsg674["Mostrar alerta: 'El formato de PEP1 esta errado...' (MSG-FIJ-674)"]
+    ShowMsg674 --> InputPEP
+    
+    ValidaFormato -- Sí --> OpenPopConfirm["Desplegar pop-up preventivo (mdlConfirmacionPreventiva)"]
+    OpenPopConfirm --> DecidirConfirm{"¿Confirmar en Pop-up (MSG-FIJ-678)?"}
+    
+    DecidirConfirm -- "Presiona NO" --> ClosePop["Cerrar pop-up y retornar a modal"]
+    ClosePop --> InputPEP
+    
+    DecidirConfirm -- "Presiona SÍ" --> DispatchBackend["Despachar PUT /liquidar al microservicio"]
+    DispatchBackend --> BackendValidaOC{"¿Existe Solicitud de OC previa?"}
+    BackendValidaOC -- Sí --> ErrorOCExistente["🔴 Bloquear: 'Ya cuenta con solicitud de OC previa' (MSG-FIJ-675)"]
+    ErrorOCExistente --> EndErr(["🔴 Fin: Conflicto"])
+    
+    BackendValidaOC -- No --> ExecTransaction["Ejecutar Transacción Atómica ACID"]
+    
+    subgraph SettleLogic ["Transacción Atómica Backend"]
+        UpdateSol["1. Estado = ATENDIDO, usuario_atencion y fecha_atencion = NOW()"]
+        UpdateIP["2. Imputar PEP1 en Itemplan Madre"]
+        InsertOC["3. Insertar Solicitud de OC ante SAP en estado PENDIENTE"]
+        Audit["4. Registrar entrada en bitácora de auditoría"]
+        PublishKafka["5. Publicar evento fija.habilitacion-presupuestal-liquidada"]
+        UpdateSol --> UpdateIP --> InsertOC --> Audit --> PublishKafka
+    end
+    
+    ExecTransaction --> SettleLogic
+    SettleLogic --> OpenSuccessPop["Desplegar pop-up modal con check verde (mdlExitoLiquidacion)"]
+    OpenSuccessPop --> DisplaySuccess["Mostrar texto: 'Se liquidó con éxito la solicitud' (MSG-FIJ-676)"]
+    DisplaySuccess --> PressOkBtn["Operador presiona botón OK (btnOkPopup)"]
+    PressOkBtn --> RefreshGrid["Cerrar modales y recargar grilla exhibiendo estado ATENDIDO"]
+    RefreshGrid --> EndSuccess(["🟢 Fin: Liquidación y Disparo de OC Exitosos"])
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Criterios de Aceptación BDD -->
+    <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h2 class="text-base font-bold text-slate-900 border-b border-slate-100 pb-2">5. Criterios de Aceptación (BDD Gherkin)</h2>
+      <pre class="bg-slate-900 text-slate-200 p-5 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+@HU-FIJ-230 @smoke @happy_path @liquidar
+Escenario: Liquidación exitosa con asignación de PEP1 y disparo automático de Solicitud de OC
+  Dado que el usuario autenticado con perfil "PLANESTRATEGICA_CONTROLADOR" visualiza en la grilla una solicitud en estado "GESTIONADO" vinculada al Itemplan Madre "M-26-10-016" con monto "150000.00"
+  Cuando presiona el ícono de herramienta "icnLiquidar"
+  Entonces el sistema abre el diálogo modal "mdlLiquidarSolicitud" mostrando la cabecera correspondiente
+  Cuando ingresa el código válido "P-0000-24-0137-00002" en el campo "txtPep1"
+  Y presiona el botón "btnLiquidar"
+  Entonces el sistema despliega el pop-up preventivo "mdlConfirmacionPreventiva" con el mensaje oficial "MSG-FIJ-678": "¿Está seguro de realizar la siguiente operación? Asegúrese de validar la información"
+  Cuando el usuario presiona el botón "btnConfirmarSi" ("SÍ")
+  Entonces el microservicio backend valida que no exista Solicitud de OC previa para el Itemplan Madre
+  Y actualiza el estado de la solicitud presupuestal a "ATENDIDO", registrando el usuario y fecha actual de atención
+  Y vincula formalmente el código "P-0000-24-0137-00002" en la columna "PEP1" del Itemplan Madre
+  Y genera automáticamente para el Itemplan Madre su Solicitud de Creación de Orden de Compra ante SAP ERP en estado "PENDIENTE" conservando el monto "150000.00"
+  Y despliega el pop-up modal de éxito "mdlExitoLiquidacion" con check verde mostrando el mensaje oficial "MSG-FIJ-676": "Se liquidó con éxito la solicitud"
+  Cuando el usuario presiona el botón "btnOkPopup"
+  Entonces el modal se cierra y la grilla principal se refresca exhibiendo la solicitud en estado "ATENDIDO" con su PEP1 asociada
+
+@HU-FIJ-230 @negative @validation_pep_vacia
+Escenario: Bloqueo de liquidación por dejar el campo PEP1 vacío
+  Dado que el usuario se encuentra en el modal "mdlLiquidarSolicitud" con el campo "txtPep1" en blanco
+  Cuando presiona el botón "btnLiquidar"
+  Entonces el sistema bloquea el avance al pop-up preventivo
+  Y despliega la alerta de error oficial "MSG-FIJ-673": "Debe ingresar una PEP1 para liquidar la solicitud presupuestal."
+  Y mantiene el foco en el campo "txtPep1"
+
+@HU-FIJ-230 @negative @solicitud_oc_existente
+Escenario: Bloqueo de liquidación por detección de Solicitud de OC previa en el Itemplan Madre
+  Dado que el usuario confirma la liquidación con una PEP1 válida
+  Cuando el microservicio backend verifica las premisas de estado y constata que el Itemplan Madre ya cuenta con una Solicitud de OC previa registrada
+  Entonces interrumpe la transacción atómica
+  Y emite el mensaje bloqueante oficial "MSG-FIJ-675": "No puede liquidar, el Itemplan Madre ya cuenta con una solicitud de OC previa."
+  Y no altera el estado de la solicitud ni genera una nueva orden de compra</pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const vState = {};
+
+    function initPanZoom(id) {
+      const container = document.getElementById('c' + id);
+      const viewport = document.getElementById('v' + id);
+      if (!container || !viewport) return;
+
+      vState[id] = { scale: 1, pX: 0, pY: 0, isDragging: false, sX: 0, sY: 0 };
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        vState[id].isDragging = true;
+        vState[id].sX = e.clientX - vState[id].pX;
+        vState[id].sY = e.clientY - vState[id].pY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!vState[id] || !vState[id].isDragging) return;
+        vState[id].pX = e.clientX - vState[id].sX;
+        vState[id].pY = e.clientY - vState[id].sY;
+        updTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (vState[id]) vState[id].isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        z(id, delta);
+      }, { passive: false });
+    }
+
+    function z(id, delta) {
+      if (!vState[id]) return;
+      vState[id].scale = Math.min(Math.max(vState[id].scale + delta, 0.4), 3.0);
+      updTransform(id);
+    }
+
+    function rz(id) {
+      if (!vState[id]) return;
+      vState[id].scale = 1;
+      vState[id].pX = 0;
+      vState[id].pY = 0;
+      updTransform(id);
+    }
+
+    function updTransform(id) {
+      const c = document.getElementById('c' + id);
+      if (!c || !vState[id]) return;
+      c.style.transform = `translate(${vState[id].pX}px, ${vState[id].pY}px) scale(${vState[id].scale})`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPanZoom(1);
+    });
+  </script>
+</body>
+</html>

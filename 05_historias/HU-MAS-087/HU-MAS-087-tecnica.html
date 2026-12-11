@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-087 - Especificación Técnica SDD (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-087: Motor Fast-Track SDD</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-087-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-500/40 text-xs font-medium rounded-lg text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#tec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Stack y Arquitectura</a>
+            <a href="#tec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Contrato OpenAPI 3.0</a>
+            <a href="#tec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Secuencia E2E (Mermaid)</a>
+            <a href="#tec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. DTOs Java 21 Records</a>
+            <a href="#tec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Servicio de Dominio</a>
+            <a href="#tec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Eventos Kafka & DDL</a>
+            <a href="#tec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Matriz CoE</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Microservicio:</strong> <code>ms-obras-mas-despliegue</code></p>
+            <p><strong>Puerto:</strong> 8084</p>
+            <p><strong>Broker:</strong> Amazon MSK 3.7</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-087 • SDD Técnico</span>
+            <span class="text-xs text-slate-400">Spring Boot 3.3 • Java 21 • Apache Kafka (MSK) • Aurora PostgreSQL</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Diseño Técnico de Motor Fast-Track y Despacho de Obras Hijas</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Arquitectura de orquestación transaccional reactiva en <code class="text-cyan-300">ms-obras-mas-despliegue</code>. Implementa la regla <code class="text-emerald-400">RN-MAS-021</code> para promover obras hijas a <code class="text-emerald-400">EN OBRA</code> omitiendo la fase <code class="text-slate-400">PDT. OC</code>, imputando estructuras CAPEX (PEP 2) u OPEX (CECO/Cuenta con derivación automática de ID Producto según <code class="text-cyan-300">RN-MAS-010</code>) y publicando eventos de dominio en Apache Kafka.
+          </p>
+        </section>
+
+        <!-- Section 1: Tech Stack -->
+        <section id="tec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">1.</span> Stack Tecnológico y Componentes de Arquitectura
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Capa Backend</span>
+              <span class="text-emerald-400 font-bold text-sm">Java 21 LTS</span>
+              <p class="text-slate-400 font-sans mt-1">Spring Boot 3.3.x + Virtual Threads</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Mensajería Eventos</span>
+              <span class="text-cyan-400 font-bold text-sm">Apache Kafka</span>
+              <p class="text-slate-400 font-sans mt-1">Amazon MSK 3.7 / JSON Schema</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Base de Datos</span>
+              <span class="text-amber-400 font-bold text-sm">Aurora PostgreSQL</span>
+              <p class="text-slate-400 font-sans mt-1">Esquemas obras y certificacion</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Seguridad</span>
+              <span class="text-purple-400 font-bold text-sm">OAuth2 / JWT</span>
+              <p class="text-slate-400 font-sans mt-1">Scope :fast_track</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: OpenAPI Contract -->
+        <section id="tec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">2.</span> Contrato de API (OpenAPI 3.0)
+          </h3>
+          <div class="bg-slate-800/70 p-4 rounded-xl border border-slate-700 space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-mono font-bold text-xs rounded">POST</span>
+              <code class="text-white text-xs sm:text-sm font-semibold">/api/v1/mas-despliegue/obras-hijas/fast-track/despachar</code>
+            </div>
+            <p class="text-xs text-slate-300">
+              Servicio de despacho masivo y herencia presupuestal para obras hijas subordinadas a un Itemplan Bolsa.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 bg-slate-900 rounded-lg border border-slate-800">
+                <span class="text-cyan-400 font-bold block mb-1">Request Payload (JSON):</span>
+                <pre class="text-slate-300 overflow-x-auto"><code>{
+  "itemplanBolsa": "24-0010000001",
+  "ordenCompra": "OC-4500987123",
+  "cesta": "CST-2024-9981",
+  "tipoPresupuesto": 1
+}</code></pre>
+              </div>
+              <div class="p-3 bg-slate-900 rounded-lg border border-slate-800">
+                <span class="text-emerald-400 font-bold block mb-1">Response (200 OK):</span>
+                <pre class="text-slate-300 overflow-x-auto"><code>{
+  "itemplanBolsa": "24-0010000001",
+  "totalHijosPromovidos": 12,
+  "codigoMensaje": "MSG-MAS-SUC-087",
+  "mensaje": "Mecanismo Fast-Track ejecutado: 12 obras hijas fueron promovidas exitosamente...",
+  "fechaEjecucion": "2026-11-11T19:25:00Z"
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Sequence Diagram with Zoom/Pan -->
+        <section id="tec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">3.</span> Diagrama de Secuencia E2E (Mermaid Nativo)
+          </h3>
+          <p class="text-sm text-slate-300">
+            Flujo E2E desde el disparo de orquestación hasta la mutación de estado, derivación contable y emisión a Kafka:
+          </p>
+          <div class="diagram-viewport" id="viewport-seq">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-seq')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-seq')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-seq')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-seq">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Trigger as Orquestador Interno / Analista GETEC
+    participant Ctrl as FastTrackController
+    participant Svc as FastTrackOrchestrationService
+    participant RepoPlan as PlanobraRepository
+    participant RepoSol as SolicitudOrdenCompraRepository
+    participant RepoProd as CuentaXProductoRepository
+    participant DB as Aurora PostgreSQL (Dual Schema)
+    participant Kafka as KafkaTemplate (MSK Broker)
+
+    Note over Trigger, Kafka: 1. Disparo de Orquestación Fast-Track (RN-MAS-021)
+    Trigger->>Ctrl: POST /api/v1/mas-despliegue/obras-hijas/fast-track/despachar<br>(DespacharFastTrackRequest: itemplanBolsa, oc, cesta, tipoPresupuesto)
+    Ctrl->>Svc: despacharObrasHijas(request, authUser)
+
+    Note over Svc, DB: 2. Identificación de Obras Hijas en Aprobación (RN-MAS-011)
+    Svc->>RepoPlan: findObrasHijasEnAprobacion(itemplanBolsa)
+    RepoPlan->>DB: SELECT p.* FROM obras.planobra p<br>WHERE p.itemplan_padre = :itemplanBolsa AND p.id_estado_plan = 2 FOR UPDATE
+    DB-->>RepoPlan: Lista de obras hijas en estado EN APROBACIÓN
+    RepoPlan-->>Svc: List<PlanobraHijoEntity>
+
+    loop Para cada Obra Hija en el Contenedor
+        rect rgb(20, 30, 45)
+            Note over Svc, RepoProd: Evaluación Presupuestal y Derivación Contable (RN-MAS-010)
+            alt tipoPresupuesto == 1 (CAPEX)
+                Svc->>Svc: Asigna elemento PEP 2 de la bolsa contenedora
+            else tipoPresupuesto == 2 (OPEX)
+                Svc->>Svc: Asigna CECO, Cuenta, Área Funcional y Línea OPEX
+                alt Contrato Marco es TDP (id_contrato_padre == 1)
+                    Svc->>RepoProd: findIdProductoByCuenta(cuenta)
+                    RepoProd->>DB: SELECT id_producto FROM certificacion_compras.cuenta_x_producto WHERE cuenta = :cuenta
+                    DB-->>RepoProd: Optional<Integer> idProducto
+                    
+                    alt Cuenta sin ID Producto
+                        Svc->>Svc: Lanza ProductoNoEncontradoException("MSG-MAS-OCG-026")
+                        Note over Svc: Reversión de obra individual (Savepoint / Error Audit)
+                    else Producto encontrado
+                        Svc->>Svc: Fija id_producto derivado
+                    end
+                end
+            end
+        end
+
+        Note over Svc, DB: Generación de Solicitud Hijo y Mutación de Estado (Bypass PDT. OC)
+        Svc->>RepoSol: getNextCodSolicitud()
+        RepoSol->>DB: SELECT nextval('certificacion_compras.seq_cod_solicitud_oc')
+        DB-->>RepoSol: codSolicitudHijo
+
+        Svc->>RepoSol: insertSolicitudOcHijo(codSolicitudHijo, oc, cesta, pep2, ceco, ...)
+        RepoSol->>DB: INSERT INTO certificacion_compras.solicitud_orden_compra (estado=2, ...)
+
+        Svc->>RepoPlan: promoverAEnObra(itemplanHijo, oc, cesta)
+        RepoPlan->>DB: UPDATE obras.planobra SET id_estado_plan=3, orden_compra=:oc, cesta=:cesta<br>WHERE itemplan=:itemplanHijo
+
+        Note over Svc, Kafka: Emisión Asíncrona de Evento de Dominio (Outbox / Kafka)
+        Svc->>Kafka: send("mas-despliegue.obra.fasttrack.despachada", ObraFastTrackDespachadaEvent)
+    end
+
+    Note over Svc, Trigger: 3. Consolidación de Resultados
+    Svc-->>Ctrl: DespacharFastTrackResponse(totalPromovidos, "MSG-MAS-SUC-087", listaDetalle)
+    Ctrl-->>Trigger: HTTP 200 OK (JSON Response)
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Data Models DTO -->
+        <section id="tec-4" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">4.</span> Modelos de Datos DTO (Java 21 Records con Validación)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono text-slate-300 overflow-x-auto">
+            <span class="text-slate-500">// DespacharFastTrackRequest.java</span><br>
+            <span class="text-purple-400">public record</span> <span class="text-yellow-300">DespacharFastTrackRequest</span>(<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400">@NotBlank</span>(message = <span class="text-green-300">"El Itemplan Bolsa es obligatorio"</span>)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400">@Pattern</span>(regexp = <span class="text-green-300">"^[0-9]{2}-[0-9]{10}$"</span>)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">String</span> itemplanBolsa,<br>
+            <br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400">@NotBlank</span>(message = <span class="text-green-300">"La Orden de Compra es obligatoria"</span>)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">String</span> ordenCompra,<br>
+            <br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400">@NotBlank</span>(message = <span class="text-green-300">"La Cesta de compras es obligatoria"</span>)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">String</span> cesta,<br>
+            <br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400">@NotNull</span>(message = <span class="text-green-300">"El tipo de presupuesto es obligatorio"</span>)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-cyan-300">Integer</span> tipoPresupuesto<br>
+            ) {}
+          </div>
+        </section>
+
+        <!-- Section 5: Domain Service Implementation -->
+        <section id="tec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">5.</span> Implementación del Servicio de Dominio Fast-Track
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono text-slate-300 overflow-x-auto">
+            <span class="text-purple-400">@Service</span><br>
+            <span class="text-purple-400">public class</span> <span class="text-yellow-300">FastTrackOrchestrationServiceImpl</span> <span class="text-purple-400">implements</span> <span class="text-yellow-300">FastTrackOrchestrationService</span> {<br>
+            <br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">@Override</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-emerald-400">@Transactional</span>(rollbackFor = <span class="text-cyan-300">Exception</span>.<span class="text-purple-400">class</span>, isolation = <span class="text-cyan-300">Isolation</span>.READ_COMMITTED)<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">public</span> <span class="text-yellow-300">DespacharFastTrackResponse</span> despacharObrasHijas(<span class="text-yellow-300">DespacharFastTrackRequest</span> request, <span class="text-cyan-300">String</span> authUser) {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-slate-500">// 1. Recuperación de obras hijas en estado EN APROBACIÓN (idEstadoPlan = 2)</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-slate-500">// 2. Derivación de ID Producto en OPEX TDP (cuenta_x_producto)</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-slate-500">// 3. Generación de solicitud correlativo hijo y mutación directa a EN OBRA (idEstadoPlan = 3)</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-slate-500">// 4. Emisión asíncrona a Kafka ("mas-despliegue.obra.fasttrack.despachada")</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="text-purple-400">return new</span> <span class="text-yellow-300">DespacharFastTrackResponse</span>(itemplanBolsa, detallePromovidos.size(), <span class="text-green-300">"MSG-MAS-SUC-087"</span>, ...);<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;}<br>
+            }
+          </div>
+        </section>
+
+        <!-- Section 6: Kafka Events & DDL -->
+        <section id="tec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">6.</span> Eventos Apache Kafka y Mutaciones DDL PostgreSQL
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
+            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+              <span class="text-cyan-400 font-bold block">Kafka Event Schema (JSON)</span>
+              <pre class="text-slate-300 overflow-x-auto"><code>{
+  "eventId": "evt-77123-9981a",
+  "itemplanHijo": "24-0100000101",
+  "itemplanBolsa": "24-0010000001",
+  "ordenCompra": "OC-4500987123",
+  "cesta": "CST-2024-9981",
+  "estadoAnterior": 2,
+  "estadoNuevo": 3,
+  "tipoPresupuesto": 1,
+  "usuarioAccion": "usr_calvarado",
+  "timestamp": "2026-11-11T19:25:00Z"
+}</code></pre>
+            </div>
+            <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 space-y-2">
+              <span class="text-amber-400 font-bold block">obras.planobra (Bypass PDT. OC)</span>
+              <pre class="text-slate-300 overflow-x-auto"><code>UPDATE obras.planobra
+SET id_estado_plan = 3, -- EN OBRA
+    orden_compra = :ordenCompra,
+    cesta = :cesta,
+    fecha_modificacion = NOW()
+WHERE itemplan = :itemplanHijo
+  AND id_estado_plan = 2; -- EN APROBACIÓN</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: CoE Governance Matrix -->
+        <section id="tec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">7.</span> Matriz de Cumplimiento de Lineamientos CoE
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300 border border-slate-700 rounded-xl overflow-hidden">
+              <thead class="bg-slate-800 text-slate-200 uppercase tracking-wider">
+                <tr>
+                  <th class="p-3 border-b border-slate-700">Dominio CoE</th>
+                  <th class="p-3 border-b border-slate-700">Lineamiento Oficial</th>
+                  <th class="p-3 border-b border-slate-700">Evidencia Técnica en HU-MAS-087</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800">
+                <tr>
+                  <td class="p-3 font-semibold text-cyan-300">Gobierno API</td>
+                  <td class="p-3">RESTful Contracts & DTO Inmutability</td>
+                  <td class="p-3">Contrato OpenAPI 3.0, records inmutables Java 21 y validaciones Bean Validation.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-purple-300">Fast Data</td>
+                  <td class="p-3">Event-Driven Architecture</td>
+                  <td class="p-3">Publicación asíncrona en broker MSK particionada por <code>itemplanHijo</code>.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-emerald-300">Seguridad & DevSecOps</td>
+                  <td class="p-3">OAuth2 Scopes & RBAC</td>
+                  <td class="p-3">Scope <code>mas_despliegue:solicitud_oc_grupal:atencion_masiva:fast_track</code>.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-amber-300">Observabilidad</td>
+                  <td class="p-3">Telemetría Micrometer y OpenTelemetry</td>
+                  <td class="p-3">Métrica <code>mas_despliegue.obras_hijas.fasttrack.promovidas</code> y Timer de latencia.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    // Zoom & Pan Engine
+    const zoomStates = {};
+    function initZoom(contentId) {
+      if (!zoomStates[contentId]) {
+        zoomStates[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+        const content = document.getElementById(contentId);
+        const viewport = content.parentElement;
+
+        viewport.addEventListener('mousedown', (e) => {
+          zoomStates[contentId].isDragging = true;
+          zoomStates[contentId].startX = e.clientX - zoomStates[contentId].translateX;
+          zoomStates[contentId].startY = e.clientY - zoomStates[contentId].translateY;
+          viewport.style.cursor = 'grabbing';
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!zoomStates[contentId].isDragging) return;
+          zoomStates[contentId].translateX = e.clientX - zoomStates[contentId].startX;
+          zoomStates[contentId].translateY = e.clientY - zoomStates[contentId].startY;
+          updateTransform(contentId);
+        });
+
+        window.addEventListener('mouseup', () => {
+          zoomStates[contentId].isDragging = false;
+          viewport.style.cursor = 'grab';
+        });
+
+        viewport.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          const delta = e.deltaY > 0 ? -0.1 : 0.1;
+          zoomStates[contentId].scale = Math.min(Math.max(0.4, zoomStates[contentId].scale + delta), 2.5);
+          updateTransform(contentId);
+        });
+      }
+    }
+
+    function updateTransform(contentId) {
+      const state = zoomStates[contentId];
+      const content = document.getElementById(contentId);
+      content.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+    }
+
+    function zoomIn(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = Math.min(2.5, zoomStates[contentId].scale + 0.15);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = Math.max(0.4, zoomStates[contentId].scale - 0.15);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      initZoom(contentId);
+      zoomStates[contentId].scale = 1;
+      zoomStates[contentId].translateX = 0;
+      zoomStates[contentId].translateY = 0;
+      updateTransform(contentId);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initZoom('content-seq');
+    });
+  </script>
+</body>
+</html>
+

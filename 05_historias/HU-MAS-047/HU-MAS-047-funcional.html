@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-047 - Cancelación Atómica y Desvinculación de Solicitud de OC en Quiebre OPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-047</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Cancelación Atómica y Desvinculación de Solicitud de OC en Quiebre OPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-047-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Supervisor de Finanzas / Administrador de Quiebres OPEX</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Desestimar y anular unitariamente una solicitud de Orden de Compra OPEX en quiebre que resulte improcedente o duplicada</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Cancelar la solicitud, limpiar la bandera de quiebre en la obra y asegurar la auditoría sin alterar el estado macro del Itemplan</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Flujo de Cancelación Unitaria y Depuración OPEX</h2>
+        <p class="text-xs text-slate-500">Transición indivisible a estado CANCELADO y remoción de marca presupuestal</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Mermaid Nativo</span>
+    </div>
+
+    <div class="dv" id="diagramView">
+      <div class="zt">
+        <button class="zb" onclick="zoom(0.1)" title="Acercar">+</button>
+        <button class="zb" onclick="zoom(-0.1)" title="Alejar">-</button>
+        <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="diagramContainer">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Apertura de Diálogo de Cancelación"]
+        start_node(["🟢 Inicio: Clic en icnAccionCancelarSolicitudOpex"]) --> open_modal["🪟 Abrir Diálogo Modal mdlConfirmarCancelacionOpex"]
+        open_modal --> show_details["📋 Mostrar Código de Solicitud, Itemplan y Tipo de Trámite"]
+    end
+
+    subgraph S2 ["2. Justificación Opcional"]
+        show_details --> input_opt["✍️ Ingresar Justificación txtJustificacionCancelacionOpex (Opcional, hasta 250 caracteres)"]
+        input_opt --> check_action{"¿Confirmar Cancelación?"}
+    end
+
+    subgraph S3 ["3. Decisión del Usuario"]
+        check_action -- "Descartar / Cancelar" --> close_dialog["❌ Cerrar Diálogo sin Modificaciones"]
+        close_dialog --> end_cancel(["🔴 Fin: Solicitud Permanece Activa en Quiebre"])
+        check_action -- "Confirmar Baja" --> show_prompt["❓ Confirmación MSG-MAS-CNF-047"]
+        show_prompt --> execute_cancel["⚡ Procesar Cancelación Atómica en Backend"]
+    end
+
+    subgraph S4 ["4. Ejecución Transaccional y Cierre"]
+        execute_cancel --> update_status["🚫 Transicionar Solicitud a Estado CANCELADO"]
+        update_status --> log_audit["📝 Registrar Dictamen en Bitácora de Auditoría (Tipo: LIBERADO POR CANCELAR SOLICITUD)"]
+        log_audit --> clean_flag["🧹 Limpiar Marca de Contingencia Presupuestal en la Obra"]
+        clean_flag --> preserve_state["🛡️ Preservar Estado Operativo Macro del Itemplan"]
+        preserve_state --> emit_success["🎉 Emitir Mensaje de Éxito MSG-MAS-SUC-047"]
+        emit_success --> refresh_grid["🔄 Actualizar Bandeja y Retirar Solicitud de la Grilla"]
+        refresh_grid --> end_node(["🔴 Fin: Solicitud Cancelada y Obra Depurada"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Reglas de Negocio -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Reglas de Negocio Aplicables (SSOT)</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-xs">
+        <thead class="bg-slate-50">
+          <tr>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Código</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Nombre de la Regla</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Condición Lógica / Validación Algorítmica</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 bg-white">
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-010</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Imputación Presupuestaria Condicional y Excluyente OPEX vs CAPEX</td>
+            <td class="px-4 py-2 text-slate-600">Aplica exclusivamente a solicitudes de gasto operativo (OPEX), sin captura de elementos PEP.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-024</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Consistencia Contable OPEX y Unicidad de OC</td>
+            <td class="px-4 py-2 text-slate-600">La cancelación unitaria limpia la bandera flg_presupuesto_oc = NULL de la obra, evitando bloqueos operativos.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-028</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Bifurcación de Solicitudes y Derivación a Quiebres</td>
+            <td class="px-4 py-2 text-slate-600">La solicitud desestimada transiciona al estado CANCELADO (3) con auditoría inmutable 'LIBERADO POR CANCELAR SOLICITUD'.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-001</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Secuencia Obligatoria de Estados del Itemplan</td>
+            <td class="px-4 py-2 text-slate-600">La cancelación preserva inalterado el estado macro del ciclo de vida del Itemplan.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-002</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Prerrequisito de Autenticación y Rol Activo RBAC/JWT</td>
+            <td class="px-4 py-2 text-slate-600">Requiere scope mas_despliegue:quiebres_opex:cancelar_solicitud y rol ROLE_ADMIN_FINANCIERO_QUIEBRES.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Catálogo de Mensajes y Controles UI -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Mensajería Oficial</h2>
+      <div class="space-y-2 text-xs">
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+          <span class="font-bold text-emerald-800 font-mono">MSG-MAS-SUC-047 (Éxito):</span>
+          <p class="text-emerald-700 mt-0.5">"La solicitud {codigoSolicitud} ha sido cancelada exitosamente y la obra {itemplan} fue liberada de la contingencia OPEX."</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+          <span class="font-bold text-rose-800 font-mono">MSG-MAS-QBO-009 (Error):</span>
+          <p class="text-rose-700 mt-0.5">"No se encontró el código de solicitud o Itemplan."</p>
+        </div>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+          <span class="font-bold text-amber-800 font-mono">MSG-MAS-QBR-009 (Seguridad):</span>
+          <p class="text-amber-700 mt-0.5">"Acción no autorizada: requiere privilegios de supervisión financiera."</p>
+        </div>
+        <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <span class="font-bold text-blue-800 font-mono">MSG-MAS-CNF-047 (Confirmación):</span>
+          <p class="text-blue-700 mt-0.5">"¿Está seguro de que desea cancelar definitivamente la solicitud OPEX {codigoSolicitud}? Esta acción dará de baja la solicitud de compra sin opción a reversión."</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Matriz de Controles UI (Angular 18+)</h2>
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">mdlConfirmarCancelacionOpex</span>
+            <p class="text-slate-500">Diálogo Modal Emergente de Confirmación</p>
+          </div>
+          <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-semibold">Obligatorio</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">txtJustificacionCancelacionOpex</span>
+            <p class="text-slate-500">Área de texto para motivo o referencia (hasta 250 car.)</p>
+          </div>
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">Opcional</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnConfirmarCancelacionOpex</span>
+            <p class="text-slate-500">Botón de confirmación transaccional de baja</p>
+          </div>
+          <span class="bg-rose-100 text-rose-700 px-2 py-0.5 rounded text-[10px] font-semibold">Destructivo</span>
+        </div>
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnCancelarModalCancelacionOpex</span>
+            <p class="text-slate-500">Botón de descarte sin modificar estado</p>
+          </div>
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">Descarte</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Criterios de Aceptación (BDD Gherkin)</h2>
+    <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto"><code><span class="gkw">@HU-MAS-047</span> <span class="text-cyan-400">@smoke</span> <span class="text-cyan-400">@happy_path</span>
+<span class="text-amber-400">Escenario:</span> Cancelación unitaria exitosa de solicitud en quiebre OPEX por supervisor financiero
+  <span class="gkw">Dado que</span> una solicitud de creación de OC OPEX "2026-09-00213" está en quiebre y resulta improcedente
+  <span class="gkw">Y</span> el usuario autenticado posee el rol "ROLE_ADMIN_FINANCIERO_QUIEBRES" y el scope "mas_despliegue:quiebres_opex:cancelar_solicitud"
+  <span class="gkw">Cuando</span> abre el diálogo de confirmación y confirma la cancelación
+  <span class="gkw">Entonces</span> el sistema actualiza la solicitud al estado CANCELADO (estado = 3)
+  <span class="gkw">Y</span> limpia la bandera de quiebre "flg_presupuesto_oc = NULL" del Itemplan
+  <span class="gkw">Y</span> registra la traza de auditoría con tipo "LIBERADO POR CANCELAR SOLICITUD"
+  <span class="gkw">Y</span> remueve el registro de la bandeja de quiebres mostrando el mensaje "MSG-MAS-SUC-047"
+
+<span class="gkw">@HU-MAS-047</span> <span class="text-cyan-400">@security</span> <span class="text-cyan-400">@unauthorized</span>
+<span class="text-amber-400">Escenario:</span> Intento de cancelación por usuario sin privilegios de supervisión financiera
+  <span class="gkw">Dado que</span> un analista sin el scope "mas_despliegue:quiebres_opex:cancelar_solicitud" intenta disparar la cancelación
+  <span class="gkw">Cuando</span> el endpoint procesa la llamada
+  <span class="gkw">Entonces</span> el sistema responde con error HTTP 403 Forbidden
+  <span class="gkw">Y</span> despliega la alerta "MSG-MAS-QBR-009" impidiendo la modificación de la solicitud
+
+<span class="gkw">@HU-MAS-047</span> <span class="text-cyan-400">@alternative</span> <span class="text-cyan-400">@cancel</span>
+<span class="text-amber-400">Escenario:</span> Descarte del diálogo de cancelación OPEX
+  <span class="gkw">Dado que</span> el supervisor abrió el modal de confirmación de cancelación
+  <span class="gkw">Cuando</span> pulsa el botón "Cancelar"
+  <span class="gkw">Entonces</span> el modal se cierra sin aplicar ningún cambio sobre la solicitud ni sobre la obra</code></pre>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+  let scale = 1;
+  let isPanning = false;
+  let startX = 0, startY = 0;
+  let translateX = 0, translateY = 0;
+
+  const container = document.getElementById('diagramContainer');
+  const view = document.getElementById('diagramView');
+
+  function updateTransform() {
+    container.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+  }
+
+  function zoom(delta) {
+    scale = Math.min(Math.max(0.4, scale + delta), 2.5);
+    updateTransform();
+  }
+
+  function resetZoom() {
+    scale = 1;
+    translateX = 0;
+    translateY = 0;
+    updateTransform();
+  }
+
+  view.addEventListener('mousedown', (e) => {
+    isPanning = true;
+    startX = e.clientX - translateX;
+    startY = e.clientY - translateY;
+    view.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    translateX = e.clientX - startX;
+    translateY = e.clientY - startY;
+    updateTransform();
+  });
+
+  window.addEventListener('mouseup', () => {
+    isPanning = false;
+    view.style.cursor = 'grab';
+  });
+
+  view.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.05 : 0.05;
+    zoom(delta);
+  });
+</script>
+</body>
+</html>
+

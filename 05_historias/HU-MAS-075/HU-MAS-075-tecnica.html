@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-075 - Especificación Técnica SDD (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-075: Tipificación Operativa de Margen PEP</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-075-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-500/40 text-xs font-medium rounded-lg text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#tec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Stack y Arquitectura</a>
+            <a href="#tec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. DDL PostgreSQL Aurora</a>
+            <a href="#tec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Contratos OpenAPI 3.0</a>
+            <a href="#tec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Dominio Spring Boot 3</a>
+            <a href="#tec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Secuencia E2E Mermaid</a>
+            <a href="#tec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Seguridad y RBAC</a>
+            <a href="#tec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Observabilidad</a>
+            <a href="#tec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Pruebas Automatizadas</a>
+            <a href="#tec-9" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">9. Problem Details RFC 7807</a>
+            <a href="#tec-10" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">10. Despliegue CI/CD</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Technical Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Technical Overview Banner -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Microservicio ms-obras-mas-despliegue :8084</span>
+              <h2 class="text-2xl font-black text-white mt-1">HU-MAS-075: Clasificación y Tipificación Operativa de Margen de Maniobra en Elementos PEP</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-slate-700 text-slate-200 text-xs font-semibold rounded-full font-mono">Java 21 / Spring Boot 3.3</span>
+              <span class="px-3 py-1 bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-semibold rounded-full font-mono">PostgreSQL Aurora</span>
+            </div>
+          </div>
+
+          <!-- Section 1 -->
+          <section id="tec-1" class="space-y-4 pt-2">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 bg-cyan-500 rounded-full"></span> 1. Resumen de Arquitectura y Stack Tecnológico
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="p-4 bg-slate-900/60 border border-slate-700 rounded-xl space-y-1">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Microservicio</span>
+                <p class="text-xs font-mono font-bold text-cyan-300">ms-obras-mas-despliegue</p>
+                <span class="text-[10px] text-slate-500">Puerto 8084 / Hexagonal</span>
+              </div>
+              <div class="p-4 bg-slate-900/60 border border-slate-700 rounded-xl space-y-1">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Base de Datos</span>
+                <p class="text-xs font-mono font-bold text-emerald-300">Aurora PostgreSQL 16+</p>
+                <span class="text-[10px] text-slate-500">Tabla: pep1_margen</span>
+              </div>
+              <div class="p-4 bg-slate-900/60 border border-slate-700 rounded-xl space-y-1">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Frontend SPA</span>
+                <p class="text-xs font-mono font-bold text-purple-300">Angular 18+ Material</p>
+                <span class="text-[10px] text-slate-500">MatSelect / Reactive</span>
+              </div>
+              <div class="p-4 bg-slate-900/60 border border-slate-700 rounded-xl space-y-1">
+                <span class="text-[11px] font-bold uppercase text-slate-400">Seguridad</span>
+                <p class="text-xs font-mono font-bold text-amber-300">OAuth2 / Bearer JWT</p>
+                <span class="text-[10px] text-slate-500">Scope: margen_pep:write</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 2 -->
+          <section id="tec-2" class="space-y-4 pt-4 border-t border-slate-700/80">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 bg-cyan-500 rounded-full"></span> 2. Modelo de Datos Físico (PostgreSQL DDL)
+            </h3>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-slate-300 overflow-x-auto">
+              <pre><code class="language-sql">-- Script DDL Flyway: V1.75__update_pep1_margen_tipo_check.sql
+CREATE SCHEMA IF NOT EXISTS presupuesto;
+
+-- Restricción de Integridad de Tipología de Margen
+ALTER TABLE presupuesto.pep1_margen 
+    DROP CONSTRAINT IF EXISTS chk_pep1_margen_tipo,
+    ADD CONSTRAINT chk_pep1_margen_tipo 
+    CHECK (tipo IN ('ESTÁNDAR', 'EXCEPCIÓN', 'URGENCIA', 'RESTRINGIDO', 'SIN TIPO'));
+
+-- Actualización atómica de tipología y auditoría
+UPDATE presupuesto.pep1_margen
+SET tipo = :nuevoTipo,
+    id_usuario_modificacion = :idUsuario,
+    fecha_modificacion = CURRENT_TIMESTAMP
+WHERE pep1 = :pep1;</code></pre>
+            </div>
+          </section>
+
+          <!-- Section 3 -->
+          <section id="tec-3" class="space-y-4 pt-4 border-t border-slate-700/80">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 bg-cyan-500 rounded-full"></span> 3. Contratos de Interfaz REST (OpenAPI 3.0)
+            </h3>
+            <div class="p-4 bg-slate-900/80 border border-slate-700 rounded-xl space-y-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 bg-amber-500/20 text-amber-400 border border-amber-500/30 text-xs font-mono font-bold rounded">PUT</span>
+                <span class="text-xs font-mono text-slate-200">/api/v1/mas-despliegue/presupuesto/margen-pep/{pep1}/tipo</span>
+              </div>
+              <p class="text-xs text-slate-400">Actualiza la categoría operativa asignada al margen del PEP 1. Scope: <code class="text-cyan-300">margen_pep:write</code>.</p>
+              <div class="bg-slate-950 p-3 rounded-lg text-[11px] font-mono text-slate-300">
+                // Request Body
+                { "tipo": "ESTÁNDAR" }
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 4 -->
+          <section id="tec-4" class="space-y-4 pt-4 border-t border-slate-700/80">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 bg-cyan-500 rounded-full"></span> 4. Lógica de Dominio Spring Boot 3 (Java 21)
+            </h3>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-slate-300 overflow-x-auto">
+              <pre><code class="language-java">public record ActualizarTipoMargenPepRequestDTO(
+    @NotBlank(message = "La categoría de margen es obligatoria")
+    @Pattern(
+        regexp = "^(ESTÁNDAR|EXCEPCIÓN|URGENCIA|RESTRINGIDO)$",
+        message = "Debe seleccionar una categoría de margen válida (MSG-MAS-ERR-075)"
+    )
+    String tipo
+) {}
+
+@Transactional
+public SaldoMargenPepResponseDTO actualizarTipo(String pep1, ActualizarTipoMargenPepRequestDTO dto, String usuario) {
+    Pep1Margen entidad = repository.findByPep1(pep1)
+        .orElseThrow(() -> new RecursoNoEncontradoException("PEP " + pep1 + " no encontrado."));
+
+    entidad.setTipo(dto.tipo().toUpperCase().trim());
+    entidad.setIdUsuarioModificacion(usuario);
+    entidad.setFechaModificacion(OffsetDateTime.now());
+
+    repository.save(entidad);
+    return mapper.toResponseDTO(vistaRepository.findByPep1(pep1).orElseThrow());
+}</code></pre>
+            </div>
+          </section>
+
+          <!-- Section 5 -->
+          <section id="tec-5" class="space-y-4 pt-4 border-t border-slate-700/80">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 bg-cyan-500 rounded-full"></span> 5. Diagrama de Secuencia E2E (Sequence Diagram)
+            </h3>
+            <div class="diagram-viewport" id="viewport-secuencia">
+              <div class="zoom-toolbar">
+                <button class="zoom-btn" onclick="zoomSecuencia(0.15)">+</button>
+                <button class="zoom-btn" onclick="zoomSecuencia(-0.15)">−</button>
+                <button class="zoom-btn" onclick="resetSecuenciaZoom()">⟲</button>
+              </div>
+              <div class="diagram-content" id="content-secuencia">
+                <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Analista GETEC / Supervisor
+    participant UI as Modal Angular (mdlTipoMargenPep)
+    participant Gateway as AWS API Gateway (OAuth2)
+    participant Ctrl as MargenPepController
+    participant Svc as ActualizarTipoMargenPepService
+    participant Repo as Pep1MargenRepository
+    participant DB as PostgreSQL Aurora Serverless v2
+
+    Operador->>UI: 1. Selecciona tipo="ESTÁNDAR" y hace clic en Guardar
+    UI->>UI: 2. Validación reactiva en cliente (@Pattern)
+    UI->>Gateway: 3. PUT /api/v1/mas-despliegue/presupuesto/margen-pep/P-2026-001/tipo + JWT
+    Gateway->>Gateway: 4. Valida scope "mas_despliegue:presupuesto:margen_pep:write"
+    Gateway->>Ctrl: 5. Enruta petición HTTP PUT
+    Ctrl->>Svc: 6. actualizarTipo("P-2026-001", requestDTO, userId)
+    Svc->>Repo: 7. findByPep1("P-2026-001")
+    Repo->>DB: 8. SELECT * FROM presupuesto.pep1_margen WHERE pep1 = 'P-2026-001'
+    DB-->>Repo: 9. Registro encontrado
+    Svc->>Repo: 10. save(entidadActualizada)
+    Repo->>DB: 11. UPDATE presupuesto.pep1_margen SET tipo = 'ESTÁNDAR', fecha_modificacion = NOW()
+    DB-->>Repo: 12. 1 fila actualizada (Commit)
+    Svc-->>Ctrl: 13. SaldoMargenPepResponseDTO
+    Ctrl-->>Gateway: 14. HTTP 200 OK + Payload
+    Gateway-->>UI: 15. HTTP 200 OK
+    UI->>UI: 16. Cierra modal y emite toast MSG-MAS-SUC-075
+    UI->>Operador: 17. Grilla actualizada con nuevo badge ESTÁNDAR
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 6 -->
+          <section id="tec-6" class="space-y-4 pt-4 border-t border-slate-700/80">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 bg-cyan-500 rounded-full"></span> 6. Seguridad y Perfilamiento (OAuth2 / RBAC)
+            </h3>
+            <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700 text-xs space-y-2">
+              <p class="text-slate-300">
+                <strong class="text-white">Scope Requerido:</strong> <code class="text-cyan-300 font-mono">mas_despliegue:presupuesto:margen_pep:write</code>
+              </p>
+              <p class="text-slate-300">
+                <strong class="text-white">Roles Habilitados:</strong> <code class="text-slate-200">ROLE_ANALISTA_GETEC</code>, <code class="text-slate-200">ROLE_SUPERVISOR_FINANZAS</code>, <code class="text-slate-200">ROLE_ADMINISTRADOR</code>.
+              </p>
+            </div>
+          </section>
+
+          <!-- Section 7 -->
+          <section id="tec-7" class="space-y-4 pt-4 border-t border-slate-700/80">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 bg-cyan-500 rounded-full"></span> 7. Observabilidad y Monitoreo (Micrometer)
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3 bg-slate-900/60 border border-slate-700 rounded-xl space-y-1">
+                <span class="font-bold text-cyan-400">Métricas Micrometer</span>
+                <p class="text-slate-400 font-mono">presupuesto_tipo_margen_total{categoria="ESTÁNDAR|EXCEPCIÓN"}</p>
+                <p class="text-slate-400 font-mono">http_server_requests_seconds_count{uri="/margen-pep/{pep1}/tipo"}</p>
+              </div>
+              <div class="p-3 bg-slate-900/60 border border-slate-700 rounded-xl space-y-1">
+                <span class="font-bold text-purple-400">Logging Estructurado</span>
+                <p class="text-slate-400">Logback JSON con inyección de <code class="text-slate-200">traceId</code>, <code class="text-slate-200">usuario</code> y <code class="text-slate-200">nuevoTipo</code>.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Section 8 -->
+          <section id="tec-8" class="space-y-4 pt-4 border-t border-slate-700/80">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 bg-cyan-500 rounded-full"></span> 8. Estrategia de Pruebas Automatizadas
+            </h3>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-slate-300">
+              <p class="text-slate-400 mb-2 font-semibold">Test de Integración Spring Boot + Testcontainers PostgreSQL:</p>
+              <pre><code class="language-java">@Test
+@DisplayName("Debe retornar 400 Bad Request cuando la categoría sea inválida")
+void actualizarTipo_categoriaInvalida_retorna400BadRequest() throws Exception {
+    var req = new ActualizarTipoMargenPepRequestDTO("TIPO_INEXISTENTE");
+
+    mockMvc.perform(put("/api/v1/mas-despliegue/presupuesto/margen-pep/P-2026-001/tipo")
+            .with(jwt().authorities(new SimpleGrantedAuthority("SCOPE_mas_despliegue:presupuesto:margen_pep:write")))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(objectMapper.writeValueAsString(req)))
+            .andExpect(status().isBadRequest())
+            .andExpect(jsonPath("$.code").value("MSG-MAS-ERR-075"));
+}</code></pre>
+            </div>
+          </section>
+
+          <!-- Section 9 & 10 -->
+          <section id="tec-9" class="space-y-4 pt-4 border-t border-slate-700/80">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 bg-cyan-500 rounded-full"></span> 9. Problem Details RFC 7807
+            </h3>
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-slate-300 font-mono">
+              <pre><code>{
+  "type": "https://api.telefonica.com/errors/bad-request",
+  "title": "Categoría de Margen Inválida",
+  "status": 400,
+  "detail": "Debe seleccionar una categoría de margen válida.",
+  "instance": "/api/v1/mas-despliegue/presupuesto/margen-pep/P-2026-001/tipo",
+  "code": "MSG-MAS-ERR-075"
+}</code></pre>
+            </div>
+          </section>
+
+          <section id="tec-10" class="space-y-4 pt-4 border-t border-slate-700/80">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2 h-6 bg-cyan-500 rounded-full"></span> 10. Despliegue CI/CD y Transición
+            </h3>
+            <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700 text-xs text-slate-300 space-y-2">
+              <p>
+                Despliegue progresivo Rolling Update en Amazon EKS con ejecución de scripts Flyway de verificación de constraints.
+              </p>
+              <div class="flex items-center gap-2 text-emerald-400 font-semibold">
+                <span>✔</span> <span>Zero-Downtime Deployment verificado vía Kubernetes Health Checks.</span>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+    let currentSecZoom = 1;
+    function zoomSecuencia(delta) {
+      currentSecZoom = Math.min(Math.max(currentSecZoom + delta, 0.4), 2.5);
+      const el = document.getElementById('content-secuencia');
+      if (el) el.style.transform = `scale(${currentSecZoom})`;
+    }
+    function resetSecuenciaZoom() {
+      currentSecZoom = 1;
+      const el = document.getElementById('content-secuencia');
+      if (el) el.style.transform = 'scale(1)';
+    }
+  </script>
+</body>
+</html>
+

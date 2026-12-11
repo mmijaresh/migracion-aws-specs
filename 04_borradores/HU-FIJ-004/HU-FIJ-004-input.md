@@ -3,6 +3,7 @@ id: HU-FIJ-004
 title: Motor de Banderas de Automatización Operativa, Imputación Contable y Excepciones de Red
 epic: Dominio Fija / Mantenimiento de Maestros
 domain: fija
+parent_flow: "FL-FIJ-RT-MANTENIMIENTO_ACTIVIDADES_Y_FIRMANTES_EECC"
 bounded_context: mantenimiento_subproyectos
 shared_dependencies:
   - usuarios

@@ -3,6 +3,7 @@ id: HU-FIJ-019
 title: "Registro Individual de Itemplan O&M: Máquina de Estados O&M, Salto Directo a EN OBRA y Auto-Adjudicación"
 epic: Dominio Fija / Operaciones y Mantenimiento (PO-001)
 domain: fija
+parent_flow: "FL-FIJ-RT-ACTIVIDADES_Y_FIRMANTES_EECC"
 bounded_context: operaciones_mantenimiento
 shared_dependencies:
   - usuarios

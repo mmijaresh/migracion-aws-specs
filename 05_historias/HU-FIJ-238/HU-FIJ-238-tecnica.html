@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-238 (Técnica): Georreferenciación Cartográfica y Asignación de EECC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · PostGIS</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-238: Georreferenciación y Resolución de EECC</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-238-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-obras-publicas-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Aurora PostGIS</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permisos DB: 284 / 423</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Google Maps JS API</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Reglas RN-FIJ-OP-01 / OP-02</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Georreferenciación Cartográfica y Asignación de EECC</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend en Spring Boot 3 y persistencia geoespacial con PostGIS en Amazon Aurora Serverless v2 para la resolución de centrales telefónicas mediante polígonos KMZ y asignación controlada de Empresa Colaboradora.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+        <span class="text-xs text-slate-400 font-mono">RESTful JSON · Standard RFC 7807</span>
+      </div>
+
+      <div class="space-y-4">
+        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-3">
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-blue-600 text-white font-mono">POST</span>
+            <code class="text-xs text-sky-300">/api/v1/obras-publicas/registro-itemplan/resolver-coordenadas</code>
+          </div>
+          <p class="text-xs text-slate-400">Resuelve central, jefatura, zonal y contrata por intersección PostGIS a partir de latitud y longitud.</p>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Request Body</span>
+              <pre class="bg-slate-950 p-3 rounded-lg text-xs font-mono text-emerald-400 overflow-x-auto">{
+  "latitud": -12.121540,
+  "longitud": -77.029810
+}</pre>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Response 200 OK</span>
+              <pre class="bg-slate-950 p-3 rounded-lg text-xs font-mono text-cyan-300 overflow-x-auto">{
+  "idCentral": 45,
+  "codigoCentral": "LIM-01",
+  "nombreCentral": "CENTRAL MIRAFLORES",
+  "idJefatura": 12,
+  "nombreJefatura": "JEFATURA LIMA SUR",
+  "idZonal": 1,
+  "nombreZonal": "LIMA",
+  "idEmpresaColab": 8,
+  "empresaColab": "DOMINION"
+}</pre>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-3">
+          <div class="flex items-center space-x-2">
+            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-600 text-white font-mono">GET</span>
+            <code class="text-xs text-sky-300">/api/v1/obras-publicas/registro-itemplan/empresas-colaboradoras</code>
+          </div>
+          <p class="text-xs text-slate-400">Retorna el catálogo completo de contratas activas para selección manual en ruta sin restricción (Permiso 423 / RN-FIJ-OP-02).</p>
+          <div>
+            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider block mb-1">Response 200 OK</span>
+            <pre class="bg-slate-950 p-3 rounded-lg text-xs font-mono text-cyan-300 overflow-x-auto">[
+  { "idEmpresaColab": 8, "nombre": "DOMINION", "activo": true },
+  { "idEmpresaColab": 14, "nombre": "TECHTRONIC", "activo": true },
+  { "idEmpresaColab": 6, "nombre": "CONFICA", "activo": true }
+]</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos Espacial PostGIS -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">2. Persistencia Geoespacial PostGIS (Aurora Serverless v2)</h2>
+        <span class="text-xs text-slate-400 font-mono">Índice GiST Espacial</span>
+      </div>
+      <div class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-emerald-400 overflow-x-auto">
+<span class="text-slate-500">-- Extensión Geoespacial y Esquema de Cobertura</span>
+<span class="text-purple-400">CREATE EXTENSION IF NOT EXISTS</span> postgis;
+
+<span class="text-purple-400">CREATE TABLE IF NOT EXISTS</span> fija_cobertura.central_poligono (
+    id_central_poligono <span class="text-blue-400">SERIAL PRIMARY KEY</span>,
+    id_central <span class="text-blue-400">INT NOT NULL REFERENCES</span> fija_catalogo.central(id_central),
+    id_empresa_colab <span class="text-blue-400">INT NOT NULL REFERENCES</span> fija_catalogo.empresa_colaboradora(id_empresa_colab),
+    geometria <span class="text-blue-400">GEOMETRY(Polygon, 4326) NOT NULL</span>,
+    estado <span class="text-blue-400">VARCHAR(20) DEFAULT</span> 'ACTIVO'
+);
+
+<span class="text-slate-500">-- Índice GiST para Intersecciones en Tiempo Real (&lt; 20 ms)</span>
+<span class="text-purple-400">CREATE INDEX IF NOT EXISTS</span> idx_central_poligono_gist 
+<span class="text-purple-400">ON</span> fija_cobertura.central_poligono <span class="text-purple-400">USING GIST</span> (geometria);
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">3. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+        <span class="text-xs text-slate-400 font-medium">Controles: Arrastrar para mover · Botones para Zoom</span>
+      </div>
+      
+      <div class="dv" id="diagram-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="diagram-content">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP
+    participant UI as Formulario Angular 18+
+    participant Maps as Google Maps JS API
+    participant Gateway as API Gateway (Kong / AWS)
+    participant Backend as Backend Spring Boot 3
+    participant PostGIS as Aurora PostgreSQL (PostGIS)
+
+    Note over Gestor,PostGIS: Fase 1: Marcación Geográfica
+    Gestor->>UI: Clic en mapa o ingreso de Coord X / Coord Y
+    UI->>Maps: Renderizar marcador interactivo en coordenadas
+    UI->>UI: Aplicar debounceTime(300ms)
+
+    Note over UI,PostGIS: Fase 2: Resolución Territorial Asíncrona
+    UI->>Gateway: POST /api/v1/obras-publicas/registro-itemplan/resolver-coordenadas
+    Gateway->>Backend: Validar JWT (Scope fija:registro_itemplan_op:read o unrestricted)
+    Backend->>PostGIS: ST_Contains(geometria, Point(lng, lat))
+    PostGIS-->>Backend: Record (Central LIM-01, Jefatura LIMA SUR, Zonal LIMA, EECC DOMINION)
+    Backend-->>Gateway: HTTP 200 OK (Datos Territoriales)
+    Gateway-->>UI: HTTP 200 OK
+
+    UI->>UI: Autocompletar txtCentral, txtJefatura y txtZonal
+
+    Note over Gestor,UI: Fase 3: Evaluación de Modalidad de Ruta
+    alt Modalidad Estándar (/getRegItemOp)
+        UI->>UI: Autocompletar txtEmpresaColaboradora = "DOMINION" (bloqueado)
+        alt EECC Hijo == EECC Madre (RN-FIJ-OP-01)
+            UI-->>Gestor: Indicador conforme (Verde): Habilita guardado
+        else EECC Hijo != EECC Madre (RN-FIJ-OP-01)
+            UI-->>Gestor: Alerta preventiva: Mismatch territorial detectado
+        end
+    else Modalidad Sin Restricción (/getRegItemOp?zona=true - Permiso 423)
+        UI->>Gateway: GET /api/v1/obras-publicas/registro-itemplan/empresas-colaboradoras
+        Gateway->>Backend: Enrutar con scope unrestricted_zone
+        Backend-->>Gateway: Lista de Contratas Activas
+        Gateway-->>UI: Poblar selector cboEmpresaColaboradora
+        Gestor->>UI: Selecciona manualmente contrata libremente (RN-FIJ-OP-02)
+        UI-->>Gestor: Bypass de consistencia territorial autorizado
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    let scale = 1;
+    let panX = 0;
+    let panY = 0;
+    let isDragging = false;
+    let startX = 0;
+    let startY = 0;
+
+    const viewport = document.getElementById('diagram-viewport');
+    const content = document.getElementById('diagram-content');
+
+    function updateTransform() {
+      content.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+    }
+
+    function zoomIn() {
+      scale = Math.min(scale * 1.2, 3);
+      updateTransform();
+    }
+
+    function zoomOut() {
+      scale = Math.max(scale / 1.2, 0.4);
+      updateTransform();
+    }
+
+    function resetZoom() {
+      scale = 1;
+      panX = 0;
+      panY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - panX;
+      startY = e.clientY - panY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - startX;
+      panY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      if (e.deltaY < 0) zoomIn();
+      else zoomOut();
+    }, { passive: false });
+  </script>
+</body>
+</html>

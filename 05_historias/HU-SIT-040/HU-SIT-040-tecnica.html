@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-040 (Técnica): Catálogo Maestro de Controladores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Microservicio: ms-cell-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-040: Catálogo Maestro de Controladores</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-040-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">1. Alcance y Microservicio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">2. Infraestructura Cloud</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">3. Errores y Resiliencia</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">4. Narrativa del Pipeline</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">5. Endpoints (Request)</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">6. Respuestas (Response)</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">7. Estructuras DTOs</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">8. Eventos y Observabilidad</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">9. Modelo DDL & ERD</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">10. Secuencia E2E</a>
+            <a href="#sec-11" class="block px-3 py-2 text-slate-600 hover:text-purple-700 hover:bg-purple-50 rounded-lg transition">11. Quality Gates (DoD)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title & Metadata Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-purple-100 text-purple-800 tracking-wide font-mono">HU-SIT-040</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Target: AWS ECS / Aurora PG 16</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Visualización, Búsqueda y Navegación del Listado Maestro de Controladores</h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Diseño de contratos OpenAPI 3.0 para consulta paginada, optimización de índices SQL en Aurora PostgreSQL 16, seguridad perimetral RBAC con claims JWT y métricas de observabilidad en CloudWatch mediante el microservicio <code>ms-cell-inventory</code>.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Alcance General -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Responsabilidades del Microservicio</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Responsabilidades Backend</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside leading-relaxed">
+                <li>Exponer <code>GET /api/v1/controladores</code> para consulta paginada de 10 registros por vista.</li>
+                <li>Resolver búsqueda por coincidencia parcial insensible a mayúsculas sobre el nombre del nodo.</li>
+                <li>Validar autorización RBAC restringida a permisos `Editar controladores` o `Crear controladores` (RN-SIT-206).</li>
+                <li>Filtrar estrictamente registros activos (<code>WHERE estado = 'ACTIVO'</code>).</li>
+                <li>Retornar el total consolidado (`totalElements`) para cálculo determinista de páginas.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Responsabilidades Frontend (Angular 17+)</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside leading-relaxed">
+                <li>Bandeja interactiva con breadcrumb `Inicio / Cell Inventory`.</li>
+                <li>Accionamiento de búsqueda exclusivo por botón `FILTRAR` (tecla Enter no dispara la búsqueda).</li>
+                <li>Renderizado de columna Nombre con encabezado estático (sin ordenamiento sort interactivo).</li>
+                <li>Paginador numérico con etiqueta informativa inferior (ej: `Total 181`).</li>
+                <li>Menú contextual de fila (popover) con cierre automático por clic externo (Click-Outside).</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Conexión e Infraestructura Cloud -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Datos de Conexión e Infraestructura Cloud Target</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Componente Cloud</th>
+                  <th class="p-3">Recurso AWS / Endpoint Target</th>
+                  <th class="p-3">Configuración Técnica</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">API Gateway</td>
+                  <td class="p-3 font-mono text-purple-700">apigw-sites.telecom.internal</td>
+                  <td class="p-3 text-slate-600">HTTP/2, TLS 1.3, validación claims JWT, timeout 30s.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Microservicio Backend</td>
+                  <td class="p-3 font-mono text-purple-700">ms-cell-inventory (ECS Fargate)</td>
+                  <td class="p-3 text-slate-600">Java 21 LTS, Spring Boot 3.3.x, 2 vCPU / 4 GB RAM.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Base de Datos</td>
+                  <td class="p-3 font-mono text-purple-700">aurora-cell-inventory.cluster...:5432</td>
+                  <td class="p-3 text-slate-600">PostgreSQL 16 Aurora Serverless v2 (Reader Endpoint).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Métricas & Trazabilidad</td>
+                  <td class="p-3 font-mono text-purple-700">CloudWatch / Prometheus / X-Ray</td>
+                  <td class="p-3 text-slate-600">Métricas Micrometer `@Timed(value = "sites.controllers.list")`.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Errores y Resiliencia -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Errores de Conectividad y Resiliencia</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Código Error</th>
+                  <th class="p-3">Condición / Causa</th>
+                  <th class="p-3">Estado HTTP</th>
+                  <th class="p-3">Comportamiento y Mitigación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-rose-700">CTRL-RBAC-403</td>
+                  <td class="p-3">Token sin scope `sites:controllers:edit` ni `create`</td>
+                  <td class="p-3 font-bold">403 Forbidden</td>
+                  <td class="p-3 text-slate-600">Bloqueo por interceptor de seguridad emitiendo MSG-SIT-ERR-144.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-rose-700">CTRL-INVALID-PARAM-400</td>
+                  <td class="p-3">Término de búsqueda con caracteres maliciosos o longitud > 50</td>
+                  <td class="p-3 font-bold">400 Bad Request</td>
+                  <td class="p-3 text-slate-600">Constraint de validación emite MSG-SIT-ERR-148.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-slate-700">CTRL-DB-FAIL-500</td>
+                  <td class="p-3">Falla de conexión a base de datos o timeout</td>
+                  <td class="p-3 font-bold">500 Internal Error</td>
+                  <td class="p-3 text-slate-600">GlobalExceptionHandler captura error y emite MSG-SIT-ERR-147.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa Técnica -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Narrativa Técnica del Proceso y Orquestación</h2>
+          </div>
+          <div class="prose max-w-none text-slate-600 text-xs leading-relaxed space-y-3">
+            <p>
+              El flujo de consulta opera mediante delegación estricta de paginación al motor SQL (<code>LIMIT 10 OFFSET :offset</code>). El microservicio valida la autorización del usuario y ejecuta saneamiento de espacios mediante <code>trim()</code>.
+            </p>
+            <div class="p-3 bg-purple-50 rounded-xl border border-purple-100 font-mono text-[11px] text-purple-900">
+              <strong>Formato de Traza CoE:</strong><br>
+              ms-cell-inventory: code--> 403:message->MSG-SIT-ERR-144: No cuenta con los permisos necesarios para acceder al catálogo de controladores.
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Endpoints -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz de Endpoints y Parámetros de Entrada</h2>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-mono font-bold text-xs">GET</span>
+            <span class="font-mono text-xs ml-2 font-bold text-slate-900">/api/v1/controladores</span>
+            <p class="text-xs text-slate-500 mt-1">Consulta paginada del catálogo con filtrado por coincidencia parcial insensible a mayúsculas.</p>
+          </div>
+        </section>
+
+        <!-- Section 7: Estructuras DTOs -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Estructuras de Request y Responses (DTOs)</h2>
+          </div>
+          <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+<pre><code>public class PageControladorResponseDto {
+    private List&lt;ControladorResponseDto&gt; content;
+    private long totalElements; // ej: 181
+    private int totalPages;    // ej: 19
+    private int currentPage;   // base cero (0..18)
+    private int pageSize;      // 10
+    private boolean isFirst;
+    private boolean isLast;
+}
+
+public class ControladorResponseDto {
+    private Long idControlador;
+    private String nombre; // ej: "BSC05HLV", "RNC21HTR"
+    private String estado; // "ACTIVO"
+    private OffsetDateTime createdAt;
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 9: DDL & ERD -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (Aurora PostgreSQL DDL & ERD)</h2>
+          </div>
+          <div class="diagram-viewport" id="viewport-erd">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-erd')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-erd')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-erd')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-erd">
+              <div class="mermaid">
+erDiagram
+    TBL_CONTROLADORES ||--o{ TBL_CELDAS : "gobierna (1:N)"
+
+    TBL_CONTROLADORES {
+        bigserial id_controlador PK
+        varchar nombre "UK (BSC05HLV, RNC21HTR)"
+        varchar estado "ACTIVO / INACTIVO"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    TBL_CELDAS {
+        bigserial id_celda PK
+        varchar codigo_celda UK
+        bigint id_controlador FK
+        varchar estado_operativo "ACTIVO"
+    }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Secuencia E2E -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          </div>
+          <div class="diagram-viewport" id="viewport-seq">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-seq')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-seq')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-seq')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-seq">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    participant USR as Usuario / Navegador
+    participant UI as Frontend Angular 17+
+    participant AGW as API Gateway
+    participant MS as ms-cell-inventory (Spring Boot)
+    participant DB as Aurora PostgreSQL 16 (Reader)
+
+    USR->>UI: Navega a /cell-inventory/controllers
+    UI->>UI: Renderiza Skeleton / Spinner (MSG-SIT-INF-022)
+    UI->>AGW: GET /api/v1/controladores?page=0&size=10 (Bearer JWT)
+    AGW->>MS: Valida token y authorities
+    alt Usuario carece de permisos oficiales
+        MS-->>UI: 403 Forbidden (MSG-SIT-ERR-144)
+        UI-->>USR: Presenta pantalla de acceso denegado
+    else Usuario autorizado (sites:controllers:edit o create)
+        MS->>DB: SELECT * FROM tbl_controladores WHERE estado = 'ACTIVO' ORDER BY nombre ASC LIMIT 10 OFFSET 0
+        MS->>DB: SELECT COUNT(*) FROM tbl_controladores WHERE estado = 'ACTIVO'
+        DB-->>MS: Retorna 10 registros y totalElements = 181
+        MS-->>UI: 200 OK (PageControladorResponseDto)
+        UI-->>USR: Renderiza tabla A-Z, botones numéricos y Total 181
+
+        alt Usuario ingresa texto y pulsa Enter en input Nombre
+            USR->>UI: Ingresa 'RNC21HTR' y presiona tecla Enter
+            Note over UI: La tecla Enter no acciona búsqueda; grilla no se altera
+        else Usuario pulsa botón FILTRAR
+            USR->>UI: Ingresa 'BSC' en Nombre y pulsa botón FILTRAR
+            UI->>AGW: GET /api/v1/controladores?nombre=BSC&page=0&size=10
+            AGW->>MS: Enruta petición con filtro
+            MS->>DB: SELECT * WHERE estado = 'ACTIVO' AND LOWER(nombre) LIKE '%bsc%' ORDER BY nombre ASC LIMIT 10
+            DB-->>MS: Retorna coincidencias y totalCount filtrado
+            MS-->>UI: 200 OK (coincidencias)
+            UI-->>USR: Actualiza grilla con nodos BSC y reinicia paginador a página 1
+        end
+
+        alt Usuario pulsa botón ⋮ en una fila
+            USR->>UI: Clic en botón ⋮ de una fila
+            UI->>UI: Despliega popover contextual con opción 'Editar controlador'
+            USR->>UI: Clic fuera del popover o tecla Escape
+            UI->>UI: Cierra popover inmediatamente (Click-Outside)
+        end
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11: Quality Gates -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates Técnicos (DoR / DoD)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Definition of Ready (DoR)</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside">
+                <li>Contrato OpenAPI 3.0 documentado para `GET /api/v1/controladores`.</li>
+                <li>Reglas de búsqueda parcial y paginación formalizadas (RN-SIT-207, RN-SIT-208).</li>
+                <li>Orden determinista ascendente (A-Z) sin sort interactivo (RN-SIT-209).</li>
+                <li>Control de acceso RBAC restrictivo a `edit` o `create` validado.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Definition of Done (DoD)</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside">
+                <li>Cobertura de pruebas unitarias de servicio ≥ 85%.</li>
+                <li>Prueba de rendimiento con tiempo de respuesta $p95 < 250\text{ ms}$.</li>
+                <li>Formato de traza CoE validado en logs.</li>
+                <li>Prueba de denegación HTTP 403 por falta de autoridad RBAC.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Pan & Zoom Implementation
+    const states = {};
+
+    function getOrCreateState(contentId) {
+      if (!states[contentId]) {
+        states[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+      }
+      return states[contentId];
+    }
+
+    function updateTransform(contentId) {
+      const state = states[contentId];
+      const el = document.getElementById(contentId);
+      if (el) {
+        el.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.min(state.scale * 1.2, 3.5);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.max(state.scale / 1.2, 0.4);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = 1;
+      state.translateX = 0;
+      state.translateY = 0;
+      updateTransform(contentId);
+    }
+
+    function setupPanZoom(viewportId, contentId) {
+      const viewport = document.getElementById(viewportId);
+      if (!viewport) return;
+      const state = getOrCreateState(contentId);
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state.isDragging = true;
+        state.startX = e.clientX - state.translateX;
+        state.startY = e.clientY - state.translateY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        state.translateX = e.clientX - state.startX;
+        state.translateY = e.clientY - state.startY;
+        updateTransform(contentId);
+      });
+
+      window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.scale = Math.min(Math.max(state.scale * factor, 0.4), 3.5);
+        updateTransform(contentId);
+      }, { passive: false });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('viewport-erd', 'content-erd');
+      setupPanZoom('viewport-seq', 'content-seq');
+    });
+  </script>
+</body>
+</html>
+

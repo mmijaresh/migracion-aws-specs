@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-084 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-084: Consola Hub Presupuesto + Despliegues</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-084-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Alcance</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Flujo y Estructura</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Simulador Interactivo Hub</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Matriz de Controles UI</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios de Aceptación</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Dominio:</strong> Más Despliegue</p>
+            <p><strong>Módulo:</strong> Hub Presupuesto</p>
+            <p><strong>Puntos de Historia:</strong> 6.00 SP (18h)</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-084 • Épica HL-134</span>
+            <span class="text-xs text-slate-400">Microservicio: <code>ms-obras-mas-despliegue</code> (8084)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Consola Hub y Enrutador de Navegación de Presupuesto + Despliegues</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Portal unificado y enrutador centralizado que organiza visual y operativamente los 3 pilares financieros de Más Despliegue: <strong class="text-blue-400">Pilar A (CAPEX - Inversión SAP PS)</strong>, <strong class="text-emerald-400">Pilar B (OPEX - Gasto Operativo)</strong> y <strong class="text-purple-400">Pilar C (ID Producto y Cuentas)</strong>. Proporciona búsqueda reactiva, contadores de métricas ejecutivas y control de acceso contextual por directivas RBAC (<code class="text-cyan-300">RN-GLO-002</code>).
+          </p>
+        </section>
+
+        <!-- Section 1: Business Purpose -->
+        <section id="sec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">1.</span> Propósito y Valor de Negocio
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-cyan-300 mb-1">Como:</h4>
+              <p class="text-slate-300">Analista GETEC (Finanzas), Supervisor de Finanzas o Gestor Integratel.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-emerald-300 mb-1">Quiero:</h4>
+              <p class="text-slate-300">Una consola central protegida por el permiso padre 319 que organice visualmente los 3 pilares financieros.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-purple-300 mb-1">Para:</h4>
+              <p class="text-slate-300">Disponer de un punto de entrada seguro y normado que centralice techos y cuotas sin dispersión de rutas.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actors and Scope -->
+        <section id="sec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">2.</span> Actores y Alcance Operativo
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700/70">
+              <h4 class="font-semibold text-emerald-400 mb-2">Dentro del Alcance:</h4>
+              <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Portal interactivo en cuadrícula responsiva (Bento-Grid) para los 3 pilares.</li>
+                <li>Despacho hacia los 10 submódulos presupuestales especializados.</li>
+                <li>Búsqueda reactiva en tiempo real por títulos y descripciones de tarjetas.</li>
+                <li>Panel de métricas ejecutivas con indicadores consolidados de bolsas y líneas.</li>
+                <li>Habilitación contextual de tarjetas mediante directivas estructurales RBAC.</li>
+              </ul>
+            </div>
+            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700/70">
+              <h4 class="font-semibold text-rose-400 mb-2">Fuera del Alcance:</h4>
+              <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Edición directa de datos maestros dentro del Hub (atendido en cada subflujo).</li>
+                <li>Emisión de órdenes de compra (atendido en bandejas de compra).</li>
+                <li>Contabilización directa en SAP ERP.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Step-by-Step Flow with Mermaid Diagram -->
+        <section id="sec-3" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="text-cyan-400">3.</span> Estructura y Flujo de Despacho
+            </h3>
+            <span class="text-xs text-slate-400">Controles interactivos de Zoom y Pan</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-flujo">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(0.15)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(-0.15)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagramZoom()" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="diagram-container">
+              <pre class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Operador accede a ruta /presupuesto/hub"]) --> ValidaPermisoPadre{"¿Posee permiso padre de Presupuesto?"}
+    
+    ValidaPermisoPadre -- "No" --> DenegarAcceso["Bloqueo HTTP 403 y alerta MSG-MAS-PRE-002"]
+    DenegarAcceso --> RedirigirHome["Redirección a pantalla de inicio"]
+    
+    ValidaPermisoPadre -- "Sí" --> CargarPortal["Consulta opciones del Hub y métricas de alto nivel"]
+    CargarPortal --> RenderGrid["Renderiza pnlHubPresupuesto con los 3 pilares financieros"]
+    
+    RenderGrid --> AccionUsuario{"¿Qué acción realiza el operador?"}
+    
+    AccionUsuario -- "Filtrar por texto" --> EscribirBusqueda["Ingresa texto en txtBusquedaRapidaHub"]
+    EscribirBusqueda --> FiltrarTarjetas{"¿Existen coincidencias?"}
+    FiltrarTarjetas -- "Sí" --> MostrarCoincidentes["Mantiene visibles solo las tarjetas que coinciden"]
+    FiltrarTarjetas -- "No" --> AlertaNoResultados["Muestra aviso MSG-MAS-ERR-084"]
+    
+    AccionUsuario -- "Seleccionar Submódulo" --> ClickTarjeta["Operador pulsa tarjeta de submódulo"]
+    ClickTarjeta --> ValidaPermisoHijo{"¿Usuario posee permiso específico del submódulo?"}
+    
+    ValidaPermisoHijo -- "No" --> TarjetaInactiva["Tarjeta bloqueada o aviso de restricción específica"]
+    ValidaPermisoHijo -- "Sí" --> EnrutarSubmodulo["Navegación reactiva hacia la ruta del submódulo"]
+    
+    EnrutarSubmodulo --> ActualizarMigas["Actualiza migas de pan y carga interfaz del submódulo"]
+    ActualizarMigas --> Fin(["🔴 Fin del Proceso de Enrutamiento"])
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Interactive UI Simulator -->
+        <section id="sec-4" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">4.</span> Simulador Interactivo de la Consola Hub
+          </h3>
+          <p class="text-sm text-slate-300">
+            Prueba el filtrado reactivo en tiempo real, la simulación de perfiles RBAC (con habilitación/bloqueo de tarjetas) y el despacho de navegación hacia cada submódulo.
+          </p>
+
+          <div class="bg-slate-800/70 p-6 rounded-2xl border border-slate-700 space-y-6">
+            
+            <!-- Barra superior: Selector de perfil y Búsqueda rápida -->
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-4 rounded-xl border border-slate-700">
+              <div class="flex items-center space-x-3">
+                <span class="text-xs text-slate-400 font-semibold uppercase">Simular Rol RBAC:</span>
+                <select id="sim-rol" onchange="onRolChange()" class="bg-slate-800 border border-slate-600 text-cyan-300 text-xs font-semibold rounded-lg px-3 py-1.5 focus:border-cyan-500 outline-none">
+                  <option value="FULL" selected>Analista GETEC (Acceso Pleno - 10 submódulos)</option>
+                  <option value="SOLO_OPEX">Supervisor OPEX (Solo Pilar B - 5 submódulos)</option>
+                  <option value="SOLO_CAPEX">Gestor CAPEX (Solo Pilar A - 4 submódulos)</option>
+                </select>
+              </div>
+
+              <!-- Input de Búsqueda Rápida -->
+              <div class="relative w-full sm:w-72">
+                <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 text-xs">🔍</span>
+                <input type="text" id="sim-search" oninput="onSearchInput()" placeholder="Buscar submódulo (ej: margen, opex, bolsa)..." class="w-full bg-slate-800 border border-slate-600 pl-8 pr-4 py-1.5 text-xs text-slate-200 placeholder-slate-500 rounded-lg focus:border-cyan-500 outline-none transition">
+              </div>
+            </div>
+
+            <!-- Panel de Métricas Ejecutivas -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center text-xs">
+              <div class="bg-blue-950/30 p-3 rounded-xl border border-blue-500/30">
+                <span class="text-blue-400 block font-semibold">Bolsas PEP Activas (CAPEX)</span>
+                <span class="text-xl font-bold text-white font-mono mt-0.5 block">24 Bolsas</span>
+              </div>
+              <div class="bg-emerald-950/30 p-3 rounded-xl border border-emerald-500/30">
+                <span class="text-emerald-400 block font-semibold">Líneas OPEX Parametrizadas</span>
+                <span class="text-xl font-bold text-white font-mono mt-0.5 block">142 Líneas</span>
+              </div>
+              <div class="bg-purple-950/30 p-3 rounded-xl border border-purple-500/30">
+                <span class="text-purple-400 block font-semibold">IDs de Producto Registrados</span>
+                <span class="text-xl font-bold text-white font-mono mt-0.5 block">88 Productos</span>
+              </div>
+            </div>
+
+            <!-- Cuadrícula Bento-Grid de los 3 Pilares -->
+            <div class="space-y-6">
+              
+              <!-- PILAR A: CAPEX -->
+              <div id="card-pilar-capex" class="space-y-3">
+                <div class="flex items-center space-x-2 border-b border-blue-500/30 pb-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-blue-400"></span>
+                  <h4 class="font-bold text-blue-300 text-sm">Pilar A: Estructura Financiera CAPEX (Inversión SAP PS)</h4>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                  
+                  <div class="hub-card bg-slate-900/90 p-4 rounded-xl border border-slate-700 hover:border-blue-500/60 transition cursor-pointer flex flex-col justify-between" data-pilar="capex" data-scope="bolsa_pep" data-keywords="bolsa pep presupuesto wbs inversion capex" onclick="despacharSubmodulo('Bolsas PEP', '/presupuesto/bolsa-pep', 'bolsa_pep')">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">HU-MAS-049..052</span>
+                        <span class="status-icon text-xs">🔓</span>
+                      </div>
+                      <h5 class="font-bold text-white text-xs mb-1">Gestión de Bolsas PEP</h5>
+                      <p class="text-slate-400 text-[11px] leading-relaxed">Configuración y balance de bolsas financieras vinculadas a proyectos de inversión.</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-blue-400 font-semibold flex items-center justify-between">
+                      <span>Ir al módulo</span>
+                      <span>&rarr;</span>
+                    </div>
+                  </div>
+
+                  <div class="hub-card bg-slate-900/90 p-4 rounded-xl border border-slate-700 hover:border-blue-500/60 transition cursor-pointer flex flex-col justify-between" data-pilar="capex" data-scope="margen_pep" data-keywords="margen pep sap monitoreo tolerancia capex" onclick="despacharSubmodulo('Margen PEP', '/presupuesto/margen-pep', 'margen_pep')">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">HU-MAS-073..075</span>
+                        <span class="status-icon text-xs">🔓</span>
+                      </div>
+                      <h5 class="font-bold text-white text-xs mb-1">Margen PEP y Monitoreo</h5>
+                      <p class="text-slate-400 text-[11px] leading-relaxed">Control de tolerancias presupuestales y sincronización con saldos de SAP ERP.</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-blue-400 font-semibold flex items-center justify-between">
+                      <span>Ir al módulo</span>
+                      <span>&rarr;</span>
+                    </div>
+                  </div>
+
+                  <div class="hub-card bg-slate-900/90 p-4 rounded-xl border border-slate-700 hover:border-blue-500/60 transition cursor-pointer flex flex-col justify-between" data-pilar="capex" data-scope="pep_disponibles" data-keywords="pep disponibles sap wbs reactivo capex" onclick="despacharSubmodulo('PEP Disponibles SAP WBS', '/presupuesto/pep-disponibles', 'pep_disponibles')">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">HU-MAS-076..077</span>
+                        <span class="status-icon text-xs">🔓</span>
+                      </div>
+                      <h5 class="font-bold text-white text-xs mb-1">PEP Disponibles WBS</h5>
+                      <p class="text-slate-400 text-[11px] leading-relaxed">Búsqueda reactiva y verificación de disponibilidad operativa de elementos PEP 1.</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-blue-400 font-semibold flex items-center justify-between">
+                      <span>Ir al módulo</span>
+                      <span>&rarr;</span>
+                    </div>
+                  </div>
+
+                  <div class="hub-card bg-slate-900/90 p-4 rounded-xl border border-slate-700 hover:border-blue-500/60 transition cursor-pointer flex flex-col justify-between" data-pilar="capex" data-scope="pep_grafo" data-keywords="subproyecto pep grafo matriz imputacion obra capex" onclick="despacharSubmodulo('Matriz Subproyecto-PEP-Grafo', '/presupuesto/subproyecto-pep-grafo', 'pep_grafo')">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 border border-blue-500/30">HU-MAS-078..079</span>
+                        <span class="status-icon text-xs">🔓</span>
+                      </div>
+                      <h5 class="font-bold text-white text-xs mb-1">Subproyecto, PEP y Grafo</h5>
+                      <p class="text-slate-400 text-[11px] leading-relaxed">Mapeo relacional de PEP 2 y grafos operacionales para imputación de obras móviles.</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-blue-400 font-semibold flex items-center justify-between">
+                      <span>Ir al módulo</span>
+                      <span>&rarr;</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- PILAR B: OPEX -->
+              <div id="card-pilar-opex" class="space-y-3">
+                <div class="flex items-center space-x-2 border-b border-emerald-500/30 pb-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                  <h4 class="font-bold text-emerald-300 text-sm">Pilar B: Arquitectura Presupuestal OPEX (Gasto Operativo)</h4>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                  
+                  <div class="hub-card bg-slate-900/90 p-4 rounded-xl border border-slate-700 hover:border-emerald-500/60 transition cursor-pointer flex flex-col justify-between" data-pilar="opex" data-scope="linea_opex" data-keywords="linea opex base catalogo opex gasto" onclick="despacharSubmodulo('Línea OPEX Base', '/presupuesto/linea-opex', 'linea_opex')">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">HU-MAS-069..070</span>
+                        <span class="status-icon text-xs">🔓</span>
+                      </div>
+                      <h5 class="font-bold text-white text-xs mb-1">Línea OPEX Base</h5>
+                      <p class="text-slate-400 text-[11px] leading-relaxed">Catálogo maestro de líneas de gasto operativo corriente.</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-emerald-400 font-semibold flex items-center justify-between">
+                      <span>Ir al módulo</span>
+                      <span>&rarr;</span>
+                    </div>
+                  </div>
+
+                  <div class="hub-card bg-slate-900/90 p-4 rounded-xl border border-slate-700 hover:border-emerald-500/60 transition cursor-pointer flex flex-col justify-between" data-pilar="opex" data-scope="combinatoria" data-keywords="combinatoria contable ceco cuenta promotor opex" onclick="despacharSubmodulo('Combinatoria OPEX', '/presupuesto/linea-opex-combinatoria', 'combinatoria')">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">HU-MAS-058..060</span>
+                        <span class="status-icon text-xs">🔓</span>
+                      </div>
+                      <h5 class="font-bold text-white text-xs mb-1">Combinatoria OPEX</h5>
+                      <p class="text-slate-400 text-[11px] leading-relaxed">Vinculación de Cuentas Contables y Centros de Costo (CeCo).</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-emerald-400 font-semibold flex items-center justify-between">
+                      <span>Ir al módulo</span>
+                      <span>&rarr;</span>
+                    </div>
+                  </div>
+
+                  <div class="hub-card bg-slate-900/90 p-4 rounded-xl border border-slate-700 hover:border-emerald-500/60 transition cursor-pointer flex flex-col justify-between" data-pilar="opex" data-scope="linea_opex_fase" data-keywords="linea por fase transferencias cuotas opex" onclick="despacharSubmodulo('Línea por Fase', '/presupuesto/linea-opex-fase', 'linea_opex_fase')">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">HU-MAS-065..068</span>
+                        <span class="status-icon text-xs">🔓</span>
+                      </div>
+                      <h5 class="font-bold text-white text-xs mb-1">Línea por Fase</h5>
+                      <p class="text-slate-400 text-[11px] leading-relaxed">Asignación temporal por fases de ejecución y transferencias.</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-emerald-400 font-semibold flex items-center justify-between">
+                      <span>Ir al módulo</span>
+                      <span>&rarr;</span>
+                    </div>
+                  </div>
+
+                  <div class="hub-card bg-slate-900/90 p-4 rounded-xl border border-slate-700 hover:border-emerald-500/60 transition cursor-pointer flex flex-col justify-between" data-pilar="opex" data-scope="conf_subproyecto" data-keywords="configuracion subproyecto opex fase matriz" onclick="despacharSubmodulo('Conf. Subproyecto', '/presupuesto/linea-opex-fase-subproyecto', 'conf_subproyecto')">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">HU-MAS-061..064</span>
+                        <span class="status-icon text-xs">🔓</span>
+                      </div>
+                      <h5 class="font-bold text-white text-xs mb-1">Conf. Subproyecto</h5>
+                      <p class="text-slate-400 text-[11px] leading-relaxed">Configuración de subproyectos OPEX por fase presupuestal.</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-emerald-400 font-semibold flex items-center justify-between">
+                      <span>Ir al módulo</span>
+                      <span>&rarr;</span>
+                    </div>
+                  </div>
+
+                  <div class="hub-card bg-slate-900/90 p-4 rounded-xl border border-slate-700 hover:border-emerald-500/60 transition cursor-pointer flex flex-col justify-between" data-pilar="opex" data-scope="linea_opex_proveedor" data-keywords="linea opex proveedor contrata excel opex cuotas" onclick="despacharSubmodulo('Línea OPEX Proveedor', '/presupuesto/linea-opex-proveedor', 'linea_opex_proveedor')">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">HU-MAS-080..083</span>
+                        <span class="status-icon text-xs">🔓</span>
+                      </div>
+                      <h5 class="font-bold text-white text-xs mb-1">Línea Proveedor</h5>
+                      <p class="text-slate-400 text-[11px] leading-relaxed">Asignaciones cuádruplas por contrata y carga masiva Excel.</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-emerald-400 font-semibold flex items-center justify-between">
+                      <span>Ir al módulo</span>
+                      <span>&rarr;</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- PILAR C: ID PRODUCTO -->
+              <div id="card-pilar-idprod" class="space-y-3">
+                <div class="flex items-center space-x-2 border-b border-purple-500/30 pb-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>
+                  <h4 class="font-bold text-purple-300 text-sm">Pilar C: Identificadores de Producto y Cuentas Contables</h4>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                  
+                  <div class="hub-card bg-slate-900/90 p-4 rounded-xl border border-slate-700 hover:border-purple-500/60 transition cursor-pointer flex flex-col justify-between" data-pilar="idprod" data-scope="id_producto" data-keywords="id producto cuentas contables catalogo maestro" onclick="despacharSubmodulo('Mantenimiento ID Producto', '/presupuesto/mant-id-producto', 'id_producto')">
+                    <div>
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 border border-purple-500/30">HU-MAS-071..072</span>
+                        <span class="status-icon text-xs">🔓</span>
+                      </div>
+                      <h5 class="font-bold text-white text-xs mb-1">Mantenimiento ID Producto</h5>
+                      <p class="text-slate-400 text-[11px] leading-relaxed">Parametrización transversal de IDs de Producto que vinculan órdenes de compra y cuentas contables.</p>
+                    </div>
+                    <div class="mt-3 pt-2 border-t border-slate-800 text-[10px] text-purple-400 font-semibold flex items-center justify-between">
+                      <span>Ir al módulo</span>
+                      <span>&rarr;</span>
+                    </div>
+                  </div>
+
+                </div>
+              </div>
+
+              <!-- Aviso de sin resultados en búsqueda -->
+              <div id="msg-no-results" class="hidden p-6 bg-slate-900 text-center rounded-xl border border-slate-700 text-slate-400 text-xs">
+                <span>⚠️</span> No se encontraron submódulos presupuestales que coincidan con el criterio ingresado.
+              </div>
+
+            </div>
+
+            <!-- Toast Simulado -->
+            <div id="toast-hub" class="hidden fixed top-20 right-6 z-50 bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 px-4 py-3 rounded-xl shadow-lg flex items-center space-x-2 text-xs">
+              <span id="toast-hub-icon">🚀</span>
+              <span id="toast-hub-msg">Navegando al submódulo...</span>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Section 5: Matrix of UI Controls -->
+        <section id="sec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">5.</span> Matriz de Componentes UI (Estándar Canónico)
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300 border-collapse">
+              <thead>
+                <tr class="bg-slate-800 text-slate-400 uppercase tracking-wider border-b border-slate-700">
+                  <th class="py-3 px-4 font-semibold">Identificador</th>
+                  <th class="py-3 px-4 font-semibold">Tipo Control</th>
+                  <th class="py-3 px-4 font-semibold">Pilar</th>
+                  <th class="py-3 px-4 font-semibold">Comportamiento y Enrutamiento Reactivo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 font-mono">
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-cyan-300 font-bold">pnlHubPresupuesto</td>
+                  <td class="py-3 px-4 text-slate-300">Panel Portal</td>
+                  <td class="py-3 px-4 text-amber-400 font-bold">General</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Cuadrícula responsiva que organiza los 3 pilares financieros.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-cyan-300 font-bold">txtBusquedaRapidaHub</td>
+                  <td class="py-3 px-4 text-slate-300">Cuadro Texto</td>
+                  <td class="py-3 px-4 text-amber-400 font-bold">General</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Filtrado en tiempo real en memoria de cliente por palabras clave.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-blue-300 font-bold">btnNavBolsaPep</td>
+                  <td class="py-3 px-4 text-slate-300">Tarjeta Link</td>
+                  <td class="py-3 px-4 text-blue-400 font-bold">Pilar A (CAPEX)</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Enruta a <code>/presupuesto/bolsa-pep</code> (Scope <code>:bolsa_pep:read</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-blue-300 font-bold">btnNavMargenPep</td>
+                  <td class="py-3 px-4 text-slate-300">Tarjeta Link</td>
+                  <td class="py-3 px-4 text-blue-400 font-bold">Pilar A (CAPEX)</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Enruta a <code>/presupuesto/margen-pep</code> (Scope <code>:margen_pep:read</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-blue-300 font-bold">btnNavPepDisponibles</td>
+                  <td class="py-3 px-4 text-slate-300">Tarjeta Link</td>
+                  <td class="py-3 px-4 text-blue-400 font-bold">Pilar A (CAPEX)</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Enruta a <code>/presupuesto/pep-disponibles</code> (Scope <code>:pep_disponibles:read</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-blue-300 font-bold">btnNavSubproyectoPepGrafo</td>
+                  <td class="py-3 px-4 text-slate-300">Tarjeta Link</td>
+                  <td class="py-3 px-4 text-blue-400 font-bold">Pilar A (CAPEX)</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Enruta a <code>/presupuesto/subproyecto-pep-grafo</code> (Scope <code>:pep_grafo:read</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-emerald-300 font-bold">btnNavLineaOpexBase</td>
+                  <td class="py-3 px-4 text-slate-300">Tarjeta Link</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">Pilar B (OPEX)</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Enruta a <code>/presupuesto/linea-opex</code> (Scope <code>:linea_opex:read</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-emerald-300 font-bold">btnNavCombinatoriaOpex</td>
+                  <td class="py-3 px-4 text-slate-300">Tarjeta Link</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">Pilar B (OPEX)</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Enruta a <code>/presupuesto/linea-opex-combinatoria</code> (Scope <code>:combinatoria:read</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-emerald-300 font-bold">btnNavLineaOpexFase</td>
+                  <td class="py-3 px-4 text-slate-300">Tarjeta Link</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">Pilar B (OPEX)</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Enruta a <code>/presupuesto/linea-opex-fase</code> (Scope <code>:linea_opex_fase:read</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-emerald-300 font-bold">btnNavLineaOpexSubproyecto</td>
+                  <td class="py-3 px-4 text-slate-300">Tarjeta Link</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">Pilar B (OPEX)</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Enruta a <code>/presupuesto/linea-opex-fase-subproyecto</code> (Scope <code>:conf_subproyecto:read</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-emerald-300 font-bold">btnNavLineaOpexProveedor</td>
+                  <td class="py-3 px-4 text-slate-300">Tarjeta Link</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">Pilar B (OPEX)</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Enruta a <code>/presupuesto/linea-opex-proveedor</code> (Scope <code>:linea_opex_proveedor:read</code>).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-purple-300 font-bold">btnNavMantIdProducto</td>
+                  <td class="py-3 px-4 text-slate-300">Tarjeta Link</td>
+                  <td class="py-3 px-4 text-purple-400 font-bold">Pilar C (ID Prod)</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Enruta a <code>/presupuesto/mant-id-producto</code> (Scope <code>:id_producto:read</code>).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Business Rules -->
+        <section id="sec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">6.</span> Reglas de Negocio Oficiales (SSOT)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/80">
+              <span class="px-2 py-0.5 bg-blue-500/20 text-blue-300 rounded font-mono font-bold">RN-MAS-010</span>
+              <h4 class="font-bold text-white mt-1 mb-1">Segregación Estructural CAPEX vs OPEX</h4>
+              <p class="text-slate-300">El portal segrega formalmente los submódulos de inversión de capital de los de gasto corriente.</p>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/80">
+              <span class="px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded font-mono font-bold">RN-MAS-016</span>
+              <h4 class="font-bold text-white mt-1 mb-1">Monitoreo y Métricas de Vigencia</h4>
+              <p class="text-slate-300">El resumen superior consolida los techos activos y expone indicadores analíticos del ejercicio.</p>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/80">
+              <span class="px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded font-mono font-bold">RN-GLO-001</span>
+              <h4 class="font-bold text-white mt-1 mb-1">Telemetría de Navegación y Auditoría</h4>
+              <p class="text-slate-300">Los accesos y enrutamientos registran eventos de navegación asociados al usuario en sesión.</p>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/80">
+              <span class="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 rounded font-mono font-bold">RN-GLO-002</span>
+              <h4 class="font-bold text-white mt-1 mb-1">Control de Acceso RBAC Granular</h4>
+              <p class="text-slate-300">Exige scope padre <code>:hub:read</code> para ingresar y scopes hijos específicos para cada tarjeta.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Official Messaging -->
+        <section id="sec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">7.</span> Mensajería Oficial del Sistema
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl">
+              <span class="font-mono text-rose-400 font-bold">MSG-MAS-PRE-002</span>
+              <p class="text-slate-200 mt-1">"Acceso denegado: no cuenta con privilegios para el módulo Presupuesto + Despliegues."</p>
+            </div>
+            <div class="p-3 bg-amber-950/40 border border-amber-500/30 rounded-xl">
+              <span class="font-mono text-amber-400 font-bold">MSG-MAS-ERR-084</span>
+              <p class="text-slate-200 mt-1">"No se encontraron submódulos presupuestales que coincidan con el criterio ingresado."</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Acceptance Criteria -->
+        <section id="sec-8" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">8.</span> Criterios de Aceptación (BDD Gherkin)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono text-slate-300 space-y-4 overflow-x-auto">
+            <div>
+              <span class="text-amber-400 font-bold">@smoke @happy_path</span>
+              <p class="text-emerald-400">Escenario: Acceso general exitoso a la Consola Hub</p>
+              <p class="pl-4 text-slate-400">Dado que el operador con privilegio general de presupuesto está autenticado</p>
+              <p class="pl-4 text-slate-400">Cuando accede a la ruta "/presupuesto/hub"</p>
+              <p class="pl-4 text-cyan-300">Entonces despliega la consola mostrando los 3 pilares financieros</p>
+            </div>
+            <div class="pt-3 border-t border-slate-800">
+              <span class="text-amber-400 font-bold">@happy_path @navigation</span>
+              <p class="text-emerald-400">Escenario: Despacho operativo hacia un submódulo específico</p>
+              <p class="pl-4 text-slate-400">Dado que el operador hace clic en "btnNavLineaOpexProveedor"</p>
+              <p class="pl-4 text-cyan-300">Entonces verifica el scope específico y enruta fluidamente a "/presupuesto/linea-opex-proveedor"</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    // Zoom & Pan
+    let scale = 1;
+    let isPanning = false;
+    let startX = 0, startY = 0;
+    let translateX = 0, translateY = 0;
+
+    const viewport = document.getElementById('viewport-flujo');
+    const container = document.getElementById('diagram-container');
+
+    function updateTransform() {
+      container.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function zoomDiagram(delta) {
+      scale = Math.min(Math.max(0.4, scale + delta), 2.2);
+      updateTransform();
+    }
+
+    function resetDiagramZoom() {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      isPanning = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isPanning = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    // Simulator Interactive Logic
+    let currentRole = "FULL";
+
+    function onRolChange() {
+      currentRole = document.getElementById('sim-rol').value;
+      const cards = document.querySelectorAll('.hub-card');
+
+      cards.forEach(card => {
+        const pilar = card.getAttribute('data-pilar');
+        const icon = card.querySelector('.status-icon');
+        let allowed = true;
+
+        if (currentRole === "SOLO_OPEX" && pilar !== "opex") {
+          allowed = false;
+        } else if (currentRole === "SOLO_CAPEX" && pilar !== "capex") {
+          allowed = false;
+        }
+
+        if (allowed) {
+          card.classList.remove('opacity-40', 'cursor-not-allowed', 'border-rose-900/60');
+          card.classList.add('cursor-pointer');
+          icon.textContent = "🔓";
+          icon.title = "Acceso Autorizado";
+        } else {
+          card.classList.add('opacity-40', 'cursor-not-allowed', 'border-rose-900/60');
+          card.classList.remove('cursor-pointer');
+          icon.textContent = "🔒";
+          icon.title = "Requiere Permiso Específico";
+        }
+      });
+    }
+
+    function onSearchInput() {
+      const q = document.getElementById('sim-search').value.toLowerCase().trim();
+      const cards = document.querySelectorAll('.hub-card');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const kw = card.getAttribute('data-keywords').toLowerCase();
+        const text = card.textContent.toLowerCase();
+        if (kw.includes(q) || text.includes(q)) {
+          card.classList.remove('hidden');
+          visibleCount++;
+        } else {
+          card.classList.add('hidden');
+        }
+      });
+
+      const noRes = document.getElementById('msg-no-results');
+      if (visibleCount === 0) {
+        noRes.classList.remove('hidden');
+      } else {
+        noRes.classList.add('hidden');
+      }
+    }
+
+    function despacharSubmodulo(nombre, ruta, scope) {
+      const isAllowed = checkPermission(scope);
+      if (!isAllowed) {
+        mostrarToast(`Acceso denegado: Carece del permiso para ${nombre}.`, "🚫");
+        return;
+      }
+      mostrarToast(`Despachando hacia: ${nombre} (${ruta})`, "🚀");
+    }
+
+    function checkPermission(scope) {
+      if (currentRole === "FULL") return true;
+      if (currentRole === "SOLO_OPEX") {
+        return ["linea_opex", "combinatoria", "linea_opex_fase", "conf_subproyecto", "linea_opex_proveedor"].includes(scope);
+      }
+      if (currentRole === "SOLO_CAPEX") {
+        return ["bolsa_pep", "margen_pep", "pep_disponibles", "pep_grafo"].includes(scope);
+      }
+      return false;
+    }
+
+    function mostrarToast(msg, icon) {
+      const toast = document.getElementById('toast-hub');
+      document.getElementById('toast-hub-msg').textContent = msg;
+      document.getElementById('toast-hub-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
+

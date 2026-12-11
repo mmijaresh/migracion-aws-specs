@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-212 (Técnica): Exportación de Materiales CAPEX en Excel (Layout SAP)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Streaming</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Apache POI · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-212: Exportación Excel CAPEX (Layout SAP)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-212-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-fija-gestion-vr</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Apache POI SXSSFWorkbook</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Scope: fija:materiales:audit</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Centro: PR02</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Estado: Validado Funcional</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Descarga y Auditoría de Evidencias de Materiales en Excel con Layout SAP y Centro Logístico PR02</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">
+        Generación en streaming binario con Apache POI bajo la hoja "ValeDatos" con 16 columnas oficiales (A a P), resolución determinística de almacén de despacho y compatibilidad con interfaces masivas de SAP ERP.
+      </p>
+    </div>
+
+    <!-- 1. Bloques de Arquitectura -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="bg-slate-800/80 p-5 rounded-xl border border-slate-700 shadow-lg">
+        <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider mb-2">Streaming SXSSF</h3>
+        <p class="text-sm font-semibold text-white">Apache POI 5.2+ (Window 100)</p>
+        <p class="text-xs text-slate-400 mt-1">Generación de archivos OpenXML <code>.xlsx</code> con ventana deslizante de memoria para mitigar la sobrecarga de heap en el pod.</p>
+      </div>
+      <div class="bg-slate-800/80 p-5 rounded-xl border border-slate-700 shadow-lg">
+        <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider mb-2">Resolución Logística</h3>
+        <p class="text-sm font-semibold text-white">Catálogo Maestro Almacenes</p>
+        <p class="text-xs text-slate-400 mt-1">Determinación algorítmica por cruce de Jefatura y EECC (<code>RN-FIJ-037</code>) bajo el centro fijo <code>PR02</code>.</p>
+      </div>
+      <div class="bg-slate-800/80 p-5 rounded-xl border border-slate-700 shadow-lg">
+        <h3 class="text-xs font-bold text-purple-400 uppercase tracking-wider mb-2">Layout SAP (16 Col.)</h3>
+        <p class="text-sm font-semibold text-white">Hoja "ValeDatos" (A a P)</p>
+        <p class="text-xs text-slate-400 mt-1">Inclusión de columnas técnicas intermedias reservadas en blanco para la carga directa en SAP ERP.</p>
+      </div>
+    </div>
+
+    <!-- 2. Diagrama de Secuencia E2E (Mermaid Interactivo con Pan & Zoom) -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>⚡ Diagrama de Secuencia E2E: Generación y Entrega del Stream Excel</span>
+          </h2>
+          <p class="text-xs text-slate-400 mt-0.5">Explora el flujo usando los controles de zoom o arrastrando con el ratón.</p>
+        </div>
+      </div>
+
+      <div class="dv" id="seq-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="seq-content">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP (Auditor)
+    participant UI as Angular SPA (Grilla /liqui)
+    participant GW as AWS API Gateway
+    participant MS as ms-fija-gestion-vr (Spring Boot 3)
+    participant DB as Aurora PostgreSQL (Serverless v2)
+
+    Gestor->>UI: Clic en botón inferior ACCIÓN (btnDescargarEvidencia)
+    UI->>UI: Activa spnDescargaExcel en botón
+    UI->>GW: GET /api/v1/.../capex/po/{codigoPo}/materiales/exportar (JWT Bearer)
+    GW->>MS: Valida JWT y Scope fija:materiales:audit
+    MS->>DB: Consulta partidas y cruza Jefatura x EECC (RN-FIJ-037)
+    alt Almacén no encontrado en Catálogo Maestro
+        DB-->>MS: Sin correspondencia territorial
+        MS-->>GW: 422 Unprocessable Entity (ProblemDetail MSG-FIJ-ERR-009)
+        GW-->>UI: 422 Error
+        UI->>UI: Restaura botón y despliega Toast error
+    else Almacén Resuelto Conforme (ej. BZ05)
+        DB-->>MS: Retorna listado de partidas
+        MS->>MS: Construye SXSSFWorkbook con 16 columnas y pestaña ValeDatos
+        MS-->>GW: 200 OK (Stream binario .xlsx)
+        GW-->>UI: 200 OK (Blob binario)
+        UI->>UI: Dispara descarga automática: ValeDatos_[PO].xlsx
+        UI->>UI: Restaura icono de descarga en botón
+        UI-->>Gestor: Archivo listo en carpeta de descargas
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Contrato OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">2. Contrato OpenAPI 3.0</h2>
+        <span class="px-2.5 py-0.5 rounded text-xs font-bold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">GET /api/v1/fija/gestion-vr/capex/po/{codigoPo}/materiales/exportar</span>
+      </div>
+      <div class="space-y-4 text-xs">
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700">
+          <p class="text-slate-400 mb-2">Parámetros de Ruta:</p>
+          <pre class="bg-slate-950 p-3 rounded-lg text-emerald-400 overflow-x-auto"><code>codigoPo: string (patrón: ^[0-9]{4}-[0-9]{9}$, ej. 2026-881600267)</code></pre>
+        </div>
+        <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-700">
+          <p class="text-slate-400 mb-2">Cabeceras de Respuesta (200 OK):</p>
+          <pre class="bg-slate-950 p-3 rounded-lg text-emerald-400 overflow-x-auto"><code>Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+Content-Disposition: attachment; filename="ValeDatos_2026-881600267.xlsx"</code></pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Lógica de Streaming Apache POI -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white flex items-center gap-2">
+        <span>💻 Generación del Layout SAP (16 Columnas) en Java 21</span>
+      </h2>
+      <pre class="bg-slate-950 text-slate-300 p-4 rounded-xl text-xs overflow-x-auto border border-slate-800"><code>try (SXSSFWorkbook workbook = new SXSSFWorkbook(100)) { // Buffer de 100 filas
+    workbook.setCompressTempFiles(true);
+    Sheet sheet = workbook.createSheet("ValeDatos");
+
+    // Fila 1: Encabezados oficiales (16 columnas A a P)
+    Row headerRow = sheet.createRow(0);
+    headerRow.createCell(0).setCellValue("MATERIAL");   // A
+    headerRow.createCell(1).setCellValue("CENTRO");     // B (PR02)
+    headerRow.createCell(2).setCellValue("CTD");        // C
+    headerRow.createCell(3).setCellValue("");           // D (Vacía)
+    headerRow.createCell(4).setCellValue("");           // E (Vacía)
+    headerRow.createCell(5).setCellValue("T");          // F (L)
+    headerRow.createCell(6).setCellValue("R");          // G
+    headerRow.createCell(7).setCellValue("ALMACEN");    // H (Almacén resuelto)
+    headerRow.createCell(8).setCellValue("");           // I (Vacía)
+    headerRow.createCell(9).setCellValue("");           // J (Vacía)
+    headerRow.createCell(10).setCellValue("");          // K (Vacía)
+    headerRow.createCell(11).setCellValue("FECHA");     // L (DD.MM.AAAA)
+    headerRow.createCell(12).setCellValue("");          // M (Vacía)
+    headerRow.createCell(13).setCellValue("OBSERV");    // N
+    headerRow.createCell(14).setCellValue("");          // O (Vacía)
+    headerRow.createCell(15).setCellValue("CODIGO PO"); // P
+
+    // Iteración y llenado de datos en streaming...
+}</code></pre>
+    </div>
+
+    <!-- 5. DTOs y Manejo de Errores -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider">DTOs Java 21 Record</h3>
+        <pre class="bg-slate-950 text-slate-300 p-3 rounded-xl text-xs overflow-x-auto border border-slate-800"><code>public record PartidaMaterialSapDto(
+    String codigoMaterialSap,
+    String centro,
+    BigDecimal cantidad,
+    String tipoImputacion,
+    String indicadorReserva,
+    String codigoAlmacen,
+    LocalDate fechaReporte,
+    String observacion,
+    String codigoPo
+) {}</code></pre>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <h3 class="text-sm font-bold text-white uppercase tracking-wider">Métricas Micrometer</h3>
+        <pre class="bg-slate-950 text-slate-300 p-3 rounded-xl text-xs overflow-x-auto border border-slate-800"><code>Counter exportOk = Counter.builder("fija.gestion_vr.capex.excel.ok")
+    .tag("formato", "SAP_16_COL")
+    .register(registry);
+
+Timer exportTimer = Timer.builder("fija.gestion_vr.capex.excel.duracion")
+    .register(registry);</code></pre>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark' });
+
+    let scale = 1, posX = 0, posY = 0, isDragging = false, startX, startY;
+    const content = document.getElementById('seq-content');
+    const viewport = document.getElementById('seq-viewport');
+
+    function updateTransform() {
+      content.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    function zoomIn() { scale = Math.min(scale * 1.2, 3); updateTransform(); }
+    function zoomOut() { scale = Math.max(scale / 1.2, 0.4); updateTransform(); }
+    function resetZoom() { scale = 1; posX = 0; posY = 0; updateTransform(); }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - posX;
+      startY = e.clientY - posY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      posX = e.clientX - startX;
+      posY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      scale = Math.min(Math.max(scale * delta, 0.4), 3);
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>
