@@ -15,7 +15,7 @@ applicable_business_rules:
   - RN-GLO-001
   - RN-MAS-012
   - RN-MAS-013
-status: DoR_Ready
+status: Validado_Funcional
 priority: High
 technical_stack:
   frontend: Angular 17+

@@ -2,14 +2,15 @@
 id: HU-MAS-007
 title: "Especificación Técnica: Opciones Adicionales Móvil y Guardado Global Transaccional"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-007 -- Especificación Técnica: Opciones Adicionales y Guardado Global Atómico
 
 > **Microservicio:** `ms-subproyectos-mas-despliegue`  
 > **Integración SAP:** Bandera `flg_posicion_fija_po1` consumida por flujo de emisión de OC  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-004 (Funcional): Parametrización Técnica y Cupos por Fase</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>body{font-family:'Inter',sans-serif}code,pre{font-family:'JetBrains Mono',monospace}.gkw{color:#7c3aed;font-weight:700}.dv{position:relative;width:100%;min-height:460px;height:540px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:1rem;overflow:hidden;cursor:grab;user-select:none}.dv:active{cursor:grabbing}.dc{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center;display:flex;align-items:center;justify-content:center;padding:1rem}.dc svg{max-width:95%!important;max-height:95%!important}.zt{position:absolute;top:12px;right:12px;z-index:30;display:flex;gap:5px;background:rgba(255,255,255,.95);padding:5px;border-radius:8px;border:1px solid #cbd5e1}.zb{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;background:white;border:1px solid #e2e8f0;border-radius:6px;color:#334155;cursor:pointer}.zb:hover{background:#f1f5f9}@media print{.no-print{display:none!important}.dv{height:auto!important;overflow:visible!important}}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Funcional</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-004: Parametrización Técnica y Control de Cupos por Fase Anual</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-004-tecnica.html" class="px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition">⚡ Ver Técnica</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir</button>
+    </div>
+  </div>
+</header>
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-purple-600 block uppercase mb-1">Como</span><p class="font-semibold">Admin Despliegue</p></div>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span><p class="font-semibold">Configurar atributos técnicos del subproyecto y cupos máximos de Itemplans por fase anual</p></div>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-purple-600 block uppercase mb-1">Para</span><p class="font-semibold">Establecer límites de capacidad operativa anual y tipificación técnica correcta</p></div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Campos del Tab 1: Datos del Sub-Proyecto</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs border-collapse">
+        <thead><tr class="bg-purple-50"><th class="p-2.5 text-left border border-purple-100 font-bold text-purple-800">Campo</th><th class="p-2.5 text-left border border-purple-100 font-bold text-purple-800">Tipo</th><th class="p-2.5 text-center border border-purple-100 font-bold text-purple-800">Obligatorio</th><th class="p-2.5 text-left border border-purple-100 font-bold text-purple-800">Comportamiento</th></tr></thead>
+        <tbody>
+          <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-semibold">PROYECTO</td><td class="p-2.5 border border-slate-100">Selector</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Lista proyectos activos Más Despliegue</td></tr>
+          <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-semibold">SUBPROYECTO</td><td class="p-2.5 border border-slate-100">Input texto</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Nombre con trim y validación UTF-8</td></tr>
+          <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-semibold">TIPO PLANTA</td><td class="p-2.5 border border-slate-100">Selector</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Catálogo cerrado de clasificaciones técnicas</td></tr>
+          <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-semibold">TIEMPO (SLA)</td><td class="p-2.5 border border-slate-100">Selector cerrado</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">30 days / 60 days / 90 days</td></tr>
+          <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-semibold">PROMOTOR</td><td class="p-2.5 border border-slate-100">Selector</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Área promotora solicitante (catálogo cerrado)</td></tr>
+          <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-semibold">ESTACIONES</td><td class="p-2.5 border border-slate-100">Multi-selector</td><td class="p-2.5 border border-slate-100 text-center">✅</td><td class="p-2.5 border border-slate-100">Estaciones técnicas. Ninguna es Estación Ancla</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-sm">
+    <span class="font-bold text-amber-800 block mb-1">⚠️ Regla Crítica RN-MAS-014: Control de Cupos Bloqueante</span>
+    <p class="text-amber-700">Si <code class="bg-amber-100 px-1 rounded font-mono">Cant_Registrada &gt;= Cant_Planificada</code> para la fase activa → el sistema <strong>bloquea la creación de nuevos Itemplans</strong> en este subproyecto hasta que el administrador amplíe la cuota.</p>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Flujo Operativo</h2>
+    <div class="dv" id="vp"><div class="zt"><button class="zb" onclick="zi()">+</button><button class="zb" onclick="zo()">-</button><button class="zb" onclick="rz()">⟲</button></div>
+      <div class="dc" id="dc"><div class="mermaid">
+flowchart TD
+    Start(["🟢 Admin hace clic en Editar subproyecto ACTIVO"]) --> OpenModal["Abre modal de configuración en Tab 1"]
+    OpenModal --> FillData["Completa Proyecto, Subproyecto, Tipo Planta, SLA, Promotor, Estaciones"]
+    FillData --> FillQuotas["Modifica Cant Planificada para la fase activa 2026"]
+    FillQuotas --> ValidateQuota{"¿Cant Planificada >= Cant Registrada?"}
+    ValidateQuota -- "No" --> ShowError["MSG-MAS-ERR-007: cuota inválida"]
+    ShowError --> FillQuotas
+    ValidateQuota -- "Sí" --> NavigateTabs["Navega a Tab 2 o Tab 3"]
+    NavigateTabs --> SaveGlobal["Presiona Guardar global del modal"]
+    SaveGlobal --> End(["🔴 Configuración guardada"])
+      </div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});
+  let s=1,tx=0,ty=0;
+  function ut(){document.getElementById('dc').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+  function zi(){s=Math.min(s+.15,2.5);ut();}function zo(){s=Math.max(s-.15,.4);ut();}function rz(){s=1;tx=0;ty=0;ut();}
+  let dr=false,sx,sy;
+  document.getElementById('vp').addEventListener('mousedown',e=>{if(e.target.closest('.zt'))return;dr=true;sx=e.clientX-tx;sy=e.clientY-ty;});
+  window.addEventListener('mousemove',e=>{if(!dr)return;tx=e.clientX-sx;ty=e.clientY-sy;ut();});
+  window.addEventListener('mouseup',()=>{dr=false;});
+</script>
+</body></html>

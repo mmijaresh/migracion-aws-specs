@@ -2,14 +2,16 @@
 id: HU-MAS-005
 title: "Especificación Funcional: Motor de Banderas Móvil – Código Sitio, OPEX/CAPEX, SISEGO y OC Bolsa"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-005 -- Especificación Funcional: Motor de Banderas Móvil
 
 > **Audiencia:** Product Owners, Analistas Funcionales, QA.  
 > **Módulo:** Modal Configuración → Tab 1 → Sección Banderas Operativas  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

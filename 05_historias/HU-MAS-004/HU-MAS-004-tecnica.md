@@ -2,14 +2,15 @@
 id: HU-MAS-004
 title: "Especificación Técnica: Parametrización Técnica y Cupos de Fase de Subproyecto Móvil"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-004 -- Especificación Técnica: Parametrización y Control de Cupos por Fase Anual
 
 > **Microservicio:** `ms-subproyectos-mas-despliegue`  
 > **Bounded Context:** `mantenimiento_subproyectos_movil`  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

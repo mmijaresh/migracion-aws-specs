@@ -2,14 +2,16 @@
 id: HU-MAS-007
 title: "Especificación Funcional: Opciones Adicionales Móvil – PEP 2, Posición 1 y Sin Contrato"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-007 -- Especificación Funcional: Opciones Adicionales Móvil
 
 > **Audiencia:** Product Owners, Analistas Funcionales, QA.  
 > **Módulo:** Modal Configuración → Tab 3 "Opciones Adicionales" + Botón Guardar Global  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

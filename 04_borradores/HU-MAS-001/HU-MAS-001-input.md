@@ -16,7 +16,7 @@ applicable_business_rules:
   - RN-SIT-001
   - RN-GLO-001
   - RN-GLO-002
-status: DoR_Draft
+status: Validado_Funcional
 priority: High
 ---
 

@@ -2,8 +2,8 @@
 id: HU-MAS-001
 title: "Especificación Funcional: Registro de Obra y Creación de Itemplan Dinámico en Más Despliegue"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-001 -- Especificación Funcional: Registro de Obra y Creación de Itemplan Dinámico en Más Despliegue
@@ -11,8 +11,8 @@ last_updated: 2026-09-17
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI y Analistas QA.  
 > **Dominio de Negocio:** `mas_despliegue` (Plan Obra 2.1 / Gestión de Obras Móviles)  
 > **Módulo:** Gestión de Obras / Registro de Obra  
-> **Estado:** Listo para Refinamiento y Planificación de Sprint (DoR Cumplido)  
-> **Última Actualización:** 2026-09-17  
+> **Estado:** Validado Funcional  
+> **Última Actualización:** 2026-10-07  
 
 ---
 

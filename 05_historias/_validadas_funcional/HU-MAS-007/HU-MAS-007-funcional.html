@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-007 (Funcional): Opciones Adicionales Móvil y Guardado Global</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>body{font-family:'Inter',sans-serif}code,pre{font-family:'JetBrains Mono',monospace}.gkw{color:#7c3aed;font-weight:700}.dv{position:relative;width:100%;min-height:480px;height:580px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:1rem;overflow:hidden;cursor:grab;user-select:none}.dv:active{cursor:grabbing}.dc{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center;display:flex;align-items:center;justify-content:center;padding:1rem}.dc svg{max-width:95%!important;max-height:95%!important}.zt{position:absolute;top:12px;right:12px;z-index:30;display:flex;gap:5px;background:rgba(255,255,255,.95);padding:5px;border-radius:8px;border:1px solid #cbd5e1}.zb{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;background:white;border:1px solid #e2e8f0;border-radius:6px;color:#334155;cursor:pointer}.zb:hover{background:#f1f5f9}@media print{.no-print{display:none!important}.dv{height:auto!important;overflow:visible!important}}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Funcional</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-007: Opciones Adicionales y Guardado Global Atómico</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-007-tecnica.html" class="px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition">⚡ Ver Técnica</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir</button>
+    </div>
+  </div>
+</header>
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Campos del Tab 3: Opciones Adicionales</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs border-collapse">
+        <thead><tr class="bg-purple-50"><th class="p-2.5 text-left border border-purple-100 font-bold text-purple-800">Campo</th><th class="p-2.5 text-left border border-purple-100 font-bold text-purple-800">Tipo</th><th class="p-2.5 text-center border border-purple-100 font-bold text-purple-800">Defecto</th><th class="p-2.5 text-left border border-purple-100 font-bold text-purple-800">Comportamiento al Activar</th><th class="p-2.5 text-left border border-purple-100 font-bold text-purple-800">Regla</th></tr></thead>
+        <tbody>
+          <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-semibold">Correlativo PEP 2</td><td class="p-2.5 border border-slate-100">Input texto</td><td class="p-2.5 border border-slate-100 text-center font-mono font-bold">001</td><td class="p-2.5 border border-slate-100">Base del correlativo WBS/PEP 2 en SAP. Formato: 3 dígitos numéricos con cero relleno.</td><td class="p-2.5 border border-slate-100 text-indigo-700 font-mono">RN-MAS-017</td></tr>
+          <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-semibold">Posición del Ítem (PO=1)</td><td class="p-2.5 border border-slate-100">Switch</td><td class="p-2.5 border border-slate-100 text-center">Desmarcado</td><td class="p-2.5 border border-slate-100">Todas las solicitudes de compra SAP fijan la posición del ítem en el valor ordinal fijo <strong>1</strong>.</td><td class="p-2.5 border border-slate-100 text-indigo-700 font-mono">RN-MAS-016</td></tr>
+          <tr class="hover:bg-slate-50"><td class="p-2.5 border border-slate-100 font-semibold">Sin Contrato</td><td class="p-2.5 border border-slate-100">Switch</td><td class="p-2.5 border border-slate-100 text-center">Desmarcado</td><td class="p-2.5 border border-slate-100">Las obras del subproyecto no requieren asociar un contrato marco. <strong>Independiente</strong> de la exención de firma EECC (HU-MAS-006).</td><td class="p-2.5 border border-slate-100">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="bg-indigo-50 border border-indigo-200 p-4 rounded-2xl text-sm">
+    <span class="font-bold text-indigo-800 block mb-1">ℹ️ Guardado Global del Modal (Transacción Atómica)</span>
+    <p class="text-indigo-700">El botón <strong>"Guardar"</strong> ejecuta en una única transacción los datos de <strong>Tab 1</strong> (Datos del Sub-Proyecto), <strong>Tab 2</strong> (Firmas) y <strong>Tab 3</strong> (Opciones). Si cualquier validación falla, se rechaza la transacción completa y se señala la pestaña con el error.</p>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Flujo Operativo: Guardado Global Atómico</h2>
+    <div class="dv" id="vp"><div class="zt"><button class="zb" onclick="zi()">+</button><button class="zb" onclick="zo()">-</button><button class="zb" onclick="rz()">⟲</button></div>
+      <div class="dc" id="dc"><div class="mermaid">
+flowchart TD
+    Start(["🟢 Admin completa Tab 3"]) --> FillPep2["Ingresa Correlativo PEP 2 (001 por defecto)"]
+    FillPep2 --> TogglePO{"¿Activa Posición PO=1?"}
+    TogglePO -- "Sí" --> Po1On["POs fijan posición en 1 (RN-MAS-016)"]
+    TogglePO -- "No" --> Po1Off["Posición calculada normalmente"]
+    Po1On --> ToggleSC
+    Po1Off --> ToggleSC{"¿Activa Sin Contrato?"}
+    ToggleSC -- "Sí" --> SCon["Obras sin contrato marco"]
+    ToggleSC -- "No" --> SCoff["Contrato marco obligatorio"]
+    SCon --> ClickSave["Presiona Guardar global del modal"]
+    SCoff --> ClickSave
+    ClickSave --> ValidAll{"¿Tab 1, Tab 2 y Tab 3 válidos?"}
+    ValidAll -- "No" --> ShowTabError["Señala pestaña con errores"]
+    ShowTabError --> Start
+    ValidAll -- "Sí" --> ValidPep2{"¿Formato PEP 2 = 3 dígitos numéricos?"}
+    ValidPep2 -- "No" --> ShowPepError["MSG-MAS-ERR-011"]
+    ShowPepError --> FillPep2
+    ValidPep2 -- "Sí" --> Persist["Persiste Tabs 1+2+3 en una transacción atómica"]
+    Persist --> Success["MSG-MAS-SUC-005: Configuración guardada"]
+    Success --> End(["🔴 Grilla actualizada"])
+      </div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});
+  let s=1,tx=0,ty=0;
+  function ut(){document.getElementById('dc').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+  function zi(){s=Math.min(s+.15,2.5);ut();}function zo(){s=Math.max(s-.15,.4);ut();}function rz(){s=1;tx=0;ty=0;ut();}
+  let dr=false,sx,sy;
+  document.getElementById('vp').addEventListener('mousedown',e=>{if(e.target.closest('.zt'))return;dr=true;sx=e.clientX-tx;sy=e.clientY-ty;});
+  window.addEventListener('mousemove',e=>{if(!dr)return;tx=e.clientX-sx;ty=e.clientY-sy;ut();});
+  window.addEventListener('mouseup',()=>{dr=false;});
+</script>
+</body></html>

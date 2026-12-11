@@ -2,14 +2,15 @@
 id: HU-MAS-002
 title: "Especificación Técnica: API y DataTable de Subproyectos Móvil"
 domain: mas_despliegue
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Validado_Funcional
+last_updated: 2026-10-07
 ---
 
 # HU-MAS-002 -- Especificación Técnica: API y DataTable de Subproyectos Móvil
 
 > **Microservicio:** `ms-subproyectos-mas-despliegue`  
 > **Bounded Context:** `mantenimiento_subproyectos_movil`  
+> **Última Actualización:** 2026-10-07  
 
 ---
 
