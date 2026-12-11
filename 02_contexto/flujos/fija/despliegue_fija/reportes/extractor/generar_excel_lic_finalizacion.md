@@ -1,218 +1,222 @@
 ---
+title: "Flujo de Proceso - Extractor Reporte Licencias Finalización"
 flow_id: "FL-FIJ-RT-REPORTE_LICENCIAS_FINALIZACION"
-name: "Flujo Oficial de Reporte Licencias Finalización"
 domain: fija
+subdomain: despliegue_fija
+category: reportes
 application: Plan Obra 2.0 / HubLean
 version: "1.0.0"
 status: "IN_REVIEW"
-permission_db_id: 28
-route: "/generar_excelLicFinalizacion"
-controller: "controllers/cf_extractor/C_extractor.php"
-view: "vf_extractor/v_extractor.php"
-model: "mf_extractor/m_extractor.php"
-parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-067"
-participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
-  - "HUBLEAN CORE / ORQUESTADOR"
-applicable_business_rules:
-  - "RN-GLO-001"
-  - "RN-GLO-002"
-  - "RN-FIJ-001"
+author: "CoE Arquitectura & Desarrollo"
+date: "2026-10-29"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-067"
+  business_rules:
+    - "RN-GLO-001"
+    - "RN-GLO-002"
+    - "RN-FIJ-001"
+legacy_trace:
+  route: "/generar_excelLicFinalizacion"
+  controller: "controllers/cf_extractor/C_extractor.php"
+  view: "vf_extractor/v_extractor.php"
+  model: "models/mf_extractor/M_extractor.php"
 ---
 
-# Flujo Oficial de Reporte Licencias Finalización
+# Flujo de Proceso - Extractor Reporte Licencias Finalización (`/generar_excelLicFinalizacion`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-REPORTE_LICENCIAS_FINALIZACION`  
-> **Dominio de Negocio:** `fija` (Red Fija)  
-> **Sistema Orquestador:** `Plan Obra 2.0` (obra2.0 / CodeIgniter) / `HubLean`  
-> **Controlador Backend:** `cf_extractor/C_extractor.php`  
-> **Permiso ID:** `28` | **Ruta:** `/generar_excelLicFinalizacion`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-067`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`  
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`
+> **Dominio de Negocio:** Red Fija (`fija`) | **Subdominio:** Despliegue Fija (`despliegue_fija`) | **Categoría:** Reportes y Extracción de Datos  
+> **Sistema Orquestador:** Plan Obra 2.0 / HubLean  
+> **Controlador Backend:** `controllers/cf_extractor/C_extractor.php` (Método: `generar_excelLicFinalizacion`)  
+> **Modelo de Datos:** `models/mf_extractor/M_extractor.php` (Método: `getLicFinalizacion`)  
+> **Ruta Canónica:** `/generar_excelLicFinalizacion` | **Permiso DB Vinculado:** Extractor (Permiso de Seguridad 28)  
+> **Épica Madre:** `HL-133` | **Historia Hija Asignada:** `HU-FIJ-067`  
+> **Reglas de Negocio:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`  
+> **Estado:** `IN_REVIEW` (En Proceso de Homologación y Validación SSOT)
 
 ---
 
-## 1. Objetivo y Alcance
+## 1. Objetivo, Alcance y Gobernanza RACI
 
-### 1.1 Objetivo
-Establecer la especificación operativa oficial para **Reporte Licencias Finalización** (`/generar_excelLicFinalizacion`), garantizando la extracción de datos, la validación de perfiles autorizados, la ejecución backend en el Servicio Orquestador de Extracción y la generación de reportes consolidados para gerencia y auditoría.
+### 1.1 Propósito Operacional
+Formalizar la descarga del **Reporte de Licencias en Finalización**. El archivo resume, por cada obra de Red Fija y estación técnica, cuántas entidades de licencia están liquidadas, preliquidadas y en total, junto con los datos de clasificación de la obra y el usuario y fecha de liquidación.
 
-### 1.2 Alcance
-Aplica a los roles autorizados (**ID: 92 - GESTOR DE OBRA**, **ID: 91 - JEFE DE OBRA EECC**, **ID: 51 - VALIDADOR PQT** y **ID: 78 - GESTOR VR**) autorizados a interactuar con la ruta `/generar_excelLicFinalizacion` en el ecosistema PlanObra 2.0 / Red Fija.
+### 1.2 Alcance del Proceso
+1. Consulta de obras con licencias en estado preliquidado o liquidado en las estaciones técnicas COAXIAL [2] y FO [5], excluyendo obras en estados Pre Diseño [1], Diseño [2] y Pre Registro [8].
+2. Cálculo de cantidades de entidades liquidadas, preliquidadas y total por obra y estación.
+3. Generación y descarga directa del archivo `lic_finalizacion.csv` con 14 columnas y registro del evento de auditoría `EXTRACTOR/LIC. FINALIZACIÓN`.
+4. El servicio no recibe filtros del usuario: el reporte es siempre integral.
+
+### 1.3 Matriz RACI Institucional
+
+| Actividad Operativa / Fase | Gestor de Obra | Jefe de Obra EECC | Validador PQT | Gestor VR | Sistema Orquestador HubLean |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **1. Solicitud de Descarga del Reporte** | **A / R** | R | C | C | **S** |
+| **2. Verificación de Sesión y Permisos** | I | I | I | I | **A / R** |
+| **3. Consulta de Licencias por Obra y Estación** | I | I | I | I | **A / R** |
+| **4. Armado y Descarga del Archivo** | **A** | I | I | I | **R / S** |
 
 ---
 
-## 2. Arquitectura e Interacción de Componentes
+## 2. Precondiciones y Catálogos de Dominio
+
+### 2.1 Precondiciones Operativas
+1. **Autenticación Válida:** sesión activa en la plataforma (`RN-GLO-001`).
+2. **Perfil Autorizado:** permiso del módulo Extractor (Permiso de Seguridad 28) (`RN-GLO-002`).
+3. **Existencia de Licencias:** obras con Itemplan válido y licencias preliquidadas o liquidadas (`RN-FIJ-001`).
+
+### 2.2 Perfiles Autorizados
+- **GESTOR DE OBRA** [92]: supervisión técnica de expedientes.
+- **JEFE DE OBRA EECC** [91]: contratista que tramita las licencias.
+- **VALIDADOR PQT** [51]: revisión del sustento.
+- **GESTOR VR** [78]: gestión de vales y reembolsos.
+
+### 2.3 Catálogo de Estaciones Técnicas Involucradas
+
+| ID Estación | Estación Técnica | Alcance |
+|:---:|:---|:---|
+| 02 | `COAXIAL` | Red coaxial de acceso. |
+| 05 | `FO` | Fibra óptica de acceso y transporte. |
+
+### 2.4 Estados de Plan de Obra Excluidos
+
+| ID Estado | Estado Operativo | Tratamiento |
+|:---:|:---|:---|
+| 01 | `Pre Diseño` | Excluido del reporte. |
+| 02 | `Diseño` | Excluido del reporte. |
+| 08 | `Pre Registro` | Excluido del reporte. |
+
+---
+
+## 3. Operativa Secuencial
+
+### 3.1 Descarga del Reporte de Licencias en Finalización
+1. **Solicitud:** el operador acciona la opción «Lic. Fin.» de la consola de extractor.
+2. **Consulta:** el servicio reúne las obras COAXIAL y FO con licencias preliquidadas o liquidadas, con su proyecto, subproyecto, zonal, empresa colaboradora, fase y usuario de liquidación.
+3. **Totales:** por obra y estación suma las entidades liquidadas, preliquidadas y el total.
+4. **Armado del archivo:** si hay registros, escribe la cabecera de 14 columnas y una fila por obra y estación; con cero registros el archivo se entrega sin contenido.
+5. **Descarga:** `lic_finalizacion.csv` se envía al navegador como adjunto.
+6. **Auditoría:** se registra el evento `EXTRACTOR/LIC. FINALIZACIÓN` en la bitácora institucional.
+
+---
+
+## 4. Diagramas del Proceso (Mermaid Nativo)
+
+### 4.1 Diagrama de Flujo de Proceso de Negocio
 
 ```mermaid
 flowchart TD
-    subgraph Swimlane_Usuario [" Consola de Usuario "]
-        U1["Acceso a Consola Extractor BI"] --> U2["Selección de Parámetros de Reporte"]
-        U2 --> U3["Petición de Descarga / Generación"]
-    end
-
-    subgraph Swimlane_Backend [" Servicio Orquestador Backend "]
-        U3 --> B1["Validación RBAC Permiso ID 28"]
-        B1 --> B2["Ejecución del Servicio de Extracción BI"]
-        B2 --> B3["Consulta SQL de Extracción"]
-    end
-
-    subgraph Swimlane_Datos [" Base de Datos Aurora / Repositorio "]
-        B3 --> D1["Tablas: planobra, detalleplan, subproyecto, zonal"]
-        D1 --> D2["Retorno de Registros y Métricas"]
-    end
-
-    subgraph Swimlane_Salida [" Generación de Reporte "]
-        D2 --> S1["Formateo CSV / Excel de Salida"]
-        S1 --> S2["Descarga Directa al Usuario"]
-    end
+    A["🟢 Inicio: Solicitud de Reporte de Licencias en Finalización"] --> B["Verificar Sesión y Permiso del Extractor"]
+    B --> C{"¿Operador autorizado?"}
+    C -- "No" --> D["Rechazar Acceso y Redirigir a Inicio de Sesión"]
+    C -- "Sí" --> E["Consultar Licencias Preliquidadas y Liquidadas de Obras COAXIAL y FO"]
+    E --> F{"¿Existen registros?"}
+    F -- "No" --> G["Entregar Archivo sin Contenido"]
+    F -- "Sí" --> H["Escribir Cabecera de 14 Columnas y Filas por Obra y Estación"]
+    H --> I["Descargar lic_finalizacion.csv al Navegador"]
+    I --> J["Registrar Evento de Auditoría EXTRACTOR/LIC. FINALIZACIÓN"]
+    J --> K["🔴 Descarga Concluida"]
 ```
+
+### 4.2 Diagrama de Secuencia de Interacción
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor Gestor as Gestor de Obra / Usuario
     participant Front as Consola Extractor BI
-    participant Ctrl as Servicio Orquestador Backend
-    participant DB as Base de Datos Aurora
+    participant Orquestador as Servicio Orquestador Backend
+    participant Repositorio as Repositorio Central de Datos
 
-    Gestor->>Front: Selecciona parámetros de filtrado
-    Front->>Ctrl: Solicita generación del reporte (/generar_excelLicFinalizacion)
-    Ctrl->>Ctrl: Valida sesión JWT y permiso DB 28
-    Ctrl->>DB: Ejecuta consulta SQL de extracción
-    DB-->>Ctrl: Retorna conjunto de datos de obra
-    Ctrl-->>Front: Genera y transmite stream Excel / CSV
-    Front-->>Gestor: Descarga inmediata de reporte consolidado
+    Gestor->>Front: Solicita el reporte de licencias en finalización
+    Front->>Orquestador: Solicita generación del reporte (/generar_excelLicFinalizacion)
+    Orquestador->>Repositorio: Solicita licencias preliquidadas y liquidadas por obra y estación
+    Repositorio-->>Orquestador: Retorna obras con totales de licencias
+    Orquestador-->>Front: Entrega archivo lic_finalizacion.csv
+    Front-->>Gestor: Descarga directa del archivo
 ```
 
 ---
 
-## 3. Comportamiento de Interfaz y Reglas de Visualización
+## 5. Catálogo de Insumos y Componentes de Interfaz
 
-### 3.1 Componentes de Interfaz y Selectores de Pantalla
-| Selector / Elemento UI | Tipo de Componente | Etiqueta / Nombre en Pantalla | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `select_zonal` | Dropdown Select | Zonal / Territorio | Filtra los registros según la jurisdicción zonal seleccionada. |
-| `select_eecc` | Dropdown Select | Empresa Colaboradora | Restringe la información a la contratista asignada. |
-| `txt_itemplan` | Input Text | Código de Itemplan | Búsqueda directa por el identificador único de obra de 13 dígitos. |
-| `btn_descargar` | Botón Primario | Invocación de Generación de Reporte Operativo Excel Operativo Excel Operativo Excel Operativo Excel Operativo Excel Excel / CSV | Inicia el procesamiento y la descarga del reporte consolidado. |
+### 5.1 Parámetros de Invocación
 
-### 3.2 Campos y Datos de Negocio (Grilla de N Columnas Reales)
-| Columna | Nombre de Campo en Pantalla | Tipo de Dato | Significado y Regla de Negocio |
-| :--- | :--- | :--- | :--- |
-| 1 | Código Itemplan | Texto | Identificador único de la obra de Red Fija. |
-| 2 | Proyecto / Subproyecto | Texto | Clasificación del tipo de obra e infraestructura. |
-| 3 | Estado Operativo | Texto | Estado actual en el flujo del plan de obra. |
-| 4 | Empresa Colaboradora | Texto | Nombre de la contratista responsable de la ejecución. |
-| 5 | Fecha Registro / Ejecución | Fecha | Marca temporal de hitos clave del proyecto. |
+| Componente / Parámetro | Tipo de Control | Descripción Funcional |
+|---|---|---|
+| Invocador de Reporte «Lic. Fin.» | Enlace de descarga | Dispara la descarga del reporte de licencias en finalización. |
+| Estado de Licencia | Valor fijo del servicio | Considera licencias Preliquidadas [2] y Liquidadas [3]; no es editable. |
 
-### 3.3 Contenedores y Alertas Operativas
-| Elemento / Alerta | Tipo de Componente | Mensaje / Notificación | Uso y Función de Negocio |
-| :--- | :--- | :--- | :--- |
-| `modal_progreso` | Modal Diálogo | Generando reporte, por favor espere... | Muestra progreso de compilación para reportes masivos. |
-| `alerta_sin_datos` | Toast / Banner | No se encontraron registros para los filtros seleccionados | Notifica cuando el resultado de la consulta SQL es vacío. |
+### 5.2 Estructura Canónica de las 14 Columnas del Archivo Generado
 
-### 3.4 Escenarios de Excepción y Flujos Alternativos
-| ID Escenario | Condición de Desencadenamiento | Resultado Esperado de Negocio | Código Mensaje Usuario |
-| :--- | :--- | :--- | :--- |
-| `ESC-01` | Sesión caducada o permiso DB invalido | Redirección inmediata a pantalla de login | `MSG-ERR-001` |
-| `ESC-02` | Exceso de límite de registros para exportación | Solicita acotar el rango de fechas | `MSG-ALT-002` |
+| N° | Columna | Descripción de Negocio |
+|:---:|:---|:---|
+| 1 | `ITEMPLAN` | Código de la obra. |
+| 2 | `ESTACION` | Estación técnica (COAXIAL o FO). |
+| 3 | `CANT. LIQUIDADOS` | Entidades de licencia liquidadas. |
+| 4 | `CANT. PRELIQUIDADOS` | Entidades de licencia preliquidadas. |
+| 5 | `CANT. TOTAL` | Total de entidades de licencia. |
+| 6 | `FASE` | Fase de la obra. |
+| 7 | `PROYECTO` | Proyecto de la obra. |
+| 8 | `SUBPROYECTO` | Subproyecto de la obra. |
+| 9 | `ZONAL` | Zonal de la obra. |
+| 10 | `EMPRESA COLABORADORA` | Contratista responsable. |
+| 11 | `FECHA PREVISTA` | Mes previsto de ejecución en abreviatura (ENE a DIC). |
+| 12 | `ESTADO OBRA` | Estado actual del plan de obra. |
+| 13 | `FECHA LIQUIDA` | Fecha de liquidación de la licencia. |
+| 14 | `USUARIO LIQUIDA` | Usuario que liquidó. |
 
 ---
 
-## 4. Lógica de Negocio y Transiciones de Estado
+## 6. Matriz de Excepciones y Respuestas de Control
 
-```mermaid
-stateDiagram-v2
-    [*] --> IniciarConsulta: Selección de Filtros
-    IniciarConsulta --> ValidarPermisos: Verificación Permiso ID 28
-    ValidarPermisos --> EjecutarExtraccion: Permiso Concedido
-    ValidarPermisos --> RechazarAcceso: Permiso Denegado
-    EjecutarExtraccion --> GenerarArchivo: Datos Extraídos Correctamente
-    GenerarArchivo --> DescargaFinalizada: Transferencia Stream Completa
-    RechazarAcceso --> [*]
-    DescargaFinalizada --> [*]
-```
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|---|---|---|---|---|---|
+| Sesión no válida o expirada | `MSG-FIJ-001` | `AUTH_REQUIRED_ERR` | Seguridad Informática / Mesa de Ayuda | Cancela la descarga y redirige al inicio de sesión. | "Su sesión ha expirado o no cuenta con credenciales válidas. Por favor inicie sesión nuevamente." |
+| Operador sin permiso del módulo extractor | `MSG-FIJ-002` | `FORBIDDEN_ACCESS_ERR` | Gestión de Accesos e Identidades | Deniega la ejecución del servicio. | "No cuenta con los privilegios requeridos para descargar el reporte de licencias." |
+| Falla al crear el archivo | `MSG-FIJ-003` | `SYS_EXTRACTOR_FAIL` | Infraestructura / Arquitectura de Datos | Captura la anomalía y responde de forma controlada. | "Error interno, al crear archivo" |
 
 ---
 
-## 5. Integraciones y Servicios Externos
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-- **Servicio Backend:** Api Rest Java / Spring Boot Target.
-- **Orquestación Asíncrona:** Event Stream Kafka `fija.reportes.eventos`.
-- **Formato Salida:** Stream Binario Excel XLSX / CSV UTF-8.
-
----
-
-## 6. Matriz RACI y Permisos por Actor
-
-| Rol / Actor | ID Perfil DB | Responsable (R) | Aprobador (A) | Consultado (C) | Informado (I) | Scope RBAC / Permiso DB |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **GESTOR DE OBRA** | 92 | **R** | **A** | C | I | Permiso DB `28` |
-| **JEFE DE OBRA EECC** | 91 | **R** | - | C | I | Permiso DB `28` |
-| **VALIDADOR PQT** | 51 | - | **A** | C | I | Permiso DB `28` |
-
----
-
-## 7. Entidades de Base de Datos y Modelo Target
-
-- **Tabla Principal:** `planobra` (`itemPlan`, `idSubProyecto`, `idEstadoPlan`, `fecha_creacion`).
-- **Tabla Detalle:** `detalleplan` (`poCod`, `itemPlan`, `idEstacionArea`).
-- **Modelo JPA Target:** `PlanObraEntity`, `DetallePlanEntity`.
-
----
-
-## 8. Trazabilidad a Reglas de Negocio
-
-- **`RN-GLO-001`:** Autenticación obligatoria y control de sesión JWT.
-- **`RN-GLO-002`:** Control de accesos RBAC mediante validación de permiso DB `28`.
+- **`RN-GLO-001`:** Autenticación obligatoria y control de sesión activa.
+- **`RN-GLO-002`:** Control de acceso basado en roles con verificación del permiso del extractor.
 - **`RN-FIJ-001`:** Validación de nomenclatura estándar de Itemplan de 13 dígitos.
 
 ---
 
-#### 9.9.2 Diagrama de Flujo de Proceso de Negocio (Mermaid Nativo)
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
 
-```mermaid
-flowchart TD
-    start_node["🟢 Inicio: Acceso a Flujo Oficial de Reporte Licencias Finalización (/generar_excelLicFinalizacion)"] --> act_init["Invocación C_extractor.php -> index()"]
-    
-    act_init --> act_query["Consultar Datos e Historial en Modelo Backend"]
-    act_query --> act_render["Cargar Consola de Vista v_extractor.php"]
-    
-    act_render --> gw_eval{"❓ ¿Acción de Usuario?"}
-    
-    gw_eval -- "Exportar a CSV / Excel" --> act_export["Invocación de Método de Descarga de Archivo"]
-    act_export --> end_export["🔴 Exportación Finalizada Exitosamente"]
-    
-    gw_eval -- "Consultar en Pantalla" --> act_det["Desplegar Datos en Grilla"]
-    act_det --> end_det["🔴 Visualización Completada"]
-```
+### 8.1 Catálogo de Capacidades Operativas del Módulo
 
-## 9. Detalle Empírico del Sistema Legacy (AS-IS)
+#### Capacidad 1: Descarga del Reporte de Licencias en Finalización
+* **Propósito Operativo:** entregar al operador el archivo `lic_finalizacion.csv` con los totales de licencias liquidadas y preliquidadas por obra y estación.
+* **Criterios de Entrada:** solicitud de descarga de un usuario con sesión activa y permiso del extractor.
+* **Lógica de Decisión y Reglas de Negocio:** validar sesión y permiso (`RN-GLO-001`, `RN-GLO-002`); consultar obras COAXIAL [2] y FO [5] con licencias Preliquidadas [2] o Liquidadas [3], excluyendo Pre Diseño [1], Diseño [2] y Pre Registro [8] (`RN-FIJ-001`); escribir cabecera de 14 columnas y una fila por obra y estación.
+* **Resultado y Efecto de Negocio:** descarga directa del archivo y registro de auditoría `EXTRACTOR/LIC. FINALIZACIÓN`.
+* 📌 *Traza Legacy de Verificación:* `generar_excelLicFinalizacion()` en `controllers/cf_extractor/C_extractor.php`, que invoca `getLicFinalizacion()` en `models/mf_extractor/M_extractor.php`.
 
-> **Propósito de Conservación:** Preservar al 100% la lógica operacional y transaccional del sistema legacy PlanObra 2.0 en `obra2.0/application/`.
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+1. **Seguimiento de licencias por obra:** control del avance de liquidación de licencias por estación.
+2. **Gestión de cierre de obra:** identificación de obras con licencias pendientes de liquidar.
 
-```yaml
-flow_id: "FL-FIJ-RT-REPORTE_LICENCIAS_FINALIZACION"
-name: "Flujo Oficial de Reporte Licencias Finalización"
-domain: "fija"
-application: "Plan Obra 2.0 / CodeIgniter"
-version: "1.0.0"
-status: "IN_REVIEW"
-permission_db_id: 28
-route: "/generar_excelLicFinalizacion"
-controller: "controllers/cf_extractor/C_extractor.php"
-view: "vf_extractor/v_extractor.php"
-model: "mf_extractor/m_extractor.php"
-db_tables:
-  - "planobra"
-  - "detalleplan"
-  - "subproyecto"
-  - "zonal"
-```
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+
+#### Escenario 1: Descarga exitosa del reporte (Happy Path)
+- **Dado que** un Gestor de Obra con sesión activa y permiso del extractor accede a la consola,
+- **cuando** solicita el reporte «Lic. Fin.»,
+- **entonces** el sistema entrega `lic_finalizacion.csv` con las 14 columnas oficiales,
+- **y** registra el evento `EXTRACTOR/LIC. FINALIZACIÓN` en la bitácora.
+
+#### Escenario 2: Sesión inválida (Excepción)
+- **Dado que** un usuario sin sesión válida invoca `/generar_excelLicFinalizacion`,
+- **cuando** el servicio recibe la solicitud,
+- **entonces** cancela la operación y emite `MSG-FIJ-001`: *"Su sesión ha expirado o no cuenta con credenciales válidas. Por favor inicie sesión nuevamente."*
+
+#### Escenario 3: Falla al crear el archivo (Excepción)
+- **Dado que** ocurre una anomalía durante la generación,
+- **cuando** el servicio captura el error,
+- **entonces** responde con `MSG-FIJ-003`: *"Error interno, al crear archivo"*.

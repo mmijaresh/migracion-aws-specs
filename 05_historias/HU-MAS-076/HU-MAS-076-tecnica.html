@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-076 - Especificación Técnica SDD (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-076: Consola de Consulta PEP 1 Origen SAP WBS</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-076-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-500/40 text-xs font-medium rounded-lg text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#tec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Stack y Arquitectura</a>
+            <a href="#tec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. DDL PostgreSQL Aurora</a>
+            <a href="#tec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Contratos OpenAPI 3.0</a>
+            <a href="#tec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Dominio Spring Boot 3</a>
+            <a href="#tec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Secuencia E2E Mermaid</a>
+            <a href="#tec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Seguridad y RBAC</a>
+            <a href="#tec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Observabilidad</a>
+            <a href="#tec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Pruebas Automatizadas</a>
+            <a href="#tec-9" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">9. Problem Details RFC 7807</a>
+            <a href="#tec-10" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">10. Despliegue CI/CD</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Technical Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Technical Overview Banner -->
+        <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-700/80 pb-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Microservicio ms-obras-mas-despliegue :8084</span>
+              <h2 class="text-2xl font-black text-white mt-1">HU-MAS-076: Consola de Consulta y Monitoreo de Elementos PEP 1 Origen SAP WBS</h2>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 bg-blue-500/20 text-blue-300 border border-blue-500/40 rounded-full text-xs font-semibold">GET /pep-origen</span>
+              <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/40 rounded-full text-xs font-semibold">PostgreSQL Aurora</span>
+            </div>
+          </div>
+          <p class="text-slate-300 text-sm leading-relaxed">
+            Diseño técnico para la migración del módulo de presupuesto legacy (<code class="text-amber-300">/mPepOrigen</code>). Implementa el endpoint REST de consulta filtrada sobre la tabla <code class="text-cyan-300">presupuesto.sap_detalle</code>, cálculo automático de elegibilidad para bolsas PEP y aislamiento de lectura optimizada con Spring Boot 3.3 y Virtual Threads.
+          </p>
+        </div>
+
+        <!-- 1. Stack Tecnológico -->
+        <section id="tec-1" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-6">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 1. Stack Tecnológico y Arquitectura
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Backend Runtime</span>
+              <div class="text-base font-bold text-white mt-1">Java 21 LTS</div>
+              <p class="text-xs text-slate-400 mt-1">Spring Boot 3.3.x + Project Loom (Virtual Threads)</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Base de Datos</span>
+              <div class="text-base font-bold text-white mt-1">Aurora PostgreSQL 16</div>
+              <p class="text-xs text-slate-400 mt-1">Read Replica optimizada con índices B-Tree y Trigram</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Frontend SPA</span>
+              <div class="text-base font-bold text-white mt-1">Angular 18+</div>
+              <p class="text-xs text-slate-400 mt-1">Signals reactivos + Componentes Standalone</p>
+            </div>
+            <div class="p-4 bg-slate-900/60 border border-slate-700/60 rounded-xl">
+              <span class="text-xs text-slate-400 uppercase font-semibold">Seguridad</span>
+              <div class="text-base font-bold text-white mt-1">OAuth2 / OIDC</div>
+              <p class="text-xs text-slate-400 mt-1">JWT Bearer con Scope <code class="text-xs text-amber-300">pep_origen:read</code></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. DDL PostgreSQL Aurora -->
+        <section id="tec-2" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 2. Esquema DDL (Amazon Aurora PostgreSQL 16)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto text-xs text-emerald-400">
+            <pre><code>CREATE TABLE IF NOT EXISTS presupuesto.sap_detalle (
+    id_sap_detalle       BIGSERIAL PRIMARY KEY,
+    origen               VARCHAR(50) NOT NULL,
+    pep1                 VARCHAR(50) NOT NULL,
+    monto_inicial        NUMERIC(15,2) NOT NULL DEFAULT 0.00,
+    monto_temporal       NUMERIC(15,2) NOT NULL DEFAULT 0.00,
+    situacion            VARCHAR(30) NOT NULL DEFAULT 'LIBERADO',
+    fecha_sincronizacion TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    creado_por           VARCHAR(100) NOT NULL DEFAULT 'SYSTEM_SAP_SYNC',
+    fecha_creacion       TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    actualizado_por      VARCHAR(100),
+    fecha_actualizacion  TIMESTAMPTZ,
+    
+    CONSTRAINT chk_sap_situacion CHECK (situacion IN ('LIBERADO', 'BLOQUEADO', 'CERRADO')),
+    CONSTRAINT chk_sap_monto_inicial_pos CHECK (monto_inicial >= 0.00),
+    CONSTRAINT uq_sap_origen_pep1 UNIQUE (origen, pep1)
+);
+
+CREATE INDEX IF NOT EXISTS idx_sap_detalle_origen ON presupuesto.sap_detalle (origen);
+CREATE INDEX IF NOT EXISTS idx_sap_detalle_situacion ON presupuesto.sap_detalle (situacion);
+CREATE INDEX IF NOT EXISTS idx_sap_detalle_consulta_compuesta 
+    ON presupuesto.sap_detalle (origen, situacion, monto_temporal DESC);</code></pre>
+          </div>
+        </section>
+
+        <!-- 3. Contratos OpenAPI 3.0 -->
+        <section id="tec-3" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 3. Contrato OpenAPI 3.0 (REST Specification)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto text-xs text-cyan-300">
+            <pre><code>paths:
+  /api/v1/mas-despliegue/presupuesto/pep-origen:
+    get:
+      summary: Consulta paginada y filtrada de elementos PEP 1 origen SAP
+      security:
+        - OAuth2Bearer: [mas_despliegue:presupuesto:pep_origen:read]
+      parameters:
+        - name: origen
+          in: query
+          schema: { type: string }
+        - name: situacion
+          in: query
+          schema: { type: string, enum: [LIBERADO, BLOQUEADO, CERRADO] }
+        - name: pep1
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, default: 0 }
+        - name: size
+          in: query
+          schema: { type: integer, default: 20, maximum: 100 }
+      responses:
+        '200':
+          description: Lista paginada recuperada exitosamente</code></pre>
+          </div>
+        </section>
+
+        <!-- 4. Dominio Spring Boot 3 -->
+        <section id="tec-4" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 4. Dominio Spring Boot 3 & Record DTO
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 overflow-x-auto text-xs text-amber-300">
+            <pre><code>public record PepOrigenDTO(
+    Long idSapDetalle,
+    String origen,
+    String pep1,
+    BigDecimal montoInicial,
+    BigDecimal montoTemporal,
+    String situacion,
+    Instant fechaSincronizacion,
+    boolean elegibleParaBolsa
+) {
+    // Calculado: elegibleParaBolsa = "LIBERADO".equalsIgnoreCase(situacion) && montoTemporal > 0
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- 5. Secuencia E2E Mermaid con Zoom / Pan -->
+        <section id="tec-5" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 5. Diagrama de Secuencia E2E (Mermaid Interactivo)
+            </h3>
+            <span class="text-xs text-slate-400">Arrastre para mover • Rueda de ratón para zoom</span>
+          </div>
+          
+          <div class="diagram-viewport" id="viewport-secuencia">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('secuencia')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('secuencia')" title="Alejar">−</button>
+              <button class="zoom-btn" onclick="resetZoom('secuencia')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="content-secuencia">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Gestor Integratel / Finanzas
+    participant SPA as Angular 18+ (/mPepOrigen)
+    participant GW as AWS ALB / API Gateway
+    participant CTRL as PepOrigenController
+    participant SVC as PepOrigenQueryService
+    participant BD as Aurora PostgreSQL (Read Replica)
+
+    Usuario->>SPA: Ingresa a Consola de Consulta PEP Origen SAP
+    Usuario->>SPA: Aplica filtros (Origen, Situación: LIBERADO) y Buscar
+    SPA->>GW: GET /api/v1/mas-despliegue/presupuesto/pep-origen?origen=P-2024-FO-01...<br>(Bearer JWT)
+    GW->>GW: Valida token y scope pep_origen:read
+    GW->>CTRL: Enruta petición autenticada
+    CTRL->>SVC: listarPepOrigen(origen, situacion, pep1, pageable)
+    SVC->>BD: SELECT * FROM presupuesto.sap_detalle WHERE origen='...' LIMIT 20 OFFSET 0
+    BD-->>SVC: ResultSet de 20 registros + Total Count
+    SVC->>SVC: Mapea a PepOrigenDTO calculando elegibleParaBolsa
+    SVC-->>CTRL: Page de PepOrigenDTO
+    CTRL-->>GW: HTTP 200 OK con JSON paginado
+    GW-->>SPA: HTTP 200 OK
+    SPA-->>Usuario: Renderiza tabla con chips de situación y badges de elegibilidad
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6. Seguridad y RBAC -->
+        <section id="tec-6" class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-4">
+          <h3 class="text-lg font-bold text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> 6. Matriz de Roles y Scopes OAuth2
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-700 bg-slate-900/40 text-slate-300">
+                  <th class="py-2.5 px-4">Rol de Negocio</th>
+                  <th class="py-2.5 px-4">Scope Asignado</th>
+                  <th class="py-2.5 px-4">Acción Permitida</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 text-slate-300">
+                <tr>
+                  <td class="py-2.5 px-4 font-semibold text-white">ROLE_GESTOR_INTEGRATEL</td>
+                  <td class="py-2.5 px-4 font-mono text-cyan-300">mas_despliegue:presupuesto:pep_origen:read</td>
+                  <td class="py-2.5 px-4">Consulta, filtrado y monitoreo de saldos PEP</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-semibold text-white">ROLE_ANALISTA_GETEC</td>
+                  <td class="py-2.5 px-4 font-mono text-cyan-300">mas_despliegue:presupuesto:pep_origen:read</td>
+                  <td class="py-2.5 px-4">Supervisión técnica de disponibilidad WBS</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-semibold text-white">ROLE_SUPERVISOR_FINANZAS</td>
+                  <td class="py-2.5 px-4 font-mono text-cyan-300">mas_despliegue:presupuesto:pep_origen:read</td>
+                  <td class="py-2.5 px-4">Auditoría de fondos iniciales y saldos temporales</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 px-4 font-semibold text-white">ROLE_ADMINISTRADOR</td>
+                  <td class="py-2.5 px-4 font-mono text-cyan-300">mas_despliegue:presupuesto:pep_origen:read</td>
+                  <td class="py-2.5 px-4">Acceso integral y soporte operativo</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 7 a 10: Bloques Técnicos Complementarios -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <!-- 7. Observabilidad -->
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 space-y-3">
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider text-cyan-400">7. Observabilidad & Métricas</h4>
+            <ul class="text-xs text-slate-300 space-y-2">
+              <li>• <strong>Histograma Micrometer:</strong> <code class="text-amber-300">presupuesto_pep_origen_query_duration</code> (SLA p95 &lt; 200ms).</li>
+              <li>• <strong>Contador:</strong> <code class="text-amber-300">presupuesto_pep_origen_requests_total</code> con tags origen y situacion.</li>
+              <li>• <strong>Logs:</strong> JSON estructurado con TraceID y SpanID para AWS CloudWatch y OpenTelemetry.</li>
+            </ul>
+          </div>
+
+          <!-- 8. Pruebas Automatizadas -->
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 space-y-3">
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider text-cyan-400">8. Pruebas & Calidad</h4>
+            <ul class="text-xs text-slate-300 space-y-2">
+              <li>• <strong>Unitarias:</strong> JUnit 5 + Mockito para <code class="text-slate-200">PepOrigenQueryService</code>.</li>
+              <li>• <strong>Integración:</strong> Testcontainers PostgreSQL 16 con tests MockMvc.</li>
+              <li>• <strong>Cobertura Mínima:</strong> Cobertura de líneas &gt; 85% requerida en SonarQube.</li>
+            </ul>
+          </div>
+
+          <!-- 9. Problem Details RFC 7807 -->
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 space-y-3">
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider text-cyan-400">9. Manejo de Errores RFC 7807</h4>
+            <p class="text-xs text-slate-300">
+              Respuestas estandarizadas con código de negocio:
+            </p>
+            <div class="bg-slate-950 p-2.5 rounded-lg border border-slate-800 text-xs font-mono text-rose-300">
+              HTTP 400: MSG-MAS-POR-001 (Parámetros inválidos o tamaño de página excedido)
+            </div>
+          </div>
+
+          <!-- 10. Despliegue CI/CD -->
+          <div class="bg-slate-800/90 border border-slate-700 rounded-2xl p-6 space-y-3">
+            <h4 class="text-sm font-bold text-white uppercase tracking-wider text-cyan-400">10. CI/CD & Rollout</h4>
+            <ul class="text-xs text-slate-300 space-y-2">
+              <li>• <strong>Flyway:</strong> Script de migración idempotente para tabla e índices.</li>
+              <li>• <strong>AWS ECS:</strong> Rolling update con healthcheck activo.</li>
+              <li>• <strong>Rollback:</strong> Despliegue canario y reversión inmediata ante errores HTTP 5xx &gt; 1%.</li>
+            </ul>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500">
+    Framework Docs-as-Code GESOSIS — Subdominio Presupuesto +Despliegue — Microservicio ms-obras-mas-despliegue
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose',
+      sequence: { showSequenceNumbers: true }
+    });
+
+    // Zoom and Pan Handlers
+    const zoomState = {
+      secuencia: { scale: 1, panX: 0, panY: 0, isDragging: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const state = zoomState[id];
+      const el = document.getElementById('content-' + id);
+      if (el) {
+        el.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(id) {
+      if (zoomState[id].scale < 2.5) {
+        zoomState[id].scale += 0.15;
+        updateTransform(id);
+      }
+    }
+
+    function zoomOut(id) {
+      if (zoomState[id].scale > 0.5) {
+        zoomState[id].scale -= 0.15;
+        updateTransform(id);
+      }
+    }
+
+    function resetZoom(id) {
+      zoomState[id].scale = 1;
+      zoomState[id].panX = 0;
+      zoomState[id].panY = 0;
+      updateTransform(id);
+    }
+
+    // Pan Event Listeners
+    window.addEventListener('DOMContentLoaded', () => {
+      const vp = document.getElementById('viewport-secuencia');
+      const st = zoomState.secuencia;
+
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        st.isDragging = true;
+        st.startX = e.clientX - st.panX;
+        st.startY = e.clientY - st.panY;
+        vp.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!st.isDragging) return;
+        st.panX = e.clientX - st.startX;
+        st.panY = e.clientY - st.startY;
+        updateTransform('secuencia');
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (st.isDragging) {
+          st.isDragging = false;
+          vp.style.cursor = 'grab';
+        }
+      });
+
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (e.deltaY < 0) zoomIn('secuencia');
+        else zoomOut('secuencia');
+      }, { passive: false });
+    });
+  </script>
+</body>
+</html>
+

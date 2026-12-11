@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-243 (Técnica): Consulta, Filtrado Reactivo y Visualización de Evidencias en Bandeja de Cotización PIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 620px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 no-print">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-100 text-purple-800 border border-purple-300">HU-FIJ-243 SDD</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">Especificación Técnica: Consulta, Filtrado Reactivo y Evidencias en Bandeja de Cotización PIN</h1>
+      </div>
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <a href="HU-FIJ-243-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-300 text-xs font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+
+      <!-- Sidebar -->
+      <aside class="lg:col-span-1 no-print">
+        <nav class="sticky top-24 space-y-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-sm">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-3">Secciones Técnicas</p>
+          <a href="#sec-1" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">1. Alcance General</a>
+          <a href="#sec-2" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">2. Infraestructura y Cloud</a>
+          <a href="#sec-3" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">3. Monitoreo de Salud</a>
+          <a href="#sec-4" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">4. Narrativa y Seguridad ABAC</a>
+          <a href="#sec-5" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">5. Endpoints OpenAPI 3.0</a>
+          <a href="#sec-6" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">6. Esquema de Payloads JSON</a>
+          <a href="#sec-7" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">7. Matriz de Sincronización</a>
+          <a href="#sec-8" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">8. Modelo Relacional DDL</a>
+          <a href="#sec-9" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">9. Diagrama de Secuencia E2E</a>
+          <a href="#sec-10" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">10. Lineamientos CoE</a>
+          <a href="#sec-11" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">11. Quality Gates Técnicos</a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-3 space-y-10">
+
+        <!-- 1. Alcance General -->
+        <section id="sec-1" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Propósito del Componente</h2>
+          </div>
+          <p class="text-slate-600 text-sm leading-relaxed">
+            La presente especificación técnica define la arquitectura Cloud-Native, contratos OpenAPI 3.0, modelo de persistencia relacional en Amazon Aurora PostgreSQL, servicios backend basados en Spring Boot 3 (Java 21 LTS) y componentes frontend en Angular 18+ para la consulta, filtrado reactivo aditivo y descarga segura de archivos de sustento técnico preliminar en la Bandeja de Cotización de Planta Interna (<code>/bandejaCotizacion</code>), bajo la Épica Madre <strong>HL-133</strong> y el Bounded Context <strong>Planta Interna</strong> (<code>FL-FIJ-RT-BANDEJACOTIZACION</code>).
+          </p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <span class="font-bold text-slate-700">Microservicio Backend:</span>
+              <p class="font-mono text-purple-700 mt-1">fija-planta-interna-service</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <span class="font-bold text-slate-700">Framework / Runtime:</span>
+              <p class="font-mono text-purple-700 mt-1">Spring Boot 3.3.x / Java 21 LTS</p>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+              <span class="font-bold text-slate-700">Frontend SPA:</span>
+              <p class="font-mono text-purple-700 mt-1">Angular 18+ (Reactive Forms)</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. Infraestructura y Cloud -->
+        <section id="sec-2" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Datos de Infraestructura y Configuración Cloud</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Recurso Cloud</th>
+                  <th class="p-3">Identificador / Configuración</th>
+                  <th class="p-3">Función en el Ecosistema</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Cómputo Backend</td>
+                  <td class="p-3 font-mono text-purple-700">AWS ECS Fargate (fija-planta-interna-service)</td>
+                  <td class="p-3">Contenedores Docker escalables multi-AZ con auto-healing.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Base de Datos</td>
+                  <td class="p-3 font-mono text-purple-700">Amazon Aurora Serverless v2 (PostgreSQL 15+)</td>
+                  <td class="p-3">Persistencia relacional con particionamiento e índices B-Tree de alto rendimiento.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Almacenamiento S3</td>
+                  <td class="p-3 font-mono text-purple-700">s3://fija-documentos-evidencias-pin-prod</td>
+                  <td class="p-3">Repositorio privado de sustentos técnicos preliminares con descarga vía Presigned URLs.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Broker Kafka MSK</td>
+                  <td class="p-3 font-mono text-purple-700">fija.planta_interna.cotizaciones.v1</td>
+                  <td class="p-3">Eventos de auditoría de consultas y descargas de sustentos.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="space-y-1">
+            <h4 class="text-xs font-bold text-slate-700 uppercase">Configuración de Propiedades (application.yml)</h4>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+spring:
+  application:
+    name: fija-planta-interna-service
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:fija_db}?currentSchema=fija_planta_interna,fija_catalogo
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://cognito-idp.${AWS_REGION:us-east-1}.amazonaws.com/${COGNITO_USER_POOL_ID}
+
+fija:
+  planta-interna:
+    cotizacion:
+      default-page-size: 15
+      max-page-size: 100
+      s3:
+        bucket-evidencias: fija-documentos-evidencias-pin-prod
+        presigned-url-expiration-minutes: 15
+            </pre>
+          </div>
+        </section>
+
+        <!-- 3. Monitoreo de Salud -->
+        <section id="sec-3" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Monitoreo de Salud (/actuator/health)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Componente</th>
+                  <th class="p-3">Indicador / Check</th>
+                  <th class="p-3 text-center">Estado</th>
+                  <th class="p-3">Criterio de Falla y Severidad</th>
+                  <th class="p-3">Acción Mitigatoria Automática</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">db.aurora.postgresql</td>
+                  <td class="p-3 font-mono">DataSourceHealthIndicator</td>
+                  <td class="p-3 text-center font-bold text-emerald-600">UP</td>
+                  <td class="p-3">Error de conexión JDBC o latencia ping > 1000 ms. (Crítica).</td>
+                  <td class="p-3">Reintentar vía HikariCP y conmutar a réplica de lectura Aurora.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">security.oauth2</td>
+                  <td class="p-3 font-mono">JwtDecoderHealthCheck</td>
+                  <td class="p-3 text-center font-bold text-emerald-600">UP</td>
+                  <td class="p-3">Fallo en refresco de JWKS Cognito o timeout > 2000 ms. (Alta).</td>
+                  <td class="p-3">Servir desde caché local temporal con backoff exponencial.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">storage.s3</td>
+                  <td class="p-3 font-mono">S3BucketHealthIndicator</td>
+                  <td class="p-3 text-center font-bold text-emerald-600">UP</td>
+                  <td class="p-3">Fallo de permisos IAM s3:GetObject en bucket evidencias. (Media).</td>
+                  <td class="p-3">Notificar a DevOps; responder 503 ante solicitudes de descarga.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">messaging.kafka</td>
+                  <td class="p-3 font-mono">KafkaHealthIndicator</td>
+                  <td class="p-3 text-center font-bold text-emerald-600">UP</td>
+                  <td class="p-3">Conexión con brokers MSK interrumpida > 30 s. (Media).</td>
+                  <td class="p-3">Encolar en buffer de memoria y reintentar con Dead Letter Queue.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 4. Narrativa y Seguridad ABAC -->
+        <section id="sec-4" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Narrativa Técnica y Seguridad ABAC</h2>
+          </div>
+          <div class="text-xs sm:text-sm text-slate-600 space-y-3 leading-relaxed">
+            <p>
+              El componente opera bajo un patrón de seguridad basada en atributos (ABAC). Cuando un usuario autenticado con el perfil <code>TERRITORIO_INGENIERIA_CONTRATAS</code> (ID 127) invoca el endpoint de consulta de cotizaciones, el interceptor de seguridad extrae automáticamente el claim <code>custom:eecc_id</code> del token JWT y lo inyecta como parámetro mandatorio en la cláusula SQL:
+            </p>
+            <div class="p-3 bg-purple-50 rounded-xl border border-purple-200 font-mono text-xs text-purple-900">
+              WHERE po.id_empresa_colab = :eeccId AND (po.id_estado_plan = 1 OR (po.id_estado_plan = 2 /* con cotización/PTR rechazada */))
+            </div>
+            <p>
+              Cualquier valor de contrata enviado manualmente en la URL es sobrescrito por el atributo verificado del token, impidiendo de forma categórica la fuga de datos inter-contrata (<code>RN-FIJ-017</code>).
+            </p>
+            <div class="p-3 bg-slate-100 rounded-xl border border-slate-200 font-mono text-[11px] text-slate-700">
+              <strong>Formato de Traza CoE:</strong><br>
+              fija-planta-interna-service: code--> 422:message->MSG-FIJ-721: Su sesión ha caducado o no cuenta con Empresa Colaboradora asignada.
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. Endpoints OpenAPI 3.0 -->
+        <section id="sec-5" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz de Endpoints OpenAPI 3.0</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Endpoint</th>
+                  <th class="p-3">Método</th>
+                  <th class="p-3">Scope OAuth2</th>
+                  <th class="p-3">Parámetros Query / Path</th>
+                  <th class="p-3">Propósito y Reglas</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr>
+                  <td class="p-3 font-mono text-purple-700">/api/v1/fija/planta-interna/cotizaciones</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">GET</span></td>
+                  <td class="p-3 font-mono">fija:cotizacion_pin:read</td>
+                  <td class="p-3 font-mono">subproyectoId, zonalId, mesPrevisto, usuarioId, q, page, size, sort</td>
+                  <td class="p-3">Consulta paginada con aislamiento forzado ABAC y filtros aditivos.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-purple-700">/api/v1/fija/planta-interna/cotizaciones/catalogos-filtros</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">GET</span></td>
+                  <td class="p-3 font-mono">fija:cotizacion_pin:read</td>
+                  <td class="p-3">Ninguno</td>
+                  <td class="p-3">Retorna listas de subproyectos, zonales, meses y usuarios para los selectores superiores.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono text-purple-700">/api/v1/fija/planta-interna/cotizaciones/{itemplan}/evidencia-url</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-bold">GET</span></td>
+                  <td class="p-3 font-mono">fija:cotizacion_pin:read</td>
+                  <td class="p-3 font-mono">{itemplan} (path, oblig.)</td>
+                  <td class="p-3">Genera URL prefirmada de Amazon S3 con TTL de 15 minutos para descarga directa.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 6. Esquema de Payloads JSON -->
+        <section id="sec-6" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Esquema de Payloads JSON</h2>
+          </div>
+          
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold text-slate-700 uppercase">Response 200 OK: GET /cotizaciones (PagedModel)</h4>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+{
+  "content": [
+    {
+      "itemplan": "26-9913427334",
+      "proyecto": "APAGADOS 2026",
+      "subproyecto": "OBRAS CAPEX CT CERCADO REDES IP",
+      "nombre": "VILLA EL SALVADOR - MIRAFLORES - VSU0-VILLA EL SALVADOR",
+      "mdfNodo": "VSU0-VILLA EL SALVADOR",
+      "zonal": "LIMA ESTE",
+      "eecc": "DOMINION",
+      "idEmpresaColab": 8,
+      "fechaInicio": "2026-08-17",
+      "fechaPrevistaEjecucion": "2026-11-15",
+      "estado": "PRE-DISEÑO",
+      "idEstadoPlan": 1,
+      "adelantoFecha": "NO",
+      "tieneEvidenciaPreliminar": true,
+      "nombreArchivoEvidencia": "sustento_tecnico_preliminar_vsu0.pdf"
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 15
+  },
+  "totalElements": 48,
+  "totalPages": 4,
+  "last": false
+}
+            </pre>
+          </div>
+
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold text-slate-700 uppercase">Response 200 OK: GET /{itemplan}/evidencia-url</h4>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+{
+  "itemplan": "26-9913427334",
+  "nombreArchivo": "sustento_tecnico_preliminar_vsu0.pdf",
+  "downloadUrl": "https://fija-documentos-evidencias-pin-prod.s3.us-east-1.amazonaws.com/evidencias/26-9913427334/sustento_tecnico_preliminar_vsu0.pdf?X-Amz-Signature=d2c67293a89e96f1234567890abcdef...",
+  "expirationEpochSeconds": 1794273300,
+  "duracionMinutos": 15
+}
+            </pre>
+          </div>
+        </section>
+
+        <!-- 7. Matriz de Sincronización -->
+        <section id="sec-7" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Matriz de Sincronización y Persistencia</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Entidad / Canal</th>
+                  <th class="p-3 text-center">Modo</th>
+                  <th class="p-3">Protocolo</th>
+                  <th class="p-3">Propósito Arquitectural</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 text-slate-600">
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Aurora PostgreSQL (planobra, evidencia)</td>
+                  <td class="p-3 text-center font-bold text-blue-600">Síncrono</td>
+                  <td class="p-3 font-mono">JDBC / PostgreSQL</td>
+                  <td class="p-3">Consulta de expedientes, cálculo de paginación e índices de rendimiento.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Amazon S3 API</td>
+                  <td class="p-3 text-center font-bold text-blue-600">Síncrono</td>
+                  <td class="p-3 font-mono">HTTPS SigV4</td>
+                  <td class="p-3">Generación criptográfica de URLs prefirmadas de 15 minutos para descarga segura.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">AWS MSK (Apache Kafka)</td>
+                  <td class="p-3 text-center font-bold text-purple-600">Asíncrono</td>
+                  <td class="p-3 font-mono">Kafka Binary</td>
+                  <td class="p-3">Publicación de eventos de auditoría sobre consultas masivas y descargas.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 8. Modelo Relacional DDL -->
+        <section id="sec-8" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Modelo Relacional DDL (Amazon Aurora PostgreSQL)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed">
+-- Esquemas
+CREATE SCHEMA IF NOT EXISTS fija_catalogo;
+CREATE SCHEMA IF NOT EXISTS fija_planta_interna;
+
+-- Tabla de Obras de Planta Interna
+CREATE TABLE IF NOT EXISTS fija_planta_interna.planobra (
+    itemplan VARCHAR(20) PRIMARY KEY,
+    id_subproyecto INT NOT NULL REFERENCES fija_catalogo.subproyecto(id_subproyecto),
+    id_central INT NOT NULL REFERENCES fija_catalogo.central(id_central),
+    id_empresa_colab INT NOT NULL REFERENCES fija_catalogo.empresa_colaboradora(id_empresa_colab),
+    nombre_plan VARCHAR(255) NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_prevista_ejecucion DATE NOT NULL,
+    id_estado_plan INT NOT NULL DEFAULT 1, -- 1: PRE-DISEÑO, 2: DISEÑO (re-cotización tras rechazo)
+    adelanto_fecha VARCHAR(2) DEFAULT 'NO',
+    usuario_creacion VARCHAR(50) NOT NULL,
+    fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Tabla de Evidencias de Alta
+CREATE TABLE IF NOT EXISTS fija_planta_interna.evidencia_alta_pin (
+    id_evidencia SERIAL PRIMARY KEY,
+    itemplan VARCHAR(20) NOT NULL UNIQUE REFERENCES fija_planta_interna.planobra(itemplan) ON DELETE CASCADE,
+    s3_key VARCHAR(500) NOT NULL,
+    nombre_archivo VARCHAR(255) NOT NULL,
+    tamano_bytes BIGINT NOT NULL,
+    mime_type VARCHAR(100) NOT NULL,
+    usuario_registro VARCHAR(50) NOT NULL,
+    fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Índices B-Tree de Alto Rendimiento (< 25 ms)
+CREATE INDEX IF NOT EXISTS idx_planobra_pin_eecc_estado 
+ON fija_planta_interna.planobra(id_empresa_colab, id_estado_plan);
+
+CREATE INDEX IF NOT EXISTS idx_planobra_pin_subproy_zonal 
+ON fija_planta_interna.planobra(id_subproyecto, id_central);
+          </pre>
+        </section>
+
+        <!-- 9. Diagrama de Secuencia E2E -->
+        <section id="sec-9" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+            </div>
+            <span class="text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-200 no-print">💡 Arrastra para mover o usa la rueda del ratón para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="seq-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomSeq(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomSeq(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetSeq()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="seq-content">
+              <div class="mermaid" id="seq-mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Operador EECC / Gestor TDP
+    participant UI as Angular 18+ (Bandeja Cotización)
+    participant Gateway as AWS API Gateway (Kong / Ocelot)
+    participant Backend as Spring Boot 3 (fija-service)
+    participant DB as Amazon Aurora PostgreSQL
+    participant S3 as Amazon S3 (Bucket Evidencias)
+    participant MSK as AWS MSK (Apache Kafka)
+
+    Note over Usuario,UI: 1. Acceso a la Bandeja y Consulta Paginada
+    Usuario->>UI: Ingresa a /bandejaCotizacion con filtros activos
+    UI->>Gateway: GET /api/v1/fija/planta-interna/cotizaciones?page=0&size=15...
+    Gateway->>Gateway: Validar firma JWT y Scope fija:cotizacion_pin:read
+    Gateway->>Backend: Reenviar solicitud inyectando claims de usuario
+
+    alt Usuario es Empresa Colaboradora (EECC ID 127)
+        Backend->>Backend: Extraer claim custom:eecc_id (RN-FIJ-017)
+        Backend->>DB: SELECT * FROM planobra po LEFT JOIN evidencia_alta_pin ev WHERE po.id_empresa_colab = :eeccId AND po.id_estado_plan IN (1, 2) LIMIT 15 OFFSET 0
+    else Usuario es Gestor TDP (Supervisión Nacional)
+        Backend->>DB: SELECT * FROM planobra po LEFT JOIN evidencia_alta_pin ev WHERE po.id_estado_plan IN (1, 2) AND (filtros opcionales) LIMIT 15 OFFSET 0
+    end
+
+    DB-->>Backend: Retorna 15 registros y totalElements = N
+    Backend->>MSK: Publicar evento com.telecom.fija.pin.cotizacion.consultada
+    Backend-->>Gateway: HTTP 200 OK con PagedModel JSON
+    Gateway-->>UI: HTTP 200 OK
+    UI-->>Usuario: Renderiza grilla con columna Evidencia, 11 columnas técnicas y VER LOG
+
+    Note over Usuario,S3: 2. Descarga de Archivo de Evidencia Preliminar
+    opt Usuario hace clic en ícono de archivo (Columna Evidencia)
+        Usuario->>UI: Clic en lnkDescargaEvidencia (Itemplan 26-9913427334)
+        UI->>Gateway: GET /api/v1/fija/planta-interna/cotizaciones/26-9913427334/evidencia-url
+        Gateway->>Backend: Reenviar con token autenticado
+        Backend->>DB: Consultar s3_key en evidencia_alta_pin
+        DB-->>Backend: Retorna s3_key y metadata de archivo
+        Backend->>S3: Generar Presigned URL (HTTP GET, TTL = 15 min)
+        S3-->>Backend: URL firmada temporal
+        Backend-->>Gateway: HTTP 200 OK con downloadUrl
+        Gateway-->>UI: HTTP 200 OK con URL
+        UI->>S3: GET directo a downloadUrl (Descarga nativa en browser)
+        S3-->>Usuario: Archivo descargado en cliente
+    end
+
+    Note over Usuario,UI: 3. Navegación a Detalle de Obra
+    opt Clic en Código ITEMPLAN
+        Usuario->>UI: Clic en enlace 26-9913427334
+        UI-->>Usuario: Redirección reactiva a /detalleIP?item=26-9913427334 (HU-FIJ-245)
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 10. Lineamientos CoE -->
+        <section id="sec-10" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Lineamientos CoE y Cloud Target</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm">Gobierno API & DevSecOps</h4>
+              <p class="text-slate-600">
+                Diseño RESTful con RFC 7807 (ProblemDetail). Aislamiento ABAC enforced por backend con comprobación estricta de claims OAuth2. Bloqueo total de acceso público en buckets S3.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm">Observabilidad & FinOps</h4>
+              <p class="text-slate-600">
+                Trazabilidad con OpenTelemetry / AWS X-Ray. Paginación obligatoria a nivel de base de datos con límite máximo de 100 registros para evitar sobrecarga en ECS y Aurora. Descargas directas a través de S3 para minimizar consumo de red.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 11. Quality Gates Técnicos -->
+        <section id="sec-11" class="bg-white p-8 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates Técnicos</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs sm:text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm">Definition of Ready (DoR Técnico)</h4>
+              <ul class="space-y-1 text-slate-600">
+                <li class="flex items-center space-x-2"><span class="text-emerald-600 font-bold">✓</span><span>Contratos OpenAPI 3.0 para consulta y presigned URLs documentados</span></li>
+                <li class="flex items-center space-x-2"><span class="text-emerald-600 font-bold">✓</span><span>Modelo DDL PostgreSQL Aurora con índices B-Tree diseñado</span></li>
+                <li class="flex items-center space-x-2"><span class="text-emerald-600 font-bold">✓</span><span>Arquitectura de seguridad ABAC para aislamiento de contratas especificada</span></li>
+                <li class="flex items-center space-x-2"><span class="text-emerald-600 font-bold">✓</span><span>Diagrama de secuencia E2E Mermaid nativo validado</span></li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+              <h4 class="font-bold text-slate-900 text-sm">Definition of Done (DoD Técnico)</h4>
+              <ul class="space-y-1 text-slate-600">
+                <li class="flex items-center space-x-2"><span class="text-purple-600">○</span><span>Cobertura de pruebas unitarias backend y frontend ≥ 85%</span></li>
+                <li class="flex items-center space-x-2"><span class="text-purple-600">○</span><span>Pruebas de aislamiento ABAC con Testcontainers validadas</span></li>
+                <li class="flex items-center space-x-2"><span class="text-purple-600">○</span><span>Generación y consumo de URLs prefirmadas de S3 verificado</span></li>
+                <li class="flex items-center space-x-2"><span class="text-purple-600">○</span><span>Escaneo SonarQube con 0 vulnerabilidades de seguridad</span></li>
+                <li class="flex items-center space-x-2"><span class="text-purple-600">○</span><span>Pipeline CI/CD ejecutado exitosamente con despliegue en Staging</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico | HU-FIJ-243 SDD v1.0.0
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', sequence: { useMaxWidth: true, mirrorActors: false } });
+    let seqScale = 1, seqTransX = 0, seqTransY = 0, isSeqDragging = false, seqStartX = 0, seqStartY = 0;
+    const seqViewport = document.getElementById('seq-viewport');
+    const seqContent = document.getElementById('seq-content');
+    function updateSeqTransform(){ seqContent.style.transform = `translate(${seqTransX}px, ${seqTransY}px) scale(${seqScale})`; }
+    function zoomSeq(factor){ seqScale = Math.min(Math.max(seqScale * factor, 0.3), 3.0); updateSeqTransform(); }
+    function resetSeq(){ seqScale = 1; seqTransX = 0; seqTransY = 0; updateSeqTransform(); }
+    seqViewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomSeq(zoomFactor); }, { passive:false });
+    seqViewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isSeqDragging = true; seqStartX = e.clientX - seqTransX; seqStartY = e.clientY - seqTransY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isSeqDragging) return; seqTransX = e.clientX - seqStartX; seqTransY = e.clientY - seqStartY; updateSeqTransform(); });
+    window.addEventListener('mouseup', ()=>{ isSeqDragging = false; });
+  </script>
+</body>
+</html>

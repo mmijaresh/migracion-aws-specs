@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-010 (Funcional): Atención Masiva en Lote de Creación de Orden de Compra CAPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gkw { color: #7c3aed; font-weight: 700; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Funcional</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-010: Atención Masiva Creación OC CAPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-010-tecnica.html" class="px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Analista de Gestión Económica / Finanzas (ROLE_GETEC) con permisos de control de gasto CAPEX en Más Despliegue</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Cargar masivamente el archivo Excel de compras SAP (Solicitud, Cesta, OC 10 dígitos, Costo SAP), validar en memoria la tolerancia de S/ 1.00 y procesar el lote</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Sincronizar compras SAP en HubLean, fijar la posición invariable 1 (RN-MAS-016), transicionar las obras a EN OBRA y habilitar la ejecución de las contratas</p>
+    </div>
+  </div>
+
+  <!-- Flujo Operativo en 4 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Módulo de Atención Masiva de Creación OC (4 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+      <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+        <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm mb-2">1</div>
+        <h4 class="font-bold text-purple-800 mb-1">Descarga Formato</h4>
+        <p class="text-xs text-purple-700">Descarga <code class="bg-purple-100 px-1 rounded">solicitud_oc.xls</code> con 4 columnas preconfiguradas: Código Solicitud, Cesta, OC y Costo SAP.</p>
+      </div>
+      <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200">
+        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm mb-2">2</div>
+        <h4 class="font-bold text-indigo-800 mb-1">Carga e Inspección</h4>
+        <p class="text-xs text-indigo-700">Arrastra el archivo completado (máx 5 MB). El backend parsea en memoria y ejecuta la batería de validaciones fila por fila.</p>
+      </div>
+      <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+        <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm mb-2">3</div>
+        <h4 class="font-bold text-amber-800 mb-1">Pre-Visualización</h4>
+        <p class="text-xs text-amber-700">Audita la grilla con contadores: Total, Válidos (verde) y Observados (rojo) por diferencia de costo, duplicidad o quiebre activo.</p>
+      </div>
+      <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm mb-2">4</div>
+        <h4 class="font-bold text-emerald-800 mb-1">Procesar Lote</h4>
+        <p class="text-xs text-emerald-700">Confirma en diálogo modal. Transiciona obras a <strong>EN OBRA</strong>, fija posición 1 y notifica Sites Inventory si aplica.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alertas de Reglas de Negocio Clave -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+    <div class="bg-blue-50 border border-blue-200 p-4 rounded-2xl text-sm">
+      <span class="font-bold text-blue-800 block mb-1">💰 RN-MAS-023: Tolerancia Contable y Exención USD</span>
+      <p class="text-blue-700 text-xs leading-relaxed">En moneda nacional (<code class="bg-blue-100 px-1 rounded">PEN</code>), la diferencia absoluta entre el costo registrado en web y el reportado por SAP no debe exceder <strong>S/ 1.00</strong>. Las obras contratadas en <strong>USD</strong> quedan automáticamente exentas de este límite.</p>
+    </div>
+    <div class="bg-red-50 border border-red-200 p-4 rounded-2xl text-sm">
+      <span class="font-bold text-red-800 block mb-1">🛡️ RN-MAS-024: Unicidad de OC y Bloqueo por Quiebre</span>
+      <p class="text-red-700 text-xs leading-relaxed">El número de Orden de Compra (10 dígitos) debe ser <strong>estrictamente único</strong> en el sistema. Ninguna solicitud u obra con quiebre presupuestal activo puede ser procesada en lote.</p>
+    </div>
+  </div>
+
+  <!-- Diagrama de Flujo Mermaid con Controles Zoom/Pan -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-lg font-bold text-slate-900">Flujo Operativo End-to-End</h2>
+      <span class="text-xs text-slate-500">Arrastra para mover • Botones +/- para zoom</span>
+    </div>
+    <div class="dv" id="vp">
+      <div class="zt">
+        <button class="zb" onclick="zi()" title="Acercar">+</button>
+        <button class="zb" onclick="zo()" title="Alejar">-</button>
+        <button class="zb" onclick="rz()" title="Restablecer">⟲</button>
+      </div>
+      <div class="dc" id="dc">
+        <div class="mermaid">
+flowchart TD
+    Start(["🟢 Analista GETEC accede a /upMasiOc"]) --> Step1["Descarga plantilla oficial 'solicitud_oc.xls'"]
+    Step1 --> FillData["Completa datos emitidos por SAP: Solicitud, Cesta, OC 10 dígitos, Costo SAP"]
+    FillData --> Upload["Sube archivo a la consola (/upFiPoMoOCMas)"]
+    Upload --> Loop{"Para cada fila del archivo"}
+    Loop --> ValSol{"¿Solicitud existe y está PENDIENTE?"}
+    ValSol -- "No" --> ErrSol["MSG-MAS-CRE-001 / 007 / 008"]
+    ValSol -- "Sí" --> ValQbr{"¿Tiene quiebre presupuestal activo?"}
+    ValQbr -- "Sí" --> ErrQbr["MSG-MAS-CRE-002: Solicitud en quiebre"]
+    ValQbr -- "No" --> ValMon{"¿Moneda es USD?"}
+    ValMon -- "Sí" --> SkipTol["Exención cambiaria (RN-MAS-023)"]
+    ValMon -- "No" --> ValTol{"¿Diferencia |Web - SAP| <= S/ 1.00?"}
+    ValTol -- "No" --> ErrTol["MSG-MAS-CRE-003: Diferencia supera S/ 1.00"]
+    ValTol -- "Sí" --> ValOC{"¿OC existe en otra obra?"}
+    SkipTol --> ValOC
+    ValOC -- "Sí" --> ErrOC["MSG-MAS-CRE-004: OC ya asignada en otro Itemplan"]
+    ValOC -- "No" --> RowOK["Fila Válida (OK verde)"]
+    ErrSol --> RenderGrid["Renderiza Grilla con Resumen y Badges"]
+    ErrQbr --> RenderGrid
+    ErrTol --> RenderGrid
+    ErrOC --> RenderGrid
+    RowOK --> RenderGrid
+    RenderGrid --> CheckVal{"¿Existen filas válidas?"}
+    CheckVal -- "No" --> DisableProc["Botón PROCESAR deshabilitado"]
+    CheckVal -- "Sí" --> EnableProc["Habilita botón PROCESAR con conteo"]
+    EnableProc --> ClickProc["Clic en PROCESAR y confirma en modal (MSG-MAS-CNF-004)"]
+    ClickProc --> Execute["Persistencia transaccional atómica (/saPoMoOCMas)"]
+    Execute --> UpdateRecs["Solicitudes a ATENDIDO, Obras a EN OBRA, Posición = 1 (RN-MAS-016)"]
+    UpdateRecs --> NotifyExt["Notificación a Sites Inventory si aplica desmontaje/baja"]
+    NotifyExt --> ShowToast["Toast MSG-MAS-SUC-004: Lote asignado con éxito"]
+    ShowToast --> End(["🔴 Fin: Obras habilitadas para inicio de trabajos"])
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios de Aceptación BDD (Gherkin Oficial)</h2>
+    <div class="bg-slate-900 text-slate-100 p-5 rounded-xl text-xs font-mono space-y-4 overflow-x-auto">
+      <div>
+        <span class="text-purple-400">@HU-MAS-010 @smoke @happy_path @moneda_nacional</span><br>
+        <span class="gkw">Escenario:</span> Atención masiva conforme de solicitudes de creación de OC en moneda nacional<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que el analista ROLE_GETEC está autenticado con obras en PDT. OC y solicitudes en PENDIENTE<br>
+        &nbsp;&nbsp;<span class="gkw">Cuando</span> selecciona y sube un archivo Excel con Costo SAP dentro de la tolerancia de S/ 1.00<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> el sistema valida en memoria y despliega la grilla con filas en estado OK (verde)<br>
+        &nbsp;&nbsp;<span class="gkw">Cuando</span> pulsa "PROCESAR" y confirma en el diálogo modal<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> las solicitudes transicionan a ATENDIDO, las obras a EN OBRA, fija posición ordinal 1 y emite MSG-MAS-SUC-004
+      </div>
+      <div>
+        <span class="text-purple-400">@HU-MAS-010 @happy_path @moneda_extranjera</span><br>
+        <span class="gkw">Escenario:</span> Exención de tolerancia de costo para contratos en USD<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que la solicitud de creación de OC corresponde a una obra en moneda USD<br>
+        &nbsp;&nbsp;<span class="gkw">Cuando</span> se carga un Costo SAP que difiere del costo web registrado<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> el sistema aplica la exención cambiaria de RN-MAS-023 y valida la fila como OK
+      </div>
+      <div>
+        <span class="text-purple-400">@HU-MAS-010 @negative @validation</span><br>
+        <span class="gkw">Escenario:</span> Rechazo por discrepancia superior a S/ 1.00 en PEN<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que una solicitud en moneda PEN presenta una diferencia mayor a S/ 1.00 respecto a SAP<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> la fila se resalta en rojo con el mensaje MSG-MAS-CRE-003 y se excluye del lote
+      </div>
+      <div>
+        <span class="text-purple-400">@HU-MAS-010 @negative @business_rule</span><br>
+        <span class="gkw">Escenario:</span> Bloqueo por Orden de Compra duplicada en otra obra<br>
+        &nbsp;&nbsp;<span class="gkw">Dado</span> que el número de OC de 10 dígitos ya existe en otro Itemplan en base de datos<br>
+        &nbsp;&nbsp;<span class="gkw">Entonces</span> el sistema bloquea la fila con el mensaje MSG-MAS-CRE-004 (RN-MAS-024)
+      </div>
+    </div>
+  </div>
+
+  <!-- Evidencias Visuales -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Evidencias Visuales As-Is</h2>
+    <p class="text-xs text-slate-500 mb-4">Captura de pantalla de la sub-consola legacy de creación masiva de órdenes de compra:</p>
+    <div class="border border-slate-200 rounded-xl overflow-hidden p-2 bg-slate-50">
+      <img src="assets/01_actualizacion_masiva_creacion_oc.png" alt="Consola Legacy de Creación Masiva OC" class="max-w-full h-auto rounded-lg shadow-sm mx-auto">
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, tx = 0, ty = 0;
+  function ut() { document.getElementById('dc').style.transform = `translate(${tx}px,${ty}px) scale(${s})`; }
+  function zi() { s = Math.min(s + .15, 2.5); ut(); }
+  function zo() { s = Math.max(s - .15, .4); ut(); }
+  function rz() { s = 1; tx = 0; ty = 0; ut(); }
+  let dr = false, sx, sy;
+  document.getElementById('vp').addEventListener('mousedown', e => {
+    if (e.target.closest('.zt')) return;
+    dr = true; sx = e.clientX - tx; sy = e.clientY - ty;
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dr) return;
+    tx = e.clientX - sx; ty = e.clientY - sy; ut();
+  });
+  window.addEventListener('mouseup', () => { dr = false; });
+</script>
+</body>
+</html>
+

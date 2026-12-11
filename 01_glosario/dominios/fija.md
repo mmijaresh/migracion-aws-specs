@@ -59,7 +59,24 @@ El dominio **Fija** administra la planificación, ingeniería, despliegue, mante
 * **`Quiebre por Falta de Saldo SAP:`** Marca operativa asignada a una obra registrada exitosamente en BD cuando la bolsa PEP de SAP carece de disponibilidad presupuestal inmediata.
 * **`Régimen Zonal vs No Zonal:`** Clasificación contractual que define si la obra se adscribe estrictamente a la central zonal (Asignación Zonal Estándar) o si aplica asignación libre por territorio (Asignación Libre Territorial).
 
-### 2.3 Catálogos Maestros de Subproyectos y Proyectos Fija
+### 2.3 Ciclo de Vida y Estados Oficiales de la PO (Mano de Obra y Materiales)
+
+Toda Orden de Trabajo / Petición de Obra (PO / PTR), tanto para órdenes de **Mano de Obra (`MO`)** como de **Materiales (`MAT`)**, se rige estrictamente por los siguientes **8 estados operativos**:
+
+1. **`Registrado`:** Estado inicial tras la generación y alta de la orden en el sistema.
+2. **`Pre-aprobado`:** Estado técnico mandatorio para el ingreso a las bandejas de aprobación (`/liqui`, `/liquiOpex`), donde la orden cuenta con dimensionamiento y cotización previa. Toda PO que ingresa a estas bandejas se encuentra obligatoriamente en este estado.
+3. **`Aprobado`:** Estado formal alcanzado tras la asignación exitosa del Vale de Reserva (VR) o aprobación formal de MO, habilitando la ejecución física y el pase a obra.
+4. **`Liquidado`:** Estado tras la ejecución de los trabajos en campo y rendición técnica de partidas o metrados.
+5. **`Validado`:** Estado tras la conformidad de la supervisión técnica y control de calidad de la orden.
+6. **`Certificado`:** Estado contable y financiero que habilita la emisión del acta de certificación y valorización para pago a la contratista.
+7. **`Pre-cancelado`:** Estado transitorio de quiebre o solicitud de anulación donde se sustenta el motivo de baja antes de su cancelación definitiva.
+8. **`Cancelado`:** Estado terminal de anulación definitiva de la orden de trabajo.
+
+> **Distinción Crítica (PO vs. ItemPlan en Bandejas de Pre-Aprobación y Aprobación VR):**  
+> * **Estado de la PO / PTR:** En las bandejas de aprobación de Vale de Reserva (`/liqui`, `/liquiOpex`), la **PO/PTR** debe encontrarse **estrictamente en estado `Pre-aprobado` (SÍ O SÍ)** (`estado_po = 2`). En la bandeja de pre-aprobación (`/preAprob`), la **PO/PTR** pasa al estado `Pre-aprobado`.
+> * **Estado del ItemPlan:** A diferencia de la PO/PTR, para aprobar un VR o pasar una PTR/PO a `Pre-aprobado`, el **ItemPlan NO requiere encontrarse obligatoriamente en estado `En Aprobación`**. El ItemPlan puede encontrarse en **cualquier estado operativo que no sea posterior a `En Obra`** (ej. `Pre Registro`, `Diseño`, `En Licencia`, `En Aprobación`, `En Obra`), reflejándose en la columna `ESTADO PLAN`. Al pasar el ItemPlan a **`Pre-Liquidado`** (o estados posteriores), el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación. En el dominio Fija, **no existe ningún estado de ItemPlan denominado "Pre-Aprobado"** (este estado pertenece exclusivamente al ciclo de vida de la PTR/PO).
+
+### 2.4 Catálogos Maestros de Subproyectos y Proyectos Fija
 * **Catálogo de 28 Estaciones Operativas:**  
   `1: DISEÑO`, `2: COAXIAL`, `3: OC COAXIAL`, `4: FUENTE`, `5: FO`, `6: OC FO`, `7: ENERGIA`, `8: MULTIPAR`, `9: INST. TROBA`, `10: INTEGRACION TROBA`, `11: PIN`, `12: PART. OPTICA`, `13: UM`, `14: AT. CLIENTE`, `15: FO_ALIM`, `16: FO_DIST`, `17: ODF`, `18: RETIRO_CABLE`, `19: RUTA FO`, `20: LICENCIA`, `21: ADICIONALES_EXTRA`, `22: MANTENIMIENTO`, `23: RUTA COAX`, `24: TRANSPORTE`, `25: POSTE`, `26: INFRAESTRUCTURA`, `27: SIN TAPA`, `28: TAPA DAÑADA`.
 * **Catálogo de 11 Capas de Red:**  

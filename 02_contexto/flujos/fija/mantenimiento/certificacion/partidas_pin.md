@@ -1,22 +1,27 @@
 ---
-title: "Flujo Operativo de Mantenimiento de Partidas Pin"
-domain: "fija"
-subdomain: "mantenimiento/certificacion"
-route: "regActSubPI"
-controller: "controllers/cf_plantaInterna/C_subproyecto_partida_pi.php"
-view: "views/vf_plantaInterna/V_subproyecto_partida_pi.php"
-model: "models/mf_utils/m_utils.php"
-rbac_permission: "ID_PERMISO_HIJO_PARTIDAS_PIN"
-parent_flow: "02_contexto/flujos/fija/mantenimiento/certificacion.md"
-child_flows: []
-child_stories: []
-updated_at: "2026-10-07"
-
-permission_db_id: 111
-fg_modulo: 4
 flow_id: "FL-FIJ-MANT-PARTIDAS_PIN"
+name: "Mantenimiento de Partidas de Planta Interna"
+domain: "fija"
+subdomain: "mantenimiento"
+application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
 status: "IN_REVIEW"
+jira_metadata:
+  parent_epic: "HL-133"
+  child_stories:
+    - "HU-FIJ-003"
+  antecessor_stories: []
+  successor_stories: []
+legacy_trace:
+  route: "regActSubPI"
+  permission_db_id: 282
+  controller: "controllers/cf_plantaInterna/C_subproyecto_partida_pi.php"
+target_architecture:
+  frontend: "Angular 18+ (LTS)"
+  backend: "Genesis / Spring Boot 3 (Java 21+)"
+applicable_business_rules:
+  - "RN-GLO-001"
+  - "RN-GLO-002"
 ---
 
 # Flujo Operativo de Mantenimiento de Partidas Pin
@@ -121,3 +126,46 @@ sequenceDiagram
 - **RN-FIJ-015 (Asignación de Partidas PIN):** Toda partida asignada a un subproyecto de Planta Interna debe contar con un baremo válido estrictamente positivo (> 0) y un costo de material regulado según catálogo oficial.
 - **RN-FIJ-016 (Inactivación Operativa):** Una partida en estado `INACTIVO` no puede ser seleccionada para nuevas valorizaciones o liquidaciones de obra en el módulo PIN, pero conserva su historial histórico en obras concluidas.
 - **Control de Acceso RBAC:** El acceso a la consola de partidas PIN exige el permiso activo `ID_PERMISO_HIJO_BANDEJA_MANT_SUB_ACT` otorgado por el orquestador RBAC de Planta Interna.
+
+
+## 6. Matriz de Excepciones y Respuestas de Control
+
+| Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+|:---|:---|:---|:---|:---|:---|
+| Parámetros incompletos en formulario | `MSG-FIJ-060` | `ERR_INVALID_INPUT` | Operaciones | Bloqueo de guardado | `"Debe completar todos los campos obligatorios del registro."` |
+| Intento de duplicidad de código o registro | `MSG-FIJ-061` | `ERR_DUPLICATE_KEY` | Calidad y Datos | Notificación de alerta | `"El registro ya existe para la combinación seleccionada."` |
+| Expiración de sesión durante la edición | `MSG-FIJ-062` | `ERR_AUTH_TIMEOUT` | Seguridad RBAC | Redirección al login | `"Sesión vencida. Ingrese nuevamente para continuar."` |
+
+---
+
+
+
+## 7. Reglas de Negocio Vinculadas (SSOT)
+
+* **`RN-GLO-001` - Secuencia Obligatoria de Estados del Itemplan:** Asegura la correspondencia entre los costos y las fases de la obra.
+* **`RN-GLO-002` - Prerrequisito de Autenticación y Rol Activo:** Exige validación RBAC para modificar baremos y precios.
+* **`RN-FIJ-001` - Invariante Obra ≡ Itemplan:** Trazabilidad unívoca de liquidaciones de materiales y mano de obra.
+
+---
+
+
+
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Consola de Mantenimiento de Partidas de Planta Interna [HU-FIJ-003]
+* **Propósito Operativo:** Administrar la parametrización, consulta, edición y control de baremos, precios o kits de obra garantizando consistencia presupuestal.
+* **Criterios de Entrada (Filtros / Datos):** Sesión válida con Permiso DB `282`.
+* **Lógica de Decisión y Reglas de Negocio:** Validación de campos obligatorios, prevención de registros duplicados y auditoría de modificaciones.
+* **Resultado y Efecto de Negocio:** Baremos y tablas de mantenimiento actualizadas para el cálculo automático de partidas y certificaciones.
+* 📌 *Traza Legacy de Verificación:* Módulo `regActSubPI` (`controllers/cf_plantaInterna/C_subproyecto_partida_pi.php`).
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+* **Certificación y Liquidación:** Liquidación de actas Capex y Opex bajo costos normados.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+* **Escenario: Actualización Exitosa de Registro**
+  - *Dado* que el gestor ingresa a la consola con permisos vigentes.
+  - *Cuando* completa los campos requeridos y presiona guardar.
+  - *Entonces* el sistema valida la transacción y refresca la grilla de consulta.

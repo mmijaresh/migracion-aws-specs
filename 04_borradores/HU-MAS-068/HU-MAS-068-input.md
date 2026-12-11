@@ -21,7 +21,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (MatDialog / File Uploader / Batch Preview Grid)"
   backend: "Genesis / Spring Boot 3 (Java 21+ / Apache POI Streaming)"
-status: "Draft"
+status: Validado_Funcional
 priority: "Medium"
 ---
 
@@ -29,7 +29,7 @@ priority: "Medium"
 
 > **Identificador:** `HU-MAS-068`  
 > **Flujo Origen:** `FLUJO-MAS-ADM-PRE-LINEA-FASE`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional  
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---

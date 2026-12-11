@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/bandeja_cotizac
 child_stories:
   - "HU-FIJ-033-02"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC / CONTRATA)"
   - "SISTEMA ORQUESTADOR / HUBLEAN CORE"
 applicable_business_rules:
@@ -29,6 +29,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-033-02"
+legacy_trace:
+  route: "/updateEmpresaColab"
+  controller: "C_bandeja_cotizacion_individual"
+  method: "index"
+  permission_db_id: 182
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_bandeja_cotizacion_individual"]
 ---
 
 # Sub-Flujo de Reasignación Territorial de Central Telefónica MDF y Contratista (`/updateEmpresaColab`)
@@ -51,7 +66,7 @@ target_architecture:
 Normar la modificación interactiva de la central telefónica técnica (MDF) y la consecuente reasignación de la Empresa Colaboradora (EECC) responsable de una cotización individual Sisego. Este subproceso permite a los gestores de obra corregir discrepancias territoriales o redireccionar la factibilidad técnica hacia la central de planta externa óptima, garantizando la paridad entre la central asignada y el contratista zonificado en base de datos.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Gestor de Obra TDP (ID: 92) | Empresa Colaboradora (EECC) | Sistema Orquestador / HubLean Core |
+| Actividad Operativa / Fase | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | Empresa Colaboradora (EECC) | Sistema Orquestador / HubLean Core |
 |---|:---:|:---:|:---:|
 | **1. Disparo de Reasignación en Grilla** | **A / R** | **C** | **S** (Recupera catálogo de centrales MDF) |
 | **2. Selección de Nueva Central MDF** | **A / R** | I | **S** (Determina contrata zonificada según MDF) |
@@ -63,7 +78,7 @@ Normar la modificación interactiva de la central telefónica técnica (MDF) y l
 ## 2. Precondiciones y Catálogos de Dominio
 
 ### 2.1 Requisitos de Entrada y Autenticación RBAC
-1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `182` (**`Bandeja Cotización Sisegos`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado normativamente a **`GESTOR DE OBRA` (Perfil 92 - TDP)**, **`ADMINISTRADOR` (Perfil 4)** y **`TERRITORIO_INGENIERIA_GESTOR` (Perfil 145)**.
+1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `182` (**`Bandeja Cotización Sisegos`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado normativamente a **`GESTOR DE OBRA` (Perfil Gestor de Cotizaciones / TDP [92] - TDP)**, **`ADMINISTRADOR` (Perfil Administrador TDP [4])** y **`TERRITORIO_INGENIERIA_GESTOR` (Perfil Auditor Financiero [145])**.
 2. **Estado Operativo Modificable:** El expediente de cotización debe encontrarse en estado `PDT COTIZACION` o en revisión técnica.
 3. **Catálogo de Centrales Técnicas MDF:** Listado maestro de centrales telefónicas de planta externa con su matriz de cobertura territorial y contrata adjudicada.
 

@@ -16,6 +16,7 @@ jira_metadata:
   successor_stories:
     - "HU-FIJ-240"
 legacy_trace:
+  route: "/getRegItemOp"
   routes:
     - "/getRegItemOp"
     - "/getRegItemOp?zona=true"

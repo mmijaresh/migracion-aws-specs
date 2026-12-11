@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-042 (Técnica): Edición de Controladores de Red Celular</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #cbd5e1; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-purple-100 text-purple-800 border border-purple-300">HU-SIT-042 SDD</span>
+        <h1 class="text-lg font-bold text-slate-900">Especificación Técnica: Edición Individual de Controladores</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <span class="px-2.5 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs text-slate-500 font-mono">ms-cell-inventory</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-8">
+      
+      <!-- Sticky Sidebar -->
+      <aside class="lg:col-span-1">
+        <nav class="sticky top-24 space-y-1 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-sm">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2 px-3">Arquitectura y SDD</p>
+          <a href="#sec-1" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">1. Alcance y Microservicio</a>
+          <a href="#sec-2" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">2. Infraestructura Cloud Target</a>
+          <a href="#sec-3" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">3. Errores y Resiliencia</a>
+          <a href="#sec-4" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">4. Narrativa y Traza CoE</a>
+          <a href="#sec-5" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">5. Matriz de Endpoints</a>
+          <a href="#sec-6" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">6. Parámetros de Salida</a>
+          <a href="#sec-7" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">7. Contrato OpenAPI & DTOs</a>
+          <a href="#sec-8" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">8. Eventos Kafka MSK</a>
+          <a href="#sec-9" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">9. Modelo Físico & ERD</a>
+          <a href="#sec-10" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">10. Secuencia E2E (Mermaid)</a>
+          <a href="#sec-11" class="block px-3 py-2 rounded-lg hover:bg-slate-100 text-slate-700 font-medium">11. Quality Gates (DoR/DoD)</a>
+        </nav>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-3 space-y-10">
+
+        <!-- Section 1: Alcance -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Responsabilidades del Microservicio</h2>
+          </div>
+          <div class="prose max-w-none text-slate-600 text-xs sm:text-sm leading-relaxed space-y-3">
+            <p>
+              El microservicio <code class="px-2 py-0.5 bg-slate-100 text-purple-700 rounded font-mono text-xs">ms-cell-inventory</code> expone la funcionalidad de actualización transaccional individual de controladores en el catálogo maestro de red celular.
+            </p>
+            <ul class="list-disc list-inside space-y-1 text-xs">
+              <li><strong>Endpoint REST:</strong> <code class="font-mono text-slate-800">PUT /api/v1/controladores/{id}</code> para actualización nominal.</li>
+              <li><strong>Seguridad RBAC:</strong> Validación obligatoria del claim <code class="font-mono text-slate-800">sites:controllers:edit</code> en el token JWT (`RN-SIT-206`).</li>
+              <li><strong>Integridad Relacional:</strong> Preservación estricta de la clave primaria inmutable <code class="font-mono text-slate-800">id_controlador</code> para mantener intacta la asignación de celdas (`RN-SIT-220`).</li>
+              <li><strong>Unicidad Case-Insensitive:</strong> Verificación en base de datos al guardar (on-submit) excluyendo el ID propio (`RN-SIT-219`).</li>
+              <li><strong>Eventos Asíncronos:</strong> Publicación en Apache Kafka MSK del evento <code class="font-mono text-slate-800">ControladorActualizadoEvent</code> (`RN-SIT-221`).</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Section 2: Conexión e Infraestructura Cloud -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Datos de Conexión e Infraestructura Cloud Target</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Componente Cloud</th>
+                  <th class="p-3">Recurso AWS / Endpoint Target</th>
+                  <th class="p-3">Configuración Técnica</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">API Gateway</td>
+                  <td class="p-3 font-mono text-purple-700">apigw-sites.telecom.internal</td>
+                  <td class="p-3 text-slate-600">HTTP/2, TLS 1.3, validación claims JWT, timeout 30s.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Microservicio Backend</td>
+                  <td class="p-3 font-mono text-purple-700">ms-cell-inventory (ECS Fargate)</td>
+                  <td class="p-3 text-slate-600">Java 21 LTS, Spring Boot 3.3.x, 2 vCPU / 4 GB RAM.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Base de Datos</td>
+                  <td class="p-3 font-mono text-purple-700">aurora-cell-inventory.cluster...:5432</td>
+                  <td class="p-3 text-slate-600">PostgreSQL 16 Aurora Serverless v2 (Writer Endpoint).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Broker Kafka MSK</td>
+                  <td class="p-3 font-mono text-purple-700">telecom.sites.cellinventory.controladores.v1</td>
+                  <td class="p-3 text-slate-600">Apache Kafka 3.6, cluster MSK gestionado, partición por idControlador.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Errores y Resiliencia -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Errores de Conectividad y Resiliencia</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Código Error</th>
+                  <th class="p-3">Condición / Causa</th>
+                  <th class="p-3">Estado HTTP</th>
+                  <th class="p-3">Comportamiento y Mitigación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-rose-700">CTRL-EDIT-RBAC-403</td>
+                  <td class="p-3">Token sin claim `sites:controllers:edit`</td>
+                  <td class="p-3 font-bold">403 Forbidden</td>
+                  <td class="p-3 text-slate-600">Bloqueo por interceptor de seguridad emitiendo MSG-SIT-ERR-146.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-slate-700">CTRL-NOT-FOUND-404</td>
+                  <td class="p-3">ID de controlador inexistente en catálogo</td>
+                  <td class="p-3 font-bold">404 Not Found</td>
+                  <td class="p-3 text-slate-600">Exception Handler emite error de entidad no encontrada.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-amber-700">CTRL-DUPLICATE-409</td>
+                  <td class="p-3">Nombre colisiona con otro controlador activo</td>
+                  <td class="p-3 font-bold">409 Conflict</td>
+                  <td class="p-3 text-slate-600">Retorna MSG-SIT-ERR-151 manteniendo los datos en el modal.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-rose-700">CTRL-FORMAT-400</td>
+                  <td class="p-3">Nombre > 50 chars o caracteres prohibidos</td>
+                  <td class="p-3 font-bold">400 Bad Request</td>
+                  <td class="p-3 text-slate-600">Constraint Jakarta @Pattern emite MSG-SIT-ERR-153.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-slate-700">CTRL-TX-FAIL-500</td>
+                  <td class="p-3">Falla transaccional en BD o timeout</td>
+                  <td class="p-3 font-bold">500 Internal Error</td>
+                  <td class="p-3 text-slate-600">Rollback de transacción y notificación MSG-SIT-ERR-154.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa Técnica -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Narrativa Técnica del Proceso y Orquestación</h2>
+          </div>
+          <div class="prose max-w-none text-slate-600 text-xs leading-relaxed space-y-3">
+            <p>
+              La actualización se ejecuta de forma atómica bajo la anotación <code>@Transactional(rollbackFor = Exception.class)</code>. El microservicio extrae la identidad del usuario a partir del token JWT para persistirla en el atributo <code>updated_by</code> y actualiza la marca temporal <code>updated_at</code>.
+            </p>
+            <div class="p-3 bg-purple-50 rounded-xl border border-purple-100 font-mono text-[11px] text-purple-900">
+              <strong>Formato de Traza CoE:</strong><br>
+              ms-cell-inventory: code--> 409:message->MSG-SIT-ERR-151: Ya existe un controlador registrado con el nombre '{nombre_controlador}'.
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Endpoints -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz de Endpoints y Parámetros de Entrada</h2>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-mono font-bold text-xs">PUT</span>
+            <span class="font-mono text-xs ml-2 font-bold text-slate-900">/api/v1/controladores/{id}</span>
+            <p class="text-xs text-slate-500 mt-1">Actualización nominal individual de un controlador existente con validación de unicidad en base de datos.</p>
+          </div>
+        </section>
+
+        <!-- Section 6: Salida -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Parámetros de Salida (Response DTO)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Atributo</th>
+                  <th class="p-3">Tipo</th>
+                  <th class="p-3">Descripción</th>
+                  <th class="p-3">Ejemplo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-purple-700">idControlador</td>
+                  <td class="p-3 font-mono">Long</td>
+                  <td class="p-3 text-slate-600">Identificador único inmutable.</td>
+                  <td class="p-3 font-mono">5</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-purple-700">nombre</td>
+                  <td class="p-3 font-mono">String</td>
+                  <td class="p-3 text-slate-600">Denominación actualizada del controlador.</td>
+                  <td class="p-3 font-mono">"BSC05_HLV_MOD"</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-purple-700">estado</td>
+                  <td class="p-3 font-mono">String</td>
+                  <td class="p-3 text-slate-600">Estado operativo en catálogo.</td>
+                  <td class="p-3 font-mono">"ACTIVO"</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-purple-700">updatedBy</td>
+                  <td class="p-3 font-mono">String</td>
+                  <td class="p-3 text-slate-600">Usuario modificador capturado desde JWT.</td>
+                  <td class="p-3 font-mono">"jvaldivia"</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-purple-700">updatedAt</td>
+                  <td class="p-3 font-mono">OffsetDateTime</td>
+                  <td class="p-3 text-slate-600">Marca temporal UTC de actualización.</td>
+                  <td class="p-3 font-mono">"2026-11-03T22:30:00Z"</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Estructuras DTOs -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Contrato OpenAPI 3.0 y DTOs Java</h2>
+          </div>
+          <div class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs font-mono">
+<pre><code>// ActualizarControladorRequestDto.java
+package com.telecom.sites.cellinventory.dto.request;
+
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+import lombok.*;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ActualizarControladorRequestDto {
+
+    @NotBlank(message = "El nombre del controlador es obligatorio.")
+    @Size(max = 50, message = "El nombre no cumple con la longitud permitida (máx. 50 caracteres).")
+    @Pattern(regexp = "^[a-zA-Z0-9_/\\-\\s]{1,50}$", message = "El nombre contiene caracteres no permitidos.")
+    private String nombre;
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 8: Kafka -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Matriz de Mapeo y Event-Driven Architecture (Kafka MSK)</h2>
+          </div>
+          <p class="text-xs text-slate-600">
+            Publicación en el tópico <code class="px-2 py-0.5 bg-slate-100 text-purple-700 rounded font-mono text-xs">telecom.sites.cellinventory.controladores.v1</code> con clave de partición <code class="font-mono text-xs">idControlador</code>.
+          </p>
+          <div class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs font-mono">
+<pre><code>{
+  "eventId": "a7b3c2d1-e5f6-4a8b-9c0d-1e2f3a4b5c6d",
+  "eventType": "ControladorActualizadoEvent",
+  "aggregateId": "5",
+  "occurredOn": "2026-11-03T22:30:00Z",
+  "payload": {
+    "idControlador": 5,
+    "nombreAnterior": "BSC05HLV",
+    "nombreNuevo": "BSC05_HLV_MOD",
+    "estado": "ACTIVO",
+    "updatedBy": "jvaldivia"
+  }
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 9: Modelo Físico & ERD -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (Aurora PostgreSQL DDL & ERD)</h2>
+          </div>
+          
+          <div class="diagram-viewport" id="viewport-erd">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-erd')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-erd')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-erd')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-erd">
+              <div class="mermaid">
+erDiagram
+    CAT_CONTROLADORES ||--o{ CELL_INVENTORY : "asigna a"
+
+    CAT_CONTROLADORES {
+        BIGSERIAL id_controlador PK "Identificador único inmutable"
+        VARCHAR nombre UK "Denominación del controlador (máx 50 chars)"
+        VARCHAR estado "Estado operativo: ACTIVO / INACTIVO"
+        VARCHAR created_by "Usuario creador desde token JWT"
+        TIMESTAMP created_at "Fecha y hora de creación UTC"
+        VARCHAR updated_by "Usuario modificador desde token JWT"
+        TIMESTAMP updated_at "Fecha y hora de última modificación UTC"
+    }
+
+    CELL_INVENTORY {
+        BIGSERIAL id_celda PK "Identificador único de celda"
+        VARCHAR codigo_celda UK "Código de celda (ej. C000000001)"
+        BIGINT id_controlador FK "Referencia al controlador asignado"
+        VARCHAR nombre_celda "Denominación técnica de la celda"
+        VARCHAR estado "Estado operativo de la celda"
+    }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Secuencia E2E -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          </div>
+          <p class="text-xs text-slate-500">Visualización de la orquestación E2E completa con Pan & Zoom interactivo.</p>
+          
+          <div class="diagram-viewport" id="viewport-seq">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-seq')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-seq')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-seq')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-seq">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as Usuario Operativo
+    participant Web as Angular 17+ Frontend
+    participant GW as API Gateway (Kong / AWS)
+    participant Sec as Spring Security (JWT Filter)
+    participant Ctrl as ControladorController
+    participant Svc as ControladorService
+    participant Repo as ControladorRepository (PostgreSQL)
+    participant MSK as Apache Kafka (MSK)
+
+    User->>Web: Clic en menú '⋮' y selecciona 'Editar controlador'
+    Web->>Web: Abre modal 'Editar controlador' con nombre precargado
+    User->>Web: Modifica nombre a 'BSC05_HLV_MOD' y pulsa 'Guardar'
+    Web->>Web: Valida formato y no vacío (trim). Deshabilita botón con 'Cargando...'
+    Web->>GW: PUT /api/v1/controladores/5 (Bearer Token, JSON)
+    GW->>Sec: Valida firma JWT y claims
+    alt Token sin claim sites:controllers:edit
+        Sec-->>GW: HTTP 403 Forbidden
+        GW-->>Web: HTTP 403 Forbidden (MSG-SIT-ERR-146)
+        Web->>User: Despliega error de permisos
+    else Token Autorizado
+        Sec->>Ctrl: Despacha request con Authentication Principal
+        Ctrl->>Svc: actualizarControlador(5, requestDto, "jvaldivia")
+        Svc->>Repo: findById(5)
+        alt Controlador No Existe
+            Repo-->>Svc: Optional.empty()
+            Svc-->>Ctrl: EntityNotFoundException
+            Ctrl-->>GW: HTTP 404 Not Found
+            GW-->>Web: HTTP 404 Not Found
+            Web->>User: Muestra error de registro inexistente
+        else Controlador Existe
+            Repo-->>Svc: ControladorEntity(id=5, nombre="BSC05HLV")
+            alt Nombre no cambió
+                Note over Svc: Omite validación de colisión (No-Op)
+            else Nombre cambió
+                Svc->>Repo: existsByNombreLowerAndIdNot("bsc05_hlv_mod", 5)
+                Repo-->>Svc: true (Colisión con otro registro)
+                opt Colisión Detectada
+                    Svc-->>Ctrl: ControladorDuplicateException
+                    Ctrl-->>GW: HTTP 409 Conflict (MSG-SIT-ERR-151)
+                    GW-->>Web: HTTP 409 Conflict
+                    Web->>Web: Rehabilita botón, modal abierto con mensaje en rojo
+                    Web->>User: Muestra alerta de duplicidad para corrección
+                end
+            end
+            Note over Svc,Repo: Transacción Atómica @Transactional
+            Svc->>Repo: UPDATE tbl_controladores SET nombre = 'BSC05_HLV_MOD', updated_by = 'jvaldivia', updated_at = NOW() WHERE id = 5
+            Repo-->>Svc: Entity actualizado
+            Svc->>MSK: Publicar ControladorActualizadoEvent
+            Svc-->>Ctrl: ControladorResponseDto
+            Ctrl-->>GW: HTTP 200 OK (JSON)
+            GW-->>Web: HTTP 200 OK
+            Web->>Web: Cierra modal automáticamente
+            Web->>Web: Actualiza reactivamente la celda de la fila en grilla
+            Web->>User: Despliega Toast 'Controlador guardado exitosamente' (MSG-SIT-SUC-017)
+        end
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11: Quality Gates -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates Técnicos (DoR / DoD)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Definition of Ready (DoR)</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside">
+                <li>Contrato OpenAPI 3.0 documentado para `PUT /api/v1/controladores/{id}`.</li>
+                <li>Inmutabilidad de clave primaria formalizada (RN-SIT-220).</li>
+                <li>Unicidad case-insensitive excluyendo propio ID formalizada (RN-SIT-219).</li>
+                <li>Cierre directo sin confirmación validado por el analista funcional.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Definition of Done (DoD)</span>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside">
+                <li>Cobertura de pruebas unitarias de servicio ≥ 85%.</li>
+                <li>Prueba de integración verificando la exclusión del ID propio en colisión.</li>
+                <li>Formato de traza CoE validado en logs corporativos.</li>
+                <li>Prueba de denegación HTTP 403 por falta de autoridad RBAC.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Pan & Zoom Implementation
+    const states = {};
+
+    function getOrCreateState(contentId) {
+      if (!states[contentId]) {
+        states[contentId] = { scale: 1, translateX: 0, translateY: 0, isDragging: false, startX: 0, startY: 0 };
+      }
+      return states[contentId];
+    }
+
+    function updateTransform(contentId) {
+      const state = states[contentId];
+      const el = document.getElementById(contentId);
+      if (el) {
+        el.style.transform = `translate(${state.translateX}px, ${state.translateY}px) scale(${state.scale})`;
+      }
+    }
+
+    function zoomIn(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.min(state.scale * 1.2, 3.5);
+      updateTransform(contentId);
+    }
+
+    function zoomOut(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = Math.max(state.scale / 1.2, 0.4);
+      updateTransform(contentId);
+    }
+
+    function resetZoom(contentId) {
+      const state = getOrCreateState(contentId);
+      state.scale = 1;
+      state.translateX = 0;
+      state.translateY = 0;
+      updateTransform(contentId);
+    }
+
+    function setupPanZoom(viewportId, contentId) {
+      const viewport = document.getElementById(viewportId);
+      if (!viewport) return;
+      const state = getOrCreateState(contentId);
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state.isDragging = true;
+        state.startX = e.clientX - state.translateX;
+        state.startY = e.clientY - state.translateY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isDragging) return;
+        state.translateX = e.clientX - state.startX;
+        state.translateY = e.clientY - state.startY;
+        updateTransform(contentId);
+      });
+
+      window.addEventListener('mouseup', () => { state.isDragging = false; });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.1 : 0.9;
+        state.scale = Math.min(Math.max(state.scale * factor, 0.4), 3.5);
+        updateTransform(contentId);
+      }, { passive: false });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('viewport-erd', 'content-erd');
+      setupPanZoom('viewport-seq', 'content-seq');
+    });
+  </script>
+</body>
+</html>
+

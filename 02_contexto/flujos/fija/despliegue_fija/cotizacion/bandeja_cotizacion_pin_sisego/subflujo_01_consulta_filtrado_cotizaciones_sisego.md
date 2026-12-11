@@ -18,9 +18,9 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/bandeja_cotizac
 child_stories:
   - "HU-FIJ-033-01"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC / CONTRATA)"
-  - "GESTOR B2B (ID: 83)"
+  - "GESTOR B2B Perfil Supervisor Planta Interna [83]"
   - "SISTEMA ORQUESTADOR / HUBLEAN CORE"
 applicable_business_rules:
   - "RN-GLO-001"
@@ -31,6 +31,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-033-01"
+legacy_trace:
+  route: "/getBandejaCotizacionIndividual"
+  controller: "C_bandeja_cotizacion_individual"
+  method: "index"
+  permission_db_id: 182
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_bandeja_cotizacion_individual"]
 ---
 
 # Sub-Flujo de Consulta y Filtrado Multicriterio de Cotizaciones Individuales Sisego (`/getBandejaCotizacionIndividual`)
@@ -53,7 +68,7 @@ target_architecture:
 Proveer una consola interactiva de consulta, fiscalización y seguimiento de la cartera viva de cotizaciones individuales de obras de Red Fija originadas desde requerimientos de clientes comerciales en el sistema Sisego. El subproceso permite a los gestores de Telefónica y contratistas parametrizar búsquedas a través de 7 dimensiones de filtrado, presentando los resultados en una grilla estructurada con 18 columnas valorizadas con desglose de Mano de Obra (MO), Materiales (MAT), Costo Total, Central MDF, estado operativo, indicador Robot RPA y controles de acción contextual.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Gestor de Obra TDP (ID: 92) | Gestor B2B (ID: 83) | Empresa Colaboradora (EECC) | Sistema Orquestador / HubLean Core |
+| Actividad Operativa / Fase | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | Gestor B2B Perfil Supervisor Planta Interna [83] | Empresa Colaboradora (EECC) | Sistema Orquestador / HubLean Core |
 |---|:---:|:---:|:---:|:---:|
 | **1. Ingreso a Consola y Carga de Catálogos** | **A / R** | **A / R** | **A / R** | **S** (Valida Permiso DB `182` y puebla filtros) |
 | **2. Aplicación de Criterios de Búsqueda** | **A / R** | **A / R** | **A / R** | **S** (Captura parámetros y dispara consulta relacional) |
@@ -65,7 +80,7 @@ Proveer una consola interactiva de consulta, fiscalización y seguimiento de la 
 ## 2. Precondiciones y Catálogos de Dominio
 
 ### 2.1 Requisitos de Entrada y Autenticación RBAC
-1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `182` (**`Bandeja Cotización Sisegos`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado normativamente a los perfiles **`ADMINISTRADOR` (Perfil 4)**, **`DISENO` (Perfil 9)**, **`EECC DISENO` / `GESTOR EECC PEXT` (Perfiles 19, 86)**, **`GESTOR B2B` (Perfil 83)**, **`IMPLANTACION_SISEGOS_GESTOR` (Perfil 111)** y **`TERRITORIO_INGENIERIA_GESTOR` (Perfil 145)** según el Catálogo Maestro Fija.
+1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `182` (**`Bandeja Cotización Sisegos`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado normativamente a los perfiles **`ADMINISTRADOR` (Perfil Administrador TDP [4])**, **`DISENO` (Perfil Diseño [9])**, **`EECC DISENO` / `GESTOR EECC PEXT` (Perfiles 19, 86)**, **`GESTOR B2B` (Perfil Supervisor Planta Interna [83])**, **`IMPLANTACION_SISEGOS_GESTOR` (Perfil Ingeniero de Red Sisego [111])** y **`TERRITORIO_INGENIERIA_GESTOR` (Perfil Auditor Financiero [145])** según el Catálogo Maestro Fija.
 2. **Dimensiones de Filtrado Operativo:**
    - **Subproyecto (`#selectSubProyecto`):** Subproyectos activos asociados a Sisego.
    - **Situación / Estado (`#selectSituacion`):** Estados de cotización (`PDT COTIZACION`, `COTIZADO`, `DEVUELTO`, etc.).

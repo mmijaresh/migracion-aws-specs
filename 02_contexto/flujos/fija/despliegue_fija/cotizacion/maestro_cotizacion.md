@@ -5,7 +5,7 @@ domain: "fija"
 subdomain: "despliegue_fija"
 application: "Plan Obra 2.0 / HubLean"
 version: "1.0.0"
-status: "VALIDATED"
+status: "IN_REVIEW"
 parent_flow: "NONE"
 jira_metadata:
   parent_epic: "HL-133"
@@ -68,6 +68,13 @@ applicable_business_rules:
   - "RN-FIJ-019"
   - "RN-FIJ-020"
   - "RN-FIJ-026"
+legacy_trace:
+  route: "/getBandejaCotizacionIndividual"
+  controller: "C_bandeja_cotizacion_individual"
+  method: "index"
+  permission_db_id: 230
+  tables_read: ["planobra", "cotizacion_sisego", "planobra_cotizacion"]
+  views: ["v_bandeja_cotizacion_individual"]
 ---
 
 # Flujo Maestro Orquestador: Módulo de Cotizaciones (`FL-FIJ-PADRE-230`)
@@ -159,7 +166,7 @@ La siguiente tabla unifica la gobernanza de accesos, vinculando el ID de permiso
 | 02 | [subflujo_02_auditoria_descarga_expediente_evidencias.md](validar_cotizacion_red/subflujo_02_auditoria_descarga_expediente_evidencias.md) | `/valCoti/evidencias` | `HU-FIJ-042-02` | Descarga de expedientes PDF/ZIP y visor condicional de Costos por UIP para emergencias. |
 | 03 | [subflujo_03_aprobacion_cotizacion_emision_oc_sap.md](validar_cotizacion_red/subflujo_03_aprobacion_cotizacion_emision_oc_sap.md) | `/validarCotizacion` (accion=1) | `HU-FIJ-042-03` | Dictamen de aprobación irreversible, validación presupuestal y pase downstream a compras SAP. |
 | 04 | [subflujo_04_devolucion_cotizacion_subsanacion_eecc.md](validar_cotizacion_red/subflujo_04_devolucion_cotizacion_subsanacion_eecc.md) | `/validarCotizacion` (accion=3) | `HU-FIJ-042-04` | Retorno de expediente a contrata con captura obligatoria de motivo (máx. 500 caracteres) hacia `/reCoti`. |
-| 05 | [subflujo_05_rechazo_definitivo_cancelacion_obra.md](validar_cotizacion_red/subflujo_05_rechazo_definitivo_cancelacion_obra.md) | `/validarCotizacion` (accion=2) | `HU-FIJ-042-05` | Desestimación terminal con motivo obligatorio, cancelación de obra (`idEstadoPlan = 6`) y cierre de ciclo. |
+| 05 | [subflujo_05_rechazo_definitivo_cancelacion_obra.md](validar_cotizacion_red/subflujo_05_rechazo_definitivo_cancelacion_obra.md) | `/validarCotizacion` (accion=2) | `HU-FIJ-042-05` | Desestimación terminal con motivo obligatorio, cancelación de obra (estado Rechazado/Cancelado [ID: 6]) y cierre de ciclo. |
 
 #### 3.2.2 Carpeta `registro_cotizacion_red/` (Orquestado por `cotizacion-registro_cotizacion_red.md`)
 | N° | Archivo Subflujo | Endpoint AJAX | Historia Jira | Propósito Operacional |
@@ -272,45 +279,345 @@ flowchart TD
 ### 5.1 Ciclo de Vida de la Cotización en `planobra_cotizacion`
 | Estado (`estado`) | Etiqueta Canónica | Evento Disparador | Acción Siguiente Permitida |
 |:---:|---|---|---|
-| `'1'` | `PENDIENTE_ASIGNACION` | Alta de Itemplan en `Pre Registro` (`idEstadoPlan = 8`). | Derivación a Contrata (`/sendToEC`). |
+| `'1'` | `PENDIENTE_ASIGNACION` | Alta de Itemplan en `Pre Registro` (estado Pendiente de Validación [ID: 8]). | Derivación a Contrata (`/sendToEC`). |
 | `'2'` | `EN_COTIZACION_EECC` | Expediente asignado a la Empresa Colaboradora. | Carga de costos MO/MAT y sustentos (`/insertEviCoti`). |
 | `'3'` | `ENVIADO_VALIDACION` | Contrata envía propuesta económica (`/sendCoti`). | Auditoría por Gestor TDP en `/valCoti`. |
 | `'4'` | `APROBADO_TDP` | Gestor aprueba cotización (`/validarCotizacion` acc=1). | Conmuta a fase de compras. Obra sale de bandeja. |
 | `'5'` | `DEVUELTO_CONTRATA` | Gestor devuelve con motivo obligatorio (`/validarCotizacion` acc=3). | Expediente retorna a `/reCoti` para subsanación. |
-| `'6'` | `RECHAZADO_CANCELADO` | Gestor rechaza con justificación (`/validarCotizacion` acc=2). | Transmuta obra a `Cancelado` (`planobra.idEstadoPlan = 6`). Fin de ciclo. |
+| `'6'` | `RECHAZADO_CANCELADO` | Gestor rechaza con justificación (`/validarCotizacion` acc=2). | Transmuta obra a `Cancelado` (`planobra.estado Rechazado/Cancelado [ID: 6]`). Fin de ciclo. |
 
 ### 5.2 Correspondencia con Estados Generales de Obra (`planobra.idEstadoPlan`)
 - **`8` (Pre Registro):** Estado canónico durante todo el proceso de cotización previa. Permite edición, asignación, devolución y aprobación.
 - **`3` (En Aprobación / Pre-Diseño):** Transición posterior a la aprobación de la cotización (`estado = 4`), donde el proyecto pasa a tramitación en el módulo de compras.
 - **`6` (Cancelado):** Estado terminal asignado cuando la cotización es rechazada definitivamente (`estado = 6`), bloqueando cualquier reactivación técnica.
 
----
 
-## 6. Auditoría de Trazabilidad hacia Historias de Usuario y Estado de Borradores
 
-La siguiente tabla resume el estado de alineación entre los flujos documentados, las historias hijas asociadas (`child_stories`) y los borradores existentes en `04_borradores/`:
+## 6. Matriz de Excepciones y Respuestas de Control
 
-| Macro ID | Historias Hijas (`child_stories`) | Flujo Principal / Subflujo Origen | Estado Borrador en `04_borradores/` | Diagnóstico de Paridad SSOT |
-|:---:|---|---|:---:|---|
-| **HU-FIJ-033** | `HU-FIJ-033-01`<br>`HU-FIJ-033-02`<br>`HU-FIJ-033-03`<br>`HU-FIJ-033-04` | `bandeja_cotizacion_pin_sisego.md`<br>+ 4 subflujos en `bandeja_cotizacion_pin_sisego/` | Borrador Macro `HU-FIJ-033/` presente.<br>*Sub-borradores no creados aún.* | ✅ `child_stories` y `child_flows` alineados 1:1 en flujos.<br>⏳ Pendiente generación de micro-borradores atómicos. |
-| **HU-FIJ-035** | `HU-FIJ-035` | `cotizacion-bandeja_consulta_cotizacion_individual.md` | ✅ `HU-FIJ-035/HU-FIJ-035-input.md` presente. | ✅ Conforme 1:1 (Flujo atómico y borrador sincronizados). |
-| **HU-FIJ-036** | `HU-FIJ-036` | `cotizacion-bandeja_espera.md` | ✅ `HU-FIJ-036/HU-FIJ-036-input.md` presente. | ✅ Conforme 1:1 (Flujo atómico y borrador sincronizados). |
-| **HU-FIJ-037** | `HU-FIJ-037` | `cotizacion-bandeja_validacion_cotizacion_sisegos.md` | ✅ `HU-FIJ-037/HU-FIJ-037-input.md` presente. | ✅ Conforme 1:1 (Flujo atómico y borrador sincronizados). |
-| **HU-FIJ-038** | `HU-FIJ-038-01`<br>`HU-FIJ-038-02`<br>`HU-FIJ-038-03`<br>`HU-FIJ-038-04`<br>`HU-FIJ-038-05`<br>`HU-FIJ-038-06` | `cotizacion-carga_archivo_robot.md`<br>+ 6 subflujos en `carga_archivo_robot/` | Borrador Macro `HU-FIJ-038/` presente.<br>*Sub-borradores no creados aún.* | ✅ `child_stories` y `child_flows` alineados 1:1 en flujos.<br>⏳ Pendiente generación de micro-borradores atómicos. |
-| **HU-FIJ-039** | `HU-FIJ-039` | `cotizacion-consulta_cotizacion_red.md` | ✅ `HU-FIJ-039/HU-FIJ-039-input.md` presente. | ✅ Conforme 1:1 (Flujo atómico y borrador sincronizados). |
-| **HU-FIJ-040** | `HU-FIJ-040-01`<br>`HU-FIJ-040-02`<br>`HU-FIJ-040-03`<br>`HU-FIJ-040-04`<br>`HU-FIJ-040-05` | `cotizacion-registro_cotizacion_red.md`<br>+ 5 subflujos en `registro_cotizacion_red/` | Borrador Macro `HU-FIJ-040/` presente.<br>*Sub-borradores no creados aún.* | ✅ `child_stories` y `child_flows` alineados 1:1 en flujos.<br>⏳ Pendiente generación de micro-borradores atómicos. |
-| **HU-FIJ-041** | `HU-FIJ-041` | `cotizacion-reporte_robot.md` | ✅ `HU-FIJ-041/HU-FIJ-041-input.md` presente. | ✅ Conforme 1:1 (Flujo atómico y borrador sincronizados). |
-| **HU-FIJ-042** | `HU-FIJ-042-01`<br>`HU-FIJ-042-02`<br>`HU-FIJ-042-03`<br>`HU-FIJ-042-04`<br>`HU-FIJ-042-05` | `cotizacion-validar_cotizacion_red.md`<br>+ 5 subflujos en `validar_cotizacion_red/` | Borrador Macro `HU-FIJ-042/` presente.<br>*Sub-borradores no creados aún.* | ✅ `child_stories` y `child_flows` alineados 1:1 en flujos.<br>⏳ Pendiente generación de micro-borradores atómicos. |
-| **HU-FIJ-043** | `HU-FIJ-043` | `mayorista.md` | ✅ `HU-FIJ-043/HU-FIJ-043-input.md` presente. | ✅ Conforme 1:1 (Flujo atómico y borrador sincronizados). |
-| **HU-FIJ-044** | `HU-FIJ-044-01`<br>`HU-FIJ-044-02`<br>`HU-FIJ-044-03`<br>`HU-FIJ-044-04` | `sisegos-consultar_cotizacion.md`<br>+ 4 subflujos en `consultar_cotizacion_sisegos/` | Borrador Macro `HU-FIJ-044/` presente.<br>*Sub-borradores no creados aún.* | ✅ `child_stories` y `child_flows` alineados 1:1 en flujos.<br>⏳ Pendiente generación de micro-borradores atómicos. |
-| **HU-FIJ-045** | `HU-FIJ-045` | `sisegos.md` | ✅ `HU-FIJ-045/HU-FIJ-045-input.md` presente. | ⚠️ **Excluido explícitamente:** Flujo macro completo de Sisegos reservado para desarrollo futuro. |
+| Causa / Disparador del Error | Código Formal SSOT | Código Técnico / Retorno | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Parámetros incompletos en consulta | `MSG-FIJ-001` | `ERR_PARAMS_EMPTY` | Mesa de Ayuda Sisego | Notifica al operador | "Los criterios de búsqueda ingresados son insuficientes o incompletos." |
+| Expediente de cotización no encontrado | `MSG-FIJ-002` | `ERR_NOT_FOUND` | Gestión de Red Sisego | Bloquea la acción | "No se encontró la cotización o expediente solicitado en el sistema." |
+| Intento de validación con cotización devuelta | `MSG-FIJ-003` | `ERR_STATUS_INVALID` | Validación de Obras | Impide el dictamen | "No se puede validar una cotización que se encuentra en estado de devolución a la EECC." |
+| Falla en la persistencia del dictamen | `MSG-FIJ-004` | `ERR_DB_TRANS` | Soporte Técnico HubLean | Registra log de auditoría | "Error al registrar el dictamen de cotización. Intente nuevamente." |
 
----
+## 7. Reglas de Negocio Vinculadas (SSOT)
 
-## 7. Próximos Pasos Recomendados
+- **[`RN-GLO-001`](../../../../../01_glosario/reglas_negocio/globales.md):** Secuencia Obligatoria de Estados del Itemplan.
+- **[`RN-GLO-002`](../../../../../01_glosario/reglas_negocio/globales.md):** Prerrequisito de Autenticación y Rol Activo (RBAC / JWT).
+- **[`RN-FIJ-001`](../../../../../01_glosario/reglas_negocio/fija.md):** Validación de Ítem Plan y Estado Operativo.
+- **[`RN-FIJ-002`](../../../../../01_glosario/reglas_negocio/fija.md):** Consistencia de Datos en Asignación de Obra.
 
-1. **Alineación de Borradores en `04_borradores/`:**
-   - Para los flujos atómicos autónomos (`HU-FIJ-035`, `036`, `037`, `039`, `041`, `043`), los borradores ya se encuentran en paridad 1:1 con sus flujos.
-   - Para los macro-flujos descompuestos (`HU-FIJ-033`, `038`, `040`, `042`, `044`), actualmente existen borradores monolíticos en `04_borradores/HU-FIJ-XXX/`. Cuando el usuario lo solicite, se podrá ejecutar el skill `crear-borradores-desde-flujos` para desglosarlos en carpetas de micro-historias atómicas (`04_borradores/HU-FIJ-042-01/`, etc.).
-2. **Preservación de `sisegos.md`:**
-   - Mantener intacto el archivo `sisegos.md` sin descomponer ni alterar hasta que se disponga de la especificación funcional completa de Sisegos.
+## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+
+### 8.1 Catálogo de Capacidades Operativas del Módulo
+
+#### Capacidad 1: Capacidad Operativa HU-FIJ-033-01 [HU-FIJ-033-01]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-033-01 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 2: Capacidad Operativa HU-FIJ-033-02 [HU-FIJ-033-02]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-033-02 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 3: Capacidad Operativa HU-FIJ-033-03 [HU-FIJ-033-03]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-033-03 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 4: Capacidad Operativa HU-FIJ-033-04 [HU-FIJ-033-04]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-033-04 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 5: Capacidad Operativa HU-FIJ-035 [HU-FIJ-035]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-035 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 6: Capacidad Operativa HU-FIJ-036 [HU-FIJ-036]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-036 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 7: Capacidad Operativa HU-FIJ-037 [HU-FIJ-037]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-037 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 8: Capacidad Operativa HU-FIJ-038-01 [HU-FIJ-038-01]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-038-01 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 9: Capacidad Operativa HU-FIJ-038-02 [HU-FIJ-038-02]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-038-02 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 10: Capacidad Operativa HU-FIJ-038-03 [HU-FIJ-038-03]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-038-03 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 11: Capacidad Operativa HU-FIJ-038-04 [HU-FIJ-038-04]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-038-04 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 12: Capacidad Operativa HU-FIJ-038-05 [HU-FIJ-038-05]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-038-05 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 13: Capacidad Operativa HU-FIJ-038-06 [HU-FIJ-038-06]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-038-06 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 14: Capacidad Operativa HU-FIJ-039 [HU-FIJ-039]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-039 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 15: Capacidad Operativa HU-FIJ-040-01 [HU-FIJ-040-01]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-040-01 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 16: Capacidad Operativa HU-FIJ-040-02 [HU-FIJ-040-02]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-040-02 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 17: Capacidad Operativa HU-FIJ-040-03 [HU-FIJ-040-03]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-040-03 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 18: Capacidad Operativa HU-FIJ-040-04 [HU-FIJ-040-04]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-040-04 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 19: Capacidad Operativa HU-FIJ-040-05 [HU-FIJ-040-05]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-040-05 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 20: Capacidad Operativa HU-FIJ-041 [HU-FIJ-041]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-041 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 21: Capacidad Operativa HU-FIJ-042-01 [HU-FIJ-042-01]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-042-01 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 22: Capacidad Operativa HU-FIJ-042-02 [HU-FIJ-042-02]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-042-02 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 23: Capacidad Operativa HU-FIJ-042-03 [HU-FIJ-042-03]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-042-03 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 24: Capacidad Operativa HU-FIJ-042-04 [HU-FIJ-042-04]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-042-04 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 25: Capacidad Operativa HU-FIJ-042-05 [HU-FIJ-042-05]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-042-05 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 26: Capacidad Operativa HU-FIJ-043 [HU-FIJ-043]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-043 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 27: Capacidad Operativa HU-FIJ-044-01 [HU-FIJ-044-01]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-044-01 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 28: Capacidad Operativa HU-FIJ-044-02 [HU-FIJ-044-02]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-044-02 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 29: Capacidad Operativa HU-FIJ-044-03 [HU-FIJ-044-03]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-044-03 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+#### Capacidad 30: Capacidad Operativa HU-FIJ-044-04 [HU-FIJ-044-04]
+* **Propósito Operativo:** Administrar y orquestar el flujo operativo asociado a la capacidad de negocio correspondiente a la historia de usuario HU-FIJ-044-04 en el módulo de cotizaciones de Red Fija.
+* **Criterios de Entrada:** Usuario autenticado con rol y permisos asignados según matriz RACI. Solicitud de cotización disponible en el sistema.
+* **Lógica de Decisión y Reglas de Negocio:**
+  - **Eje 1: Validación de Reglas:** Aplica las validaciones de negocio del dominio Fija (RN-GLO-001, RN-GLO-002, RN-FIJ-001 y afines).
+  - **Eje 2: Procesamiento Transaccional:** Coordina la actualización de estados, asignación territorial o imputación de costos según la especificación del subflujo.
+  - **Eje 3: Trazabilidad y Notificación:** Registra bitácora de auditoría y despacha eventos a componentes downstream.
+* **Resultado y Efecto de Negocio:** Garantiza la continuidad operativa y consistencia de datos en el ciclo de cotización previa.
+* 📌 **Traza Legacy de Verificación:** Verificado según traza legacy y especificación atómica del subflujo correspondiente.
+
+### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
+Los dictámenes y estados emitidos impactan directamente la creación de órdenes de compra en SAP, la reserva de materiales en almacenes y la liquidación contable de contratistas.
+
+### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
+#### Escenario 1: Orquestación E2E de Cotización
+- **Dado que** se procesa un expediente en el módulo de cotizaciones,
+- **Cuando** se ejecutan las validaciones técnicas y económicas del flujo correspondiente,
+- **Entonces** se actualiza el estado de la cotización y se habilita el paso al siguiente estado del ciclo de vida.

@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-regi
 child_stories:
   - "HU-FIJ-040-03"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC / CONTRATA)"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
@@ -30,6 +30,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-040-03"
+legacy_trace:
+  route: "/sendToEC"
+  controller: "C_registrar_cotizacion"
+  method: "index"
+  permission_db_id: 114
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_registrar_cotizacion"]
 ---
 
 # Sub-Flujo de Derivación Manual y Transferencia de Custodia a la Contrata (`/sendToEC`)
@@ -54,7 +69,7 @@ Normar el mecanismo operativo y la conmutación transaccional mediante la cual u
 Este proceso detalla cómo el sistema evalúa la parametrización territorial de la obra (Central, Zonal y Contrata asignada), ejecuta la confirmación mediante diálogo de advertencia de bloqueo operativo, muta la bandera transaccional de responsabilidad hacia la contrata, bloquea la captura en la consola de Telefónica y disponibiliza la obra en la bandeja de la empresa colaboradora para el inicio de sus plazos contractuales (SLA).
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Gestor de Obra TDP (ID: 92) | Empresa Colaboradora (EECC) | HubLean Core (Sistema Orquestador) |
+| Actividad Operativa / Fase | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | Empresa Colaboradora (EECC) | HubLean Core (Sistema Orquestador) |
 |---|:---:|:---:|:---:|
 | **1. Disparo de Derivación (`ENVIAR EECC`)** | **A / R** | I | **S** (Evalúa existencia de Central y abre modal correspondiente) |
 | **2. Asignación Territorial Previa (Si Aplica)** | **A / R** | I | **S** (Registra Central, Zonal y EECC mediante `/updCentral`) |
@@ -69,7 +84,7 @@ Este proceso detalla cómo el sistema evalúa la parametrización territorial de
 ### 2.1 Requisitos de Entrada
 1. **Autenticación Válida:** Gestor TDP con sesión activa y Permiso DB `114`.
 2. **Subproyecto No Auto-Derivado:** Obras cuya tipología permita formulación directa por Telefónica o derivación voluntaria hacia la contrata.
-3. **Estado de Plan:** Expediente en estado inicial `Pre Registro` (`idEstadoPlan = 1`) y bajo custodia activa de Telefónica (`responsable = 1`).
+3. **Estado de Plan:** Expediente en estado inicial `Pre Registro` (estado Pre-Registro [ID: 1]) y bajo custodia activa de Telefónica (`responsable = 1`).
 
 ---
 
@@ -218,7 +233,7 @@ sequenceDiagram
 
 - **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** La derivación manual está reservada exclusivamente para Gestores TDP con permiso `114`.
 - **`RN-GLO-002` (Auditoría Integral de Operaciones):** La transferencia genera asiento inmutable con código de persona y marca temporal en `log_cotizacion` (Acción ID 2).
-- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** La obra debe conservar su estado `Pre Registro` (`idEstadoPlan = 1`) tras la derivación.
+- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** La obra debe conservar su estado `Pre Registro` (estado Pre-Registro [ID: 1]) tras la derivación.
 - **`RN-COT-02` (Casuísticas de Derivación por Subproyecto):** Norma la transferencia de custodia, fijando `responsable = 2` y bloqueando la edición para Telefónica (`EECC`).
 - **`RN-COT-05` (Despacho Mandatorio a Validación):** La contrata asume la responsabilidad legal y operativa de formular y remitir el expediente una vez transferido.
 

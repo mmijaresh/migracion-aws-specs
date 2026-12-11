@@ -15,7 +15,7 @@ applicable_business_rules:
   - RN-SIT-148
   - RN-SIT-149
   - RN-SIT-150
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -49,8 +49,10 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 ### Paso 2: Verificar y Validar
 - La grilla de mapeo despliega 2 selectores de columnas: Código de Celda y Columna ARFCN.
 - Al presionar "Validar", el sistema comprueba:
-  - Existencia de la celda en la base de datos.
-  - Que el campo ARFCN no exceda los 200 caracteres máximos permitidos.
+  - Existencia de la celda en la base de datos (`RN-SIT-107`).
+  - Que el campo ARFCN no exceda los 200 caracteres máximos permitidos (`RN-SIT-148`). Admite cualquier valor (numérico entero, decimal, negativo, alfabético, alfanumérico o combinaciones).
+  - No valida concordancia matemática ni correlación técnica entre el ARFCN y la banda de frecuencia de la celda.
+  - Admite el valor explícito `"null"` para vaciar el canal asignado (`RN-SIT-149`).
 - Despliega la tabla con estados `OK` y `ERROR` (detallando celdas inexistentes o longitud de caracteres excedida).
 - Permite exportar los resultados a Excel.
 
@@ -66,8 +68,14 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Campo en Pantalla / Columna | Tipo de Dato / Control | Obligatoriedad | Comportamiento Funcional y Rangos de Validación | Estado / Detalle |
 | :--- | :--- | :---: | :--- | :--- |
-| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (RN-SIT-107). | ✅ [Dato Entregado] |
-| **ARFCN** | Texto alfanumérico | Opcional (si se informa, se actualiza) | Número de canal de radiofrecuencia (ARFCN, UARFCN, EARFCN). Longitud máxima: `200 caracteres` (RN-SIT-148). Permite `"null"` explícito para vaciar (RN-SIT-149). | ✅ [Dato Entregado] |
+| **Celda / Código Celda** | Texto alfanumérico | **MANDATORIO (Sí)** | Identificador clave de la celda existente. Si viene vacío o no existe en inventario, la fila es rechazada (`RN-SIT-107`). | ✅ [Dato Entregado] |
+| **ARFCN** | Texto libre (alfanumérico / numérico / símbolos) | Opcional (si se informa, se actualiza) | Número o lista de canales de radiofrecuencia (ARFCN, UARFCN, EARFCN). Admite cualquier valor numérico (positivo/negativo/decimal), alfabético o alfanumérico hasta `200 caracteres` (`RN-SIT-148`). No valida concordancia con la banda de frecuencia. Permite `"null"` explícito para vaciar (`RN-SIT-149`). Si viene en blanco, preserva valor original (`RN-SIT-103`). | ✅ [Dato Entregado] |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Permisividad de Tipos y Longitud Ampliada en ARFCN (As-Is):**  
+>    El campo `ARFCN` no está restringido a un número entero rígido; el sistema admite cualquier valor (numérico entero, decimal, negativo, alfabético o alfanumérico) con una extensión de hasta 200 caracteres (`RN-SIT-148`), permitiendo cadenas compuestas o referencias operativas sin validación de formato restrictiva.
+> 2. **Desacoplamiento Total Frente a la Banda de Frecuencia (As-Is):**  
+>    El sistema no valida concordancia matemática ni relación física entre el canal ARFCN ingresado y la banda de frecuencia activa de la celda. Ambos parámetros operan de manera totalmente independiente (`RN-SIT-148`, `RN-SIT-150`).
 
 ---
 
@@ -75,12 +83,12 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-148`** | Control de Longitud Máxima (ARFCN) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-149`** | Preservación y Vaciado Condicional (ARFCN) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-150`** | Aislamiento de Atributos (ARFCN) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-107`** | Validación de Existencia de Celda | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
+| **`RN-SIT-148`** | Control de Longitud Máxima y Permisividad de Formato (ARFCN) | Admite texto libre (números, decimales, negativos, letras) hasta 200 caracteres. No valida relación con banda. | ✅ [Dato Entregado] |
+| **`RN-SIT-149`** | Preservación y Vaciado Condicional (ARFCN) | Blanco en CSV preserva valor en BD; `"null"` explícito limpia el canal en base de datos. | ✅ [Dato Entregado] |
+| **`RN-SIT-150`** | Aislamiento de Atributos (ARFCN) | La actualización no modifica bandas, antenas, potencias, azimuth, tilts ni cálculos de PIRE. | ✅ [Dato Entregado] |
+| **`RN-SIT-107`** | Validación de Existencia de Celda | La clave de celda debe existir activamente en la base de datos de inventario. | ✅ [Dato Entregado] |
+| **`RN-SIT-103`** | Regla de No Alteración por Campo Vacío | Campos en blanco en CSV no borran ni sobreescriben valores preexistentes en BD. | ✅ [Dato Entregado] |
+| **`RN-SIT-105`** | Omisión Segura de Filas Sin Cambios | Omite transacciones redundantes si ningún atributo difiere del estado actual en BD. | ✅ [Dato Entregado] |
 
 ---
 
@@ -112,6 +120,8 @@ Se utilizará la infraestructura visual estándar del framework de carga masiva:
 
 - **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Definir si el campo ARFCN debe admitir un único número entero por celda o si intencionalmente es una cadena de texto (hasta 200 caracteres) para soportar listas de canales de salto (hopping frequencies en GSM) o bandas CA (Carrier Aggregation).
-  2. ⚠️ **[POR DEFINIR]:** Precisar si debe validarse concordancia matemática entre el número de ARFCN y la banda de frecuencia activa de la celda.
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Formato y Tipología de Datos en ARFCN:**  
+     Actualmente el sistema admite cualquier valor en el campo ARFCN (numérico, decimal, negativo, alfabético o alfanumérico) con una extensión máxima de hasta 200 caracteres (`RN-SIT-148`).
+  2. ✅ **[Dato Entregado]: Concordancia entre ARFCN y Banda de Frecuencia:**  
+     Actualmente no existe ninguna validación matemática ni regla de negocio que relacione el canal ARFCN con la banda de frecuencia activa de la celda; se actualizan de forma independiente (`RN-SIT-148`, `RN-SIT-150`).

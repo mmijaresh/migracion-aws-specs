@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-vali
 child_stories:
   - "HU-FIJ-042-05"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC - INFORMADO)"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
@@ -29,6 +29,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-042-05"
+legacy_trace:
+  route: "/validarCotizacion"
+  controller: "C_validar_cotizacion"
+  method: "index"
+  permission_db_id: 115
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_validar_cotizacion"]
 ---
 
 # Sub-Flujo de Rechazo Definitivo y Cancelación Terminal de Obra (`/validarCotizacion` - Acción 2)
@@ -54,7 +69,7 @@ Normar el procedimiento de desestimación técnica y financiera definitiva de un
 | Actividad Operativa / Fase | Gestor Integratel (TDP - ID: 92) | Empresa Colaboradora (EECC) | HubLean Core / Backend |
 |---|:---:|:---:|:---:|
 | **1. Disparo de Rechazo y Captura de Justificación** | **A / R** | - | **S** (Valida ingreso no vacío máx. 500 car.) |
-| **2. Mutación Transaccional a Cancelado** | **A** | **I** (Notificado de cancelación) | **A / R** (Conmuta `planobra.idEstadoPlan = 6` y `planobra_cotizacion.estado = '6'`) |
+| **2. Mutación Transaccional a Cancelado** | **A** | **I** (Notificado de cancelación) | **A / R** (Conmuta `planobra.estado Rechazado/Cancelado [ID: 6]` y `planobra_cotizacion.estado = '6'`) |
 | **3. Cierre de Ciclo de Vida y Asiento en Bitácora** | I | - | **S** (Registra log 6 y purga de bandejas activas) |
 
 ---
@@ -63,7 +78,7 @@ Normar el procedimiento de desestimación técnica y financiera definitiva de un
 
 ### 2.1 Requisitos de Entrada
 1. **Autenticación Válida (`RN-GLO-002`):** Sesión corporativa activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92).
-2. **Estado de Plan de Obra (`RN-FIJ-001`):** Itemplan en estado inicial `Pre Registro` (`idEstadoPlan = 8` según catálogo maestro oficial SSOT) con cotización enviada por la contrata (`planobra_cotizacion.estado = '3'`: enviado para revisión).
+2. **Estado de Plan de Obra (`RN-FIJ-001`):** Itemplan en estado inicial `Pre Registro` (estado Pendiente de Validación [ID: 8] según catálogo maestro oficial SSOT) con cotización enviada por la contrata (`planobra_cotizacion.estado = '3'`: enviado para revisión).
 3. **Justificación Técnica Obligatoria (`RN-VAL-03`):** El gestor debe insertar obligatoriamente el motivo de rechazo de máximo 500 caracteres; no se admiten campos vacíos ni únicamente con espacios (`MSG-FIJ-845`).
 
 ---
@@ -106,7 +121,7 @@ flowchart TD
     
     ValidarVacio -- "Sí" --> EnviarBackend["Transmitir Petición Asíncrona (accion = 2)"]
     EnviarBackend --> MutarCotizacion["Actualizar planobra_cotizacion (estado = '6': Rechazada)"]
-    MutarCotizacion --> ConmutarPlanObra["Conmutar planobra.idEstadoPlan = 6 (Cancelado)"]
+    MutarCotizacion --> ConmutarPlanObra["Conmutar planobra.estado Rechazado/Cancelado [ID: 6] (Cancelado)"]
     ConmutarPlanObra --> RegistrarLog["Insertar Asiento Inmutable en log_cotizacion (Acción 6)"]
     RegistrarLog --> PurgarBandeja["Retirar Definitivamente Itemplan de Consola /valCoti"]
     PurgarBandeja --> Fin(["🔴 Fin: Obra Cancelada Terminalmente sin Tramitación Posterior"])
@@ -116,7 +131,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Gestor as Gestor Integratel TDP (ID: 92)
+    actor Gestor as Gestor Integratel TDP Perfil Gestor de Cotizaciones / TDP [92]
     participant UI as Consola Web (/valCoti)
     participant Modal as Diálogo Modal SweetAlert
     participant Backend as Controlador C_validar_cotizacion
@@ -134,7 +149,7 @@ sequenceDiagram
     Backend-->>UI: Retorna confirmación de cancelación definitiva
     UI->>UI: Retira expediente de la grilla DataTables
     UI-->>Gestor: Notifica cancelación terminal exitosa
-    Note over DB,EECC: La obra queda cancelada inmutablemente (idEstadoPlan = 6) y cesa toda tramitación
+    Note over DB,EECC: La obra queda cancelada inmutablemente (estado Rechazado/Cancelado [ID: 6]) y cesa toda tramitación
 ```
 
 ---
@@ -146,7 +161,7 @@ sequenceDiagram
 | **Consola Web** | Petición Asíncrona POST | `/validarCotizacion` | Envío de acción resolutiva de rechazo (`accion = 2`) con motivo |
 | **Controlador** | PHP CodeIgniter | `C_validar_cotizacion -> validarCotizacion` | Cancelación de obra y coordinación de auditoría |
 | **Repositorio Cotización** | Motor Transaccional | `planobra_cotizacion` | Actualización de situación a rechazada (`estado = '6'`) |
-| **Maestro de Obras** | Motor Transaccional | `planobra` | Conmutación de estado a cancelado (`idEstadoPlan = 6` según catálogo SSOT) |
+| **Maestro de Obras** | Motor Transaccional | `planobra` | Conmutación de estado a cancelado (estado Rechazado/Cancelado [ID: 6] según catálogo SSOT) |
 | **Bitácora Transaccional**| Modelo de Auditoría | `log_cotizacion` / `log_validacion_cotizacion` | Asiento inmutable con acción 6 y motivo de rechazo |
 
 ---
@@ -163,10 +178,10 @@ sequenceDiagram
 
 ## 7. Reglas de Negocio Vinculadas
 
-- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (ID: 92).
+- **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** Requiere sesión activa y asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92].
 - **`RN-GLO-002` (Auditoría Integral de Operaciones):** Todo motivo de rechazo técnico debe registrarse inmutablemente en la bitácora del expediente (`log_cotizacion` acción 6).
-- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** El estado `Cancelado` (`idEstadoPlan = 6` según `catalogo_maestro_fija.json`) es terminal e irreversible en el ciclo de vida del Itemplan.
-- **`RN-VAL-03` (Rechazo Definitivo y Cancelación de Obra):** El rechazo exige el ingreso obligatorio de justificación técnica (máximo 500 caracteres), actualiza `planobra_cotizacion` a rechazada (`estado = '6'`) y conmuta el Itemplan a cancelado (`idEstadoPlan = 6`), culminando definitivamente el proceso.
+- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** El estado `Cancelado` (estado Rechazado/Cancelado [ID: 6] según `catalogo_maestro_fija.json`) es terminal e irreversible en el ciclo de vida del Itemplan.
+- **`RN-VAL-03` (Rechazo Definitivo y Cancelación de Obra):** El rechazo exige el ingreso obligatorio de justificación técnica (máximo 500 caracteres), actualiza `planobra_cotizacion` a rechazada (`estado = '6'`) y conmuta el Itemplan a cancelado (estado Rechazado/Cancelado [ID: 6]), culminando definitivamente el proceso.
 
 ---
 
@@ -185,7 +200,7 @@ sequenceDiagram
 * 📌 **Traza Legacy de Verificación:** Controlador `C_validar_cotizacion.php` (`validarCotizacion`), modelos `m_validar_cotizacion.php`, `planobra_cotizacion` y `log_cotizacion`.
 
 ### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
-1. **Cartera General de Obras:** Archiva el expediente en estado cancelado (`idEstadoPlan = 6`) sin posibilidad de reactivación.
+1. **Cartera General de Obras:** Archiva el expediente en estado cancelado (estado Rechazado/Cancelado [ID: 6]) sin posibilidad de reactivación.
 2. **Historial de Auditoría:** Permite a la contrata e interesados consultar el motivo de cancelación dictaminado por Telefónica.
 
 ### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
@@ -193,7 +208,7 @@ sequenceDiagram
 #### Escenario 1: Cancelación Exitosa de Obra por Inviabilidad Técnica
 * **Dado que** una obra cotizada resulta inviable técnica o comercialmente,
 * **Cuando** el Gestor TDP acciona el botón de rechazo, inserta el motivo de rechazo de máximo 500 caracteres en el modal y pulsa `[ Si, rechazar! ]`,
-* **Entonces** el sistema actualiza `planobra_cotizacion` a estado `6` (rechazada), conmuta el estado de la obra a `Cancelado` (`planobra.idEstadoPlan = 6`), asienta el log con acción 6 y retira el expediente de la consola.
+* **Entonces** el sistema actualiza `planobra_cotizacion` a estado `6` (rechazada), conmuta el estado de la obra a `Cancelado` (`planobra.estado Rechazado/Cancelado [ID: 6]`), asienta el log con acción 6 y retira el expediente de la consola.
 
 #### Escenario 2: Intento de Rechazo Sin Justificación
 * **Dado que** el operador abre el modal de rechazo en `/valCoti`,

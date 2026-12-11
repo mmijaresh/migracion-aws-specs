@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-244 (Técnica): Auditoría y Trazabilidad de Itemplan en Modal de 2 Pestañas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21 LTS</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-244: API Auditoría y Trazabilidad PIN</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-244-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-planta-interna-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora Read Replica</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:cotizacion_pin:read</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">ABAC Aislamiento Contrata</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">Estado: Generado</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Auditoría y Trazabilidad de Itemplan en Modal de 2 Pestañas</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura de consulta Cloud-Native (Query CQRS) desacoplada de la rutina legacy monolítica (<code>C_bandeja_cotizacion.php::getHistorialItemplan</code>). Implementa el endpoint REST de solo lectura <code>GET /api/v1/fija/planta-interna/obras/{itemplan}/trazabilidad</code> en Spring Boot 3 y Java 21, resolviendo en un único viaje de red (Single Round-Trip) las fechas críticas del expediente de Planta Interna (<code>detalleIp</code>) y la bitácora transaccional inmutable (<code>planObra</code>) sobre réplicas de lectura de Amazon Aurora PostgreSQL.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+          <p class="text-xs text-slate-400">Endpoint de consulta expuesto por fija-planta-interna-service asegurado con OAuth2 y validación ABAC</p>
+        </div>
+        <span class="text-xs bg-purple-900/50 text-purple-300 border border-purple-700/50 font-semibold px-2.5 py-1 rounded-md">OpenAPI 3.0</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Método</th>
+              <th class="px-3 py-2.5">Ruta del Endpoint</th>
+              <th class="px-3 py-2.5">Scope Requerido</th>
+              <th class="px-3 py-2.5">Propósito y Reglas de Negocio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-emerald-400">/api/v1/fija/planta-interna/obras/{itemplan}/trazabilidad</td>
+              <td class="px-3 py-2 font-mono text-indigo-300">fija:cotizacion_pin:read</td>
+              <td class="px-3 py-2 text-slate-300">Retorna el tablero de 5 fechas de Planta Interna y la bitácora histórica transaccional del expediente con aislamiento territorial de contrata (RN-FIJ-017).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Parámetros del Endpoint -->
+      <div class="space-y-2 pt-2">
+        <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider">Parámetros y Cabeceras Requeridas</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700">
+            <span class="font-mono text-indigo-400 font-semibold">itemplan (Path, Obligatorio)</span>
+            <p class="text-slate-400 text-[11px] mt-1">String con validación regex <code>^[0-9]{2}-[0-9]{10}$</code> (ej. <code>26-9913427334</code>).</p>
+          </div>
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700">
+            <span class="font-mono text-indigo-400 font-semibold">Authorization: Bearer {jwt_token}</span>
+            <p class="text-slate-400 text-[11px] mt-1">Header HTTP con token RFC 7519 emitido por Cognito con scope <code>fija:cotizacion_pin:read</code>.</p>
+          </div>
+          <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700">
+            <span class="font-mono text-indigo-400 font-semibold">Accept: application/json</span>
+            <p class="text-slate-400 text-[11px] mt-1">Negociación de contenido estándar para respuesta JSON estructurada.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Esquemas de Payloads JSON -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">2. Esquemas de Payloads JSON</h2>
+          <p class="text-xs text-slate-400">Estructura de respuesta 200 OK y respuestas normalizadas de error RFC 7807</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">JSON Schema</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div>
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">A. Response 200 OK: Consulta Exitosa</h3>
+          <pre class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800 font-mono">
+{
+  "itemplan": "26-9913427334",
+  "detalleIp": {
+    "fechaCreacion": "2024-04-25",
+    "fechaInicio": "2024-04-26",
+    "fechaPrevEjec": "2024-05-26",
+    "fechaTermino": null,
+    "fechaPreLiquidacion": null
+  },
+  "planObra": [
+    {
+      "idLog": 108429,
+      "accion": "CREACION",
+      "usuario": "TDP_GESTOR_01",
+      "fechaRegistro": "2026-08-17T10:25:00Z",
+      "observaciones": "Alta formal en Registro Obra PIN"
+    },
+    {
+      "idLog": 109155,
+      "accion": "RECHAZO_COTIZACION",
+      "usuario": "TDP_SUPERVISOR_02",
+      "fechaRegistro": "2026-08-25T16:10:12Z",
+      "observaciones": "Partidas de materiales exceden metrado de sala"
+    }
+  ]
+}
+          </pre>
+        </div>
+
+        <div>
+          <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2">B. Response 403 Forbidden: Aislamiento por Contrata (MSG-FIJ-721)</h3>
+          <pre class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800 font-mono">
+{
+  "type": "https://telecom.pe/errors/forbidden",
+  "title": "Aislamiento Territorial de Contrata",
+  "status": 403,
+  "detail": "Su sesión ha caducado o no cuenta con Empresa Colaboradora asignada.",
+  "code": "MSG-FIJ-721",
+  "itemplan": "26-9913427334",
+  "timestamp": "2026-11-09T17:10:00Z"
+}
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos Relacional PostgreSQL DDL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">3. Modelo de Datos Relacional PostgreSQL (DDL SQL)</h2>
+          <p class="text-xs text-slate-400">Esquema <code>fija</code> sobre Amazon Aurora Serverless v2 con índices optimizados para consulta</p>
+        </div>
+        <span class="text-xs bg-blue-900/50 text-blue-300 border border-blue-700/50 font-semibold px-2.5 py-1 rounded-md">PostgreSQL 15+</span>
+      </div>
+
+      <pre class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800 font-mono">
+-- Esquema: fija
+-- Tabla de Cabecera de Plan de Obra (Fechas de Planta Interna)
+CREATE TABLE IF NOT EXISTS fija.planobra (
+    itemplan VARCHAR(20) PRIMARY KEY,
+    nombre_plan VARCHAR(255) NOT NULL,
+    id_subproyecto INTEGER NOT NULL,
+    id_central INTEGER NOT NULL,
+    id_zonal INTEGER NOT NULL,
+    id_empresa_colaboradora INTEGER NOT NULL,
+    id_estado_plan INTEGER NOT NULL DEFAULT 1,
+    fecha_creacion TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    fecha_inicio DATE NOT NULL,
+    fecha_prev_ejec DATE NOT NULL,
+    fecha_termino DATE,
+    fecha_pre_liquidacion DATE,
+    flg_activo BOOLEAN DEFAULT TRUE,
+    usuario_registro VARCHAR(50) NOT NULL,
+    CONSTRAINT fk_planobra_eecc FOREIGN KEY (id_empresa_colaboradora)
+        REFERENCES fija.empresa_colaboradora (id_empresa_colaboradora)
+);
+
+-- Tabla de Bitácora Histórica de Eventos de Plan de Obra
+CREATE TABLE IF NOT EXISTS fija.log_planobra (
+    id_log BIGSERIAL PRIMARY KEY,
+    itemplan VARCHAR(20) NOT NULL,
+    id_estado_origen INTEGER,
+    id_estado_destino INTEGER,
+    accion VARCHAR(100) NOT NULL,
+    usuario_accion VARCHAR(50) NOT NULL,
+    fecha_registro TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    observaciones TEXT,
+    monto_total NUMERIC(14, 2),
+    codigo_solicitud_oc VARCHAR(30),
+    CONSTRAINT fk_log_planobra_itemplan FOREIGN KEY (itemplan)
+        REFERENCES fija.planobra (itemplan)
+);
+
+-- Índice optimizado para consulta cronológica de trazabilidad
+CREATE INDEX IF NOT EXISTS idx_log_planobra_itemplan_fecha
+    ON fija.log_planobra (itemplan, fecha_registro DESC);
+      </pre>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E (Mermaid Nativo Interactivo) -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">4. Diagrama de Secuencia E2E</h2>
+          <p class="text-xs text-slate-400">Interacción entre Angular 18 UI, Spring Security OAuth2, Controller, Service y Aurora Read Replica</p>
+        </div>
+        <span class="text-xs bg-brand-500/20 text-indigo-300 border border-indigo-700/50 font-semibold px-2.5 py-1 rounded-md no-print">💡 Usa rueda del mouse para zoom y arrastra para pan</span>
+      </div>
+
+      <div class="dv" id="seq-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomSeq(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoomSeq(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetSeq()" title="Restablecer Posición">⟲</button>
+        </div>
+        <div class="dc" id="seq-content">
+          <div class="mermaid" id="seq-mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Operador EECC / Gestor TDP
+    participant UI as Angular 18 (mdlAuditoriaTrazabilidad)
+    participant Sec as Spring Security (OAuth2 / ABAC)
+    participant Ctrl as TrazabilidadController
+    participant Svc as TrazabilidadService
+    participant DB as Aurora PostgreSQL (Read Replica)
+
+    Usuario->>UI: Clic en ícono de lupa en columna "VER LOG"
+    UI->>UI: Abre modal y despliega spinner (spnCargaTrazabilidad)
+    UI->>Ctrl: GET /api/v1/fija/planta-interna/obras/{itemplan}/trazabilidad
+    
+    Ctrl->>Sec: Validar JWT Bearer y Scope fija:cotizacion_pin:read
+    alt Token ausente o caducado
+        Sec-->>Ctrl: 401 Unauthorized
+        Ctrl-->>UI: MSG-FIJ-691 (Sesión expirada)
+        UI-->>Usuario: Muestra alerta y redirige a login
+    else Perfil sin Permiso DB 96
+        Sec-->>Ctrl: 403 Forbidden
+        Ctrl-->>UI: MSG-FIJ-722 (Acceso denegado)
+        UI-->>Usuario: Muestra alerta de permisos insuficientes
+    else Autorización Conforme
+        Sec-->>Ctrl: Token válido con claims (custom:eecc_id)
+        Ctrl->>Svc: obtenerTrazabilidad(itemplan, userClaims)
+        
+        Svc->>DB: SELECT id_empresa_colaboradora, fecha_creacion, fecha_inicio, fecha_prev_ejec, fecha_termino, fecha_pre_liquidacion FROM fija.planobra WHERE itemplan = ?
+        alt Itemplan no existe
+            DB-->>Svc: Resultado vacío (0 filas)
+            Svc-->>Ctrl: 404 Not Found (MSG-GLO-004)
+            Ctrl-->>UI: Itemplan no encontrado
+            UI-->>Usuario: Alerta de expediente no registrado
+        else Itemplan localizado
+            DB-->>Svc: Retorna datos de fechas y contrata
+            
+            alt Usuario EECC y obra de otra contrata (RN-FIJ-017)
+                Svc-->>Ctrl: 403 Forbidden (MSG-FIJ-721)
+                Ctrl-->>UI: Bloqueo por aislamiento territorial
+                UI-->>Usuario: Alerta de acceso denegado a obra ajena
+            else Contrata autorizada o Gestor TDP
+                Svc->>DB: SELECT id_log, accion, usuario_accion, fecha_registro, observaciones FROM fija.log_planobra WHERE itemplan = ? ORDER BY fecha_registro DESC LIMIT 200
+                DB-->>Svc: Retorna colección de eventos de bitácora
+                
+                Svc->>Svc: Mapear a TrazabilidadResponseDTO (detalleIp, planObra)
+                Svc-->>Ctrl: DTO consolidado
+                Ctrl-->>UI: HTTP 200 OK con JSON de trazabilidad
+                UI->>UI: Oculta spinner y renderiza Tab 1 "DETALLE IP" y Tab 2 "PLAN DE OBRA"
+                UI-->>Usuario: Despliega modal interactivo listo para auditoría
+            end
+        end
+    end
+
+    Usuario->>UI: Clic en botón "x" (btnCerrarModalAuditoria)
+    UI->>UI: Cierra modal y restituye foco a grilla principal
+    UI-->>Usuario: Grilla intacta con filtros y paginación preservados
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Contratos de Código Java 21 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">5. Contratos de Código Spring Boot (Java 21)</h2>
+          <p class="text-xs text-slate-400">Implementación de DTOs inmutables con Java Records y servicio de consulta read-only</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">Java 21 LTS</span>
+      </div>
+
+      <pre class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed border border-slate-800 font-mono">
+package com.telecom.fija.plantainterna.dto;
+
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
+
+/**
+ * DTO Raíz de Respuesta para el Modal de Trazabilidad y Auditoría de Itemplan.
+ */
+public record TrazabilidadResponseDTO(
+    String itemplan,
+    DetalleIpDTO detalleIp,
+    List&lt;LogPlanObraItemDTO&gt; planObra
+) {}
+
+/**
+ * DTO con el Tablero de Fechas Críticas de Planta Interna (Tab 1: DETALLE IP).
+ */
+public record DetalleIpDTO(
+    LocalDate fechaCreacion,
+    LocalDate fechaInicio,
+    LocalDate fechaPrevEjec,
+    LocalDate fechaTermino,
+    LocalDate fechaPreLiquidacion
+) {}
+
+/**
+ * DTO con un Registro Individual de Bitácora Transaccional (Tab 2: PLAN DE OBRA).
+ */
+public record LogPlanObraItemDTO(
+    Long idLog,
+    String accion,
+    String usuario,
+    OffsetDateTime fechaRegistro,
+    String observaciones
+) {}
+      </pre>
+    </div>
+
+    <!-- Quality Gates y Lineamientos CoE -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3">
+        <h2 class="text-lg font-bold text-white">6. Quality Gates Técnicos y Lineamientos CoE</h2>
+        <p class="text-xs text-slate-400">Estándares de calidad de código, gobernanza de APIs y observabilidad</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-2">
+          <span class="font-bold text-purple-400 uppercase tracking-wide">Gobierno de APIs (Gobierno API.md)</span>
+          <p class="text-slate-300">Endpoint REST idempotente mediante método GET, contrato OpenAPI 3.0 formalizado, respuestas estructuradas y manejo de errores RFC 7807 (ProblemDetail).</p>
+        </div>
+        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-2">
+          <span class="font-bold text-emerald-400 uppercase tracking-wide">Seguridad Cloud (CoE Seguridad.md)</span>
+          <p class="text-slate-300">Autenticación OAuth2 / JWT via Cognito, evaluación estricta de scope <code>fija:cotizacion_pin:read</code> y aislamiento territorial ABAC mediante claim <code>custom:eecc_id</code>.</p>
+        </div>
+        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-2">
+          <span class="font-bold text-blue-400 uppercase tracking-wide">Observabilidad (CoE Observabilidad.md)</span>
+          <p class="text-slate-300">Trazabilidad distribuida con OpenTelemetry, inyección de encabezado <code>X-Correlation-Id</code> en logs JSON y métricas de latencia de consulta en CloudWatch.</p>
+        </div>
+        <div class="p-4 bg-slate-900/80 rounded-xl border border-slate-700 space-y-2">
+          <span class="font-bold text-amber-400 uppercase tracking-wide">DevSecOps & SLA (Lineamiento DevSecOps.md)</span>
+          <p class="text-slate-300">Despliegue en AWS ECS Fargate, pruebas unitarias y de integración con cobertura $\ge 85\%$, latencia $p95 < 150\text{ ms}$ y escaneo SonarQube con 0 vulnerabilidades.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-slate-950 border-t border-slate-800 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-FIJ-244 · Docs-as-Code — Framework de Historias de Usuario Lean · Genesis Target Architecture
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      sequence: { showSequenceNumbers: true }
+    });
+
+    let seqScale = 1;
+    let isSeqPanning = false;
+    let seqStartX = 0, seqStartY = 0;
+    let seqTranslateX = 0, seqTranslateY = 0;
+
+    const seqViewport = document.getElementById('seq-viewport');
+    const seqContent = document.getElementById('seq-content');
+
+    function updateSeqTransform() {
+      seqContent.style.transform = `translate(${seqTranslateX}px, ${seqTranslateY}px) scale(${seqScale})`;
+    }
+
+    function zoomSeq(factor) {
+      seqScale = Math.min(Math.max(seqScale * factor, 0.4), 3.0);
+      updateSeqTransform();
+    }
+
+    function resetSeq() {
+      seqScale = 1;
+      seqTranslateX = 0;
+      seqTranslateY = 0;
+      updateSeqTransform();
+    }
+
+    seqViewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const factor = e.deltaY < 0 ? 1.1 : 0.9;
+      zoomSeq(factor);
+    }, { passive: false });
+
+    seqViewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isSeqPanning = true;
+      seqStartX = e.clientX - seqTranslateX;
+      seqStartY = e.clientY - seqTranslateY;
+      seqViewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isSeqPanning) return;
+      seqTranslateX = e.clientX - seqStartX;
+      seqTranslateY = e.clientY - seqStartY;
+      updateSeqTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isSeqPanning = false;
+      seqViewport.style.cursor = 'grab';
+    });
+  </script>
+</body>
+</html>

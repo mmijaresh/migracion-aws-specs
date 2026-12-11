@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-vali
 child_stories:
   - "HU-FIJ-042-01"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC - INFORMADO)"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
@@ -29,6 +29,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-042-01"
+legacy_trace:
+  route: "/valCoti"
+  controller: "C_validar_cotizacion"
+  method: "index"
+  permission_db_id: 115
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_validar_cotizacion"]
 ---
 
 # Sub-Flujo de Consulta y Filtrado Multicriterio de Cotizaciones por Validar (`/valCoti`)
@@ -51,7 +66,7 @@ target_architecture:
 Normar la consulta relacional, filtrado paramétrico y renderizado de la cartera de expedientes de obra de Red Fija que cuentan con propuesta económica enviada por las empresas colaboradoras (`planobra_cotizacion.estado = '3'`: enviado para revisión) y requieren evaluación formal por parte de Telefónica. Este subproceso provee al Gestor de Integratel una consola interactiva estructurada en 14 columnas canónicas DataTables con paginación, filtros en cascada por macroproyecto, subproyecto y contratista, y cálculo transparente de importes totales de Mano de Obra (MO) y Materiales (MAT).
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Gestor de Obra TDP (ID: 92) | HubLean Core / Backend |
+| Actividad Operativa / Fase | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | HubLean Core / Backend |
 |---|:---:|:---:|
 | **1. Parametrización de Criterios de Búsqueda** | **A / R** | **S** (Popula selectores en cascada) |
 | **2. Consulta de Expedientes Pendientes (`/valCoti`)** | **A / R** | **S** (Filtra por estado Pre Registro `8` y cotización enviada `3`) |
@@ -62,9 +77,9 @@ Normar la consulta relacional, filtrado paramétrico y renderizado de la cartera
 ## 2. Precondiciones y Catálogos de Dominio
 
 ### 2.1 Requisitos de Entrada
-1. **Autenticación Válida (`RN-GLO-002`):** Sesión activa con rol de Gestor de Obra (ID: 92).
+1. **Autenticación Válida (`RN-GLO-002`):** Sesión activa con rol de Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92].
 2. **Autorización RBAC (`RN-GLO-001`):** Asignación obligatoria del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92).
-3. **Estado de Obra (`RN-FIJ-001`):** Obras en estado inicial `Pre Registro` (`idEstadoPlan = 8` según catálogo maestro oficial SSOT `catalogo_maestro_fija.json`) que registran cotización activa enviada desde `/reCoti` (`planobra_cotizacion.estado = '3'`: enviado para revisión).
+3. **Estado de Obra (`RN-FIJ-001`):** Obras en estado inicial `Pre Registro` (estado Pendiente de Validación [ID: 8] según catálogo maestro oficial SSOT `catalogo_maestro_fija.json`) que registran cotización activa enviada desde `/reCoti` (`planobra_cotizacion.estado = '3'`: enviado para revisión).
 
 ### 2.2 Catálogos Maestros de Filtrado
 - **Macroproyectos (`proyecto`):** Catálogo general de proyectos de Red Fija (`llenarCMBProyecto`).
@@ -99,7 +114,7 @@ El sistema ejecuta la consulta mediante el modelo `m_validar_cotizacion -> getIt
 | **8** | `EECC` | Texto | Razón social o denominación de la Empresa Colaboradora que presentó la cotización. |
 | **9** | `JEFATURA` | Texto | Jefatura zonal territorial responsable de la demarcación geográfica. |
 | **10** | `REGIÓN` | Texto | Clasificación geográfica operativa: `LIMA` o `PROVINCIA`. |
-| **11** | `ESTADO PLAN` | Badge / Texto | Estado operativo actual del Itemplan en el ciclo de vida (ej. `Pre Registro`, `idEstadoPlan = 8`). |
+| **11** | `ESTADO PLAN` | Badge / Texto | Estado operativo actual del Itemplan en el ciclo de vida (ej. `Pre Registro`, estado Pendiente de Validación [ID: 8]). |
 | **12** | `FECHA ENVÍO.` | Timestamp | Fecha y hora en la que la EECC despachó la cotización a validación (`YYYY-MM-DD HH:MM:SS`). |
 | **13** | `USUARIO ENVÍO.` | Texto | Código o identificador del usuario de la contrata que efectuó el envío desde `/reCoti`. |
 | **14** | *(Sin título en cabecera)* | Grupo de Botones Action | Contiene los 3 botones operativos para emitir la decisión resolutiva: Devolver (`zmdi-mail-reply-all`), Aprobar (`zmdi-check-all`) y Rechazar (`zmdi-close-circle`). |
@@ -127,7 +142,7 @@ flowchart TD
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Gestor as Gestor de Obra TDP (ID: 92)
+    actor Gestor as Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92]
     participant UI as Consola Web (/valCoti)
     participant Backend as Controlador C_validar_cotizacion
     participant DB as Modelo m_validar_cotizacion
@@ -135,7 +150,7 @@ sequenceDiagram
     Gestor->>UI: Accede a /valCoti y define criterios de búsqueda
     UI->>Backend: Dispara petición asíncrona de consulta (filtrarTabla)
     Backend->>Backend: Verifica autenticación y Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92)
-    Backend->>DB: Consulta obras en Pre Registro (idEstadoPlan = 8) con planobra_cotizacion en estado '3'
+    Backend->>DB: Consulta obras en Pre Registro (estado Pendiente de Validación [ID: 8]) con planobra_cotizacion en estado '3'
     DB-->>Backend: Retorna expedientes con importes MO/MAT, fechas y EECC
     Backend->>Backend: Compila estructura de 14 columnas canónicas
     Backend-->>UI: Entrega tabla formateada
@@ -170,7 +185,7 @@ sequenceDiagram
 
 - **`RN-GLO-001` (Control de Acceso RBAC por Módulo):** El acceso a la bandeja de validación exige sesión corporativa activa y Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92).
 - **`RN-GLO-002` (Auditoría Integral de Operaciones):** Las consultas y aperturas de bandeja quedan registradas en las bitácoras pasivas de trazabilidad.
-- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** Solo se despliegan obras en estado inicial `Pre Registro` (`idEstadoPlan = 8` según catálogo maestro oficial SSOT `catalogo_maestro_fija.json`) que registran cotización remitida (`planobra_cotizacion.estado = '3'`).
+- **`RN-FIJ-001` (Invariante de Estados de Itemplan):** Solo se despliegan obras en estado inicial `Pre Registro` (estado Pendiente de Validación [ID: 8] según catálogo maestro oficial SSOT `catalogo_maestro_fija.json`) que registran cotización remitida (`planobra_cotizacion.estado = '3'`).
 - **`RN-FIJ-002` (Aprobación Obligatoria por Integratel):** Ninguna obra puede tramitar Solicitud de Orden de Compra en SAP sin validación previa por parte del Gestor TDP.
 
 ---
@@ -183,8 +198,8 @@ sequenceDiagram
 * **Propósito Operativo:** Proveer al Gestor de Obra de Telefónica una consola consolidada y filtrable para supervisar las obras de Red Fija que cuentan con propuesta económica y demandan evaluación resolutiva.
 * **Criterios de Entrada:** Operador autenticado con Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92). Criterios de filtrado opcionales (Itemplan, EECC, Proyecto, Subproyecto).
 * **Lógica de Decisión y Reglas de Negocio:**
-  - **Eje 1: Verificación de Privilegios y Gobernanza RBAC:** Valida que el usuario cuente con el rol `Gestor de Obra (ID: 92)` y disponga formalmente del `Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización)`.
-  - **Eje 2: Recuperación Focalizada:** Consulta exclusivamente obras en `Pre Registro` (`idEstadoPlan = 8`) con cotización remitida por contratista (`planobra_cotizacion.estado = '3'`).
+  - **Eje 1: Verificación de Privilegios y Gobernanza RBAC:** Valida que el usuario cuente con el rol `Gestor de Obra Perfil Gestor de Cotizaciones / TDP [92]` y disponga formalmente del `Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización)`.
+  - **Eje 2: Recuperación Focalizada:** Consulta exclusivamente obras en `Pre Registro` (estado Pendiente de Validación [ID: 8]) con cotización remitida por contratista (`planobra_cotizacion.estado = '3'`).
   - **Eje 3: Estructuración Canónica DataTables:** Ensambla la tabla interactiva de 14 columnas normativas con sumatoria exacta de importes (`MO + MAT = TOTAL`).
 * **Resultado y Efecto de Negocio:** Visibilidad inmediata de la cartera pendiente de dictamen para priorización y cumplimiento de acuerdos de servicio.
 * 📌 **Traza Legacy de Verificación:** Controlador `C_validar_cotizacion.php` (`index()`, `filtrarTabla()`), modelo `m_validar_cotizacion.php` y vista `v_validar_cotizacion.php`.
@@ -198,7 +213,7 @@ sequenceDiagram
 #### Escenario 1: Carga y Consulta Conforme de la Bandeja de Validación
 * **Dado que** el Gestor de Obra accede a `/valCoti` con Permiso DB 115: "Validar Cotizacion RED" activo,
 * **Cuando** aplica filtros de proyecto y contratista y presiona Buscar,
-* **Entonces** el sistema consulta los expedientes pendientes en `Pre Registro` (`idEstadoPlan = 8`) y despliega la grilla DataTables de 14 columnas con los importes de Mano de Obra, Materiales y botones de acción.
+* **Entonces** el sistema consulta los expedientes pendientes en `Pre Registro` (estado Pendiente de Validación [ID: 8]) y despliega la grilla DataTables de 14 columnas con los importes de Mano de Obra, Materiales y botones de acción.
 
 #### Escenario 2: Restricción por Privilegios Insuficientes
 * **Dado que** un usuario carece del Permiso DB 115: "Validar Cotizacion RED" (Módulo: 2 - Red Fija, Menú Padre: 230 - Cotización). Perfiles autorizados: Gestor de Obra (92) en su perfil,

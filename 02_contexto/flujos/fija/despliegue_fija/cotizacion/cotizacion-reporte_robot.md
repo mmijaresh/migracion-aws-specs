@@ -17,10 +17,10 @@ parent_epic: "HL-133"
 child_stories:
   - "HU-FIJ-041"
 participants:
-  - "OPERADOR ROBOT RPA (ID: 105)"
-  - "GESTOR DE OBRA (ID: 92)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
+  - "OPERADOR ROBOT RPA Perfil Operador Robot Ingesta [105]"
+  - "GESTOR DE OBRA Perfil Gestor de Cotizaciones / TDP [92]"
+  - "VALIDADOR PQT Perfil Jefatura Regional [51]"
+  - "GESTOR VR Perfil Analista Sisegos [78]"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
@@ -36,6 +36,19 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion", "carga_masiva", "robot"]
+legacy_trace:
+  route: "/getReporteRobot"
+  controller: "C_carga_archivo_robot"
+  method: "getReporteRobot"
+  permission_db_id: 230
+  tables_read: ['planobra', 'cotizacion_sisego']
+  views: ['v_carga_archivo_robot']
 ---
 
 # Reporte Robot Cotización (`/getReporteRobot`)
@@ -271,9 +284,3 @@ Para la implementación y desacoplamiento en microhistorias de usuario independi
   * **Entonces** el sistema compila la hoja de cálculo conteniendo la totalidad de solicitudes evaluadas con sus montos calculados o causas de quiebre y descarga el archivo.
 
 ---
-
-## 9. Control de Cambios y Versiones
-
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-| :--- | :--- | :--- | :--- |
-| `1.0.0` | 2026-10-19 | Antigravity AI / Validador CoE | Reestructuración canónica integral a 8 secciones según SKILL.md: matriz RACI, precondiciones con tope de 500 filas (`RN-FIJ-015`), catálogo de quiebres RPA (`RN-FIJ-016`), modalidades 3.1 a 3.3, diagramas Mermaid con lenguaje 100% de negocio y estadios estandarizados, matriz SSOT de excepciones (`MSG-FIJ-831` a `836`), y alineación INVEST 1:1 con 5 ejes operativos para microhistoria (`HU-FIJ-041`). |

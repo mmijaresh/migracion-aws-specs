@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-regi
 child_stories:
   - "HU-FIJ-040-02"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "EMPRESA COLABORADORA (EECC / CONTRATA)"
   - "SISTEMA ORQUESTADOR / HUBLEAN CORE"
 applicable_business_rules:
@@ -32,6 +32,19 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion", "carga_masiva", "robot"]
+legacy_trace:
+  route: "/insertEviCoti"
+  controller: "C_carga_archivo_robot"
+  method: "insertEviCoti"
+  permission_db_id: 230
+  tables_read: ['planobra', 'cotizacion_sisego']
+  views: ['v_carga_archivo_robot']
 ---
 
 # Sub-Flujo de Imputación de Costos y Carga de Evidencias Técnicas (`/insertEviCoti`)
@@ -54,7 +67,7 @@ target_architecture:
 Normar el formulario modal interactivo (`#edi-evidencias`) para la captura, pre-cálculo automatizado y bloqueo de valores monetarios de Mano de Obra (MO) y Materiales (MAT), junto con la gestión condicional del cronograma de duración y la carga, sanitización y almacenamiento del expediente técnico de sustento (`.pdf`, `.zip`, `.rar`, `.xlsx`). Este subproceso evalúa dinámicamente la tipología de la obra para determinar si los costos deben ser derivados de órdenes presupuestales preexistentes o digitados manualmente, conmutando la situación operativa del expediente de `SIN EVIDENCIA` (estado `1`) a `CON EVIDENCIA` (estado `2`) y habilitando su posterior despacho formal a validación.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Empresa Colaboradora (EECC) | Gestor de Obra TDP (ID: 92) | Sistema Orquestador / HubLean Core |
+| Actividad Operativa / Fase | Empresa Colaboradora (EECC) | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | Sistema Orquestador / HubLean Core |
 |---|:---:|:---:|:---:|
 | **1. Apertura e Inspección de Parámetros** | **A / R** | **A / R** | **S** (Evalúa tipología, costos automáticos y gerencia en `/getInfoCoti`) |
 | **2. Captura o Bloqueo Preventivo de Montos** | **A / R** | **A / R** | **S** (Auto-completa y bloquea MO/MAT si aplica o habilita edición manual) |
@@ -66,7 +79,7 @@ Normar el formulario modal interactivo (`#edi-evidencias`) para la captura, pre-
 ## 2. Precondiciones y Catálogos de Dominio
 
 ### 2.1 Requisitos de Entrada y Autenticación RBAC
-1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `114` (**`Registro de Cotizacion RED`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado normativamente a los perfiles **`GESTOR DE OBRA` (Perfil 92 - TDP)**, **`EECC DISENO` / `GESTOR EECC PEXT` (Perfiles 19, 86 - Contratas)**, **`ADMINISTRADOR` (Perfil 4)** y **`TERRITORIO_INGENIERIA_GESTOR` (Perfil 145)** según el Catálogo Maestro Fija.
+1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `114` (**`Registro de Cotizacion RED`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado normativamente a los perfiles **`GESTOR DE OBRA` (Perfil Gestor de Cotizaciones / TDP [92] - TDP)**, **`EECC DISENO` / `GESTOR EECC PEXT` (Perfiles 19, 86 - Contratas)**, **`ADMINISTRADOR` (Perfil Administrador TDP [4])** y **`TERRITORIO_INGENIERIA_GESTOR` (Perfil Auditor Financiero [145])** según el Catálogo Maestro Fija.
 2. **Custodia Operativa Vigente:** El usuario en sesión debe ostentar la responsabilidad de la cotización (`responsable == row->responsable`), desbloqueando el icono de lápiz en la grilla.
 3. **Restricción de Nomenclatura (`RN-COT-04`):** El nombre del archivo digital debe cumplir estrictamente con el patrón alfanumérico sin tildes, eñes, espacios ni caracteres especiales (`^[a-zA-Z0-9._-]+$`).
 

@@ -17,10 +17,10 @@ parent_epic: "HL-133"
 child_stories:
   - "HU-FIJ-035"
 participants:
-  - "GESTOR DE OBRA (ID: 92)"
-  - "JEFE DE OBRA EECC (ID: 91)"
-  - "VALIDADOR PQT (ID: 51)"
-  - "GESTOR VR (ID: 78)"
+  - "GESTOR DE OBRA Perfil Gestor de Cotizaciones / TDP [92]"
+  - "JEFE DE OBRA EECC Perfil Analista de Cotizaciones [91]"
+  - "VALIDADOR PQT Perfil Jefatura Regional [51]"
+  - "GESTOR VR Perfil Analista Sisegos [78]"
   - "HUBLEAN CORE / ORQUESTADOR"
 applicable_business_rules:
   - "RN-GLO-001"
@@ -36,6 +36,21 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion"]
+  child_stories:
+    - "HU-FIJ-035"
+legacy_trace:
+  route: "/consultaItemfaultCoti"
+  controller: "C_consulta_cotizacion_individual"
+  method: "index"
+  permission_db_id: 265
+  tables_read: ["planobra", "cotizacion_sisego"]
+  views: ["v_consulta_cotizacion_individual"]
 ---
 
 # Consulta de Cotización Individual Sisego y Red (`/consultaItemfaultCoti`)
@@ -281,12 +296,3 @@ Para la implementación y desacoplamiento en microhistorias de usuario independi
   * **Dado que** un usuario con perfil Gestor VR accede a `#modalEditarCostos` para una cotización en estado pendiente,
   * **Cuando** modifica los valores de mano de obra y materiales y pulsa "Guardar Cambios",
   * **Entonces** el sistema recalcula el costo total, persiste los cambios en base de datos registrando la auditoría en `log_edit_costos_obra`, emite `MSG-FIJ-776` y refresca la grilla.
-
----
-
-## 9. Control de Cambios y Versiones
-
-| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
-| :--- | :--- | :--- | :--- |
-| `1.0.0` | 2026-09-20 | Equipo de Arquitectura CoE | Documentación preliminar del flujo de consulta de cotización individual. |
-| `2.0.0` | 2026-10-14 | Antigravity AI / Validador CoE | Reestructuración canónica integral a 8 secciones según SKILL.md: catálogo de zonificación, desglose de modalidades 3.1, 3.2 y 3.3, diagramas Mermaid con lenguaje 100% funcional de negocio, matriz SSOT de excepciones (`MSG-FIJ-771` a `777`), reglas de negocio (`RN-GLO-001`, `002`, `RN-FIJ-001`, `002`, `015..020`), y alineación INVEST 1:1 con 5 ejes operativos para microhistoria (`HU-FIJ-035`). |

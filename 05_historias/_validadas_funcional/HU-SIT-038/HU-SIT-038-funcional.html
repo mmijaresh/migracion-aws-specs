@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-038 (Funcional): Creación de Modelos de Antenas con Frecuencias Técnicas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-038: Creación de Modelos de Antena</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-038-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">1. Control de Cambios</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">4. Matriz de Componentes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">6. Flujo Operativo (Mermaid)</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">8. Criterios de Aceptación (BDD)</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">9. Trazabilidad de Requerimientos</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">10. Evidencias Visuales</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title & Metadata Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 tracking-wide font-mono">HU-SIT-038</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Épica: HL-SIT-002</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Creación Individual de Modelos de Antenas con Frecuencias Técnicas</h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Especificación funcional para el registro interactivo de nuevos modelos de antena mediante formulario modal, captura de atributos generales (Nombre, Proveedor y Tipo), configuración dinámica de frecuencias radioeléctricas, validación preventiva en pantalla, verificación on-submit de unicidad y persistencia atómica.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Identificación y Control de Cambios -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Control de Cambios</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Código / Dominio</span>
+              <span class="text-slate-800 font-bold font-mono">HU-SIT-038 / sites_inventory (gestion_celdas)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Dependencias Compartidas</span>
+              <span class="text-slate-800 font-bold">usuarios (RBAC, Claims JWT)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Historias Prerrequisito</span>
+              <span class="text-slate-800 font-bold font-mono">HU-SIT-001, HU-SIT-037</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Estado / Prioridad</span>
+              <span class="text-emerald-700 font-bold">Validado Funcional / Prioridad Alta</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto pt-2">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-2.5">Versión</th>
+                  <th class="p-2.5">Fecha</th>
+                  <th class="p-2.5">Autor</th>
+                  <th class="p-2.5">Descripción del Cambio</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="p-2.5 font-bold font-mono text-emerald-700">1.0.0</td>
+                  <td class="p-2.5 text-slate-600">2026-11-03</td>
+                  <td class="p-2.5 text-slate-800 font-medium">Antigravity AI / Analista Funcional</td>
+                  <td class="p-2.5 text-slate-600">Generación limpia inicial de la especificación funcional a partir del borrador auditado, incorporando acuerdos de auditoría: permiso oficial de creación, cierre directo sin modal de confirmación, validación on-submit de unicidad y soporte de valor 0 en ganancias.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 2: Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          </div>
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p>
+              El despliegue de infraestructura celular en las estaciones base de Sites Inventory exige que cada modelo de antena instalado cuente con su certificación técnica y parámetros de radiación por banda de frecuencia. La presente funcionalidad habilita la creación interactiva de modelos con validación de unicidad y consistencia de rangos RF.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Formulario Modal</h4>
+                <p class="text-xs text-slate-600">Captura limpia de atributos generales (Nombre, Proveedor homologado y Tipo de antena) en ventana con fondo bloqueante.</p>
+              </div>
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Frecuencias Dinámicas</h4>
+                <p class="text-xs text-slate-600">Grilla interactiva para añadir sub-bandas con botón AGREGAR y protección Poka-Yoke contra eliminación de fila única.</p>
+              </div>
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Validación Preventiva</h4>
+                <p class="text-xs text-slate-600">Verificación inmediata de obligatoriedad, coherencia física (frecuencias y ganancias) y unicidad evaluada on-submit.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Actores y Matriz de Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Permisos (RBAC)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Rol / Perfil</th>
+                  <th class="p-3">Permiso Requerido</th>
+                  <th class="p-3 text-center">¿Visualiza Botón Crear?</th>
+                  <th class="p-3 text-center">¿Autorizado a Guardar?</th>
+                  <th class="p-3">Comportamiento del Sistema</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Administrador / Ingeniero RF (con permiso)</td>
+                  <td class="p-3 font-mono text-purple-700">Crear Modelo Antenas</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-slate-600">Acceso total al botón destacado en cabecera y envío de formulario modal.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Contratista EECC / Personal Externo (con permiso)</td>
+                  <td class="p-3 font-mono text-purple-700">Crear Modelo Antenas</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-slate-600">Acceso habilitado por matriz RBAC para dar de alta modelos homologados.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Usuario Operativo (sin permiso)</td>
+                  <td class="p-3 font-mono text-slate-400">Sin permiso asignado</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-slate-600">Botón oculto en cabecera; intento por API denegado con HTTP 403 (MSG-SIT-ERR-139).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Contratista EECC (sin permiso)</td>
+                  <td class="p-3 font-mono text-slate-400">Sin permiso asignado</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-slate-600">Bloqueo absoluto de acceso por control de perfiles.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Matriz de Componentes -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Interfaz de Usuario y Matriz de Componentes</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Control en Pantalla</th>
+                  <th class="p-3">Tipo de Componente</th>
+                  <th class="p-3">Ubicación</th>
+                  <th class="p-3">Comportamiento Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Botón "CREAR MODELO ANTENA"</td>
+                  <td class="p-3 text-slate-600">Botón Primario Destacado (Magenta)</td>
+                  <td class="p-3 text-slate-500">Cabecera superior derecha</td>
+                  <td class="p-3 text-slate-600">Abre el modal interactivo de creación con primera fila de frecuencias vacía (RN-SIT-190).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Campo "Nombre"</td>
+                  <td class="p-3 text-slate-600">Input de Texto libre</td>
+                  <td class="p-3 text-slate-500">Modal cabecera</td>
+                  <td class="p-3 text-slate-600">Obligatorio (máx 100 char). Resalta en rojo con MSG-SIT-ERR-130 si queda vacío (RN-SIT-191).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Selector "Proveedor"</td>
+                  <td class="p-3 text-slate-600">Select Dropdown con placeholder</td>
+                  <td class="p-3 text-slate-500">Modal cabecera</td>
+                  <td class="p-3 text-slate-600">Obligatorio. Despliega los 25 fabricantes homologados. Error MSG-SIT-ERR-131 si no se selecciona.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Selector "Tipo"</td>
+                  <td class="p-3 text-slate-600">Select Dropdown con placeholder</td>
+                  <td class="p-3 text-slate-500">Modal cabecera</td>
+                  <td class="p-3 text-slate-600">Obligatorio. Despliega las 6 tipologías de antena. Error MSG-SIT-ERR-132 si no se selecciona.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Botón "AGREGAR"</td>
+                  <td class="p-3 text-slate-600">Botón Secundario</td>
+                  <td class="p-3 text-slate-500">Sección Frecuencias</td>
+                  <td class="p-3 text-slate-600">Inserta reactivamente una nueva fila vacía al final del arreglo de frecuencias (RN-SIT-192).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Botón Papelera (Fila)</td>
+                  <td class="p-3 text-slate-600">Botón de Fila con icono</td>
+                  <td class="p-3 text-slate-500">Última columna de fila</td>
+                  <td class="p-3 text-slate-600">Elimina la fila. Deshabilitado si solo existe 1 fila en el modal para evitar arreglo vacío (RN-SIT-192).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Botón "GUARDAR"</td>
+                  <td class="p-3 text-slate-600">Botón Primario Submit</td>
+                  <td class="p-3 text-slate-500">Pie del modal</td>
+                  <td class="p-3 text-slate-600">Dispara validación preventiva en cliente, envía petición atómica y recarga grilla (RN-SIT-196).</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 5: Reglas de Negocio -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Reglas de Negocio y Lógica de Operación</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-190: Control de Acceso y Autorización RBAC para Creación de Modelos</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Acceso restringido a usuarios que cuenten con el permiso oficial <code>Crear Modelo Antenas</code> en su perfil. Sin este permiso, el botón de creación permanece oculto y cualquier intento por API es bloqueado con HTTP 403 y MSG-SIT-ERR-139.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-191: Obligatoriedad y Restricciones de Atributos Generales</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Los campos Nombre, Proveedor y Tipo son mandatorios. Si quedan en blanco al intentar guardar, se resaltan en rojo con sus respectivos mensajes de error (MSG-SIT-ERR-130, MSG-SIT-ERR-131, MSG-SIT-ERR-132).
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-192: Cardinalidad Mínima y Dinamismo de Filas de Frecuencia</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Todo modelo debe poseer al menos 1 fila de frecuencia completa. El botón AGREGAR inserta filas dinámicamente. Si solo queda 1 fila en el formulario, el botón de papelera se deshabilita para evitar dejar el modelo sin frecuencias.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-193: Formato y Precisión de Parámetros de Radiofrecuencia</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Los 6 parámetros numéricos por fila son obligatorios positivos con hasta 5 decimales. Se permite explícitamente el valor 0 en las ganancias dBi para representar ganancias no especificadas o nulas.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-194: Consistencia Lógica y Validación Preventiva de Rangos RF</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Frecuencia Superior debe ser estrictamente mayor que Frecuencia Inferior (MSG-SIT-ERR-135). Ganancia Máxima debe ser mayor o igual a Ganancia Mínima (MSG-SIT-ERR-136). El formulario bloquea el guardado preventivamente en cliente si hay errores.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-195: Unicidad de Denominación de Modelo (On-Submit)</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                El nombre del modelo debe ser único a nivel nacional, evaluado de forma case-insensitive y con trim() exclusivamente al hacer clic sobre el botón GUARDAR. Ante colisión, emite MSG-SIT-ERR-137 conservando los datos en pantalla.
+              </p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border-l-4 border-emerald-600 space-y-1">
+              <span class="font-bold text-xs font-mono text-emerald-800">RN-SIT-196: Atomicidad Transaccional, Notificación y Refresco</span>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Persistencia en una única transacción atómica de cabecera y frecuencias hijas. Tras el guardado exitoso, despliega Toast MSG-SIT-SUC-014, cierra el modal automáticamente y refresca la grilla principal mostrando el nuevo modelo al inicio.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Diagrama de Flujo (Mermaid Nativo con Pan & Zoom) -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Flujo Operativo del Proceso (Mermaid Nativo)</h2>
+          </div>
+          
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flow')" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Apertura e Ingreso en Modal 'CREAR MODELO DE ANTENA'"]
+        A(["🟢 Inicio: Usuario en vista Modelo Antenas"]) --> B{"¿Posee permiso 'Crear Modelo Antenas'?"}
+        B -- "No" --> C["Botón CREAR MODELO ANTENA no visible en cabecera"]
+        C --> D(["🔴 Fin: Sin Permiso"])
+        B -- "Sí" --> E["Usuario hace clic en botón 'CREAR MODELO ANTENA'"]
+        E --> F["Desplegar modal con fondo bloqueante y primera fila de frecuencias vacía"]
+        F --> G["Usuario ingresa Nombre, selecciona Proveedor y Tipo de Antena"]
+        G --> H["Completar parámetros de frecuencia en la fila"]
+        H --> I{"¿Requiere agregar más frecuencias?"}
+        I -- "Sí" --> J["Hacer clic en botón 'AGREGAR'"]
+        J --> K["Añadir nueva fila vacía al final del arreglo"]
+        K --> H
+        I -- "No" --> L{"¿Desea cancelar la operación?"}
+        L -- "Sí" --> M["Hacer clic en 'X' o fuera del modal"]
+        M --> N["Cerrar modal directamente sin confirmación ni persistir datos"]
+        N --> O(["🔴 Fin: Operación Cancelada"])
+        L -- "No" --> P["Usuario hace clic sobre el botón 'GUARDAR'"]
+    end
+
+    subgraph S2 ["2. Validación Preventiva en Pantalla y Persistencia"]
+        P --> Q{"¿Campos generales completos y válidos?"}
+        Q -- "No" --> R["Resaltar campos en rojo con mensajes MSG-SIT-ERR-130..132"]
+        R --> G
+        Q -- "Sí" --> S{"¿Parámetros de frecuencias numéricos y válidos?"}
+        S -- "No" --> T["Resaltar inputs en rojo con mensaje MSG-SIT-ERR-133"]
+        T --> H
+        S -- "Sí" --> U{"¿Frecuencia Superior > Frecuencia Inferior?"}
+        U -- "No" --> V["Mostrar mensaje de error MSG-SIT-ERR-135"]
+        V --> H
+        U -- "Sí" --> W{"¿Ganancia Máxima >= Ganancia Mínima?"}
+        W -- "No" --> X["Mostrar mensaje de error MSG-SIT-ERR-136"]
+        X --> H
+        W -- "Sí" --> Y["Enviar petición de creación al servidor"]
+        Y --> Z{"¿El nombre del modelo ya existe?"}
+        Z -- "Sí" --> AA["Mostrar error de duplicidad MSG-SIT-ERR-137"]
+        AA --> G
+        Z -- "No" --> AB["Persistir atómicamente el modelo y sus frecuencias hijas"]
+        AB --> AC["Desplegar Toast de éxito MSG-SIT-SUC-014"]
+        AC --> AD["Cerrar modal automáticamente"]
+        AD --> AE["Refrescar grilla mostrando el nuevo modelo en primera fila"]
+        AE --> AF(["🔴 Fin: Modelo Guardado con Éxito"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Mensajería Oficial -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Catálogo de Mensajes del Sistema</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <span class="font-bold text-emerald-800 uppercase block">Notificación de Éxito</span>
+              <p class="text-slate-700"><code>MSG-SIT-SUC-014</code>: <em>"Modelo de antena guardado con éxito."</em></p>
+              <p class="text-slate-500 text-[11px]">Toast flotante verde superior tras la persistencia confirmada.</p>
+            </div>
+            <div class="p-4 bg-red-50 rounded-xl border border-red-200 space-y-2">
+              <span class="font-bold text-red-800 uppercase block">Errores de Validación en Línea</span>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-130</code>: <em>"El nombre es requerido"</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-131</code>: <em>"El proveedor es requerido"</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-132</code>: <em>"El tipo es requerido"</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-133</code>: <em>"Ingrese un valor numérico válido"</em></p>
+            </div>
+            <div class="p-4 bg-red-50 rounded-xl border border-red-200 space-y-2 col-span-1 md:col-span-2">
+              <span class="font-bold text-red-800 uppercase block">Errores de Negocio y Bloqueo Backend</span>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-135</code>: <em>"La frecuencia superior debe ser estrictamente mayor que la frecuencia inferior."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-136</code>: <em>"La ganancia máxima dBi debe ser mayor o igual a la ganancia mínima dBi."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-137</code>: <em>"Ya existe un modelo de antena registrado con el nombre especificado: {nombre_modelo}."</em></p>
+              <p class="text-slate-700"><code>MSG-SIT-ERR-139</code>: <em>"No cuenta con los permisos necesarios para crear modelos de antenas."</em></p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Criterios de Aceptación (BDD) -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+          </div>
+          
+          <div class="bg-slate-900 rounded-xl p-5 text-slate-100 font-mono text-xs overflow-x-auto space-y-4 leading-relaxed">
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-038 @smoke @creation @happy_path</span><br>
+              <span class="gherkin-kw">Scenario:</span> Registro exitoso de un nuevo modelo de antena con dos frecuencias técnicas<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario cuenta con el permiso oficial "Crear Modelo Antenas"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> se encuentra en la pantalla de Modelos de Antenas<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> hace clic sobre el botón "CREAR MODELO ANTENA"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> se despliega la ventana modal "CREAR MODELO DE ANTENA" con fondo bloqueante<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario ingresa en el campo Nombre "Antena xyz"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> selecciona en Proveedor "HUAWEI"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> selecciona en Tipo "SECTORIAL X/Y/Z"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> completa en la primera fila de frecuencia: Inferior "12", Superior "15", Haz Vert "24", Haz Horiz "24", Gan Min "0", Gan Max "0"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> hace clic en el botón "AGREGAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> completa en la segunda fila: Inferior "15.6", Superior "16", Haz Vert "22", Haz Horiz "22", Gan Min "24", Gan Max "24"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> presiona el botón "GUARDAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema persiste de forma atómica el modelo de antena y sus dos frecuencias<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> despliega la notificación de éxito "Modelo de antena guardado con éxito" (MSG-SIT-SUC-014)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> el modal se cierra automáticamente<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> la grilla principal se refresca mostrando "Antena xyz" en la primera fila
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-038 @validation @frontend_blocking @negative</span><br>
+              <span class="gherkin-kw">Scenario:</span> Bloqueo preventivo en formulario modal al intentar guardar con campos obligatorios vacíos<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario tiene abierto el modal "CREAR MODELO DE ANTENA"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> deja todos los campos en blanco y presiona el botón "GUARDAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema detiene el submit sin enviar datos al servidor<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> resalta el campo Nombre con el mensaje "El nombre es requerido" (MSG-SIT-ERR-130)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> resalta el selector Proveedor con "El proveedor es requerido" (MSG-SIT-ERR-131)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> resalta el selector Tipo con "El tipo es requerido" (MSG-SIT-ERR-132)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> resalta los 6 campos de frecuencia con "Ingrese un valor numérico válido" (MSG-SIT-ERR-133)
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-038 @validation @rf_logic @negative</span><br>
+              <span class="gherkin-kw">Scenario:</span> Validación de coherencia física en rangos de frecuencia y ganancias<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario diligencia los datos generales del modelo<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> en la fila de frecuencia ingresa Frecuencia Inferior "1800" y Frecuencia Superior "1700"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> presiona el botón "GUARDAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema bloquea el guardado y despliega "La frecuencia superior debe ser estrictamente mayor que la frecuencia inferior." (MSG-SIT-ERR-135)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> corrige la frecuencia e ingresa Ganancia Mínima "20" y Ganancia Máxima "15"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> presiona el botón "GUARDAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema bloquea el guardado y despliega "La ganancia máxima dBi debe ser mayor o igual a la ganancia mínima dBi." (MSG-SIT-ERR-136)
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-038 @validation @uniqueness @negative</span><br>
+              <span class="gherkin-kw">Scenario:</span> Intento de registro con nombre de modelo preexistente<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que ya existe en el catálogo un modelo con nombre "AAU5356"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> el usuario intenta registrar un nuevo modelo ingresando "aau5356"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> presiona el botón "GUARDAR"<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema detecta la colisión de unicidad insensible a mayúsculas<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> presenta el mensaje de error "Ya existe un modelo de antena registrado con el nombre especificado: aau5356." (MSG-SIT-ERR-137)<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> el modal permanece abierto conservando la información diligenciada
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-038 @ui @cancellation</span><br>
+              <span class="gherkin-kw">Scenario:</span> Cancelación directa del modal sin confirmación<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que el usuario tiene abierto el modal y ha capturado datos parciales<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> hace clic en el botón de cierre "X" o fuera del modal<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el modal se cierra inmediatamente sin mostrar advertencias ni diálogos de confirmación<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">And</span> los datos diligenciados se descartan sin alterar el inventario
+            </div>
+
+            <div>
+              <span class="text-purple-400 font-bold">@HU-SIT-038 @security @rbac @negative</span><br>
+              <span class="gherkin-kw">Scenario:</span> Bloqueo de funcionalidad para usuario sin privilegios<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Given</span> que un usuario no tiene configurado el permiso "Crear Modelo Antenas" en su perfil<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el botón "CREAR MODELO ANTENA" no se encuentra visible en la cabecera<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">When</span> intenta forzar la acción de guardado<br>
+              &nbsp;&nbsp;<span class="gherkin-kw">Then</span> el sistema deniega la operación con el mensaje "No cuenta con los permisos necesarios para crear modelos de antenas." (MSG-SIT-ERR-139)
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Matriz de Trazabilidad -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Matriz de Trazabilidad de Requerimientos</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Requerimiento Funcional</th>
+                  <th class="p-3">Componente UI / Proceso</th>
+                  <th class="p-3">Reglas Asociadas</th>
+                  <th class="p-3">Mensajes Involucrados</th>
+                  <th class="p-3">Escenario BDD</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Acceso y Apertura Modal</td>
+                  <td class="p-3 text-slate-600">Botón CREAR MODELO ANTENA</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-190, RN-SIT-185</td>
+                  <td class="p-3 font-mono text-red-700">MSG-SIT-ERR-139</td>
+                  <td class="p-3 text-slate-600">Registro exitoso de un nuevo modelo...</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Obligatoriedad de Generales</td>
+                  <td class="p-3 text-slate-600">Inputs Nombre, Proveedor, Tipo</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-191</td>
+                  <td class="p-3 font-mono text-red-700">MSG-SIT-ERR-130..132</td>
+                  <td class="p-3 text-slate-600">Bloqueo preventivo en formulario modal...</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Cardinalidad y Fila Única</td>
+                  <td class="p-3 text-slate-600">Grilla Frecuencias y Papelera</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-192, RN-SIT-193</td>
+                  <td class="p-3 font-mono text-red-700">MSG-SIT-ERR-133..134</td>
+                  <td class="p-3 text-slate-600">Registro exitoso de un nuevo modelo...</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Consistencia Lógica RF</td>
+                  <td class="p-3 text-slate-600">Inputs Cotas y Ganancias</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-194</td>
+                  <td class="p-3 font-mono text-red-700">MSG-SIT-ERR-135..136</td>
+                  <td class="p-3 text-slate-600">Validación de coherencia física en rangos...</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Unicidad de Nombre (On-Submit)</td>
+                  <td class="p-3 text-slate-600">Input Nombre y Botón GUARDAR</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-195</td>
+                  <td class="p-3 font-mono text-red-700">MSG-SIT-ERR-137</td>
+                  <td class="p-3 text-slate-600">Intento de registro con nombre duplicado</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Persistencia Atómica y Toast</td>
+                  <td class="p-3 text-slate-600">Operación Backend y Notificación</td>
+                  <td class="p-3 font-mono text-emerald-700">RN-SIT-196</td>
+                  <td class="p-3 font-mono text-emerald-700">MSG-SIT-SUC-014, MSG-SIT-ERR-138</td>
+                  <td class="p-3 text-slate-600">Registro exitoso de un nuevo modelo...</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Cancelación Directa</td>
+                  <td class="p-3 text-slate-600">Botón 'X' / Backdrop</td>
+                  <td class="p-3 text-slate-500">Definición funcional</td>
+                  <td class="p-3 text-slate-400">N/A (Descarte directo)</td>
+                  <td class="p-3 text-slate-600">Cancelación directa del modal sin confirmación</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 10: Evidencias Visuales -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Evidencias Visuales (Capturas As-Is)</h2>
+          </div>
+          
+          <div class="space-y-6 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 01: Pantalla Principal de Modelos de Antenas</span>
+              <p class="text-slate-600">Bandeja de catálogo con el botón destacado CREAR MODELO ANTENA en estilo fucsia corporativo en la cabecera superior derecha.</p>
+              <img src="assets/vista_modelo_antenas_1.png" alt="Pantalla Principal con Botón Crear" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 02: Modal Inicial de Creación (Estado Vacío)</span>
+              <p class="text-slate-600">Ventana modal superpuesta con fondo bloqueante, campos generales en blanco, botón AGREGAR y primera fila de frecuencias vacía.</p>
+              <img src="assets/modal_crear_modelo_antena.png" alt="Modal Crear Inicial" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 03: Modal con Datos Diligenciados y Múltiples Frecuencias</span>
+              <p class="text-slate-600">Formulario completamente diligenciado con Nombre = Antena xyz, Proveedor = HUAWEI, Tipo = SECTORIAL X/Y/Z y dos filas de frecuencia activas.</p>
+              <img src="assets/modal_crear_modelo_antena_con_datos.png" alt="Modal Diligenciado con Frecuencias" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 04: Demostración de Validación de Campos Obligatorios</span>
+              <p class="text-slate-600">Comportamiento reactivo de error al pulsar GUARDAR en blanco, mostrando bordes rojos y mensajes explicativos en línea bajo cada control.</p>
+              <img src="assets/modal_crear_modelo_antena_validacion_campos_obligatorios.png" alt="Validación Campos Obligatorios" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const state = {
+      flow: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flow');
+    });
+  </script>
+</body>
+</html>
+

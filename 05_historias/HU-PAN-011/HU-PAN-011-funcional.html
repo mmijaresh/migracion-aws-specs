@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-PAN-011 — Especificación Funcional: Ficha Técnica de Obra Hija, Última Bitácora y Geolocalización en Mapa Interactivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 600: '#2563eb', 700: '#1d4ed8' } } } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 520px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center space-x-3 min-w-0">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-PAN-011: Ficha Técnica de Obra Hija, Última Bitácora y Mapa Interactivo</h1>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <a href="HU-PAN-011-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">1. Declaración y Actores</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">2. Matriz de Campos</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">3. Reglas RN y Mensajes</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">4. Flujo Operativo</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">7. Criterios BDD (Gherkin)</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">8. Evidencias Visuales As-Is</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+            <p><strong>Dominio:</strong> PangeaCo (Solo Lectura)</p>
+            <p><strong>Épica:</strong> HL-PAN-002</p>
+            <p><strong>Vista:</strong> Detalle Consulta Individual</p>
+            <p><strong>Mapa:</strong> Zoom urbano (14-16)</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Dominio: pangeaco</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Solo Lectura + Georreferenciación</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-PAN-011 — Ficha Técnica de Obra Hija, Última Bitácora y Geolocalización en Mapa Interactivo</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Pantalla dedicada de <strong>Detalle Consulta Individual</strong> invocada mediante la acción "Ingresar" desde la bandeja principal (<code>HU-PAN-007</code>), que centraliza los datos maestros del Itemplan Hijo, la descripción de última bitácora, alertas condicionales de observación/quiebre, visor cartográfico centrado en las coordenadas registradas y contenedor anfitrión de las pestañas de ciclo de vida (<code>HU-PAN-012</code>).</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div id="declaration" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Como:</h3><p>Gestor de Obras Pangea / Supervisor Técnico, Ingeniero de Campo, Gestor de Empresa Colaboradora (EECC) o Auditor Técnico.</p></div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Quiero:</h3><p>Visualizar en solo lectura la Ficha Técnica de un Itemplan Hijo, su última bitácora de campo, observaciones/quiebres, ubicación en mapa interactivo y pestañas del ciclo de vida sin efectos secundarios.</p></div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Para:</h3><p>Centralizar la supervisión técnica y espacial de la obra, corroborar su ubicación real en campo y garantizar la inmutabilidad del repositorio histórico.</p></div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Matriz de Campos de "Detalle Consulta Individual"</h2>
+          </div>
+          <div id="matriz-campos" class="space-y-4">
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr><th class="px-3 py-2 text-left">Bloque / Campo</th><th class="px-3 py-2 text-left">Tipo</th><th class="px-3 py-2 text-left">Comportamiento Funcional</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr><td class="px-3 py-2 font-medium">Disparador "Ingresar" y Miga de Pan</td><td class="px-3 py-2">Navegación</td><td class="px-3 py-2">Acción por fila desde <code>HU-PAN-007</code>; miga <code>Bienvenido &gt; Consulta Obra &gt; Detalle Consulta</code> para retornar.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Panel Info. Obra (Datos Maestros)</td><td class="px-3 py-2">Solo lectura</td><td class="px-3 py-2"><code>itemplan</code>, <code>Fecha Registro</code>, <code>Fecha Último Estado</code>, <code>NOMBRE PLAN</code>, <code>SUBPROYECTO</code>, <code>ESTADO PLAN</code>, <code>CANTIDAD</code>, <code>FASE</code>, <code>FECHA INICIO</code> y <code>FECHA PREV. EJECUCIÓN</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Tarjeta "Descripción última bitácora"</td><td class="px-3 py-2">Texto destacado</td><td class="px-3 py-2">Situación técnica más reciente reportada en campo (ej. <code>Terminado con Potencia</code>) o <code>"Sin situaciones registradas"</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Observación y Comentario de Rechazo</td><td class="px-3 py-2">Condicional</td><td class="px-3 py-2">Observación de validación técnica y franja destacada de quiebre/rechazo únicamente cuando estén activos.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Métricas de Ubicación</td><td class="px-3 py-2">Geografía / EECC</td><td class="px-3 py-2"><code>Latitud</code>, <code>Longitud</code> (o <code>-</code>), <code>Proveedor</code> (EECC), <code>ZONAL</code> y <code>CÓDIGO CENTRAL</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Visor Cartográfico Interactivo</td><td class="px-3 py-2">Mapa interactivo</td><td class="px-3 py-2">Centrado en coordenadas de la obra con marcador y zoom urbano (14-16). Ante coordenadas ausentes o inválidas muestra <code>MSG-PAN-015</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Contenedor "Gestionar Obra"</td><td class="px-3 py-2">Pestañas (Tabs)</td><td class="px-3 py-2">Anfitrión de <code>Licencia</code>, <code>En Obra</code>, <code>Liquidado</code> y <code>Terminado</code> (<code>HU-PAN-012</code>) con pestaña por defecto según estado actual.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900">
+              <strong>🚫 Fuera de Alcance:</strong> Contenido operativo interno de las pestañas (<code>HU-PAN-012</code>), edición/recálculo de PO, alta de entidades/expedientes/comprobantes, carga de archivos comprimidos, cancelación de obras, geolocalización por dispositivo del usuario y transición silenciosa legacy a <code>TERMINADO</code>.
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <div id="rules" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-001 (Jerarquía Madre/Hija):</strong> Todo Itemplan Hijo consultado mantiene trazabilidad técnica y presupuestaria hacia su Obra Madre rectora.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-005 (Solo Lectura):</strong> Apertura 100% idempotente sin escrituras secundarias ni pase silencioso automático a <code>TERMINADO</code>.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-017 (Ficha y Mapa):</strong> Expone datos maestros, última bitácora, alertas condicionales y mapa sobre coordenadas registradas; despliega <code>MSG-PAN-015</code> ante coordenadas inválidas.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-GLO-002 (Segregación EECC):</strong> Usuarios EECC solo visualizan el detalle de obras asignadas a su empresa; perfiles centrales acceden a nivel nacional.</div>
+            </div>
+            <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-1 text-blue-900">
+              <p><strong>MSG-PAN-015:</strong> <em>"Las coordenadas geográficas no se encuentran registradas para esta obra o presentan valores no válidos para su geolocalización."</em></p>
+              <p><strong>MSG-PAN-001:</strong> <em>"No se encontró la obra solicitada o el código de Itemplan no existe en el repositorio histórico."</em></p>
+              <p><strong>MSG-PAN-005:</strong> <em>"Ha excedido el tiempo de espera en la consulta. Por favor intente nuevamente."</em></p>
+              <p><strong>MSG-ERR-001:</strong> <em>"No cuenta con los permisos necesarios para consultar el detalle de esta obra."</em></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Invocación y Seguridad"]
+        start_node(["🟢 Inicio: Clic en Ingresar desde HU-PAN-007"])
+        check_auth{"¿Obra existente y autorizada<br>(RN-GLO-002)?"}
+        err_auth["Mostrar MSG-PAN-001 o MSG-ERR-001"]
+    end
+    subgraph S2 ["2. Ficha Técnica, Bitácora y Mapa"]
+        render_ficha["Desplegar Info. Obra y Última Bitácora (RN-PAN-005)"]
+        check_coords{"¿Coordenadas válidas?"}
+        render_map["Renderizar Mapa con marcador urbano"]
+        empty_map["Mostrar aviso oficial MSG-PAN-015"]
+        mount_tabs["Habilitar pestañas Gestionar Obra (HU-PAN-012)"]
+        end_node(["🔴 Fin: Retorno vía Consulta Obra"])
+    end
+    start_node --> check_auth
+    check_auth -- "No" --> err_auth --> end_node
+    check_auth -- "Sí" --> render_ficha --> check_coords
+    check_coords -- "Sí" --> render_map --> mount_tabs --> end_node
+    check_coords -- "No" --> empty_map --> mount_tabs
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div id="gherkin"><pre class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs leading-relaxed"><code>@HU-PAN-011 @smoke @happy_path
+Scenario: Visualización de Ficha Técnica, última bitácora y mapa georreferenciado
+  Given el usuario visualiza la bandeja principal (HU-PAN-007)
+  And el Itemplan Hijo "25-5592500056" tiene coordenadas válidas y última bitácora "Terminado con Potencia"
+  When pulsa "Ingresar" en la fila del Itemplan "25-5592500056"
+  Then visualiza "DETALLE CONSULTA" con todos los datos maestros, última bitácora y marcador en mapa con zoom urbano
+  And se monta el contenedor "Gestionar Obra" con pestañas hacia HU-PAN-012
+
+@HU-PAN-011 @happy_path @empty_coordinates
+Scenario: Obra sin coordenadas válidas muestra aviso MSG-PAN-015 sin bloquear la ficha
+  Given el Itemplan Hijo "25-5592500088" carece de coordenadas válidas
+  When el usuario accede a "DETALLE CONSULTA"
+  Then visualiza la ficha técnica completa, guiones "-" en Latitud/Longitud y el mensaje "MSG-PAN-015"
+
+@HU-PAN-011 @negative @readonly_invariant
+Scenario: Cero efectos secundarios en lectura sobre obras pre-liquidadas
+  Given el Itemplan Hijo "25-5592500077" está en estado "PRE-LIQUIDADO"
+  When el usuario abre "DETALLE CONSULTA"
+  Then el estado de la obra permanece inalterado en "PRE-LIQUIDADO"
+
+@HU-PAN-011 @negative @security
+Scenario: Bloqueo multitenant para usuario EECC de otra contrata
+  Given el usuario pertenece a "CONTRATA_A"
+  When intenta consultar el detalle de una obra de "CONTRATA_B"
+  Then el sistema deniega la vista y muestra "MSG-ERR-001"</code></pre></div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Evidencias Visuales As-Is</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <figure class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+              <img src="assets/listado_gestion_obra_pangeaco.png" alt="Disparador Ingresar en Bandeja Principal" class="w-full object-contain">
+              <figcaption class="p-3 text-xs text-slate-600"><strong>Ref. 01:</strong> Disparador "Ingresar" en columna de acciones de la bandeja principal (HU-PAN-007).</figcaption>
+            </figure>
+            <figure class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+              <img src="assets/detalle_consulta_individual_gestion_obra_pangeaco.png" alt="Vista Detalle Consulta Individual As-Is" class="w-full object-contain">
+              <figcaption class="p-3 text-xs text-slate-600"><strong>Ref. 02:</strong> Pantalla "DETALLE CONSULTA" (ItemPlan 25-5592500056) con Ficha Técnica, Última Bitácora y Mapa Georreferenciado.</figcaption>
+            </figure>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-PAN-011</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

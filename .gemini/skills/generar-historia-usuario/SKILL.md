@@ -71,12 +71,14 @@ Cada historia debe generarse dentro de su carpeta dedicada: `05_historias/<codig
      * 3. Especificación Técnica (Roles/Scopes, Endpoints OpenAPI, Tablas SQL impactadas, Eventos Kafka)
      * 4. Criterios de Aceptación BDD (Gherkin estricto: `@smoke`, `@happy_path`, `@negative`, `@validation`)
      * 5. Requisitos No Funcionales y Criterios DoR / DoD
+     * 🌐 **Documentos Relacionados / Trazabilidad:** Todo enlace a entregables hermanos debe escribirse estrictamente relativo (`[HU-XXX-funcional.md](HU-XXX-funcional.md)` o `./HU-XXX-funcional.md`), NUNCA con prefijos de protocolo (`file:///`) ni rutas absolutas de disco.
 
 3. **Entregable Funcional Detallado (`<codigo>-funcional.md` y `.html`):**
    - Para Product Owners, Analistas Funcionales, UX/UI y QA.
    - Frontmatter YAML con `status: Generated` y `last_updated: <YYYY-MM-DD>`.
    - ⚠️ **REGLA DE FRONTERA:** NUNCA incluir entidades de BD (entities, tablas, DDL, JPA).
    - 10 Secciones completas: Declaración, Necesidad y Matriz de campos, Reglas de Negocio, Flujo Operativo Mermaid, Prototipos/Estados To-Be, Escenarios Operativos, Criterios BDD Gherkin, Evidencias visuales As-Is, Dependencias, Quality Gates.
+   - 🌐 **Portabilidad de Evidencias y Flujos (Sección 9 y Trazabilidad):** Toda referencia a capturas o evidencias debe apuntar estrictamente a `assets/<imagen>` (ej: `[imagen.png](assets/imagen.png)` o `![Alt](assets/imagen.png)`). Enlaces a flujos deben ser relativos (`../../02_contexto/flujos/...`). Queda prohibido cualquier enlace absoluto o con `file:///`.
    - Generar el visor interactivo `<codigo>-funcional.html` utilizando la plantilla oficial `03_plantillas/plantilla-visor-funcional.html`.
 
 4. **Entregable Técnico Detallado (`<codigo>-tecnica.md` y `.html`):**
@@ -110,13 +112,23 @@ Cuando se solicite volver a generar o corregir una historia cuya carpeta `05_his
 
 ---
 
-### 4. Reglas Poka-Yoke de Diagramas Mermaid Nativo
+### 4. Reglas Poka-Yoke de Calidad (Diagramas Mermaid y Portabilidad de Rutas)
 
+#### 4.1 Diagramas Mermaid Nativo
 - 🚫 **Cero herramientas externas:** Todo diagrama debe estar embebido directamente en sintaxis Mermaid nativa (`flowchart`, `sequenceDiagram`, `erDiagram`).
 - 🛡️ **Sintaxis Blindada (Evitar errores de lexer / parse errors):**
   - **Nodos de inicio y fin:** Usar siempre `id(["🟢 Inicio"])` y `id(["🔴 Fin"])` (forma de estadio con corchete y paréntesis único). **NUNCA** escribir `id(([...]))`.
   - **Nodos con texto complejo:** Envolver siempre el texto entre comillas dobles: `id["Texto con : o caracteres especiales"]`, `condicion{"¿Aprobado?"}`.
   - **Subgrafos:** Usar comillas dobles en títulos con espacios o caracteres especiales: `subgraph G1 ["1. Integratel"]`.
+
+#### 4.2 Portabilidad Estricta de Enlaces (Cero Rutas Absolutas)
+- 🚫 **Prohibición Total de Rutas Absolutas:** NUNCA generes ni persistas rutas absolutas de ningún tipo dentro de los archivos Markdown (`.md`), HTML (`.html`) o CSV. Esto incluye: esquemas `file:///`, letras de unidad (`C:/`, `D:/`), rutas de carpetas de usuario (`/Users/...`, `/home/...`) o rutas fijas locales (`c:/GESOSIS/...`, `c:/projects/...`).
+- ✅ **Portabilidad 100% Relativa:** Todo enlace dentro de un documento debe resolverse de forma estrictamente relativa a su propia ubicación en el repositorio:
+  * A evidencias visuales: `assets/<imagen>` o `![Alt](assets/<imagen>)`.
+  * A documentos hermanos en la misma carpeta: `<archivo>.md` (o `./<archivo>.md`).
+  * A flujos del sistema: `../../02_contexto/flujos/<dominio>/<flujo>.md`.
+  * A glosarios y reglas: `../../01_glosario/dominios/<dominio>.md`.
+- ⚠️ **Distinción Crítica con el Chat:** La directiva de la IA sobre usar enlaces interactivos `file:///` aplica EXCLUSIVAMENTE al mensaje de respuesta en el chat con el usuario, NUNCA al contenido redactado y persistido dentro de los archivos del repositorio.
 
 ---
 
@@ -126,7 +138,7 @@ Cuando se solicite volver a generar o corregir una historia cuya carpeta `05_his
 2. **Actualización de Matrices (Anti-Conflictos Git):**
    - Registra la historia hija con estado `Generated` en la matriz de su respectivo dominio: `02_contexto/matrices/matriz_<dominio>.csv` (ej. `matriz_fija.csv`, `matriz_usuarios.csv`), vinculándola a su épica o historia madre (`parent_epic`).
    - En el catálogo macro `02_contexto/matriz_procesos_operaciones.csv`, si la historia madre ya cuenta con todas sus hijas refinadas, verifica que su estado figure como `Consolidado en matriz_<dominio>.csv (HU-[DOM]-XXX)`. **Nunca insertar filas intermedias en la matriz maestra para no alterar índices de otros colaboradores**.
-3. **Notificación al Usuario:** Notifica al usuario proporcionando los enlaces directos en formato Markdown a los archivos generados.
+3. **Notificación al Usuario:** Notifica al usuario en el chat proporcionando los enlaces directos a los archivos generados (aquí en el diálogo interactivo sí se pueden usar enlaces de navegación del entorno).
 
 ---
 

@@ -42,7 +42,7 @@ applicable_business_rules:
 # Flujo Administrativo: Bandeja de Regularización Presupuestal y Quiebres OC CAPEX (`/getBandejaPresuOCCapex`)
 
 > **Identificador:** `FLUJO-MAS-ADM-QUIEBRE-CAPEX`  
-> **Propósito Operativo:** Consola central de gestión financiera y resolución de contingencias presupuestales para solicitudes de Orden de Compra (OC) y obras financiadas con fondos de capital (CAPEX) detenidas por quiebre de fondos (insuficiencia en PEP 1 / PEP 2, discrepancias o falta de partidas). Permite a GETEC auditar déficits, reasignar elementos PEP, regularizar evidencias documentales, dictaminar la liberación de fondos o ejecutar el rollback de la obra.  
+> **Propósito Operativo:** Consola central de gestión financiera y resolución de contingencias presupuestales para solicitudes de Orden de Compra (OC) y obras financiadas con fondos de capital (CAPEX) detenidas por quiebre de fondos (insuficiencia en PEP 1 / PEP 2, discrepancias o falta de partidas). Permite a GETEC auditar déficits, reasignar elementos PEP, regularizar evidencias documentales o dictaminar la liberación de fondos (contando además en la bandeja con la opción de rollback/devolución de obra, la cual está restringida en código a 2 usuarios específicos y no habilitada para GETEC).  
 > **Ruta Legacy de Acceso:** `/getBandejaPresuOCCapex` (Permiso DB: `329` - Bandeja Regularización Presupuesto OC CAPEX, Módulo Padre: `308` - Orden De Compra)  
 > **Dominio:** Más Despliegue (`mas_despliegue`) | **Subdominio:** Administrativo / Certificación  
 
@@ -61,12 +61,12 @@ El módulo provee al equipo de **GETEC (Gestión Económica / Finanzas)** las ca
 * **Liberación con Reasignación de PEP 1:** Reemplazar el elemento PEP deficitario por una nueva PEP 1 activa con saldo disponible y forzar el sub-elemento PEP 2 correlativo base (`PEP1-001`).
 * **Liberación Estándar de Fondos:** Habilitar la solicitud manteniendo su estructura contable original tras una ampliación de fondos registrada en SAP.
 * **Regularización de Evidencias:** Cargar archivos contenedores comprimidos (`.zip`) con el informe fotográfico y técnico de pruebas para subsanar quiebres documentales.
-* **Rollback / Devolución de Obra:** Cancelar las solicitudes de certificación/edición en quiebre, registrar el motivo justificativo y devolver el Itemplan al estado operativo `PRE-LIQUIDADO` (`idEstadoPlan = 9`) para corrección de partidas por la contrata.
+* **Rollback / Devolución de Obra (Restricción Operativa en Legacy):** Si bien la opción se encuentra presente en la bandeja de quiebres, **el equipo de GETEC no puede hacer uso de esta funcionalidad**, ya que en el sistema legacy está habilitada exclusivamente para dos (2) usuarios específicos configurados directamente en el código fuente. Su función técnica en el sistema consiste en cancelar las solicitudes de certificación/edición en quiebre, registrar el motivo justificativo y devolver el Itemplan al estado operativo `PRE-LIQUIDADO` (`idEstadoPlan = 9`) para corrección de partidas por la contrata.
 * **Cancelación de Solicitud:** Desestimar de forma atómica la solicitud en quiebre y limpiar la bandera presupuestal de la obra.
 
 #### Consideraciones de Modernización Arquitectónica y Seguridad:
 * **Desacoplamiento de Rutas RPA Legacy:** Las rutas históricas nombradas como bots (`/liberarSolicitudRobotRPA`, `/getBandejaSolPdtPptRobot`) se consolidan en la arquitectura Target (Genesis / Spring Boot 3) bajo servicios REST estándar (`/api/v1/mas-despliegue/capex/quiebres/...`).
-* **Sustitución de Listas Hardcoded por RBAC Dinámico:** Se erradican los arrays de IDs de usuario embebidos en código (`Cobra::usuariosLiberarQuiebreAdm`) reemplazándolos por scopes JWT granulares (`SCOPE_ADMIN_FINANCIERO_QUIEBRES`, `SCOPE_ROLLBACK_OBRA_QUIEBRES`, `SCOPE_REGULARIZAR_EVIDENCIA`).
+* **Sustitución de Listas Hardcoded por RBAC Dinámico:** Se erradican los arrays e identificadores de usuario embebidos en código (tanto `Cobra::usuariosLiberarQuiebreAdm` como los dos usuarios hardcoded que autorizan la devolución de obra), reemplazándolos por scopes JWT granulares (`SCOPE_ADMIN_FINANCIERO_QUIEBRES`, `SCOPE_ROLLBACK_OBRA_QUIEBRES`, `SCOPE_REGULARIZAR_EVIDENCIA`).
 
 ### 1.2 Matriz RACI
 (**R** = Responsible/Ejecuta, **A** = Accountable/Aprueba, **C** = Consulted/Valida, **I** = Informed/Notificado):
@@ -77,7 +77,7 @@ El módulo provee al equipo de **GETEC (Gestión Económica / Finanzas)** las ca
 | **2. Evaluación de Déficit y Saldo Disponible SAP** | **A / R** | C | - | **R** (Calcula Gap Presupuestal) |
 | **3. Dictamen de Liberación (con o sin cambio de PEP)** | **A / R** | I | - | **R** (Actualiza PEP y Transita Solicitud) |
 | **4. Carga y Regularización de Evidencias Técnicas** | **A / R** | C | I | **R** (Sube a S3 y Persiste Trama) |
-| **5. Devolución / Rollback de Obra a Pre-Liquidado** | **A / R** | C | I | **R** (Anula Solicitud y Revierte Estado) |
+| **5. Devolución / Rollback de Obra a Pre-Liquidado** | **-** *(Opción visible en bandeja pero inhabilitada para GETEC)* | C | I | **R** *(Restringido en código legacy a 2 usuarios autorizados)* |
 | **6. Cancelación Formal de Solicitud en Quiebre** | **A / R** | I | - | **R** (Marca Cancelado y Desvincula) |
 
 ---
@@ -183,9 +183,9 @@ sequenceDiagram
     Core-->>UI: 20. Retorna error=0 y grilla actualizada
     UI-->>GETEC: 21. Muestra notificación de liberación exitosa
 
-    Note over GETEC,UI: Fase 3: Devolución / Rollback de Obra (Alternativa)
-    opt Devolución de Obra a Pre-Liquidado
-        GETEC->>UI: 22. Clic en icono "Rollback de Obra" (devolverObra)
+    Note over GETEC,UI: Fase 3: Devolución / Rollback de Obra (Restricción: visible en grilla pero restringida a 2 usuarios en código - No GETEC)
+    opt Devolución de Obra a Pre-Liquidado (Solo usuarios autorizados en código legacy)
+        GETEC->>UI: 22. Clic en icono "Rollback de Obra" (devolverObra - ejecutado solo por usuario autorizado)
         UI-->>GETEC: 23. Despliega prompt exigiendo comentario justificativo
         GETEC->>UI: 24. Ingresa comentario y confirma
         UI->>Core: 25. Petición POST /devolverObraQuiebreCapex (codigoSolicitud, itemplan, comentario)
@@ -334,7 +334,8 @@ La grilla de resultados expone 25 columnas oficiales de análisis financiero y o
 
 #### Capacidad 4: Devolución y Rollback de Obra a Estado Pre-Liquidado
 * **Propósito Operativo:** Revertir una obra cuyo quiebre no puede ser resuelto económicamente, cancelando las solicitudes vinculadas y devolviéndola a la bandeja de validación de Integratel para ajuste de partidas por la contrata.
-* **Criterios de Entrada:** Código de solicitud, Itemplan y comentario obligatorio de rechazo (máximo 512 caracteres).
+* **Restricción Operativa Legacy:** Aunque la opción y el icono de devolución se muestran en la grilla de la Bandeja de Quiebres, **el equipo de GETEC no puede hacer uso de esta funcionalidad**. En el sistema legacy se encuentra habilitada de manera exclusiva para dos (2) usuarios configurados directamente en el código fuente. En la arquitectura Target, esta operación se gestionará mediante el scope de seguridad granular `SCOPE_ROLLBACK_OBRA_QUIEBRES`.
+* **Criterios de Entrada:** Código de solicitud, Itemplan y comentario obligatorio de rechazo (máximo 512 caracteres) ejecutado por un usuario con privilegio explícito.
 * **Lógica de Decisión y Reglas de Negocio:** Validar comentario no vacío (`MSG-MAS-QBR-007`). En una transacción atómica:
   * Cancelar la solicitud activa marcando estado `CANCELADO` (`estado = 3`), usuario responsable, timestamp de cancelación y motivo `"CANCELADO DESDE QUIEBRE"`.
   * Cancelar concurrentemente la solicitud hermana acoplada (si se devuelve una solicitud de certificación de tipo 3, cancela la solicitud de edición vinculada de tipo 2 vía `getInfoEdicion`; si se devuelve una edición de tipo 2, cancela la certificación vinculada de tipo 3 vía `getInfoCertificacion`).
@@ -376,12 +377,12 @@ Esta consola es la compuerta de desahogo y regularización previa para dos grand
   * **Entonces** el sistema bloquea el envío transaccional y muestra la alerta `"Debe ingresar una pep1 para guardar."` (`MSG-MAS-QBR-004`).
 
 * **Escenario 3: Rollback Exitoso de Obra hacia Estado Pre-Liquidado:**
-  * **Dado que** una solicitud de certificación de obra se encuentra en quiebre presupuestal no subsanable en estado `EN CERTIFICACIÓN` (`idEstadoPlan = 22`),
-  * **Cuando** el analista pulsa la acción "Rollback de Obra", ingresa una justificación técnica detallada y confirma la operación,
+  * **Dado que** una solicitud de certificación de obra se encuentra en quiebre presupuestal no subsanable en estado `EN CERTIFICACIÓN` (`idEstadoPlan = 22`), y es gestionada por un usuario con permiso explícito (restringido en legacy a 2 usuarios en código; en Target mediante `SCOPE_ROLLBACK_OBRA_QUIEBRES`),
+  * **Cuando** el usuario autorizado pulsa la acción "Rollback de Obra", ingresa una justificación técnica detallada y confirma la operación,
   * **Entonces** el sistema cancela la solicitud de compra (y su solicitud hermana acoplada de edición/certificación si existiese), transiciona el Itemplan al estado **`PRE-LIQUIDADO`** (`idEstadoPlan = 9`), registra el log en `tb_log_devoluciones_obra` y recarga la bandeja.
 
 * **Escenario 4: Bloqueo de Rollback por Omisión de Comentario Justificativo:**
-  * **Dado que** el analista hace clic en la acción de devolución de obra,
+  * **Dado que** el usuario autorizado hace clic en la acción de devolución de obra,
   * **Cuando** confirma el diálogo sin escribir ningún texto en el campo de comentario,
   * **Entonces** el sistema detiene el avance y despliega la advertencia `"Debe Ingresar un comentario!"` (`MSG-MAS-QBR-007`).
 

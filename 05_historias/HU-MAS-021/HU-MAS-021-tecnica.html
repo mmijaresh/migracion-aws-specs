@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-021 (Técnica): Bandeja de Consulta y Filtrado Multicriterio de Solicitudes de OC CAPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-021: ms-obras-mas-despliegue – Bandeja OC CAPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-021-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-slate-800 text-xs break-all">mas_despliegue:orden_compra_capex:read</p>
+      <p class="text-slate-500">ABAC: custom:b2b_access</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Observabilidad</span>
+      <p class="font-bold text-emerald-600 text-sm">OpenTelemetry + Micrometer</p>
+      <p class="text-slate-500">W3C traceparent standard</p>
+    </div>
+  </div>
+
+  <!-- Endpoints REST Oficiales -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-base font-bold text-slate-900 mb-4">Matriz de Endpoints REST (OpenAPI 3.0 Contract)</h2>
+    <div class="space-y-3 font-mono text-xs">
+      <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200">
+        <div class="flex items-center space-x-3">
+          <span class="px-2 py-1 rounded bg-blue-100 text-blue-700 font-bold">GET</span>
+          <span class="text-slate-800 font-semibold">/api/v1/mas-despliegue/orden-compra/capex/catalogos</span>
+        </div>
+        <span class="text-slate-500">Catálogos de filtros con segregación de promotores B2B</span>
+      </div>
+      <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 border border-slate-200">
+        <div class="flex items-center space-x-3">
+          <span class="px-2 py-1 rounded bg-emerald-100 text-emerald-700 font-bold">POST</span>
+          <span class="text-slate-800 font-semibold">/api/v1/mas-despliegue/orden-compra/capex/consultar</span>
+        </div>
+        <span class="text-slate-500">Consulta paginada y filtrada multicriterio de solicitudes</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-base font-bold text-slate-900">Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+        <p class="text-xs text-slate-500">Consulta analítica con segregación de datos B2B y réplica de lectura Aurora</p>
+      </div>
+      <span class="text-xs text-slate-400 font-mono">Usa la rueda o controles para Zoom/Pan</span>
+    </div>
+    <div class="dv" id="vp">
+      <div class="zt">
+        <button class="zb" onclick="zi()" title="Zoom In">+</button>
+        <button class="zb" onclick="zo()" title="Zoom Out">-</button>
+        <button class="zb" onclick="rz()" title="Reset">↺</button>
+      </div>
+      <div class="dc" id="dc">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor / Administrador OC
+    participant UI as Angular 18 Frontend
+    participant GW as API Gateway / Traefik
+    participant MS as ms-obras-mas-despliegue
+    participant DB as Aurora PostgreSQL (Read Replica)
+
+    Note over Gestor,UI: Fase 1: Carga de Catálogos y Filtros
+    Gestor->>UI: 1. Ingresa a /bandeja-oc-capex
+    UI->>GW: 2. GET /api/v1/.../catalogos (Bearer JWT)
+    GW->>MS: 3. Valida JWT y enruta a microservicio
+    MS->>MS: 4. Extrae claim custom:b2b_access
+    MS->>DB: 5. SELECT catalogo promotores, estados, gerencias
+    DB-->>MS: 6. Datasets maestros
+    MS->>MS: 7. Filtra promotores B2B según perfil ABAC (RN-GLO-003)
+    MS-->>GW: 8. 200 OK con CatalogosFiltrosCapexDTO
+    GW-->>UI: 9. JSON de catálogos
+    UI-->>Gestor: 10. Renderiza filtros adaptativos
+
+    Note over Gestor,UI: Fase 2: Ejecución de Consulta Multicriterio
+    Gestor->>UI: 11. Selecciona filtros y pulsa "btnConsultar"
+    UI->>GW: 12. POST /api/v1/.../consultar (Criterios + Pageable)
+    GW->>MS: 13. Forward a ms-obras-mas-despliegue
+    MS->>MS: 14. Construye Predicate Querydsl inyectando cláusula B2B
+    MS->>DB: 15. SELECT ... FROM solicitud_orden_compra JOIN planobra WHERE ... ORDER BY ... LIMIT 20 OFFSET 0
+    DB-->>MS: 16. Filas y totalElements
+    MS->>MS: 17. Mapea a SolicitudOcCapexResumenDTO y calcula botones contextuales
+    MS-->>GW: 18. 200 OK con PaginaSolicitudOcCapexDTO
+    GW-->>UI: 19. Página JSON de solicitudes
+    UI-->>Gestor: 20. Renderiza grilla con paginador y badges semánticos
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DDL e Índices de Optimización -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h3 class="text-sm font-bold text-slate-900 mb-3">Índices Compuestos de Base de Datos (PostgreSQL Aurora)</h3>
+    <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto">
+<pre>-- Índice compuesto para filtrado multicriterio con ordenamiento temporal
+CREATE INDEX IF NOT EXISTS idx_sol_oc_capex_filtro 
+ON operaciones_mas_despliegue.solicitud_orden_compra (tipo_presupuesto, estado, fecha_creacion DESC);
+
+-- Índice para búsquedas directas por correlativo de solicitud
+CREATE INDEX IF NOT EXISTS idx_sol_oc_codigo_solicitud 
+ON operaciones_mas_despliegue.solicitud_orden_compra (codigo_solicitud);
+
+-- Índice para búsquedas directas por Itemplan en relación
+CREATE INDEX IF NOT EXISTS idx_sol_oc_itemplan_rel 
+ON operaciones_mas_despliegue.solicitud_orden_compra_itemplan (itemplan);
+
+-- Índice de filtrado por promotor para segregación B2B
+CREATE INDEX IF NOT EXISTS idx_planobra_promotor_capex 
+ON operaciones_mas_despliegue.planobra (id_promotor, tipo_presupuesto);</pre>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, tx = 0, ty = 0;
+  function ut() { document.getElementById('dc').style.transform = `translate(${tx}px,${ty}px) scale(${s})`; }
+  function zi() { s = Math.min(s + .15, 2.5); ut(); }
+  function zo() { s = Math.max(s - .15, .4); ut(); }
+  function rz() { s = 1; tx = 0; ty = 0; ut(); }
+  let dr = false, sx, sy;
+  document.getElementById('vp').addEventListener('mousedown', e => {
+    if (e.target.closest('.zt')) return;
+    dr = true; sx = e.clientX - tx; sy = e.clientY - ty;
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dr) return;
+    tx = e.clientX - sx; ty = e.clientY - sy; ut();
+  });
+  window.addEventListener('mouseup', () => { dr = false; });
+</script>
+</body>
+</html>
+

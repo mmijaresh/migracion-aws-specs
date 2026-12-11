@@ -18,7 +18,7 @@ parent_flow: "02_contexto/flujos/fija/despliegue_fija/cotizacion/bandeja_cotizac
 child_stories:
   - "HU-FIJ-033-04"
 participants:
-  - "GESTOR DE OBRA / INTEGRATEL TDP (ID: 92)"
+  - "GESTOR DE OBRA / INTEGRATEL TDP Perfil Gestor de Cotizaciones / TDP [92]"
   - "SISTEMA ORQUESTADOR / HUBLEAN CORE"
   - "BOT RPA DE COTIZACIÓN AUTOMÁTICA"
 applicable_business_rules:
@@ -29,6 +29,19 @@ applicable_business_rules:
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
+jira_metadata:
+  parent_epic: "HL-133"
+  epic_key: "HL-133"
+  epic_name: "Despliegue Fija - Cotizacion"
+  priority: "Major"
+  labels: ["fija", "cotizacion", "carga_masiva", "robot"]
+legacy_trace:
+  route: "/cambiarFlgRobotCoti"
+  controller: "C_carga_archivo_robot"
+  method: "cambiarFlgRobotCoti"
+  permission_db_id: 230
+  tables_read: ['planobra', 'cotizacion_sisego']
+  views: ['v_carga_archivo_robot']
 ---
 
 # Sub-Flujo de Conmutación de Bandera Robot RPA e Inspección de Tramas de Integración (`/cambiarFlgRobotCoti`)
@@ -51,7 +64,7 @@ target_architecture:
 Normar la gobernanza de automatización robótica (RPA) y la inspección forense de comunicaciones de integración para cotizaciones individuales Sisego. Este subproceso permite alternar en tiempo real la bandera de procesamiento automatizado (`flg_robot`) para habilitar o suspender la intervención de bots de cotización automática sobre el expediente, examinar la justificación histórica de expedientes previamente rechazados en el modal `#modalobsRechazo`, e inspeccionar las tramas de datos intercambiadas con Sisego y SigoPlus en la ventana modal `#modalTrama`.
 
 ### 1.2 Matriz RACI
-| Actividad Operativa / Fase | Gestor de Obra TDP (ID: 92) | Bot RPA de Cotización | Sistema Orquestador / HubLean Core |
+| Actividad Operativa / Fase | Gestor de Obra TDP Perfil Gestor de Cotizaciones / TDP [92] | Bot RPA de Cotización | Sistema Orquestador / HubLean Core |
 |---|:---:|:---:|:---:|
 | **1. Conmutación de Bandera Robot** | **A / R** | I | **S** (Alterna `flg_robot` y refresca grilla) |
 | **2. Inspección de Motivo Histórico** | **A / R** | I | **S** (Puebla y abre `#modalobsRechazo`) |
@@ -63,7 +76,7 @@ Normar la gobernanza de automatización robótica (RPA) y la inspección forense
 ## 2. Precondiciones y Catálogos de Dominio
 
 ### 2.1 Requisitos de Entrada y Autenticación RBAC
-1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `182` (**`Bandeja Cotización Sisegos`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado a **`GESTOR DE OBRA` (Perfil 92 - TDP)** y **`ADMINISTRADOR` (Perfil 4)**.
+1. **Autenticación y Autorización RBAC:** Sesión activa con el Permiso DB `182` (**`Bandeja Cotización Sisegos`**, Menú Padre `230` - `Cotización`, Módulo `2` - Red Fija), asignado a **`GESTOR DE OBRA` (Perfil Gestor de Cotizaciones / TDP [92] - TDP)** y **`ADMINISTRADOR` (Perfil Administrador TDP [4])**.
 2. **Identificador Unívoco de Cotización:** Código de cluster o identificador Sisego capturado desde la fila de la grilla.
 3. **Indicador de Procesamiento Robótico (`RN-FIJ-020`):** Bandera binaria en base de datos (`flg_robot` con valor `1` para autorizado y `0` o `null` para suspendido/manual).
 

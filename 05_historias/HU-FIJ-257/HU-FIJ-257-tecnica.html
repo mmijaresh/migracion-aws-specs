@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-257 (Técnica): Validación Bloqueante de Cupo por Subproyecto, Emisión de Itemplan PIN y Confirmación Modal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21 LTS</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-257: API Validación Bloqueante de Cupo, Emisión Itemplan PIN y Modal OK</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-257-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-planta-interna-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora Writer Instance</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scopes: fija:pin:gestor / fija:pin:nacional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permisos: DB 92 / REF-604</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Transaccional ACID + Lock Pesimista</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Generado</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Validación Bloqueante de Cupo por Subproyecto, Emisión de Itemplan PIN y Confirmación Modal</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend Cloud-Native en Spring Boot 3 y Java 21 LTS que moderniza el controlador legacy <code>C_planobra_pi.php::addPlanobraPI</code>. Orquesta transacciones ACID atómicas con bloqueo pesimista en Amazon Aurora Serverless v2, ejecuta el control preventivo de cupos por subproyecto según <span class="font-mono text-amber-300 font-semibold">RN-FIJ-038</span> (bloqueando con <code>MSG-FIJ-038A</code> si el cupo fue colmado), emite correlativamente el código unívoco de 13 caracteres (<span class="font-mono text-emerald-300 font-semibold">YY-XXXXXXXXXX</span>) bajo <span class="font-mono text-amber-300 font-semibold">RN-FIJ-039</span>, persiste en estado inicial <strong>Pre-Diseño</strong> [ID: 1], migra evidencias en Amazon S3 y publica el evento de dominio en Amazon MSK (<code>fija.obra.creada.v1</code>) para el encolamiento inmediato hacia la Bandeja de Cotización PIN (<span class="font-mono text-indigo-300">HU-FIJ-243</span>).</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+          <p class="text-xs text-slate-400">Endpoint transaccional expuesto por fija-planta-interna-service asegurado con Spring Security OAuth2 / JWT</p>
+        </div>
+        <span class="text-xs bg-purple-900/50 text-purple-300 border border-purple-700/50 font-semibold px-2.5 py-1 rounded-md">OpenAPI 3.0</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Método</th>
+              <th class="px-3 py-2.5">Ruta del Endpoint</th>
+              <th class="px-3 py-2.5">Scopes Requeridos</th>
+              <th class="px-3 py-2.5">Propósito Operativo y Reglas Vinculadas</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2 font-mono font-bold text-emerald-400">POST</td>
+              <td class="px-3 py-2 font-mono text-slate-200">/api/v1/fija/obras (Alias: /obras)</td>
+              <td class="px-3 py-2 font-mono text-purple-300">fija:pin:gestor, fija:pin:nacional</td>
+              <td class="px-3 py-2">Formalización atómica de obra PIN: chequea cupo (<code>RN-FIJ-038</code>), genera código 13 caracteres (<code>RN-FIJ-039</code>), persiste en Pre-Diseño [ID 1], migra archivo S3 y publica en Kafka <code>fija.obra.creada.v1</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Payloads JSON Canónicos -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">2. Payloads JSON Canónicos</h2>
+          <p class="text-xs text-slate-400">Estructuras DTO camelCase, respuestas de éxito 201 y excepciones bajo RFC 7807 Problem Details</p>
+        </div>
+        <span class="text-xs bg-blue-900/50 text-blue-300 border border-blue-700/50 font-semibold px-2.5 py-1 rounded-md">JSON Schema</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Request Body -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-300 block">POST /api/v1/fija/obras (Request Body DTO)</span>
+          <pre class="bg-slate-950 p-4 rounded-xl font-mono text-xs text-emerald-300 overflow-x-auto border border-slate-800 leading-relaxed">{
+  "idProyecto": 52,
+  "idSubproyecto": 310,
+  "idCentral": 120,
+  "idZonal": 8,
+  "idEmpresaColab": 3,
+  "lugar": "SALA DE TRANSMISION PISO 1",
+  "fechaInicio": "2026-11-10",
+  "fechaPrevEjec": "2026-12-15",
+  "itemplanPe": "26-0000000452",
+  "archivoSustentoTempId": "e58ed763-928c-4155-bee9-fdbaaadc15f3",
+  "esModalidadSinZona": false
+}</pre>
+        </div>
+
+        <!-- Success Response 201 -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-300 block">POST /api/v1/fija/obras (Response 201 Created)</span>
+          <pre class="bg-slate-950 p-4 rounded-xl font-mono text-xs text-blue-300 overflow-x-auto border border-slate-800 leading-relaxed">{
+  "itemplan": "26-0000000189",
+  "idEstadoPlan": 1,
+  "estadoPlanDesc": "Pre-Diseño",
+  "idTipoPlanta": 2,
+  "nombrePlan": "15 DE ENERO - SALA DE TRANSMISION PISO 1",
+  "fechaRegistro": "2026-11-09T18:30:00Z",
+  "mensaje": "Operación exitosa: Se registró el nuevo plan de obra con el código 26-0000000189 correctamente."
+}</pre>
+        </div>
+
+        <!-- Error Response 400 Cupo -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-300 block">POST /api/v1/fija/obras (Response 400 - Cupo Agotado RN-FIJ-038)</span>
+          <pre class="bg-slate-950 p-4 rounded-xl font-mono text-xs text-rose-300 overflow-x-auto border border-slate-800 leading-relaxed">{
+  "codigoError": "MSG-FIJ-038A",
+  "mensaje": "El subproyecto superó el límite de creación de itemplan para el subproyecto.",
+  "timestamp": "2026-11-09T18:30:05Z",
+  "detalles": [
+    "Subproyecto ID: 310 alcanzó su capacidad máxima de 10 obras para la fase 2026."
+  ]
+}</pre>
+        </div>
+
+        <!-- Kafka Event Payload -->
+        <div class="space-y-2">
+          <span class="text-xs font-bold text-slate-300 block">Evento Kafka (Topic: fija.obra.creada.v1)</span>
+          <pre class="bg-slate-950 p-4 rounded-xl font-mono text-xs text-amber-300 overflow-x-auto border border-slate-800 leading-relaxed">{
+  "eventoId": "evt-pin-2026-00098472",
+  "timestamp": "2026-11-09T18:30:00.125Z",
+  "tipoEvento": "OBRA_PLANTA_INTERNA_CREADA",
+  "version": "1.0",
+  "datos": {
+    "itemplan": "26-0000000189",
+    "idTipoPlanta": 2,
+    "idEstadoPlan": 1,
+    "idSubproyecto": 310,
+    "idCentral": 120,
+    "idEmpresaColab": 3,
+    "nombrePlan": "15 DE ENERO - SALA DE TRANSMISION PISO 1"
+  }
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E (Mermaid Nativo) -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">3. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          <p class="text-xs text-slate-400">Interacción completa: Angular UI, API Gateway, Spring Boot 3, Aurora Writer, Amazon S3 y Apache Kafka (MSK)</p>
+        </div>
+        <span class="text-xs bg-indigo-900/50 text-indigo-300 border border-indigo-700/50 font-semibold px-2.5 py-1 rounded-md">Sequence Diagram Pan / Zoom</span>
+      </div>
+
+      <div class="dv" id="seq-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomSeq(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoomSeq(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetSeq()" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="seq-content">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel (TDP)
+    participant UI as Angular UI (/regindPI)
+    participant GW as API Gateway / Security
+    participant Ctrl as ObraCommandController
+    participant Svc as ObraCommandService
+    participant DB as Aurora PostgreSQL (Writer)
+    participant S3 as Amazon S3 Storage
+    participant MSK as Apache Kafka (MSK)
+
+    Note over Gestor,UI: 1. Confirmación de Formulario en Modal
+    Gestor->>UI: Clic en botón "Save Changes" (#btnSavePlanobra)
+    UI->>UI: Validar campos obligatorios en formulario reactivo
+    UI->>GW: POST /api/v1/fija/obras (Bearer JWT + Payload)
+
+    Note over GW,Ctrl: 2. Validación de Seguridad y RBAC (RN-GLO-001)
+    GW->>GW: Verificar firma JWT y scopes ("fija:pin:gestor" o "fija:pin:nacional")
+    GW->>Ctrl: Enrutar petición autenticada
+    Ctrl->>Svc: registrarObraPlantaInterna(command)
+
+    Note over Svc,DB: 3. Validación Bloqueante de Cupo (RN-FIJ-038)
+    Svc->>DB: SELECT cupo_maximo, obras_registradas FROM fija.subproyecto_cupo_fase FOR UPDATE
+    
+    alt Cupo Agotado (obras_registradas >= cupo_maximo)
+        DB-->>Svc: Cupo colmado
+        Svc-->>Ctrl: Lanza CupoSubproyectoExcedidoException
+        Ctrl-->>GW: 400 Bad Request (MSG-FIJ-038A)
+        GW-->>UI: 400 Bad Request
+        UI-->>Gestor: Despliega Alerta Modal Bloqueante (#modalAlertaCupo)
+    else Cupo Disponible (obras_registradas < cupo_maximo)
+        DB-->>Svc: Cupo vacante disponible
+
+        Note over Svc,DB: 4. Generación Atómica de Identificador y Persistencia (RN-FIJ-039)
+        Svc->>DB: UPDATE fija.subproyecto_cupo_fase SET obras_registradas = obras_registradas + 1
+        Svc->>DB: SELECT nextval('fija.seq_itemplan_pin')
+        DB-->>Svc: Retorna correlativo 189 -> Genera "26-0000000189"
+        
+        opt Archivo de sustento presente
+            Svc->>S3: CopyObject de bucket-staging a bucket-permanent
+            S3-->>Svc: URL permanente confirmada
+        end
+
+        Svc->>DB: INSERT into fija.planobra (itemplan, idEstadoPlan=1, idTipoPlanta=2, ...)
+        Svc->>DB: INSERT into fija.log_planobra (itemplan, id_usuario, es_excepcion_zona, ...)
+        DB-->>Svc: Commit transaccional exitoso (ACID)
+
+        Note over Svc,MSK: 5. Publicación Asíncrona de Evento de Dominio
+        Svc->>MSK: Send ProducerRecord tópico "fija.obra.creada.v1" (Key: itemplan)
+        MSK-->>Svc: Ack confirmada
+
+        Ctrl-->>GW: 201 Created (RegistrarObraResponse con MSG-FIJ-9200)
+        GW-->>UI: 201 Created
+        UI-->>Gestor: Despliega Modal de Éxito con botón OK (#modalExitoRegistro)
+        UI-->>Gestor: Proyecta banner de notificación superior
+        Gestor->>UI: Clic en botón "OK" (#btnOkExito)
+        UI->>UI: Cierra modales y refresca grilla de consola
+        Note over UI: Obra encolada hacia Bandeja de Cotización PIN (HU-FIJ-243)
+    end
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos PostgreSQL DDL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">4. Modelo de Datos PostgreSQL DDL (Amazon Aurora Serverless v2)</h2>
+          <p class="text-xs text-slate-400">Esquema relacional fija: tablas subproyecto_cupo_fase, planobra, archivo_adjunto_obra y log_planobra</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">DDL SQL</span>
+      </div>
+
+      <pre class="bg-slate-950 p-4 rounded-xl font-mono text-xs text-slate-300 overflow-x-auto border border-slate-800 leading-relaxed">-- Tabla de Control de Capacidad y Cupos por Subproyecto y Fase Anual (RN-FIJ-038)
+CREATE TABLE IF NOT EXISTS fija.subproyecto_cupo_fase (
+    id_subproyecto INT NOT NULL,
+    anio_fase INT NOT NULL,
+    cupo_maximo INT NOT NULL DEFAULT 0,
+    obras_registradas INT NOT NULL DEFAULT 0,
+    fecha_modificacion TIMESTAMP WITHOUT TIME ZONE DEFAULT clock_timestamp(),
+    usuario_modificacion VARCHAR(50) NOT NULL,
+    CONSTRAINT pk_subproyecto_cupo_fase PRIMARY KEY (id_subproyecto, anio_fase),
+    CONSTRAINT chk_cupo_positivo CHECK (cupo_maximo >= 0),
+    CONSTRAINT chk_registradas_positivo CHECK (obras_registradas >= 0)
+);
+
+-- Secuencia Atómica para la Emisión de Códigos Correlativos PIN (RN-FIJ-039)
+CREATE SEQUENCE IF NOT EXISTS fija.seq_itemplan_pin
+    INCREMENT BY 1
+    MINVALUE 1
+    MAXVALUE 9999999999
+    START WITH 189
+    NO CYCLE;
+
+-- Tabla Maestra de Obras e Itemplans
+CREATE TABLE IF NOT EXISTS fija.planobra (
+    itemplan VARCHAR(13) NOT NULL, -- Formato YY-XXXXXXXXXX (13 caracteres)
+    id_proyecto INT NOT NULL,
+    id_subproyecto INT NOT NULL,
+    id_central INT NOT NULL,
+    id_zonal INT NOT NULL,
+    id_empresa_colab INT NOT NULL,
+    lugar VARCHAR(100) NOT NULL,
+    nombre_plan VARCHAR(200) NOT NULL,
+    fecha_inicio DATE NOT NULL,
+    fecha_prev_ejec DATE NOT NULL,
+    id_estado_plan INT NOT NULL DEFAULT 1, -- 1 = Pre-Diseño
+    id_tipo_planta INT NOT NULL DEFAULT 2, -- 2 = Planta Interna (RN-FIJ-001)
+    itemplan_pe VARCHAR(15),
+    ruta_archivo_sustento VARCHAR(255),
+    es_modalidad_sin_zona BOOLEAN NOT NULL DEFAULT FALSE,
+    fecha_registro TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT clock_timestamp(),
+    usuario_registro VARCHAR(50) NOT NULL,
+    CONSTRAINT pk_fija_planobra PRIMARY KEY (itemplan),
+    CONSTRAINT chk_tipo_planta_pin CHECK (id_tipo_planta = 2),
+    CONSTRAINT chk_estado_inicial_prediseno CHECK (id_estado_plan = 1)
+);
+
+-- Tabla Inmutable de Bitácora y Auditoría de Obras (RN-GLO-002)
+CREATE TABLE IF NOT EXISTS fija.log_planobra (
+    id_log BIGSERIAL NOT NULL,
+    itemplan VARCHAR(13) NOT NULL,
+    id_usuario VARCHAR(50) NOT NULL,
+    fecha_registro TIMESTAMP WITHOUT TIME ZONE NOT NULL DEFAULT clock_timestamp(),
+    accion VARCHAR(50) NOT NULL,
+    id_estado_plan INT NOT NULL,
+    es_excepcion_zona BOOLEAN NOT NULL DEFAULT FALSE,
+    detalle JSONB,
+    ip_origen VARCHAR(45),
+    CONSTRAINT pk_fija_log_planobra PRIMARY KEY (id_log),
+    CONSTRAINT fk_log_planobra FOREIGN KEY (itemplan) REFERENCES fija.planobra (itemplan) ON DELETE CASCADE
+);</pre>
+    </div>
+
+    <!-- Quality Gates Técnicos -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-blue-400"></span>
+          <h3 class="font-bold text-white text-sm">Monitoreo y Resiliencia Cloud</h3>
+        </div>
+        <ul class="text-xs text-slate-400 space-y-1.5 list-disc list-inside">
+          <li>Transacción atómica ACID asegurada con <code>@Transactional(rollbackFor = Exception.class)</code>.</li>
+          <li>Bloqueo pesimista <code>PESSIMISTIC_WRITE</code> para evaluación concurrente de cupos en subproyectos.</li>
+          <li>Trazabilidad distribuida mediante AWS X-Ray inyectando <code>traceId</code> en logs de auditoría.</li>
+          <li>Métricas operativas en CloudWatch: <code>fija.obras.creadas.total</code> y <code>fija.obras.cupo_rechazado.total</code>.</li>
+        </ul>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+          <h3 class="font-bold text-white text-sm">Quality Gates Técnicos (DoD)</h3>
+        </div>
+        <ul class="text-xs text-slate-400 space-y-1.5 list-disc list-inside">
+          <li>Cobertura de pruebas unitarias y de integración $\ge 85\%$ evaluada con Jacoco.</li>
+          <li>Pruebas de concurrencia e integración con Testcontainers PostgreSQL Aurora y Kafka.</li>
+          <li>Escaneo estático SonarQube sin vulnerabilidades (Quality Gate Passed).</li>
+          <li>Estado oficial establecido en <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Generado</span>.</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-slate-900 border-t border-slate-800 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico Oficial · Red Fija · Planta Interna
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scaleSeq = 1, translateXSeq = 0, translateYSeq = 0, isDraggingSeq = false, startXSeq = 0, startYSeq = 0;
+    const viewportSeq = document.getElementById('seq-viewport');
+    const contentSeq = document.getElementById('seq-content');
+    function updateTransformSeq(){ contentSeq.style.transform = `translate(${translateXSeq}px, ${translateYSeq}px) scale(${scaleSeq})`; }
+    function zoomSeq(factor){ scaleSeq = Math.min(Math.max(scaleSeq * factor, 0.3), 3.5); updateTransformSeq(); }
+    function resetSeq(){ scaleSeq = 1; translateXSeq = 0; translateYSeq = 0; updateTransformSeq(); }
+    viewportSeq.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomSeq(zoomFactor); }, { passive:false });
+    viewportSeq.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDraggingSeq = true; startXSeq = e.clientX - translateXSeq; startYSeq = e.clientY - translateYSeq; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDraggingSeq) return; translateXSeq = e.clientX - startXSeq; translateYSeq = e.clientY - startYSeq; updateTransformSeq(); });
+    window.addEventListener('mouseup', ()=>{ isDraggingSeq = false; });
+  </script>
+</body>
+</html>

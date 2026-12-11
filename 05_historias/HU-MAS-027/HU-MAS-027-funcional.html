@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-027 - Generación, Visualización y Descarga de Acta de Certificación CAPEX en PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 460px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-027</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Generación, Visualización y Descarga de Acta de Certificación CAPEX en PDF</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-027-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor de Despliegue, Administrador de OC, Analista GETEC o Contratista EECC en Más Despliegue</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Seleccionar el icono de acta PDF en solicitudes de certificación para compilar y visualizar el documento oficial con las 4 firmas digitales</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Disponer del soporte legal y financiero para auditar el gasto de capital (RN-MAS-008) y habilitar a la EECC en el cobro de sus valorizaciones</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 3 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Ciclo de Consulta y Descarga de Acta PDF (3 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+        <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm mb-2">1</div>
+        <h4 class="font-bold text-purple-800 mb-1">Invocación y Clic</h4>
+        <p class="text-xs text-purple-700">El usuario hace clic en el icono PDF (<code class="bg-purple-100 px-1 rounded">icnDescargarActaPdf</code>) en la fila de la solicitud de certificación en la bandeja.</p>
+      </div>
+      <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200">
+        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm mb-2">2</div>
+        <h4 class="font-bold text-indigo-800 mb-1">Compilación Oficial</h4>
+        <p class="text-xs text-indigo-700">El backend consolida partidas de mano de obra valorizadas y estampa sellos y firmas digitales de los 4 niveles jerárquicos (RN-MAS-008).</p>
+      </div>
+      <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm mb-2">3</div>
+        <h4 class="font-bold text-emerald-800 mb-1">Visor y Guardado</h4>
+        <p class="text-xs text-emerald-700">Se despliega el modal interactivo con visor PDF embebido (<code class="bg-emerald-100 px-1 rounded">pnlVisorPdf</code>) y opción de descarga directa a disco local.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Controles UI -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Matriz de Componentes y Controles UI (Estándar Java/.NET)</h2>
+    <table class="min-w-full divide-y divide-slate-200 text-xs">
+      <thead class="bg-slate-50 text-slate-700">
+        <tr>
+          <th class="px-3 py-2 text-left font-semibold">Identificador</th>
+          <th class="px-3 py-2 text-left font-semibold">Tipo</th>
+          <th class="px-3 py-2 text-center font-semibold">Obligatorio</th>
+          <th class="px-3 py-2 text-left font-semibold">Función Operativa</th>
+          <th class="px-3 py-2 text-left font-semibold">Comportamiento Reactivo (Angular 18+)</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">icnDescargarActaPdf</td>
+          <td class="px-3 py-2">Botón Icono (PDF Rojo)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Inicia la generación del acta y solicita la apertura del visor</td>
+          <td class="px-3 py-2">Habilitado solo en filas de certificación con acta firmada</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">mdlVisorActaPdf</td>
+          <td class="px-3 py-2">Diálogo Modal Extra-Large (MatDialog)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Ventana maximizada para la visualización del documento PDF</td>
+          <td class="px-3 py-2">Bloqueo de backdrop oscuro y soporte para tecla Escape</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">pnlVisorPdf</td>
+          <td class="px-3 py-2">Contenedor de Renderizado</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Renderiza las páginas del documento con controles nativos</td>
+          <td class="px-3 py-2">Integración con Blob URL segura sanitizada</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnDescargarPdfLocal</td>
+          <td class="px-3 py-2">Botón Primario de Acción</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Descarga el archivo PDF directamente en el equipo del usuario</td>
+          <td class="px-3 py-2">Descarga con nombre estandarizado Acta_Certificacion_{codigoSolicitud}.pdf</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnCerrarVisorPdf</td>
+          <td class="px-3 py-2">Botón de Cierre</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Cierra la ventana modal del visor</td>
+          <td class="px-3 py-2">Libera el recurso Blob de memoria y restablece el foco en la grilla</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">spnGenerandoPdf</td>
+          <td class="px-3 py-2">Indicador de Progreso / Spinner</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Informa al usuario que el documento está siendo compilado</td>
+          <td class="px-3 py-2">Muestra mensaje flotante Generando Acta de Certificación...</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">tstNotificacionDocumental</td>
+          <td class="px-3 py-2">Toast Flotante</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Muestra avisos de éxito o falla técnica</td>
+          <td class="px-3 py-2">Despliega notificaciones temporales de 4 segundos</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Diagrama de Flujo Funcional con Mermaid Pan/Zoom -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Flujo Funcional (Mermaid Interactivo)</h2>
+        <p class="text-xs text-slate-500">Arrastre para mover y use los botones (+ / - / Reset) para ampliar o restablecer la visualización.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded-md border border-purple-200">FLUJO-MAS-ADM-OC-CAPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Clic en icnDescargarActaPdf"]) --> ValidaPermisos{"¿Usuario cuenta con scope read_documents?"}
+    ValidaPermisos -- "No" --> AlertaPermisos["🔴 Acceso Denegado (403 Forbidden)"]
+    ValidaPermisos -- "Sí" --> ActivaSpinner["Mostrar spinner: Generando Acta de Certificación..."]
+    
+    ActivaSpinner --> ConsultaDatos["Backend consulta metadatos de obra, solicitud y partidas"]
+    ConsultaDatos --> ValidaExiste{"¿Datos y solicitud encontrados en BD?"}
+    ValidaExiste -- "No" --> AlertaNoExiste["Mostrar error: MSG-MAS-ADM-009"]
+    
+    ValidaExiste -- "Sí" --> CargaFirmas["Cargar sellos y firmas digitales de los 4 niveles (RN-MAS-008)"]
+    CargaFirmas --> CompilaPdf["Compilar reporte PDF con motor de reportes"]
+    CompilaPdf --> ValidaCompilacion{"¿Reporte compilado con éxito?"}
+    
+    ValidaCompilacion -- "No" --> AlertaError["Mostrar error técnico: MSG-MAS-ADM-013"]
+    ValidaCompilacion -- "Sí" --> AbreModal["Abrir modal mdlVisorActaPdf"]
+    
+    AbreModal --> RenderizaVisor["Renderizar documento PDF en pnlVisorPdf"]
+    RenderizaVisor --> DecideOperador{"¿Acción del usuario en el visor?"}
+    
+    DecideOperador -- "Cerrar Visor" --> CierraModal["Cerrar modal y liberar Blob URL"]
+    DecideOperador -- "Descargar Local" --> DescargaLocal["Descargar Acta_Certificacion_{codigoSolicitud}.pdf"]
+    
+    DescargaLocal --> Fin(["🔴 Fin: Documento Descargado"])
+    CierraModal --> Fin
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reglas de Negocio Vinculadas -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Reglas de Negocio Oficiales Aplicadas (SSOT)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/50">
+        <span class="font-mono font-bold text-purple-700 block text-sm mb-1">RN-MAS-008: Trazabilidad y Sello de Firmas en el Acta</span>
+        <p class="text-slate-600 mb-2">El documento PDF generado debe estampar de forma inalterable los 4 niveles jerárquicos de firmas digitales (Supervisor EECC, Jefe EECC, Gestor TDP y Jefatura TDP) con nombres, cargos, marcas de tiempo y sellos criptográficos.</p>
+        <span class="inline-block px-2 py-0.5 bg-purple-100 text-purple-800 rounded font-semibold text-[11px]">Respaldo Legal: 4 Niveles de Firmas Digitales</span>
+      </div>
+      <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
+        <span class="font-mono font-bold text-emerald-700 block text-sm mb-1">RN-GLO-001: Registro Inmutable de Auditoría Documental</span>
+        <p class="text-slate-600 mb-2">Toda invocación de generación, consulta o descarga del archivo PDF del acta queda registrada en la bitácora de auditoría con la identidad del operador, código de solicitud y marca temporal ISO 8601.</p>
+        <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold text-[11px]">Trazabilidad: log_auditoria_descargas</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+    
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-emerald-400 font-bold mb-2"># Escenario 1: Generación, Visualización y Descarga Exitosa del Acta (Happy Path)</div>
+      <p><span class="gkw">DADO</span> que el Gestor de Despliegue con scope "mas_despliegue:orden_compra_capex:read_documents" visualiza la bandeja de OC CAPEX</p>
+      <p><span class="gkw">Y</span> la solicitud de certificación "2026-03-00089" cuenta con el Acta de Certificación firmada</p>
+      <p><span class="gkw">CUANDO</span> pulsa el botón "icnDescargarActaPdf"</p>
+      <p><span class="gkw">ENTONCES</span> el sistema activa "spnGenerandoPdf" y compila el documento en el backend</p>
+      <p><span class="gkw">Y</span> abre el modal "mdlVisorActaPdf" renderizando el documento en "pnlVisorPdf"</p>
+      <p><span class="gkw">Y</span> al hacer clic en "btnDescargarPdfLocal", el navegador descarga el archivo "Acta_Certificacion_2026-03-00089.pdf"</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-amber-400 font-bold mb-2"># Escenario 2: Control de Acceso por Scope Requerido</div>
+      <p><span class="gkw">DADO</span> un usuario autenticado sin el scope "mas_despliegue:orden_compra_capex:read_documents"</p>
+      <p><span class="gkw">CUANDO</span> intenta solicitar el flujo binario del acta PDF</p>
+      <p><span class="gkw">ENTONCES</span> el sistema deniega el acceso con código HTTP 403 Forbidden</p>
+      <p><span class="gkw">Y</span> no expone el contenido del documento ni sus metadatos</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-rose-400 font-bold mb-2"># Escenario 3: Manejo de Excepción ante Error de Generación</div>
+      <p><span class="gkw">DADO</span> un fallo imprevisto en el motor de reportes durante la compilación del reporte</p>
+      <p><span class="gkw">CUANDO</span> el cliente procesa la respuesta de error</p>
+      <p><span class="gkw">ENTONCES</span> el sistema cierra el spinner de carga</p>
+      <p><span class="gkw">Y</span> emite la notificación "Ocurrió un error al generar el Acta de Certificación en PDF. Intente nuevamente." (MSG-MAS-ADM-013)</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

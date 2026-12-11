@@ -23,7 +23,7 @@ legacy_reference:
 target_architecture:
   frontend: "Angular 18+ (Reactive Forms / Confirmation Modal)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
-status: "Draft"
+status: Validado_Funcional
 priority: "High"
 ---
 
@@ -31,7 +31,7 @@ priority: "High"
 
 > **Identificador:** `HU-MAS-046`  
 > **Flujo Origen:** `FLUJO-MAS-ADM-QUIEBRE-OPEX`  
-> **Estado:** Borrador Funcional Nuclear  
+> **Estado:** Validado Funcional  
 > **Leyenda de Auditoría:** ✅ **[Dato Entregado]** | ⚠️ **[FALTA AGREGAR / POR DEFINIR]**
 
 ---
@@ -42,12 +42,12 @@ priority: "High"
 * **Título de la Historia:** Devolución y Rollback Transaccional de Obra OPEX a Estado Pre-Liquidado (✅ Entregado)
 * **Sistema Origen:** Plan Obra 2.1 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Administrativo / Gestión Financiera de Quiebres OPEX (✅ Entregado)
-* **Rol de Usuario (Como):** Analista GETEC / Supervisor Financiero OPEX (✅ Entregado)
+* **Rol de Usuario (Como):** Administrador Financiero / Supervisor Autorizado de Quiebres OPEX (✅ Entregado; *Nota Legacy:* En el sistema anterior, la opción se mostraba en la grilla pero el equipo GETEC no podía utilizarla al estar restringida por código a 2 usuarios específicos en `Cobra::usuariosPuedeHacerRollback`).
 * **Acción / Necesidad (Quiero):** Ejecutar la devolución (rollback) de una obra con quiebre presupuestal OPEX insubsanable, ingresando una justificación técnica obligatoria para cancelar de forma atómica la solicitud de compra (y su solicitud hermana acoplada si existiese) y retrotraer el ciclo de vida del Itemplan al estado PRE-LIQUIDADO (✅ Entregado)
 * **Valor / Beneficio (Para):** Reabrir la instancia técnica de validación de obra para que la contrata ajuste partidas de mano de obra excedentes y concilie los montos con la Línea OPEX disponible sin generar desfases contables (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
-* **Roles RBAC Autorizados (SSOT):** `ROLE_ANALISTA_GETEC`, `ROLE_ADMIN_FINANCIERO_QUIEBRES`.
+* **Roles RBAC Autorizados (SSOT):** `ROLE_ADMIN_FINANCIERO_QUIEBRES` (*Nota de migración:* Se excluye del alcance operativo general de GETEC, subsanando el antipatrón legacy donde la opción era visible en la bandeja pero inoperable al estar amarrada a 2 IDs hardcoded).
 * **Contrato de Seguridad OAuth2:**
   * **Scope Requerido:** `mas_despliegue:quiebres_opex:rollback`
   * **Claims / Atributos Evaluados (ABAC):**

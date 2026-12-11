@@ -14,7 +14,7 @@ applicable_business_rules:
   - RN-SIT-158
   - RN-SIT-159
   - RN-SIT-160
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -54,7 +54,7 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 ### Paso 3: Confirmar e Importar
 - El usuario pulsa "Confirmar e importar".
-- El backend persiste los nuevos registros de rangos de frecuencia por antena para las filas válidas (`OK`).
+- El backend persiste los nuevos registros de rangos de frecuencia por antena para las filas válidas (`OK`). Tolera el registro de datos idénticos o solapamiento (*overlapping*) de rangos para un mismo modelo de antena sin bloqueos.
 - Presenta la tabla final con estado `CREADO`, omite filas con error y emite el toast de confirmación.
 
 ---
@@ -63,13 +63,19 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Campo en Pantalla / Columna | Tipo de Dato / Control | Obligatoriedad | Comportamiento Funcional y Rangos de Validación | Estado / Detalle |
 | :--- | :--- | :---: | :--- | :--- |
-| **Modelo Antena** | Selector / Catálogo | **MANDATORIO (Sí)** | Debe existir obligatoriamente en el catálogo de Modelos de Antena. Si no existe, la fila es rechazada (RN-SIT-145). | ✅ [Dato Entregado] |
-| **Frecuencia Inferior** | Decimal numérico | **MANDATORIO (Sí)** | Límite inferior del rango de frecuencia en MHz. Rango: [-9999.99 a 9999.99]. Debe ser < Frecuencia Superior (RN-SIT-158). | ✅ [Dato Entregado] |
-| **Frecuencia Superior** | Decimal numérico | **MANDATORIO (Sí)** | Límite superior del rango de frecuencia en MHz. Rango: [-9999.99 a 9999.99]. | ✅ [Dato Entregado] |
-| **Ancho Haz Vertical** | Decimal numérico | **MANDATORIO (Sí)** | Apertura vertical del lóbulo de radiación en grados. Rango: [-9999.99 a 9999.99]. | ✅ [Dato Entregado] |
-| **Ancho Haz Horizontal** | Decimal numérico | **MANDATORIO (Sí)** | Apertura horizontal del lóbulo de radiación en grados. Rango: [-9999.99 a 9999.99]. | ✅ [Dato Entregado] |
-| **Ganancia Mínima** | Decimal numérico | Opcional | Ganancia mínima en dBi para el rango. Rango: [-9999.99 a 9999.99]. Debe ser <= Ganancia Máxima si se ingresa (RN-SIT-159). | ✅ [Dato Entregado] |
-| **Ganancia Máxima** | Decimal numérico | **MANDATORIO (Sí)** | Ganancia máxima en dBi para el rango. Rango: [-9999.99 a 9999.99]. | ✅ [Dato Entregado] |
+| **Modelo Antena** | Selector / Catálogo | **MANDATORIO (Sí)** | Debe existir obligatoriamente en el catálogo de Modelos de Antena. Si no existe, la fila es rechazada (`RN-SIT-145`). Admite registrar múltiples rangos idénticos o solapados para el mismo modelo (`RN-SIT-158`, `RN-SIT-160`). | ✅ [Dato Entregado] |
+| **Frecuencia Inferior** | Decimal numérico | **MANDATORIO (Sí)** | Límite inferior del rango de frecuencia en MHz. Admite negativos en el rango: [-9999.99 a 9999.99]. Debe ser < Frecuencia Superior (`RN-SIT-158`). | ✅ [Dato Entregado] |
+| **Frecuencia Superior** | Decimal numérico | **MANDATORIO (Sí)** | Límite superior del rango de frecuencia en MHz. Admite negativos en el rango: [-9999.99 a 9999.99]. | ✅ [Dato Entregado] |
+| **Ancho Haz Vertical** | Decimal numérico | **MANDATORIO (Sí)** | Apertura vertical del lóbulo de radiación en grados. Admite negativos en el rango: [-9999.99 a 9999.99]. | ✅ [Dato Entregado] |
+| **Ancho Haz Horizontal** | Decimal numérico | **MANDATORIO (Sí)** | Apertura horizontal del lóbulo de radiación en grados. Admite negativos en el rango: [-9999.99 a 9999.99]. | ✅ [Dato Entregado] |
+| **Ganancia Mínima** | Decimal numérico | Opcional | Ganancia mínima en dBi para el rango. Admite negativos en el rango: [-9999.99 a 9999.99]. Debe ser <= Ganancia Máxima si se ingresa (`RN-SIT-159`). | ✅ [Dato Entregado] |
+| **Ganancia Máxima** | Decimal numérico | **MANDATORIO (Sí)** | Ganancia máxima en dBi para el rango. Admite negativos en el rango: [-9999.99 a 9999.99]. | ✅ [Dato Entregado] |
+
+> 📌 **Definiciones Críticas Consolidadas por el Analista Funcional:**
+> 1. **Tolerancia a Solapamiento y Duplicidad de Rangos (As-Is):**  
+>    El sistema admite registrar los mismos datos de frecuencias, ancho de haz y ganancia para un mismo modelo de antena. No emite alertas ni restringe el solapamiento (*overlapping*) entre registros técnicos (`RN-SIT-158`, `RN-SIT-160`).
+> 2. **Soporte de Valores Negativos en Parámetros Numéricos (As-Is):**  
+>    Todos los campos numéricos de la plantilla (Frecuencia Inferior, Frecuencia Superior, Ancho Haz Vertical, Ancho Haz Horizontal, Ganancia Mínima y Ganancia Máxima) permiten valores numéricos negativos dentro del rango válido de `[-9999.99 a 9999.99]`. No se restringe a valores estrictamente positivos (`RN-SIT-158`, `RN-SIT-159`).
 
 ---
 
@@ -77,11 +83,11 @@ El flujo hereda el wizard de 3 pasos del framework base (`HU-SIT-INV-002`), enfo
 
 | Código | Nombre de la Regla | Condición Funcional | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-157`** | Control de Permisos (Creación de Frecuencias) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-145`** | Validación Estricta de Catálogo de Modelos de Antena | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-158`** | Consistencia Lógica de Frecuencias (Inf < Sup) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-159`** | Consistencia Lógica de Ganancias (Min <= Max) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
-| **`RN-SIT-160`** | Impacto en Motor de Cálculos (Maestro Técnico) | (Ver regla en catálogo oficial) | ✅ [Dato Entregado] |
+| **`RN-SIT-157`** | Control de Permisos (Creación de Frecuencias) | Requiere permiso de "Creación de Frecuencias" para acceder a la opción y persistir registros. | ✅ [Dato Entregado] |
+| **`RN-SIT-145`** | Validación Estricta de Catálogo de Modelos de Antena | El modelo debe existir activamente en el maestro de antenas. | ✅ [Dato Entregado] |
+| **`RN-SIT-158`** | Consistencia Lógica de Frecuencias (Inf < Sup) y Rango Numérico | Valida que Frecuencia Inferior < Frecuencia Superior. Admite negativos [-9999.99 a 9999.99] y solapamiento/duplicidad por modelo. | ✅ [Dato Entregado] |
+| **`RN-SIT-159`** | Consistencia Lógica de Ganancias (Min <= Max) | Valida que Ganancia Mínima <= Ganancia Máxima si se informa. Admite negativos [-9999.99 a 9999.99]. | ✅ [Dato Entregado] |
+| **`RN-SIT-160`** | Impacto en Motor de Cálculos (Maestro Técnico) | Alimenta cálculos de PIRE y aperturas de haz; tolera registros repetidos o solapados por antena. | ✅ [Dato Entregado] |
 
 ---
 
@@ -116,6 +122,8 @@ Se utilizará la infraestructura visual estándar del framework de carga masiva:
 
 - **URL Sistema Actual:** Sites Inventory (Módulo Cargas Masivas)
 - **Jira / Ticket Origen:** N/A
-- **Puntos por Definir por el Analista Funcional:**
-  1. ⚠️ **[POR DEFINIR]:** Precisar si el sistema debe alertar o impedir solapamiento de rangos de frecuencia (overlapping) para un mismo modelo de antena.
-  2. ⚠️ **[POR DEFINIR]:** Definir si las magnitudes de frecuencia, anchos de haz y ganancias deben acotarse estrictamente a valores positivos ($\ge 0$) para evitar configuraciones incoherentes de radiofrecuencia.
+- **Puntos Definidos por el Analista Funcional (✅ Resueltos e Incorporados):**
+  1. ✅ **[Dato Entregado]: Tolerancia a Solapamiento y Duplicidad (Overlapping):**  
+     El sistema actualmente admite registrar los mismos datos de frecuencias, ancho de haz y ganancia para un mismo modelo de antena sin emitir alertas ni bloqueos (`RN-SIT-158`, `RN-SIT-160`).
+  2. ✅ **[Dato Entregado]: Soporte de Magnitudes Negativas:**  
+     El sistema permite ingresar valores numéricos negativos en todos los campos técnicos dentro del rango `[-9999.99 a 9999.99]`. No se limita a valores positivos (`RN-SIT-158`, `RN-SIT-159`).

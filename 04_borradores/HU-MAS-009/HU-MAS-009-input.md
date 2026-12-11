@@ -92,8 +92,8 @@ priority: High
      - Registra la bitácora de auditoría y emite el mensaje `MSG-MAS-029`, refrescando la vista y notificando a la contratista para que efectúe el reajuste de partidas y recotice.
 - **Paso posterior en la operación (✅ Entregado):**  
   - Si la obra avanzó a `PDT. OC`: GETEC atiende la solicitud de creación de OC según la modalidad presupuestaria:
-    * **Modalidad CAPEX:** Atención masiva en lote mediante [HU-MAS-010](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-010/HU-MAS-010-input.md) (`FLUJO-MAS-ADM-OC-MAS-CRE` / `C_registro_oc_solicitud_masivo`).
-    * **Modalidad OPEX:** Atención masiva en lote mediante [HU-MAS-016](file:///c:/Users/Fernando/PhpstormProjects/migracion-aws-specs/04_borradores/HU-MAS-016/HU-MAS-016-input.md) (`FLUJO-MAS-ADM-OC-MAS-CRE-OPEX` / `C_atencion_solicitud_oc_masivo_opex`).
+    * **Modalidad CAPEX:** Atención masiva en lote mediante [HU-MAS-010](../HU-MAS-010/HU-MAS-010-input.md) (`FLUJO-MAS-ADM-OC-MAS-CRE` / `C_registro_oc_solicitud_masivo`).
+    * **Modalidad OPEX:** Atención masiva en lote mediante [HU-MAS-016](../HU-MAS-016/HU-MAS-016-input.md) (`FLUJO-MAS-ADM-OC-MAS-CRE-OPEX` / `C_atencion_solicitud_oc_masivo_opex`).
   - Si la obra avanzó a `EN OBRA` (Fast-Track): La contrata queda inmediatamente habilitada para iniciar labores en campo y posterior liquidación (`HL-116`).
   - Si retornó a `REGISTRADO`: La contrata vuelve a ingresar a cotizar partidas (`HU-MAS-008`).
 - **Premisa de Estado Operativo:**  

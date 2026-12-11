@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-028 (Técnica): Exploración y Descarga de Evidencias en AWS S3</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-028: ms-obras-mas-despliegue – Evidencias AWS S3</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-028-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:orden_compra_capex:read_evidences</p>
+      <p class="text-slate-500">Roles: GESTOR / ADMIN_OC / GETEC</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Storage Cloud & Streaming</span>
+      <p class="font-bold text-emerald-600 text-sm">Amazon S3 + Aurora Replica</p>
+      <p class="text-slate-500">Presigned URLs (15 min) + ZipOutputStream</p>
+    </div>
+  </div>
+
+  <!-- Contratos REST y DDL -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contratos OpenAPI 3.0 & Consultas Relacionales PostgreSQL</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto space-y-4">
+      <div>
+        <span class="text-indigo-400 font-bold block mb-1"># Endpoints REST (ms-obras-mas-despliegue)</span>
+        <pre class="text-slate-300">-- 1. Consulta de evidencias con URLs presignadas (TTL: 15 min / 900 s)
+GET /api/v1/mas-despliegue/orden-compra/capex/obra/{itemplan}/evidencias-s3
+    Authorization: Bearer &lt;JWT&gt; (Scope: mas_despliegue:orden_compra_capex:read_evidences)
+    → 200 OK: [ { "idEvidencia": "...", "nombreArchivo": "FOTO_01.jpg", "presignedUrl": "https://s3...", "expiraEnSegundos": 900 } ]
+    → 404 Not Found: MSG-MAS-ADM-012 ("No se encontraron evidencias técnicas para este Itemplan.")
+
+-- 2. Descarga masiva empaquetada en Streaming ZIP
+GET /api/v1/mas-despliegue/orden-compra/capex/obra/{itemplan}/evidencias-s3/zip
+    Authorization: Bearer &lt;JWT&gt; (Scope: mas_despliegue:orden_compra_capex:read_evidences)
+    → 200 OK:
+    Content-Type: application/zip
+    Content-Disposition: attachment; filename="Evidencias_24-00000001.zip"
+    [Binary Chunked Stream directo desde Amazon S3]</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># Consultas SQL sobre Réplica de Lectura y Auditoría Inmutable</span>
+        <pre class="text-slate-300">-- Consulta de catálogo de evidencias registradas
+SELECT soe.id_evidencia, soe.itemplan, soe.codigo_estacion, est.nombre_estacion,
+       soe.tipo_evidencia, soe.nombre_archivo, soe.s3_bucket, soe.s3_key, soe.tamano_bytes, soe.hash_sha256
+FROM siom_obra_evidencias soe
+LEFT JOIN estacion est ON soe.codigo_estacion = est.codigo_estacion
+WHERE soe.itemplan = :itemplan AND soe.activo = TRUE
+ORDER BY soe.codigo_estacion ASC, soe.tipo_evidencia ASC;
+
+-- Registro inmutable de auditoría documental (RN-GLO-001)
+INSERT INTO log_auditoria_descargas (id_log_descarga, itemplan, tipo_documento, metodo_descarga, usuario_descarga, ip_origen, fecha_descarga)
+VALUES (gen_random_uuid(), :itemplan, 'EVIDENCIAS_S3', :metodo_descarga, :usuario, :ip, NOW());</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E Interactivo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Secuencia E2E: Presigned URLs y Streaming ZIP en S3</h2>
+        <p class="text-xs text-slate-500">Arrastre con el mouse para desplazarse y use los controles (+ / - / ↺) para zoom.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">ms-obras-mas-despliegue</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Gestor Despliegue / Admin OC (Frontend)
+    participant APIGW as Amazon API Gateway
+    participant MS as ms-obras-mas-despliegue
+    participant DB as Aurora PostgreSQL (Replica)
+    participant S3Presigner as AWS SDK S3Presigner
+    participant S3 as Amazon S3 Bucket
+
+    Note over Usuario,S3: Fase 1: Solicitud de Evidencias con Presigned URLs (TTL 15 min)
+    Usuario->>APIGW: GET /api/v1/mas-despliegue/orden-compra/capex/obra/{itemplan}/evidencias-s3 (JWT)
+    APIGW->>MS: Validar JWT Bearer (Scope mas_despliegue:orden_compra_capex:read_evidences)
+    MS->>DB: Consultar evidencias activas en siom_obra_evidencias (RN-MAS-003)
+    alt Obra sin evidencias registradas
+        DB-->>MS: Lista vacía
+        MS-->>APIGW: 404 Not Found (MSG-MAS-ADM-012)
+        APIGW-->>Usuario: 404 Alerta "No se encontraron evidencias técnicas para este Itemplan."
+    else Evidencias Encontradas
+        DB-->>MS: Lista de registros (s3_bucket, s3_key, mime_type, hash)
+        MS->>S3Presigner: presignGetObject(bucket, key, TTL=15 min) (RN-GLO-002)
+        S3Presigner-->>MS: URLs presignadas generadas
+        MS->>DB: INSERT INTO log_auditoria_descargas (RN-GLO-001)
+        MS-->>APIGW: 200 OK con List<EvidenciaS3ResponseDto>
+        APIGW-->>Usuario: 200 OK renderizar modal pnlEvidenciasFotograficas
+        Usuario->>S3: GET direct link presignedUrl (Visualización individual)
+        S3-->>Usuario: 200 OK contenido binario multimedia
+    end
+
+    Note over Usuario,S3: Fase 2: Descarga Masiva ZIP en Streaming Reactivo
+    Usuario->>APIGW: GET /api/v1/mas-despliegue/orden-compra/capex/obra/{itemplan}/evidencias-s3/zip (JWT)
+    APIGW->>MS: Forward request con Bearer token
+    MS->>DB: Consultar lista de S3 Keys y nombres
+    MS->>DB: INSERT INTO log_auditoria_descargas (tipo: STREAM_ZIP) (RN-GLO-001)
+    loop Para cada evidencia registrada
+        MS->>S3: s3Client.getObject(bucket, key)
+        S3-->>MS: ResponseInputStream (Chunk 64KB)
+        MS-->>Usuario: Streaming chunked ZipEntry directo al navegador
+    end
+    MS-->>Usuario: Cierre de stream ZIP (Evidencias_{itemplan}.zip descargado)
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

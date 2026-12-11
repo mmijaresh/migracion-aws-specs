@@ -18,7 +18,7 @@ applicable_business_rules:
   - RN-SIT-171
   - RN-SIT-172
   - RN-SIT-173
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
@@ -43,8 +43,8 @@ priority: High
   *(✅ Identificado en el contexto operativo y evidencias visuales As-Is).*
 - **Módulo Funcional:** Cell Inventory > Listado de Celdas > Log de Auditoría de Celda (Ruta funcional: `/cell-inventory/logdetails/:codigoCelda`).  
   *(✅ Módulo indicado en el borrador funcional).*
-- **Rol de Usuario (Como):** Usuario con el permiso específico de visualizar log de auditoría de celdas (perfiles asociados: `DESPLIEGUE_MOVIL_GESTOR`, `PLANESTRATEGICA_CONTROLADOR` o auditor de infraestructura móvil).  
-  *(✅ Rol identificado en el requerimiento funcional; ⚠️ El analista funcional debe confirmar si perfiles de contratistas externos como `TORRERO` o `CONTRATISTA` tendrán acceso de consulta restringido a celdas bajo su titularidad).*
+- **Rol de Usuario (Como):** Usuario autenticado que cuente con un rol o perfil con el permiso o acceso explícito `Visualizar Log Auditoria Cell` (como `Administrador` o perfil de auditoría técnica autorizado según `permisos_perfiles.md`).  
+  *(✅ Confirmado por el funcional: La visualización del log se gobierna estrictamente por contar con el permiso `Visualizar Log Auditoria Cell`. Perfiles externos como `TORRERO` o `CONTRATISTA` no poseen dicho permiso en la matriz oficial de seguridad, por lo que no tienen acceso de consulta al log bajo ninguna circunstancia, sin importar la titularidad del sitio).*
 - **Acción / Necesidad (Quiero):** Consultar el historial detallado de eventos de auditoría (creación, actualización o cambios) de una celda seleccionada, con opción de filtrado por usuario y fecha, visualizando los valores anteriores y nuevos de sus parámetros técnicos.  
   *(✅ Enunciado provisto por el analista funcional).*
 - **Valor / Beneficio (Para):** Conocer con exactitud qué usuario ejecutó cada acción, qué valores técnicos de radiofrecuencia e infraestructura fueron modificados, en qué fecha/hora exacta ocurrió la operación, y respaldar la trazabilidad técnica ante incidencias o discrepancias operativas en la red.  
@@ -99,8 +99,9 @@ priority: High
 | :--- | :--- | :---: | :--- | :--- |
 | **Breadcrumb** | Navegación jerárquica | No | Muestra la ruta de navegación `Inicio / Cell Inventory`. Permite retorno a la grilla general. | ✅ [Dato Entregado]. |
 | **Título Principal** | Texto estático / Cabecera | N/A | Texto de cabecera en formato `LOG CELDA: {codigo_celda}` (ejemplo observado: `LOG CELDA: C000193381`). | ✅ [Dato Entregado]. |
-| **Campo de Filtro "Usuario"** | Input de texto libre | No | Permite ingresar el nombre de usuario o identificador a buscar. Búsqueda por coincidencia parcial insensible a mayúsculas/minúsculas. | ✅ [Dato Entregado]. ⚠️ [FALTA AGREGAR / POR DEFINIR]: Precisar si admite autocompletado o sugerencias de usuarios que hayan modificado la celda. |
-| **Campo de Filtro "Fecha"** | Input Datepicker con ícono de calendario | No | Permite seleccionar una fecha calendario para acotar los eventos. Formato esperado `DD/MM/YYYY`. | ✅ [Dato Entregado]. Valida formato; si es inválido emite `MSG-SIT-ERR-120` (`RN-SIT-173`). |
+| **Campo de Filtro "Usuario"** | Input de texto con botón clear `(X)` | No | Permite ingresar el nombre exacto del usuario a buscar. No soporta autocompletado reactivo ni sugerencias dinámicas; opera por concordancia exacta del nombre digitado. Cuenta con botón individual `(X)` para limpiar el valor. | ✅ [Confirmado por el Funcional]: No admite autocompletado ni sugerencias; se debe colocar el nombre exacto del usuario. |
+| **Campo de Filtro "Fecha"** | Input Datepicker con botón clear `(X)` | No | Permite seleccionar una fecha calendario para acotar los eventos en formato `DD/MM/YYYY`. La validación se restringe únicamente al formato sintáctico de calendario (no bloquea fechas futuras). Cuenta con botón individual `(X)` para limpiar el valor. | ✅ [Confirmado por el Funcional]: Validación restringida al formato sintáctico; no bloquea fechas futuras. Limpieza mediante botón `(X)`. |
+| **Botón "EXPORTAR" (To-Be)** | Botón de Acción Secundario | No | Permite exportar y descargar el historial completo o filtrado de cambios de la celda a formatos CSV o Excel. | ✅ [Confirmado por el Funcional]: Requerimiento oficial adaptado e incorporado para el sistema To-Be. |
 | **Botón "FILTRAR"** | Botón de Acción Primario | **Sí** | Dispara la consulta filtrada en servidor con los criterios ingresados. Si se presiona sin criterios, reinicia el listado completo (`RN-SIT-173`). | ✅ [Dato Entregado]. |
 
 ---
@@ -173,7 +174,7 @@ El motor de auditoría registra las variaciones sobre los siguientes 27 atributo
 > 🚫 **Fuera de Alcance Funcional:**  
 > 1. **Edición o Eliminación de Registros de Log:** Los eventos de auditoría son inmutables; no se proveen acciones para alterar, depurar o borrar entradas de la bitácora (`RN-SIT-169`).  
 > 2. **Reversión Automática de Cambios (Rollback):** La pantalla de log es de consulta analítica y no permite revertir configuraciones técnicas de celdas a valores anteriores de forma automática.  
-> 3. **Exportación Masiva del Log:** La descarga a formatos Excel o PDF de la bitácora de auditoría no forma parte del alcance inicial de este visor.  
+> 3. **Exportación de Log Multi-Celda Consolidado:** La exportación desde esta vista está acotada exclusivamente al historial de la celda en consulta (`codigoCelda`); las descargas consolidadas masivas a nivel de todo el parque celular corresponden al módulo de repositorio de reportes (`RN-SIT-174` / `RN-SIT-175`). *(Nota: Para el sistema To-Be se incluye formalmente la exportación individual de la celda consultada en CSV/Excel).*
 > 4. **Auditoría de Códigos Únicos:** La bitácora de auditoría de sitios y predios cuenta con su propio módulo de consulta.
 
 ---
@@ -184,13 +185,13 @@ El motor de auditoría registra las variaciones sobre los siguientes 27 atributo
 
 | Código Oficial | Nombre de la Regla | Condición Funcional | Homologación Input | ⚠️ Qué falta precisar por el Funcional |
 | :--- | :--- | :--- | :--- | :--- |
-| **`RN-SIT-005`** | **Permisos de Acceso y Segregación por Empresa** | El usuario debe contar con un rol habilitado. Gestores globales acceden a todo el inventario; colaboradores externos solo a sitios bajo su titularidad. | Regla transversal de seguridad | ✅ Validado. Regla macro RBAC. |
-| **`RN-SIT-168`** | **Control de Acceso y Autorización para Visualización del Log de Celdas** | Solo usuarios con el permiso "Visualizar log auditoría de celdas" pueden ver la opción "Ver Log" en la grilla y acceder a la URL `/cell-inventory/logdetails/:codigoCelda`. De carecer de permiso, se oculta la opción y el backend deniega con `HTTP 403 Forbidden` (`MSG-SIT-ERR-121`). | `RN-SIT-LOG-001` | ✅ Validado. Control de acceso granular. |
+| **`RN-SIT-005`** | **Permisos de Acceso y Segregación por Empresa** | El acceso a los recursos de auditoría de celdas está regido estrictamente por la matriz RBAC oficial. Los roles de contratistas externos (`TORRERO`, `CONTRATISTA`) carecen del permiso `Visualizar Log Auditoria Cell` en la matriz oficial (`permisos_perfiles.md`), quedando restringido su acceso de forma absoluta. | Regla transversal de seguridad | ✅ Confirmado por el funcional. No autorizados para ver log de auditoría. |
+| **`RN-SIT-168`** | **Control de Acceso y Autorización para Visualización del Log de Celdas** | La visualización del log está reservada exclusivamente a usuarios que posean un rol/perfil con el permiso explícito `Visualizar Log Auditoria Cell` (según `permisos_perfiles.md`). De carecer de él, la opción "Ver Log" se oculta en la grilla y el backend deniega con `HTTP 403 Forbidden` (`MSG-SIT-ERR-121`). | `RN-SIT-LOG-001` | ✅ Confirmado por el funcional. Restringido por rol y permiso exacto. |
 | **`RN-SIT-169`** | **Inmutabilidad del Registro de Auditoría de Celdas** | La bitácora y eventos de auditoría son estrictamente de solo lectura e inmutables. Bajo ninguna circunstancia pueden modificarse, sobrescribirse o eliminarse desde la interfaz o por API. No se habilitan acciones de reversión directa. | `RN-SIT-LOG-002` | ✅ Validado. Garantía de no repudio. |
 | **`RN-SIT-170`** | **Ordenamiento Cronológico Descendente por Defecto** | Los eventos de auditoría se ordenan por defecto de forma cronológica descendente (el cambio más reciente en la parte superior). Cada entrada detalla fecha/hora en formato `DD/MM/YYYY HH:mm:ss`, acción y usuario responsable. En fallas de consulta emite `MSG-SIT-ERR-119`. | `RN-SIT-LOG-003` | ✅ Validado. |
 | **`RN-SIT-171`** | **Cálculo y Visualización Delta en Eventos de Actualización** | En eventos de "actualización", el sistema presenta exclusivamente el diferencial de atributos técnicos modificados comparando "Valores antiguos" vs "Valores nuevos". En eventos de "creación", la columna antigua se presenta vacía y la nueva detalla todos los atributos iniciales. | `RN-SIT-LOG-004` | ✅ Validado. Optimización de lectura de cambios. |
 | **`RN-SIT-172`** | **Paginación Obligatoria a Nivel de Servidor en Log de Celdas** | La consulta de auditoría debe paginarse a nivel de servidor con un límite fijo de 10 eventos por página para garantizar desempeño y estabilidad operativa. | `RN-SIT-LOG-005` | ✅ Validado. |
-| **`RN-SIT-173`** | **Filtrado Multicriterio Combinado y Acumulativo de Eventos de Log** | Los filtros de Usuario y Fecha son independientes, opcionales y acumulativos. Al pulsar "FILTRAR" sin parámetros se recarga la lista paginada completa. Si el formato de fecha es incorrecto emite `MSG-SIT-ERR-120`. Si no hay coincidencias emite `MSG-SIT-INF-013`. | `RN-SIT-LOG-006` | ✅ Validado. |
+| **`RN-SIT-173`** | **Filtrado Multicriterio Combinado y Acumulativo de Eventos de Log** | Los filtros de Usuario y Fecha son independientes, opcionales y acumulativos. El filtro de Usuario exige el nombre exacto (sin autocompletado). La fecha valida únicamente sintaxis `DD/MM/YYYY` (sin bloqueo de fechas futuras). Cada campo posee su botón individual `(X)` de limpieza. Si no hay coincidencias emite `MSG-SIT-INF-013`. | `RN-SIT-LOG-006` | ✅ Confirmado por el funcional. |
 
 ---
 
@@ -212,10 +213,12 @@ El motor de auditoría registra las variaciones sobre los siguientes 27 atributo
   - `MSG-SIT-ERR-070`: *"La celda con código {codigo_celda} no existe o no se encuentra disponible."*  
     *(✅ Validación al intentar consultar el log de una celda inexistente o eliminada concurrentemente del inventario).*
 
-- **Preguntas abiertas / Puntos a precisar por el Funcional (Auditoría):**
-  - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Precisar si el filtro de "Usuario" debe soportar autocompletado reactivo (sugerencias en tiempo real de usuarios que hayan modificado la celda) o si opera únicamente como campo de texto libre con búsqueda exacta/parcial al pulsar "FILTRAR".
-  - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Definir si el selector de fecha debe bloquear la selección de fechas futuras o si la validación se restringe únicamente al formato sintáctico de calendario.
-  - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Confirmar si se incorporará a futuro un botón de "Limpiar Filtros" que restablezca los campos de Usuario y Fecha a su estado vacío en una sola acción.
+- **Resolución de Puntos y Preguntas Funcionales (✅ 100% Homologado y Cerrado por el Analista):**
+  - ✅ **Filtro de Usuario:** No soporta autocompletado reactivo ni sugerencias en tiempo real. Se debe colocar el **nombre exacto del usuario** a consultar.
+  - ✅ **Validación de Selector de Fecha:** La validación se restringe únicamente al formato sintáctico de calendario (`DD/MM/YYYY`); no bloquea la selección de fechas futuras.
+  - ✅ **Limpieza de Filtros:** No se incorporará un botón general de "Limpiar Filtros". Se mantiene la operativa As-Is utilizando los botones independientes `"X"` presentes en cada campo (para limpiar Usuario y Fecha de forma individual).
+  - ✅ **Exportación To-Be:** Se adaptará e incorporará para el sistema To-Be la opción de descarga/exportación del historial de cambios de la celda a formatos CSV/Excel.
+  - ✅ **Autorización de Contratistas Externos (Torrero/Contratista):** No tienen autorización para visualizar el log de auditoría. El acceso se evalúa estrictamente por la presencia del rol/perfil que contenga el permiso `Visualizar Log Auditoria Cell` (reservado a perfiles autorizados según `permisos_perfiles.md`).
 
 ---
 
@@ -272,10 +275,10 @@ El motor de auditoría registra las variaciones sobre los siguientes 27 atributo
   - Nodo: `PI00399_MISKIMAYO`
   - Formato fecha timestamp: `12/10/2026 11:22:00`
   - Paginación: 10 eventos por página
-- **Puntos por Definir por el Analista Funcional (Auditoría):**
-  1. ⚠️ **[POR DEFINIR]:** Definir si se requiere opción de descarga o exportación a CSV/Excel del historial de cambios de la celda.
-  2. ⚠️ **[POR DEFINIR]:** Especificar si el filtro por Usuario debe contar con autocompletado reactivo de usuarios que registran cambios en la celda o si es texto libre.
-  3. ⚠️ **[POR DEFINIR]:** Precisar si perfiles de contratistas externos como `TORRERO` o `CONTRATISTA` tienen autorización de consulta sobre celdas asociadas a sitios bajo su responsabilidad.
+- **Resolución de Puntos de Auditoría Funcional (✅ Cerrados):**
+  1. ✅ **Exportación a CSV/Excel:** Confirmado. Se adapta e incorpora para el sistema To-Be la exportación del historial de cambios de la celda consultada en CSV/Excel.
+  2. ✅ **Tipo de Búsqueda por Usuario:** Confirmado. Opera por texto exacto; se debe colocar el nombre exacto del usuario (sin autocompletado reactivo).
+  3. ✅ **Acceso de Contratistas Externos (Torrero/Contratista):** Confirmado. No tienen autorización para visualizar el log de auditoría de celdas; el acceso se rige estrictamente por la asignación del rol/perfil con el permiso `Visualizar Log Auditoria Cell`.
 - **Catálogo Oficial de Campos y Valores:** [`02_contexto/sites_inventory/cell_inventory/catalogo_campos_cell_inventory.md`](../../02_contexto/sites_inventory/cell_inventory/catalogo_campos_cell_inventory.md)
 - **Glosario de Términos del Dominio:** [`01_glosario/dominios/sites_inventory.md`](../../01_glosario/dominios/sites_inventory.md)
 - **Catálogo Oficial de Reglas de Negocio:** [`01_glosario/reglas_negocio/sites_inventory.md`](../../01_glosario/reglas_negocio/sites_inventory.md)

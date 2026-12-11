@@ -11,6 +11,7 @@
 
 ### `RN-FIJ-001`: Validación de Ítem Plan y Estado Operativo
 * **Descripción:** El `Itemplan` debe existir en el sistema y encontrarse en el estado requerido para la acción (ej: `CREADO`, `COTIZADO`, `EN OBRA`, `PRE-LIQUIDADO`).
+  * **Precisión para Aprobación de VR y Pre-Aprobación de PTR/PO:** No confundir el estado de la **PTR/PO** con el estado del **ItemPlan**. Para pasar una PTR/PO a estado `"Pre-aprobado"` o aprobar su Vale de Reserva (VR), el **ItemPlan** puede encontrarse en **cualquier estado operativo que no sea posterior a `"En Obra"`** (el estado `"En Aprobación"` **no** es obligatorio). El límite operativo es `"En Obra"` debido a que al transicionar a `"Pre-Liquidado"` el sistema valida automáticamente que no existan solicitudes de VR ni materiales pendientes de aprobación.
 * **Tipo:** Bloqueante funcional.
 * **Mensaje:** `MSG-FIJ-001`.
 
@@ -482,6 +483,51 @@
 * **Descripción:** La integración y traducción de quiebres vía robots de automatización RPA en SAP ERP aplica exclusivamente para el ecosistema de Red Fija (Plan Obra 2.0). El entorno +Despliegue (Móvil 2.1) no utiliza procesos de RPA para la atención de Órdenes de Compra, prescindiendo de catálogo de quiebres robotizados y de segmentación por pestañas de dominio en este submódulo.
 * **Tipo:** Regla de Negocio / Arquitectura de Integración.
 * **Mensaje:** `MSG-FIJ-072`.
+
+### `RN-FIJ-073`: Obligatoriedad de Criterio de Filtrado en Consulta sobre Bandeja de Atención de Solicitudes VR
+* **Descripción:** Para ejecutar la consulta sobre la bandeja de atención de solicitudes VR (`getBandejaAtencionSolicitud`), es mandatorio que el usuario aplique al menos un (1) filtro de búsqueda (`Jefatura`, `EECC`, `Fase`, `Tipo de Solicitud`, `Estado de Atención` o `ItemPlan`). Si se presiona el botón CONSULTAR sin filtros aplicados, el sistema no trae datos (retorna grilla vacía / `No data available in table`). Esta medida es mandatoria debido a la alta volumetría de la tabla `solicitud_vale_reserva` y la complejidad de sus consultas relacionales (uniones con tablas de partidas, materiales y obras), salvaguardando el motor de base de datos de sobrecargas y bloqueando escaneos masivos no indexados.
+* **Tipo:** Regla Bloqueante / Optimización de Rendimiento y Queries.
+* **Mensaje:** `MSG-FIJ-623` / Comportamiento preventivo de grilla vacía.
+
+### `RN-FIJ-074`: No Concurrencia de Solicitudes VR Pendientes en Bandeja Solicitud Vale Reserva
+* **Descripción:** Al colocar el `ItemPlan` o seleccionar una PTR/PO en el módulo de Solicitud VR (`getSolicitudVR`), el sistema evalúa si la obra o PTR registra una solicitud previa de Vale de Reserva en estado pendiente de validación en la `Bandeja Solicitud Vale Reserva`. De existir una solicitud en curso, se bloquea la carga de la grilla de materiales y se despliega la alerta modal bloqueante `MSG-FIJ-641` ("TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN \"BANDEJA SOLICITUD VALE RESERVA\"."). Ninguna orden puede tramitar solicitudes concurrentes sin que la previa haya sido resuelta por Integratel (TDP) o Logística.
+* **Tipo:** Regla Bloqueante / Prevención de Concurrencia e Integridad Operativa.
+* **Mensaje:** `MSG-FIJ-641`.
+
+### `RN-FIJ-075`: Resolución Determinística de Centro PR02 y Almacén Logístico por Cruce EECC y Jefatura
+* **Descripción:** En la cabecera operativa del formulario de Solicitud de Vale de Reserva (`getSolicitudVR`), el Centro logístico se fija determinísticamente en `PR02` (Planta Fija), y el código de Almacén se autocompleta de manera bloqueada (`readonly`) derivándose automáticamente del cruce entre la Empresa Colaboradora (`EECC`) y la `Jefatura` territorial asignada al ItemPlan conforme al Catálogo Maestro de Almacenes, impidiendo la digitación o alteración manual por parte de la contrata.
+* **Tipo:** Regla de Dominio / Asignación Determinística de Almacén.
+* **Mensaje:** `MSG-FIJ-037`.
+
+### `RN-FIJ-076`: Bloqueo Transaccional por Solicitud de Exceso Pendiente en Solicitud VR
+* **Descripción:** Al presionar el botón "Aceptar" al pie de la grilla en el formulario de Solicitud de Vale de Reserva (`getSolicitudVR`), el sistema valida si la orden de trabajo (PTR/PO) o Itemplan cuenta previamente con una Solicitud de Exceso de Obra en estado pendiente de aprobación por el Gestor TDP. De existir dicha solicitud en curso, se bloquea la persistencia de cambios y se despliega la ventana modal informativa bloqueante `MSG-FIJ-647` (Texto Oficial TO BE: *"No se pueden aplicar los cambios debido a que cuenta con una solicitud de exceso pendiente de aprobación."*, saneando la errata gramatical heredada del legacy *"debido ah"*).
+* **Tipo:** Regla Bloqueante / Integridad Presupuestal.
+* **Mensaje:** `MSG-FIJ-647`.
+
+### `RN-FIJ-077`: Generación de Solicitud de Exceso de Obra con Sustento Excel de 40 MB y Justificación Técnica
+* **Descripción:** Si las variaciones configuradas en la grilla de materiales hacen que el nuevo monto total de la orden supere el monto cotizado inicial aprobado, el sistema bloquea el registro directo y habilita la emisión obligatoria de una Solicitud de Ampliación de Costo de Obra (Exceso). El modal presenta el desglose financiero exacto (monto excedido, cotizado, consumido y nuevo total) y exige adjuntar obligatoriamente el archivo de sustento en formato Excel (`.xlsx`/`.xls` hasta 40 MB persistido en S3) y la justificación técnica en el campo de comentario antes de permitir la confirmación.
+* **Tipo:** Control Presupuestal / Flujo Excepcional de Ampliación.
+* **Mensaje:** `MSG-FIJ-648`.
+
+### `RN-FIJ-078`: Obligatoriedad de Criterio de Filtrado en Bandeja Solicitud VR (getBandejaSolicitudVr)
+* **Descripción:** Para ejecutar la consulta sobre la bandeja de solicitudes VR (`getBandejaSolicitudVr`), es mandatorio que el usuario aplique al menos un (1) filtro de búsqueda (`Jefatura`, `EECC`, `Fase`, `Tipo de Solicitud`, `Estado de Atención` o `ItemPlan`). Si se presiona el botón CONSULTAR sin filtros seleccionados ni digitados, el sistema no ejecuta la consulta masiva y no retorna datos (la tabla permanece vacía con el indicador `No data available in table`). Esta medida es mandatoria debido a la alta volumetría histórica de la tabla de solicitudes y la pesadez computacional de los cálculos de tiempos de atención y estados RPA, evitando sobrecargas en la base de datos y bloqueando escaneos completos no indexados.
+* **Tipo:** Regla Bloqueante / Optimización de Rendimiento y Queries.
+* **Mensaje:** Comportamiento preventivo de grilla vacía (`No data available in table`) / `MSG-FIJ-VR-002`.
+
+### `RN-FIJ-079`: Restricción Exclusiva de Visibilidad y Ejecución para Edición de VR ROBOT (btnEditarVrRobot)
+* **Descripción:** En la columna `ACCIÓN` de la grilla principal de la Bandeja Solicitud VR (`getBandejaSolicitudVr`), la visualización y operación del botón inferior `btnEditarVrRobot` (herramienta para editar el Vale de Reserva del robot RPA) está estrictamente restringida en el sistema legacy (AS-IS) a dos (2) usuarios específicos autorizados en base de datos (`JROMERO` y `AROMANI`), independientemente del perfil general asignado. Para el resto de gestores con acceso a la bandeja, únicamente se renderiza el botón superior `btnGestionarMateriales`. Para la arquitectura destino Cloud (TO-BE), se documenta este hallazgo como restricción de negocio AS-IS y se recomienda sustituir la lista blanca nominal por un scope/permiso RBAC formal (`fija:vr:robot:update` o perfil de soporte técnico avanzado), quedando sujeta la decisión a la definición oficial del equipo de producto/negocio de Integratel.
+* **Tipo:** Seguridad y Autorización / Segregación de Privilegios Especiales.
+* **Mensaje:** Restricción condicional de renderizado UI (`*hasPermission` / Directiva de autorización).
+
+### `RN-FIJ-080`: Depuración de Columnas Redundantes TIPO y ESTADO en Bandeja Cancelación PO (cancelPO)
+* **Descripción:** En la grilla principal y reportes exportables de la Bandeja de Cancelación PO (`cancelPO`), las columnas `TIPO` (siempre fija en `MAT`) y `ESTADO` (siempre fija en `Pre-cancelado`) presentes en el sistema legacy (AS-IS) quedan expresamente eliminadas en el diseño objetivo (TO-BE), reduciendo la grilla de 15 a 13 columnas operativas. Dado que el 100% de las órdenes que ingresan a este módulo pertenecen al recurso materiales y se encuentran en estado pre-cancelado por condición de encolamiento, la visualización de ambas columnas resulta redundante, sobrecarga la interfaz y no aporta valor operativo.
+* **Tipo:** Optimización UI / Racionalización de Datos TO-BE.
+* **Mensaje:** Grilla limpia y optimizada sin columnas invariantes redundantes.
+
+### `RN-FIJ-081`: Encolamiento Exclusivo de PO de Materiales en Pre-cancelado para Aprobación TDP (cancelPO)
+* **Descripción:** A diferencia de las órdenes de Mano de Obra (MO) que pueden anularse directamente según su regla de flujo, toda solicitud de anulación de una PO de materiales emitida desde el Detalle del ItemPlan transiciona automáticamente al estado operativo intermedio `Pre-cancelado` y se encola en la Bandeja de Cancelación PO (`cancelPO`), exigiendo obligatoriamente motivo formal y observación técnica para su auditoría y aprobación definitiva por parte de un Gestor de Integratel (TDP).
+* **Tipo:** Regla de Negocio / Máquina de Estados y Gobernanza de Cancelación.
+* **Mensaje:** `MSG-FIJ-608`.
 
 
 

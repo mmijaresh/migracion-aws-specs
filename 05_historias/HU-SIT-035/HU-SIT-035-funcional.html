@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-035 (Funcional): Descarga y Exportación en Streaming de Reportes de Celdas y Geo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-035: Exportación Streaming Reportes Celdas y Geo</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-035-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">1. Control de Cambios</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">4. Matriz de Componentes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">6. Mensajería Oficial</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">7. Flujo Operativo</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">8. Criterios de Aceptación (BDD)</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">9. Evidencias Visuales</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title & Metadata Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 tracking-wide font-mono">HU-SIT-035</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Épica: HL-SIT-002</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Descarga y Exportación en Streaming de Reportes de Celdas y Geo con Filtros Dinámicos</h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Especificación funcional para la extracción masiva en streaming continuo HTTP de los reportes "Reporte de Celdas" (41 columnas) y "Reporte Geo" (58 columnas), delimitados por pleca vertical (|), UTF-8 sin BOM, retroalimentación Toast inmediata y sensibilidad total a filtros dinámicos fijos y avanzados ([⋮ MÁS]).
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Identificación y Control de Cambios -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Control de Cambios</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Código / Dominio</span>
+              <span class="text-slate-800 font-bold font-mono">HU-SIT-035 / sites_inventory (gestion_celdas)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Dependencias Compartidas</span>
+              <span class="text-slate-800 font-bold">usuarios (RBAC, Scopes JWT)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Historias Prerrequisito</span>
+              <span class="text-slate-800 font-bold font-mono">HU-SIT-001, HU-SIT-013</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Estado / Prioridad</span>
+              <span class="text-emerald-700 font-bold">Validado Funcional / Prioridad Alta</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          </div>
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p>
+              El parque celular de Sites Inventory administra más de 119,000 celdas activas a nivel nacional. La exportación de estos grandes volúmenes requiere una arquitectura resiliente basada en streaming continuo para eliminar problemas de rendimiento del sistema anterior.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Streaming HTTP</h4>
+                <p class="text-xs text-slate-600">Transferencia progresiva en bloques sin saturar la memoria RAM del servidor de aplicaciones ni congelar el cliente web.</p>
+              </div>
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Exportación Dual</h4>
+                <p class="text-xs text-slate-600">Dos reportes independientes: "Reporte de Celdas" (41 campos técnicos) y "Reporte Geo" (58 campos con variables de torre y geográficas).</p>
+              </div>
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Sensibilidad a Filtros</h4>
+                <p class="text-xs text-slate-600">Consistencia total: si existen filtros activos (fijos o [⋮ MÁS]), exporta exactamente el subconjunto acotado; si no, el total nacional.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Actores y Matriz de Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Permisos (RBAC)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Rol / Perfil</th>
+                  <th class="p-3">Permiso Requerido</th>
+                  <th class="p-3 text-center">¿Ve Botones de Reporte?</th>
+                  <th class="p-3 text-center">¿Autorizado a Descargar?</th>
+                  <th class="p-3">Comportamiento del Sistema</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Administrador / Ingeniero RF / Planificador</td>
+                  <td class="p-3 font-mono text-purple-700">Visualizar celdas</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-slate-600">Acceso irrestricto a la descarga en streaming de ambos reportes.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Gestor de Despliegue Móvil</td>
+                  <td class="p-3 font-mono text-purple-700">Visualizar celdas</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-slate-600">Acceso habilitado para validar despliegue físico y compartición.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Usuario sin permiso de celdas</td>
+                  <td class="p-3 font-mono text-slate-400">Sin permiso asignado</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-slate-600">Botones no disponibles; intento por API retorna HTTP 403 (MSG-SIT-ERR-123).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Contratista / Torrero (EECC)</td>
+                  <td class="p-3 font-mono text-slate-400">Sin permiso asignado</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-slate-600">Exclusión absoluta en frontend y backend conforme a RN-SIT-005.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Matriz de Componentes y Atributos de Reportes -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Interfaz de Usuario y Matriz de Componentes</h2>
+          </div>
+          
+          <div class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                <h4 class="font-bold text-slate-900 text-sm">Botones de Acción en Cabecera</h4>
+                <ul class="space-y-1 text-slate-600">
+                  <li><strong>REPORTE DE CELDAS:</strong> Botón primario púrpura (<code>#70147B</code>) que inicia la descarga de 41 campos técnicos.</li>
+                  <li><strong>REPORTE GEO:</strong> Botón primario fucsia (<code>#E024D9</code>) que inicia la descarga de 58 campos geo y de torre.</li>
+                  <li><strong>Toast Informativo:</strong> Alerta inmediata <em>"Se está descargando"</em> (<code>MSG-SIT-INF-014</code>), deshabilitando el botón por 3 segundos.</li>
+                  <li><strong>Filtros Fijos:</strong> Inputs directos para <code>Celda</code> y <code>Código Único</code> (con botón 'X').</li>
+                </ul>
+              </div>
+
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                <h4 class="font-bold text-slate-900 text-sm">Filtros Avanzados [⋮ MÁS] (RN-SIT-086)</h4>
+                <p class="text-slate-600">Popover desplegable con 8 casillas de verificación que acoplan controles a la cabecera:</p>
+                <div class="grid grid-cols-2 gap-1 text-[11px] font-mono text-purple-700">
+                  <span>1. Nombre Estación</span>
+                  <span>5. Banda Frecuencia</span>
+                  <span>2. Nombre Nodo</span>
+                  <span>6. Propietario [Servicio]</span>
+                  <span>3. Vendor Equipo</span>
+                  <span>7. Subtipo (EBC)</span>
+                  <span>4. Tecnología</span>
+                  <span>8. Ordenar por</span>
+                </div>
+              </div>
+            </div>
+
+            <h4 class="font-bold text-slate-900 text-sm pt-2">Resumen Comparativo de Contenido entre Reportes</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="p-2.5">Característica</th>
+                    <th class="p-2.5">Reporte de Celdas (41 Columnas)</th>
+                    <th class="p-2.5">Reporte Geo (58 Columnas)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr>
+                    <td class="p-2 font-semibold text-slate-800">Delimitador / Codificación</td>
+                    <td class="p-2 font-mono">Pleca vertical (|) / UTF-8 sin BOM</td>
+                    <td class="p-2 font-mono">Pleca vertical (|) / UTF-8 sin BOM</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 font-semibold text-slate-800">Campos Base (1 al 34)</td>
+                    <td class="p-2 text-slate-600">Cód. Celda, Propietario, Cód. Único, Estación, Lat/Long, Cruce, Nodo, Sectores, RF, Azimuth, Tilts, Potencia, Jumpers, Estado.</td>
+                    <td class="p-2 text-slate-600">Exactamente idénticos al Reporte de Celdas (Campos 1 al 34).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 font-semibold text-slate-800">Ran Sharing</td>
+                    <td class="p-2 text-slate-400">No incluido</td>
+                    <td class="p-2 text-emerald-700 font-semibold">Campo 35 (SI / NO)</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 font-semibold text-slate-800">Variables de Torre y Geo</td>
+                    <td class="p-2 text-slate-400">No incluidas</td>
+                    <td class="p-2 text-emerald-700 font-semibold">Campos 43 al 58 (M.S.N.M, Dirección, Ubigeo, Tipo y Altura de Torre, Edificio, Mimetizado, Propietarios, Medio Tx, Tipo Estación).</td>
+                  </tr>
+                  <tr>
+                    <td class="p-2 font-semibold text-slate-800">Nomenclatura Oficial</td>
+                    <td class="p-2 font-mono text-purple-700">reporte-celdas-DD-MM-YYYY.csv</td>
+                    <td class="p-2 font-mono text-purple-700">reporte-geo-DD-MM-YYYY.csv</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Reglas de Negocio -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Reglas de Negocio Aplicables</h2>
+          </div>
+          
+          <div class="space-y-3 text-xs leading-relaxed">
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-005: Permisos de Acceso y Segregación por Empresa (Bloqueante)</span>
+              <p class="text-slate-600 mt-1">Personal interno corporativo de Telefónica e Integratel accede a la descarga nacional. Los contratistas externos y torreras (EECC) carecen del permiso en la matriz oficial.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-086: Dinamismo y Persistencia de Filtros Avanzados (⋮ MÁS)</span>
+              <p class="text-slate-600 mt-1">Controla el despliegue del menú popover con 8 casillas de verificación. Al activarse se acoplan al panel de cabecera y conservan sus valores durante la sesión activa.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-088: Exportación Dual en Formato CSV (Reporte de Celdas y Reporte GEO)</span>
+              <p class="text-slate-600 mt-1">Dos botones independientes. La extracción se acota dinámicamente por los filtros activos en pantalla; si no hay filtros, descarga el total nacional. Si no hay celdas emite <code>MSG-SIT-INF-009</code>.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-174: Delimitador, Codificación y Formato de Salida para Reportes CSV</span>
+              <p class="text-slate-600 mt-1">Formato <code>.csv</code> codificado en UTF-8 sin BOM con separador de pleca vertical (<code>|</code>). Prohibido comas o punto y coma. Fechas en formato <code>DD/MM/YYYY</code>. Sin compresión gzip adicional.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-175: Sensibilidad a Filtros Dinámicos y Alcance de Datos Exportados</span>
+              <p class="text-slate-600 mt-1">Con filtros activos tras pulsar "FILTRAR", exporta exclusivamente las celdas coincidentes. Sin filtros, exporta la totalidad del inventario nacional (>119,000 registros). Si el resultado es cero, emite <code>MSG-SIT-INF-009</code>.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-176: Generación y Descarga Continua en Streaming HTTP (Chunked Transfer)</span>
+              <p class="text-slate-600 mt-1">Transmisión progresiva en streaming continuo HTTP directo desde base de datos sin cargar el dataset completo en memoria heap del servidor. Si ocurre falla de streaming emite <code>MSG-SIT-ERR-122</code>.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-177: Segregación, Independencia y Nomenclatura Temporal de Reportes</span>
+              <p class="text-slate-600 mt-1">Botones independientes y asíncronos. Muestra Toast inmediato <em>"Se está descargando"</em> (<code>MSG-SIT-INF-014</code>) y deshabilita el botón por 3 segundos. Nombres: <code>reporte-celdas-DD-MM-YYYY.csv</code> y <code>reporte-geo-DD-MM-YYYY.csv</code>.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-178: Control de Acceso y Autorización RBAC para Descarga de Reportes</span>
+              <p class="text-slate-600 mt-1">Requiere el permiso oficial <code>Visualizar celdas</code> en el token JWT. De carecer de él, deniega con HTTP 403 Forbidden y el mensaje <code>MSG-SIT-ERR-123</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Mensajería Oficial -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Catálogo Oficial de Mensajería</h2>
+          </div>
+          <div class="overflow-x-auto text-xs">
+            <table class="w-full text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Código Oficial</th>
+                  <th class="p-3">Tipo</th>
+                  <th class="p-3">Texto del Mensaje</th>
+                  <th class="p-3">Disparador / Causa Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-blue-600">MSG-SIT-INF-014</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Informativo</span></td>
+                  <td class="p-3 text-slate-700 italic">"Se está descargando"</td>
+                  <td class="p-3 text-slate-600">Toast flotante inmediato al hacer clic en REPORTE DE CELDAS o REPORTE GEO.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-blue-600">MSG-SIT-INF-009</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Informativo</span></td>
+                  <td class="p-3 text-slate-700 italic">"No se encontraron celdas que coincidan con los criterios de búsqueda seleccionados."</td>
+                  <td class="p-3 text-slate-600">Filtros aplicados que arrojan cero registros coincidentes.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-red-600">MSG-SIT-ERR-122</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Error</span></td>
+                  <td class="p-3 text-slate-700 italic">"No fue posible generar el archivo por streaming. Intente nuevamente en unos minutos."</td>
+                  <td class="p-3 text-slate-600">Falla asíncrona de conexión o interrupción del streaming HTTP.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-red-600">MSG-SIT-ERR-123</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Seguridad</span></td>
+                  <td class="p-3 text-slate-700 italic">"No cuenta con los permisos necesarios para descargar los reportes de Cell Inventory."</td>
+                  <td class="p-3 text-slate-600">Usuario sin permiso o contratista externo intentando descargar reportes.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Flujo Operativo y Diagrama de Proceso -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+              <h2 class="text-xl font-bold text-slate-900">7. Flujo Operativo y Diagrama de Proceso (Mermaid Nativo)</h2>
+            </div>
+            <span class="text-xs text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 no-print">💡 Pan & Zoom disponible</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flow')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid text-xs">
+flowchart TD
+    subgraph G1 ["1. Acceso y Configuración de Filtros (Cell Inventory)"]
+        A(["🟢 Inicio: Usuario en Cell Inventory"]) --> B{"¿Tiene permiso<br>Visualizar celdas?<br>(RN-SIT-178)"}
+        B -- "No" --> C["🚫 Deniega acceso a botones y emite MSG-SIT-ERR-123"]
+        B -- "Sí" --> D["Visualiza grilla de celdas y barra de acciones"]
+        D --> E{"¿Desea aplicar<br>filtros de búsqueda?"}
+        
+        E -- "Sin Filtros / Universo Total" --> F["Mantiene grilla base (>119,000 celdas)"]
+        
+        E -- "Aplicar Filtros" --> G["Diligencia filtros fijos: Celda o Código Único"]
+        G --> H{"¿Desea filtros<br>adicionales?"}
+        H -- "Sí" --> I["Presiona botón [⋮ MÁS] y marca casillas (RN-SIT-086)"]
+        I --> J["Diligencia campos avanzados (Vendor, Tecnología, Banda, etc.)"]
+        H -- "No" --> K["Presiona botón 'FILTRAR'"]
+        J --> K
+        K --> L["Grilla se acota y contador actualiza (ej: Total 12)"]
+    end
+
+    subgraph G2 ["2. Selección de Reporte y Feedback Inmediato"]
+        F --> M{"¿Qué reporte<br>desea descargar?"}
+        L --> M
+        
+        M -- "Reporte de Celdas" --> N1["Clic en 'REPORTE DE CELDAS'"]
+        M -- "Reporte Geo" --> N2["Clic en 'REPORTE GEO'"]
+        
+        N1 --> O["Despliega Toast flotante 'Se está descargando' (MSG-SIT-INF-014)<br>y deshabilita botón por 3 segundos (RN-SIT-177)"]
+        N2 --> O
+    end
+
+    subgraph G3 ["3. Validación y Streaming Continuo HTTP"]
+        O --> P{"¿Existen celdas<br>coincidentes?<br>(RN-SIT-175)"}
+        P -- "No (0 resultados)" --> Q["ℹ️ Muestra: MSG-SIT-INF-009 y aborta descarga"]
+        P -- "Sí" --> R["Inicia streaming HTTP (Chunked Transfer) desde base de datos (RN-SIT-176)"]
+        
+        R --> S{"¿Falla durante<br>la transmisión?"}
+        S -- "Sí" --> T["🔴 Cierra conexión y emite MSG-SIT-ERR-122"]
+        S -- "No" --> U["Navegador completa descarga de archivo CSV delimitado por pleca '|' (RN-SIT-174)"]
+    end
+
+    U --> END(["🔴 Fin de la Operación"])
+    Q --> END
+    T --> END
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Criterios de Aceptación BDD -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Escenarios de Aceptación BDD (Gherkin)</h2>
+          </div>
+          
+          <div class="space-y-4 text-xs font-mono">
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto leading-relaxed">
+              <span class="text-emerald-400 font-bold block mb-2">@smoke @happy_path @celdas</span>
+              <p><span class="gherkin-kw">Scenario:</span> Descarga exitosa del Reporte de Celdas completo sin filtros activos</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> la grilla de celdas no tiene ningún filtro aplicado y el contador refleja 119879 registros</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> el usuario hace clic sobre el botón "REPORTE DE CELDAS"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el sistema despliega de inmediato la notificación Toast "Se está descargando" (MSG-SIT-INF-014)</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> el botón "REPORTE DE CELDAS" se deshabilita temporalmente por 3 segundos</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> el navegador inicia la recepción en streaming del archivo "reporte-celdas-DD-MM-YYYY.csv"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> la primera fila contiene exactamente los 41 encabezados oficiales separados por pleca "|"</p>
+            </div>
+
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto leading-relaxed">
+              <span class="text-emerald-400 font-bold block mb-2">@smoke @happy_path @geo</span>
+              <p><span class="gherkin-kw">Scenario:</span> Descarga exitosa del Reporte Geo completo sin filtros activos</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> la grilla de celdas no tiene ningún filtro aplicado</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> el usuario hace clic sobre el botón "REPORTE GEO"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el sistema despliega la notificación Toast "Se está descargando" (MSG-SIT-INF-014)</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> el navegador inicia la recepción en streaming del archivo "reporte-geo-DD-MM-YYYY.csv"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> la primera fila contiene exactamente los 58 encabezados oficiales separados por pleca "|"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> los campos del 43 al 58 incluyen las variables de infraestructura y torre (M.S.N.M, Tipo de torre, Altura)</p>
+            </div>
+
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto leading-relaxed">
+              <span class="text-emerald-400 font-bold block mb-2">@filters @streaming @acotado</span>
+              <p><span class="gherkin-kw">Scenario:</span> Descarga de reporte acotado por filtros dinámicos activos</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> el usuario ingresa el Código Único "PI00399" en la cabecera y pulsa "FILTRAR"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> la grilla de celdas se actualiza mostrando "Total 12" celdas coincidentes</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> el usuario hace clic sobre el botón "REPORTE DE CELDAS"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el sistema despliega el Toast "Se está descargando" (MSG-SIT-INF-014)</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> descarga el archivo "reporte-celdas-DD-MM-YYYY.csv" con exactamente 12 filas de datos más cabecera</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Evidencias Visuales -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales As-Is y Trazabilidad To-Be</h2>
+          </div>
+          
+          <div class="space-y-6 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 01: Botones de Exportación Masiva en Cabecera de Cell Inventory</span>
+              <p class="text-slate-600">Disposición de los dos botones primarios "REPORTE DE CELDAS" y "REPORTE GEO" en la barra de herramientas superior.</p>
+              <img src="assets/vista_listado_celdas_botones_descarga_reportes.png" alt="Botones Exportación Cell Inventory" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 02: Búsqueda y Filtrado Dinámico previo a Exportación</span>
+              <p class="text-slate-600">Grilla acotada por búsqueda de Código Único (PI00399) con contador dinámico "Total 12".</p>
+              <img src="assets/vista_listado_celdas_filtro_ejemplo_codigo_unico.png" alt="Filtro Grilla Celdas" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 03: Menú Popover de Filtros Avanzados (Botón ⋮ MÁS)</span>
+              <p class="text-slate-600">Panel flotante con 8 casillas de verificación configurables para acoplamiento de filtros dinámicos.</p>
+              <img src="assets/vista_listado_celdas_boton_mas_filtros_avanzados.png" alt="Filtros Avanzados Popover" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Quality Gates Funcionales -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Quality Gates Funcionales (DoR / DoD)</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200 space-y-2">
+              <span class="font-bold text-purple-800 uppercase block">Definition of Ready (DoR)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Borrador funcional inspeccionado y validado sin inconsistencias.</li>
+                <li>Estándar de formato confirmado: pleca vertical (|), UTF-8 sin BOM, comillas dobles y fechas DD/MM/YYYY.</li>
+                <li>Reglas de negocio catalogadas en <code>01_glosario/reglas_negocio/sites_inventory.md</code>.</li>
+                <li>Evidencias visuales As-Is copiadas a <code>assets/</code>.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <span class="font-bold text-emerald-800 uppercase block">Definition of Done (DoD)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Especificación funcional 100% aislada de código SQL o tablas de base de datos.</li>
+                <li>Diagrama de proceso en Mermaid nativo validado sintácticamente.</li>
+                <li>Escenarios BDD Gherkin completos (Happy path Celdas/Geo, filtros dinámicos, resultado vacío y RBAC).</li>
+                <li>Visor interactivo HTML funcional generado con badge "Generado".</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const state = {
+      flow: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flow');
+    });
+  </script>
+</body>
+</html>

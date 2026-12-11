@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-093 - Especificación Técnica SDD (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-093: Desglose Hijos Quiebre SDD</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-093-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-500/40 text-xs font-medium rounded-lg text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#tec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Stack y Arquitectura</a>
+            <a href="#tec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Contrato OpenAPI 3.0</a>
+            <a href="#tec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Secuencia E2E (Mermaid)</a>
+            <a href="#tec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. DTOs Java 21 Records</a>
+            <a href="#tec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Consultas JPA Projections</a>
+            <a href="#tec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Servicio de Consulta</a>
+            <a href="#tec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Matriz CoE</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Microservicio:</strong> <code>ms-obras-mas-despliegue</code></p>
+            <p><strong>Puerto:</strong> 8084</p>
+            <p><strong>Contexto:</strong> <code>certificacion_compras</code></p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-093 • SDD Técnico</span>
+            <span class="text-xs text-slate-400">Spring Boot 3.3 • Java 21 • Aurora Read Replicas • Proyecciones JPA</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Diseño Técnico de Auditoría de Causa Raíz y Obras Hijas en Quiebre</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Arquitectura de consulta granular de obras secundarias en <code class="text-cyan-300">ms-obras-mas-despliegue</code>. Procesa el diagnóstico del quiebre y recupera bajo <code class="text-emerald-400">readOnly = true</code> el desglose contable (PEP 2 en CAPEX o CECO/Cuenta/Línea en OPEX bajo <code class="text-cyan-300">RN-MAS-010</code>), computando el monto neto acumulado con exclusión matemática de canceladas (<code class="text-rose-400">RN-MAS-022</code>).
+          </p>
+        </section>
+
+        <!-- Section 1: Tech Stack -->
+        <section id="tec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">1.</span> Stack Tecnológico y Componentes de Arquitectura
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Capa Backend</span>
+              <span class="text-emerald-400 font-bold text-sm">Java 21 LTS</span>
+              <p class="text-slate-400 font-sans mt-1">Spring Boot 3.3.x + Virtual Threads</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Capa de Datos</span>
+              <span class="text-cyan-400 font-bold text-sm">Spring Data JPA</span>
+              <p class="text-slate-400 font-sans mt-1">Interface-based Projections</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Base de Datos</span>
+              <span class="text-amber-400 font-bold text-sm">Aurora PostgreSQL</span>
+              <p class="text-slate-400 font-sans mt-1">Consulta readOnly no bloqueante</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Seguridad</span>
+              <span class="text-purple-400 font-bold text-sm">Spring Security 6</span>
+              <p class="text-slate-400 font-sans mt-1">OAuth2 JWT + Scope Validación</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: OpenAPI Contract -->
+        <section id="tec-2" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="text-purple-400">2.</span> Contrato de Interfaz REST (OpenAPI 3.0)
+            </h3>
+            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2 py-0.5 rounded border border-emerald-500/20 font-mono">GET /hijos-quiebre</span>
+          </div>
+
+          <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 font-mono text-xs">
+            <div class="flex items-center justify-between text-slate-400 pb-3 border-b border-slate-700 mb-3">
+              <span>Endpoint: <code>/api/v1/mas-despliegue/solicitudes-oc-grupal/{itemplanBolsa}/hijos-quiebre</code></span>
+              <span class="text-cyan-300">Scope: mas_despliegue:solicitud_oc_grupal:quiebre_hijos:read</span>
+            </div>
+            <pre class="text-slate-300 overflow-x-auto"><code>{
+  "itemplanBolsa": "26-0110900010",
+  "codigoSolicitud": "SOL-BOL-2026-0001",
+  "tipoPresupuesto": "CAPEX",
+  "motivoQuiebre": "DÉFICIT PRESUPUESTAL SAP PS",
+  "comentarioQuiebre": "Saldo insuficiente en elemento PEP P-2026-FO-LIMA-01.",
+  "fechaQuiebre": "2026-11-11T19:35:00Z",
+  "usuarioQuiebre": "CARLOS.ALVARADO",
+  "totalHijos": 2,
+  "totalActivos": 1,
+  "totalCancelados": 1,
+  "montoTotalConsolidado": 18500.000,
+  "hijos": [
+    {
+      "itemplan": "26-0110900011",
+      "idEstadoPlan": 2,
+      "estadoPlan": "EN APROBACIÓN",
+      "pep2": "P-2026-FO-LIMA-01-01",
+      "ceco": null,
+      "cuenta": null,
+      "areaFuncional": null,
+      "lineaOpex": null,
+      "montoMo": 18500.000,
+      "esCancelado": false
+    },
+    {
+      "itemplan": "26-0110900015",
+      "idEstadoPlan": 6,
+      "estadoPlan": "CANCELADO",
+      "pep2": "P-2026-FO-LIMA-01-05",
+      "ceco": null,
+      "cuenta": null,
+      "areaFuncional": null,
+      "lineaOpex": null,
+      "montoMo": 4000.000,
+      "esCancelado": true
+    }
+  ]
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 3: Sequence Diagram -->
+        <section id="tec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">3.</span> Diagrama de Secuencia E2E (Mermaid Nativo)
+          </h3>
+          <div class="diagram-viewport" id="viewport-secuencia">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('secuencia', 0.15)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('secuencia', -0.15)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('secuencia')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-secuencia">
+              <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Analista GETEC / Gestor Móvil
+    participant UI as Angular 18 (mdlDetalleHijosQuiebre)
+    participant GW as AWS API Gateway / Kong
+    participant Auth as Spring Security (OAuth2 / JWT)
+    participant Ctrl as DetalleHijosQuiebreController
+    participant Svc as DetalleHijosQuiebreService
+    participant Repo as DetalleHijosQuiebreRepository
+    participant DB as Aurora PostgreSQL (Read Replica)
+
+    Note over Operador, DB: 1. Apertura Modal e Invocación REST
+    Operador->>UI: Pulsa 'Ver Hijos' (.btnVerHijosFila) en la fila de bolsa en quiebre
+    UI->>UI: Abre modal y activa spinner 'spnCargaDetalleHijos'
+    
+    UI->>GW: GET /api/v1/mas-despliegue/solicitudes-oc-grupal/{itemplanBolsa}/hijos-quiebre
+    GW->>Auth: Verifica Token JWT y evalúa Scope 'mas_despliegue:solicitud_oc_grupal:quiebre_hijos:read'
+    Auth-->>Ctrl: Contexto autorizado (Usuario: 'calvarado', Rol: ROLE_ANALISTA_GETEC)
+
+    Note over Ctrl, DB: 2. Validación de Contenedor y Consulta (@Transactional readOnly=true)
+    Ctrl->>Svc: obtenerDetalleHijosEnQuiebre(itemplanBolsa)
+    
+    rect rgb(20, 30, 45)
+        Svc->>Repo: findBolsaQuiebreContext(itemplanBolsa)
+        Repo->>DB: SELECT pb.itemplan, s.codigo_solicitud, pb.flg_quiebre, m.descripcion as motivo, ...<br>FROM obras.planobra_bolsa pb<br>INNER JOIN certificacion_compras.solicitud_oc_bolsa s ON pb.itemplan = s.itemplan_bolsa<br>LEFT JOIN catalogos.motivo m ON pb.motivo_quiebre_id = m.id<br>WHERE pb.itemplan = :itemplanBolsa
+        DB-->>Repo: BolsaQuiebreContextProjection
+        
+        Svc->>Repo: findHijosByItemplanBolsa(itemplanBolsa)
+        Repo->>DB: SELECT h.itemplan, h.id_estado_plan, ep.estado, h.pep2, h.ceco, h.cuenta, ...<br>WHERE h.itemplan_padre = :itemplanBolsa<br>ORDER BY h.fecha_registro ASC
+        DB-->>Repo: List<ObraHijaProjection>
+    end
+
+    Note over Svc, UI: 3. Cálculo de Consolidado y Exclusión de Cancelados
+    Svc->>Svc: Computa montoTotalConsolidado excluyendo obras con idEstadoPlan == 6 (RN-MAS-022)
+    Svc-->>Ctrl: DetalleHijosQuiebreResponse(itemplanBolsa, codigoSol, tipoPpt, motivo, comentario, montoTotal, listaHijos)
+    Ctrl-->>GW: HTTP 200 OK (JSON estructurado)
+    GW-->>UI: Retorna payload con desglose y diagnóstico
+    UI->>UI: Desactiva spinner y renderiza tabla con filas canceladas destacadas
+    UI-->>Operador: Visualización de desglose de obras hijas y sumatoria neta
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: DTOs Java 21 Records -->
+        <section id="tec-4" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">4.</span> Modelos de Datos y DTOs (Java 21 Records)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 font-mono text-xs">
+              <span class="text-cyan-400 block font-semibold mb-2">// DTO Principal de Respuesta con Diagnóstico</span>
+              <pre class="text-slate-300"><code>public record DetalleHijosQuiebreResponse(
+    String itemplanBolsa,
+    String codigoSolicitud,
+    String tipoPresupuesto,
+    String motivoQuiebre,
+    String comentarioQuiebre,
+    Instant fechaQuiebre,
+    String usuarioQuiebre,
+    int totalHijos,
+    int totalActivos,
+    int totalCancelados,
+    BigDecimal montoTotalConsolidado,
+    List&lt;ObraHijaQuiebreItemResponse&gt; hijos
+) {}</code></pre>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 font-mono text-xs">
+              <span class="text-emerald-400 block font-semibold mb-2">// DTO Ítem Obra Hija con Imputación</span>
+              <pre class="text-slate-300"><code>public record ObraHijaQuiebreItemResponse(
+    String itemplan,
+    Integer idEstadoPlan,
+    String estadoPlan,
+    String pep2,
+    String ceco,
+    String cuenta,
+    String areaFuncional,
+    String lineaOpex,
+    BigDecimal montoMo,
+    boolean esCancelado
+) {}</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: JPA Projections -->
+        <section id="tec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">5.</span> Consultas Nativas y Proyecciones JPA (Aurora Read Replica)
+          </h3>
+          <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 font-mono text-xs">
+            <div class="flex items-center justify-between text-slate-400 pb-3 border-b border-slate-700 mb-3">
+              <span>Repositorio: <code>DetalleHijosQuiebreRepository</code></span>
+              <span class="text-emerald-400">Modo: @Transactional(readOnly = true)</span>
+            </div>
+            <pre class="text-slate-300 overflow-x-auto"><code>@Query(value = """
+    SELECT 
+        p.itemplan AS itemplan,
+        p.idEstadoPlan AS idEstadoPlan,
+        ep.estadoPlanDesc AS estadoPlan,
+        p.pep2 AS pep2,
+        p.ceco AS ceco,
+        p.cuenta AS cuenta,
+        p.areaFuncional AS areaFuncional,
+        lo.lineaOpexDesc AS lineaOpex,
+        COALESCE(p.costo_mano_obra, 0) AS montoMo
+    FROM obras.planobra p
+    INNER JOIN obras.planobra_bolsa_x_solicitud_oc pxs ON p.itemplan = pxs.itemplan_hijo
+    LEFT JOIN catalogos.estado_plan ep ON p.idEstadoPlan = ep.idEstadoPlan
+    LEFT JOIN catalogos.linea_opex lo ON p.idLineaOpex = lo.idLineaOpex
+    WHERE pxs.itemplan_bolsa = :itemplanBolsa
+    ORDER BY p.fecha_registro ASC
+    """, nativeQuery = true)
+List&lt;ObraHijaDetalleProjection&gt; findObrasHijasByItemplanBolsa(@Param("itemplanBolsa") String itemplanBolsa);</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 6: Service Implementation -->
+        <section id="tec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">6.</span> Lógica de Servicio y Exclusión de Canceladas
+          </h3>
+          <div class="bg-slate-800/80 p-5 rounded-2xl border border-slate-700 font-mono text-xs text-slate-300 overflow-x-auto">
+            <pre><code>@Service
+@RequiredArgsConstructor
+public class DetalleHijosQuiebreServiceImpl implements DetalleHijosQuiebreService {
+
+    @Override
+    @Transactional(readOnly = true)
+    public DetalleHijosQuiebreResponse obtenerDetalleHijosEnQuiebre(String itemplanBolsa) {
+        PlanobraBolsaEntity bolsa = detalleRepository.findById(itemplanBolsa)
+            .orElseThrow(() -> new RecursoNoEncontradoException("MSG-MAS-OCG-006", "Itemplan Grupal inválido"));
+
+        SolicitudOcBolsaEntity solicitud = solicitudRepository.findByItemplanBolsa(itemplanBolsa)
+            .orElseThrow(() -> new RecursoNoEncontradoException("MSG-MAS-OCG-005", "Solicitud no encontrada"));
+
+        List&lt;ObraHijaDetalleProjection&gt; projections = detalleRepository.findObrasHijasByItemplanBolsa(itemplanBolsa);
+
+        int[] totalActivos = {0};
+        int[] totalCancelados = {0};
+        BigDecimal[] montoTotal = {BigDecimal.ZERO};
+
+        List&lt;ObraHijaQuiebreItemResponse&gt; items = projections.stream().map(p -> {
+            boolean cancelado = p.getIdEstadoPlan() != null && p.getIdEstadoPlan() == 6; // CANCELADO
+            if (cancelado) {
+                totalCancelados[0]++;
+            } else {
+                totalActivos[0]++;
+                if (p.getMontoMo() != null) {
+                    montoTotal[0] = montoTotal[0].add(p.getMontoMo()); // Excluye canceladas (RN-MAS-022)
+                }
+            }
+            return new ObraHijaQuiebreItemResponse(
+                p.getItemplan(), p.getIdEstadoPlan(), p.getEstadoPlan(),
+                p.getPep2(), p.getCeco(), p.getCuenta(), p.getAreaFuncional(), p.getLineaOpex(),
+                p.getMontoMo() != null ? p.getMontoMo() : BigDecimal.ZERO, cancelado
+            );
+        }).toList();
+
+        return new DetalleHijosQuiebreResponse(
+            itemplanBolsa, solicitud.getCodigoSolicitud(), bolsa.getIdProductoCapex() != null ? "CAPEX" : "OPEX",
+            motivoDesc, bolsa.getComentarioQuiebre(), bolsa.getFechaQuiebre(), bolsa.getUsuarioQuiebre(),
+            projections.size(), totalActivos[0], totalCancelados[0], montoTotal[0], items
+        );
+    }
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 7: CoE Governance Matrix -->
+        <section id="tec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">7.</span> Matriz de Cumplimiento CoE (Governance Cloud)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-2">
+              <span class="font-bold text-cyan-400 uppercase tracking-wide">CoE Seguridad & DevSecOps</span>
+              <p class="text-slate-300">Validación de scope <code>mas_despliegue:solicitud_oc_grupal:quiebre_hijos:read</code>.</p>
+              <p class="text-slate-400">Protección contra inyección en parámetros de ruta con Regex <code>^[A-Za-z0-9\-_]{6,30}$</code>.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700 space-y-2">
+              <span class="font-bold text-emerald-400 uppercase tracking-wide">CoE Observabilidad & FinOps</span>
+              <p class="text-slate-300">Trazabilidad distribuida con métricas Micrometer y SLA P95 &lt; 120ms.</p>
+              <p class="text-slate-400">Cálculo contable exacto sin carga en Master Writer ejecutado en Aurora Read Replicas.</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    const diagrams = {
+      secuencia: { scale: 1, panX: 0, panY: 0, isDragging: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const d = diagrams[id];
+      const el = document.getElementById('content-' + id);
+      if (el) {
+        el.style.transform = `translate(${d.panX}px, ${d.panY}px) scale(${d.scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      const d = diagrams[id];
+      d.scale = Math.max(0.4, Math.min(2.5, d.scale + delta));
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      const d = diagrams[id];
+      d.scale = 1;
+      d.panX = 0;
+      d.panY = 0;
+      updateTransform(id);
+    }
+
+    function setupDrag(id) {
+      const viewport = document.getElementById('viewport-' + id);
+      const d = diagrams[id];
+
+      viewport.addEventListener('mousedown', (e) => {
+        d.isDragging = true;
+        d.startX = e.clientX - d.panX;
+        d.startY = e.clientY - d.panY;
+        viewport.style.cursor = 'grabbing';
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!d.isDragging) return;
+        d.panX = e.clientX - d.startX;
+        d.panY = e.clientY - d.startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        d.isDragging = false;
+        viewport.style.cursor = 'grab';
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setupDrag('secuencia');
+    });
+  </script>
+</body>
+</html>
+

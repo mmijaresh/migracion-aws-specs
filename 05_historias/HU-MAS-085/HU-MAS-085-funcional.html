@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-085 - Especificación Funcional (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 540px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-085: Pre-validación Batch OC Grupal</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-085-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-500/40 text-xs font-medium rounded-lg text-purple-300 bg-purple-500/10 hover:bg-purple-500/20 transition shadow-sm">⚙️ Ver Especificación Técnica (SDD)</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Propósito de Negocio</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. Actores y Alcance</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Flujo Paso a Paso</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Simulador Interactivo</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. Matriz de Controles UI</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Reglas de Negocio</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Mensajería Oficial</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Criterios de Aceptación</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Dominio:</strong> Más Despliegue</p>
+            <p><strong>Módulo:</strong> OC Bolsa Móvil</p>
+            <p><strong>Puntos de Historia:</strong> 8.00 SP (28h)</p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-085 • Épica HL-134</span>
+            <span class="text-xs text-slate-400">Microservicio: <code>ms-obras-mas-despliegue</code> (8084)</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Consola y Pre-validación Multicriterio de Carga Batch de Solicitudes OC Grupal</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Consola de ingesta y diagnóstico no destructivo para liquidaciones de compras SAP en modalidad bolsa móvil. Permite conmutar entre Creación, Edición y Anulación, pre-validando el margen de tolerancia financiera (<code class="text-cyan-300">RN-MAS-023</code>), la ausencia de quiebres y la unicidad global de la Orden de Compra (<code class="text-cyan-300">RN-MAS-024</code>) antes de la persistencia transaccional.
+          </p>
+        </section>
+
+        <!-- Section 1: Business Purpose -->
+        <section id="sec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">1.</span> Propósito y Valor de Negocio
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-cyan-300 mb-1">Como:</h4>
+              <p class="text-slate-300">Analista GETEC (Finanzas / Gestión Económica) con permisos de compras.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-emerald-300 mb-1">Quiero:</h4>
+              <p class="text-slate-300">Cargar el archivo Excel de liquidación SAP y pre-validar las reglas financieras y de unicidad en tiempo real.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-semibold text-purple-300 mb-1">Para:</h4>
+              <p class="text-slate-300">Detectar anticipadamente solicitudes en quiebre o colisiones de OC antes de comprometer fondos en base de datos.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Actors and Scope -->
+        <section id="sec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">2.</span> Actores y Alcance Operativo
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700/70">
+              <h4 class="font-semibold text-emerald-400 mb-2">Dentro del Alcance:</h4>
+              <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Selector dinámico de tipología: Creación (1), Edición (2) o Anulación (4).</li>
+                <li>Control drag-and-drop con filtro MIME estricto (.xlsx / .xls &le; 15 MB).</li>
+                <li>Pre-análisis no destructivo de códigos de 14 caracteres y estado pendiente.</li>
+                <li>Control de margen de tolerancia &le; 1.00 PEN o 5% en PEN y exención en USD (<code class="text-cyan-300">RN-MAS-023</code>).</li>
+                <li>Verificación de unicidad intra-archivo y en base de datos de la OC (<code class="text-cyan-300">RN-MAS-024</code>).</li>
+                <li>Grilla diagnóstica con fondos verde (apto) y rojo (observado).</li>
+              </ul>
+            </div>
+            <div class="bg-slate-800/40 p-4 rounded-xl border border-slate-700/70">
+              <h4 class="font-semibold text-rose-400 mb-2">Fuera del Alcance:</h4>
+              <ul class="list-disc list-inside space-y-1 text-slate-300">
+                <li>Persistencia transaccional de las OCs (atendido en <code class="text-cyan-300">HU-MAS-086</code>).</li>
+                <li>Promoción masiva de obras hijas a estado EN OBRA (atendido en <code class="text-cyan-300">HU-MAS-087</code>).</li>
+                <li>Atención unitaria manual de solicitudes.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Step-by-Step Flow with Mermaid Diagram -->
+        <section id="sec-3" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="text-cyan-400">3.</span> Flujo Paso a Paso de Interacción
+            </h3>
+            <span class="text-xs text-slate-400">Controles interactivos de Zoom y Pan</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-flujo">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(0.15)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(-0.15)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagramZoom()" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="diagram-container">
+              <pre class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Operador accede a Consola de Atención Masiva"]) --> SeleccionaTipo["Operador selecciona Tipo de Solicitud en cboTipoSolicitudAtencion"]
+    SeleccionaTipo --> CargarArchivo["Operador arrastra o selecciona archivo Excel en fupArchivoExcelAtencion"]
+    
+    CargarArchivo --> ValidaMimeCliente{"¿Archivo válido?<br>(.xlsx / .xls, ≤ 15 MB)"}
+    ValidaMimeCliente -- "No" --> AlertaMime["Alerta MSG-MAS-OCG-016 y rechazo de archivo"]
+    AlertaMime --> CargarArchivo
+    
+    ValidaMimeCliente -- "Sí" --> HabilitaProcesar["Muestra nombre de archivo y habilita botón 'Procesar'"]
+    HabilitaProcesar --> ClickProcesar["Operador presiona 'btnProcesarArchivoExcel'"]
+    
+    ClickProcesar --> EnvioBackend["Envía archivo y tipo de solicitud al motor de pre-validación"]
+    EnvioBackend --> AnalisisBatch["Backend evalúa sintaxis, estado pendiente, quiebres, unicidad y tolerancias"]
+    
+    AnalisisBatch --> RenderResultados["Renderiza tblPrevisualizacionAtencion y actualiza contadores"]
+    RenderResultados --> EvaluaValidos{"¿Existen registros aptos para atención?"}
+    
+    EvaluaValidos -- "0 Registros Aptos" --> BloqueoContinuar["Botón de avance permanece deshabilitado"]
+    BloqueoContinuar --> AjusteArchivo["Operador corrige archivo Excel y reintenta"]
+    
+    EvaluaValidos -- "≥ 1 Registro Apto" --> HabilitaContinuar["Habilita botón de avance hacia liquidación transaccional"]
+    HabilitaContinuar --> ClickContinuar["Operador presiona 'Continuar a Liquidación' (HU-MAS-086)"]
+    ClickContinuar --> Fin(["🔴 Fin de Pre-validación"])
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Interactive UI Simulator -->
+        <section id="sec-4" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">4.</span> Simulador Interactivo de Pre-validación
+          </h3>
+          <p class="text-sm text-slate-300">
+            Prueba la conmutación de modalidades, la carga simulada de liquidaciones SAP y la detección automática de quiebres presupuestales, colisiones de OC y desviaciones de margen financiero.
+          </p>
+
+          <div class="bg-slate-800/70 p-6 rounded-2xl border border-slate-700 space-y-6">
+            
+            <!-- Barra superior: Selector de Tipo de Solicitud -->
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/80 p-4 rounded-xl border border-slate-700">
+              <div class="flex items-center space-x-3">
+                <span class="text-xs text-slate-400 font-semibold uppercase">Modalidad de Solicitud:</span>
+                <select id="sim-tipo-sol" onchange="onTipoSolChange()" class="bg-slate-800 border border-slate-600 text-cyan-300 text-xs font-semibold rounded-lg px-3 py-1.5 focus:border-cyan-500 outline-none">
+                  <option value="1" selected>1: Creación de Orden de Compra (Bolsa)</option>
+                  <option value="2">2: Edición de Orden de Compra</option>
+                  <option value="4">4: Anulación de Orden de Compra</option>
+                </select>
+              </div>
+              <span class="text-xs text-slate-400 font-mono">Permiso DB: 452 • Scope: :atencion_masiva:import</span>
+            </div>
+
+            <!-- Zona de Carga Drag & Drop -->
+            <div class="border-2 border-dashed border-slate-600 hover:border-cyan-500/60 rounded-2xl p-6 bg-slate-900/50 text-center transition space-y-3">
+              <div class="text-4xl">📑</div>
+              <h5 class="font-bold text-white text-sm">Zona de Carga de Liquidaciones SAP</h5>
+              <p class="text-slate-400 text-xs">Selecciona un archivo de prueba para simular la pre-validación:</p>
+              
+              <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <button onclick="seleccionarCasoPrueba('valido')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-600 transition">
+                  ✅ Cargar Lote Conforme (4 solicitudes válidas)
+                </button>
+                <button onclick="seleccionarCasoPrueba('inconsistente')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-rose-300 border border-slate-600 transition">
+                  ⚠️ Cargar Lote Observado (Quiebre, OC Duplicada, Margen PEN excedido)
+                </button>
+              </div>
+
+              <!-- Archivo seleccionado badge -->
+              <div id="archivo-info-badge" class="hidden mt-3 inline-flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-cyan-950/60 border border-cyan-800 text-xs text-cyan-300 font-mono">
+                <span>📎</span>
+                <span id="archivo-nombre-txt">Liquidacion_SAP.xlsx</span>
+                <span class="text-slate-500">|</span>
+                <span id="archivo-peso-txt">28.4 KB</span>
+              </div>
+            </div>
+
+            <!-- Acciones de Procesamiento -->
+            <div class="flex items-center justify-end space-x-3">
+              <button onclick="limpiarSimulador()" class="px-4 py-2 text-xs font-semibold text-slate-400 hover:text-white bg-slate-800 rounded-lg border border-slate-700 transition">Limpiar</button>
+              <button id="btn-procesar-lote" disabled onclick="procesarLoteSimulado()" class="px-5 py-2 text-xs font-bold text-white bg-cyan-600 hover:bg-cyan-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg transition shadow-sm flex items-center space-x-2">
+                <span id="spn-analisis" class="hidden animate-spin w-3 h-3 border-2 border-white border-t-transparent rounded-full"></span>
+                <span id="btn-procesar-lote-txt">Pre-validar Archivo</span>
+              </button>
+            </div>
+
+            <!-- Panel de Resultados y Grilla (Oculto inicialmente) -->
+            <div id="pnl-resultados-preval" class="hidden space-y-4 pt-4 border-t border-slate-700">
+              
+              <!-- Chips y Contador de Cabecera -->
+              <div class="flex flex-wrap items-center justify-between gap-3 bg-slate-900/90 p-4 rounded-xl border border-slate-700">
+                <div>
+                  <span id="lbl-titulo-contador" class="text-sm font-bold text-white block">Se muestran la cantidad registros a cargar (0 de 0)</span>
+                  <span class="text-[11px] text-slate-400">Pre-validación no destructiva previa a liquidación transaccional.</span>
+                </div>
+                <div class="flex space-x-2">
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-800 text-slate-300 border border-slate-700">Total: <span id="chip-total">0</span></span>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-950/40 text-emerald-400 border border-emerald-500/30">Aptos: <span id="chip-aptos">0</span></span>
+                  <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-950/40 text-rose-400 border border-rose-500/30">Observados: <span id="chip-errores">0</span></span>
+                </div>
+              </div>
+
+              <!-- Grilla de Previsualización Diagnóstica -->
+              <div class="overflow-x-auto rounded-xl border border-slate-700 bg-slate-900/90">
+                <table class="w-full text-left text-xs text-slate-300 border-collapse">
+                  <thead>
+                    <tr class="bg-slate-800 text-slate-400 uppercase tracking-wider border-b border-slate-700 font-semibold">
+                      <th class="py-2.5 px-3">Fila</th>
+                      <th class="py-2.5 px-3">Cód. Solicitud</th>
+                      <th class="py-2.5 px-3">Itemplan Grupal</th>
+                      <th class="py-2.5 px-3">Cesta SAP</th>
+                      <th class="py-2.5 px-3">Orden Compra</th>
+                      <th class="py-2.5 px-3 text-right">Costo Web</th>
+                      <th class="py-2.5 px-3 text-right">Costo SAP</th>
+                      <th class="py-2.5 px-3 text-center">Diagnóstico</th>
+                      <th class="py-2.5 px-3">Observación</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbody-preval" class="divide-y divide-slate-800 font-mono">
+                    <!-- Inyección dinámica -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Botón de Continuar a HU-MAS-086 -->
+              <div class="flex items-center justify-between pt-2">
+                <span class="text-xs text-slate-400">Solo los registros aptos serán transferidos a la liquidación transaccional.</span>
+                <button id="btn-continuar-liq" onclick="continuarALiquidacion()" class="px-5 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed rounded-lg transition shadow-sm flex items-center space-x-2">
+                  <span>Avanzar a Liquidación Transaccional (HU-MAS-086) &rarr;</span>
+                </button>
+              </div>
+
+            </div>
+
+            <!-- Toast Simulado -->
+            <div id="toast-preval" class="hidden fixed top-20 right-6 z-50 bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 px-4 py-3 rounded-xl shadow-lg flex items-center space-x-2 text-xs">
+              <span id="toast-preval-icon">✅</span>
+              <span id="toast-preval-msg">Operación completada.</span>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Section 5: Matrix of UI Controls -->
+        <section id="sec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">5.</span> Matriz de Componentes UI (Estándar Canónico)
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300 border-collapse">
+              <thead>
+                <tr class="bg-slate-800 text-slate-400 uppercase tracking-wider border-b border-slate-700">
+                  <th class="py-3 px-4 font-semibold">Identificador</th>
+                  <th class="py-3 px-4 font-semibold">Tipo Control</th>
+                  <th class="py-3 px-4 font-semibold">Oblig.</th>
+                  <th class="py-3 px-4 font-semibold">Comportamiento y Validación Reactiva</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 font-mono">
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-cyan-300 font-bold">cboTipoSolicitudAtencion</td>
+                  <td class="py-3 px-4 text-slate-300">Selector Dropdown</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">Sí</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Define modalidad (1=Creación, 2=Edición, 4=Anulación).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-cyan-300 font-bold">fupArchivoExcelAtencion</td>
+                  <td class="py-3 px-4 text-slate-300">Control Archivo</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">Sí</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Zona drag-and-drop con filtro MIME (.xlsx, .xls &le; 15 MB).</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-cyan-300 font-bold">btnProcesarArchivoExcel</td>
+                  <td class="py-3 px-4 text-slate-300">Botón Acción</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">Sí</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Dispara el análisis multipart en servidor y puebla la grilla.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-cyan-300 font-bold">lblTituloCargaContador</td>
+                  <td class="py-3 px-4 text-slate-300">Etiqueta Texto</td>
+                  <td class="py-3 px-4 text-slate-400 font-bold">No</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Texto dinámico: <em>"Se muestran la cantidad registros a cargar (X de Y)"</em>.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-cyan-300 font-bold">tblPrevisualizacionAtencion</td>
+                  <td class="py-3 px-4 text-slate-300">Grilla de Datos</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">Sí</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Tabla paginada con fondos verde/rojo y motivos explícitos de rechazo.</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 text-cyan-300 font-bold">btnContinuarLiquidacion</td>
+                  <td class="py-3 px-4 text-slate-300">Botón Avance</td>
+                  <td class="py-3 px-4 text-emerald-400 font-bold">Sí</td>
+                  <td class="py-3 px-4 text-slate-300 font-sans">Habilitado si hay registros aptos; transfiere el lote a HU-MAS-086.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Business Rules -->
+        <section id="sec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">6.</span> Reglas de Negocio Oficiales (SSOT)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/80">
+              <span class="px-2 py-0.5 bg-amber-500/20 text-amber-300 rounded font-mono font-bold">RN-MAS-023</span>
+              <h4 class="font-bold text-white mt-1 mb-1">Tolerancia de Costos y Exención USD</h4>
+              <p class="text-slate-300">Para contratos en soles (PEN), la discrepancia entre Costo Web y Costo SAP no debe superar 1.00 PEN ni el 5%. Contratos en dólares (USD) están exentos.</p>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/80">
+              <span class="px-2 py-0.5 bg-rose-500/20 text-rose-300 rounded font-mono font-bold">RN-MAS-024</span>
+              <h4 class="font-bold text-white mt-1 mb-1">Unicidad de OC y Control de Quiebres</h4>
+              <p class="text-slate-300">La Orden de Compra no debe repetirse en el archivo ni en la base histórica. Se rechazan solicitudes con quiebre activo (<code>flg_quiebre = 1</code>).</p>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/80">
+              <span class="px-2 py-0.5 bg-blue-500/20 text-blue-300 rounded font-mono font-bold">RN-MAS-011</span>
+              <h4 class="font-bold text-white mt-1 mb-1">Asociación Jerárquica Grupal</h4>
+              <p class="text-slate-300">Toda solicitud debe corresponder unívocamente a una bolsa grupal activa que ampare a las obras hijas.</p>
+            </div>
+            <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/80">
+              <span class="px-2 py-0.5 bg-purple-500/20 text-purple-300 rounded font-mono font-bold">RN-GLO-001</span>
+              <h4 class="font-bold text-white mt-1 mb-1">Auditoría Inmutable de Pre-validación</h4>
+              <p class="text-slate-300">Se registra traza del análisis y los resultados asociados al usuario y timestamp del servidor.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Official Messaging -->
+        <section id="sec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">7.</span> Mensajería Oficial del Sistema
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl">
+              <span class="font-mono text-rose-400 font-bold">MSG-MAS-OCG-020</span>
+              <p class="text-slate-200 mt-1">"ITEMPLAN GRUPAL EN QUIEBRE."</p>
+            </div>
+            <div class="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl">
+              <span class="font-mono text-rose-400 font-bold">MSG-MAS-OCG-024</span>
+              <p class="text-slate-200 mt-1">"ORDEN COMPRA YA EXISTE EN UN ITEMPLAN GRUPAL."</p>
+            </div>
+            <div class="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl">
+              <span class="font-mono text-rose-400 font-bold">MSG-MAS-OCG-025</span>
+              <p class="text-slate-200 mt-1">"COSTO SAP FUERA DE MARGEN."</p>
+            </div>
+            <div class="p-3 bg-rose-950/40 border border-rose-500/30 rounded-xl">
+              <span class="font-mono text-rose-400 font-bold">MSG-MAS-OCG-017</span>
+              <p class="text-slate-200 mt-1">"CÓDIGO DE SOLICITUD INVÁLIDO."</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Acceptance Criteria -->
+        <section id="sec-8" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-cyan-400">8.</span> Criterios de Aceptación (BDD Gherkin)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs font-mono text-slate-300 space-y-4 overflow-x-auto">
+            <div>
+              <span class="text-amber-400 font-bold">@smoke @happy_path @upload</span>
+              <p class="text-emerald-400">Escenario: Pre-validación exitosa de lote 100% válido</p>
+              <p class="pl-4 text-slate-400">Dado que el analista adjunta un archivo con 25 solicitudes pendientes y sin quiebres</p>
+              <p class="pl-4 text-slate-400">Cuando pulsa "btnProcesarArchivoExcel"</p>
+              <p class="pl-4 text-cyan-300">Entonces todas las filas se muestran con badge verde "APTO PARA ATENCIÓN"</p>
+              <p class="pl-4 text-cyan-300">Y el contador indica "Se muestran la cantidad registros a cargar (25 de 25)"</p>
+            </div>
+            <div class="pt-3 border-t border-slate-800">
+              <span class="text-amber-400 font-bold">@negative @tolerance_cost</span>
+              <p class="text-emerald-400">Escenario: Detección de Costo SAP fuera de margen en moneda PEN</p>
+              <p class="pl-4 text-slate-400">Dado que el costo cotizado es 10,000 PEN y el costo SAP liquidado es 12,000 PEN</p>
+              <p class="pl-4 text-cyan-300">Entonces marca la fila en rojo con el mensaje MSG-MAS-OCG-025</p>
+              <p class="pl-4 text-cyan-300">Y la excluye del lote apto para liquidación</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    // Zoom & Pan
+    let scale = 1;
+    let isPanning = false;
+    let startX = 0, startY = 0;
+    let translateX = 0, translateY = 0;
+
+    const viewport = document.getElementById('viewport-flujo');
+    const container = document.getElementById('diagram-container');
+
+    function updateTransform() {
+      container.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+    }
+
+    function zoomDiagram(delta) {
+      scale = Math.min(Math.max(0.4, scale + delta), 2.2);
+      updateTransform();
+    }
+
+    function resetDiagramZoom() {
+      scale = 1;
+      translateX = 0;
+      translateY = 0;
+      updateTransform();
+    }
+
+    viewport.addEventListener('mousedown', (e) => {
+      isPanning = true;
+      startX = e.clientX - translateX;
+      startY = e.clientY - translateY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isPanning) return;
+      translateX = e.clientX - startX;
+      translateY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isPanning = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    // Simulator Interactive Logic
+    let currentCaso = null;
+    let validCount = 0;
+
+    function onTipoSolChange() {
+      limpiarSimulador();
+    }
+
+    function seleccionarCasoPrueba(tipo) {
+      currentCaso = tipo;
+      const info = document.getElementById('archivo-info-badge');
+      const nombreTxt = document.getElementById('archivo-nombre-txt');
+      const pesoTxt = document.getElementById('archivo-peso-txt');
+      const btnProcesar = document.getElementById('btn-procesar-lote');
+
+      info.classList.remove('hidden');
+      if (tipo === 'valido') {
+        nombreTxt.textContent = "Liquidacion_SAP_Conforme_Lote1.xlsx";
+        pesoTxt.textContent = "24.2 KB";
+      } else {
+        nombreTxt.textContent = "Liquidacion_SAP_Con_Observaciones.xlsx";
+        pesoTxt.textContent = "31.5 KB";
+      }
+      btnProcesar.disabled = false;
+      document.getElementById('pnl-resultados-preval').classList.add('hidden');
+    }
+
+    function procesarLoteSimulado() {
+      const spn = document.getElementById('spn-analisis');
+      const txt = document.getElementById('btn-procesar-lote-txt');
+      const btn = document.getElementById('btn-procesar-lote');
+
+      spn.classList.remove('hidden');
+      txt.textContent = "Analizando...";
+      btn.disabled = true;
+
+      setTimeout(() => {
+        spn.classList.add('hidden');
+        txt.textContent = "Pre-validar Archivo";
+        btn.disabled = false;
+
+        renderizarDiagnostico();
+      }, 700);
+    }
+
+    function renderizarDiagnostico() {
+      const pnl = document.getElementById('pnl-resultados-preval');
+      const tbody = document.getElementById('tbody-preval');
+      const btnContinuar = document.getElementById('btn-continuar-liq');
+      pnl.classList.remove('hidden');
+      tbody.innerHTML = "";
+
+      if (currentCaso === 'valido') {
+        validCount = 4;
+        document.getElementById('chip-total').textContent = "4";
+        document.getElementById('chip-aptos').textContent = "4";
+        document.getElementById('chip-errores').textContent = "0";
+        document.getElementById('lbl-titulo-contador').textContent = "Se muestran la cantidad registros a cargar (4 de 4)";
+        btnContinuar.disabled = false;
+
+        const filas = [
+          { f: 2, sol: "20261111000145", bolsa: "26-000145-BOL", cesta: "10045892", oc: "4500987111", cWeb: "12,450.00 PEN", cSap: "12,450.00 PEN" },
+          { f: 3, sol: "20261111000146", bolsa: "26-000146-BOL", cesta: "10045893", oc: "4500987112", cWeb: "8,300.00 PEN", cSap: "8,300.50 PEN" },
+          { f: 4, sol: "20261111000147", bolsa: "26-000147-BOL", cesta: "10045894", oc: "4500987113", cWeb: "15,200.00 USD", cSap: "16,100.00 USD" },
+          { f: 5, sol: "20261111000148", bolsa: "26-000148-BOL", cesta: "10045895", oc: "4500987114", cWeb: "6,700.00 PEN", cSap: "6,700.00 PEN" }
+        ];
+
+        filas.forEach(r => {
+          tbody.innerHTML += `
+            <tr class="bg-emerald-950/20 hover:bg-emerald-950/30">
+              <td class="py-2.5 px-3 text-slate-400">#${r.f}</td>
+              <td class="py-2.5 px-3 text-cyan-300 font-bold">${r.sol}</td>
+              <td class="py-2.5 px-3 text-slate-200">${r.bolsa}</td>
+              <td class="py-2.5 px-3 text-slate-300">${r.cesta}</td>
+              <td class="py-2.5 px-3 text-slate-200 font-bold">${r.oc}</td>
+              <td class="py-2.5 px-3 text-right text-slate-300">${r.cWeb}</td>
+              <td class="py-2.5 px-3 text-right text-emerald-400 font-bold">${r.cSap}</td>
+              <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">APTO</span></td>
+              <td class="py-2.5 px-3 text-emerald-400/90 font-sans text-[11px]">Conforme para atención masiva.</td>
+            </tr>
+          `;
+        });
+      } else {
+        validCount = 1;
+        document.getElementById('chip-total').textContent = "4";
+        document.getElementById('chip-aptos').textContent = "1";
+        document.getElementById('chip-errores').textContent = "3";
+        document.getElementById('lbl-titulo-contador').textContent = "Se muestran la cantidad registros a cargar (1 de 4)";
+        btnContinuar.disabled = false;
+
+        const filas = [
+          { f: 2, sol: "20261111000201", bolsa: "26-000201-BOL", cesta: "10046001", oc: "4500988001", cWeb: "14,500.00 USD", cSap: "15,800.00 USD", val: true, obs: "APTO (Exención tolerancia USD - RN-MAS-023)" },
+          { f: 3, sol: "20261111000202", bolsa: "26-000202-BOL", cesta: "10046002", oc: "4500988002", cWeb: "10,000.00 PEN", cSap: "12,500.00 PEN", val: false, obs: "COSTO SAP FUERA DE MARGEN (> 1.00 PEN / 5%)" },
+          { f: 4, sol: "20261111000203", bolsa: "26-000203-BOL", cesta: "10046003", oc: "4500987111", cWeb: "9,000.00 PEN", cSap: "9,000.00 PEN", val: false, obs: "ORDEN COMPRA YA EXISTE EN UN ITEMPLAN GRUPAL (RN-MAS-024)" },
+          { f: 5, sol: "20261111000204", bolsa: "26-000204-BOL", cesta: "10046004", oc: "4500988004", cWeb: "7,500.00 PEN", cSap: "7,500.00 PEN", val: false, obs: "ITEMPLAN GRUPAL EN QUIEBRE (flg_quiebre = 1)" }
+        ];
+
+        filas.forEach(r => {
+          if (r.val) {
+            tbody.innerHTML += `
+              <tr class="bg-emerald-950/20 hover:bg-emerald-950/30">
+                <td class="py-2.5 px-3 text-slate-400">#${r.f}</td>
+                <td class="py-2.5 px-3 text-cyan-300 font-bold">${r.sol}</td>
+                <td class="py-2.5 px-3 text-slate-200">${r.bolsa}</td>
+                <td class="py-2.5 px-3 text-slate-300">${r.cesta}</td>
+                <td class="py-2.5 px-3 text-slate-200 font-bold">${r.oc}</td>
+                <td class="py-2.5 px-3 text-right text-slate-300">${r.cWeb}</td>
+                <td class="py-2.5 px-3 text-right text-emerald-400 font-bold">${r.cSap}</td>
+                <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">APTO</span></td>
+                <td class="py-2.5 px-3 text-emerald-400/90 font-sans text-[11px]">${r.obs}</td>
+              </tr>
+            `;
+          } else {
+            tbody.innerHTML += `
+              <tr class="bg-rose-950/20 hover:bg-rose-950/30 border-l-2 border-rose-500">
+                <td class="py-2.5 px-3 text-slate-400">#${r.f}</td>
+                <td class="py-2.5 px-3 text-rose-300 font-bold">${r.sol}</td>
+                <td class="py-2.5 px-3 text-slate-200">${r.bolsa}</td>
+                <td class="py-2.5 px-3 text-slate-300">${r.cesta}</td>
+                <td class="py-2.5 px-3 text-slate-200">${r.oc}</td>
+                <td class="py-2.5 px-3 text-right text-slate-300">${r.cWeb}</td>
+                <td class="py-2.5 px-3 text-right text-rose-400 font-bold">${r.cSap}</td>
+                <td class="py-2.5 px-3 text-center"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">RECHAZADO</span></td>
+                <td class="py-2.5 px-3 text-rose-400 font-sans text-[11px] font-bold">${r.obs}</td>
+              </tr>
+            `;
+          }
+        });
+      }
+    }
+
+    function continuarALiquidacion() {
+      mostrarToast(`Transfiriendo ${validCount} registros aptos a Liquidación Transaccional (HU-MAS-086)...`, "🚀");
+    }
+
+    function limpiarSimulador() {
+      currentCaso = null;
+      document.getElementById('archivo-info-badge').classList.add('hidden');
+      document.getElementById('btn-procesar-lote').disabled = true;
+      document.getElementById('pnl-resultados-preval').classList.add('hidden');
+    }
+
+    function mostrarToast(msg, icon) {
+      const toast = document.getElementById('toast-preval');
+      document.getElementById('toast-preval-msg').textContent = msg;
+      document.getElementById('toast-preval-icon').textContent = icon;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
+
