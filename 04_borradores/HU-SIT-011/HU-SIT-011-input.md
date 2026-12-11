@@ -97,7 +97,7 @@ priority: High
 - **Premisas de Estado Operativo y Restricciones:**
   - El código receptor debe encontrarse en estado `Activo` para poder formalizar la absorción de reubicación.
   - La transacción es estrictamente atómica: si ocurre un fallo al actualizar el código anterior, se realiza rollback completo de la transacción (`RN-SIT-075` / `MSG-SIT-ERR-067`).
-  - ⚠️ **[FALTA AGREGAR / POR DEFINIR]:** Precisar si se permitirá desasociar una reubicación previamente guardada (apagar el switch `Reubicación` en el receptor) y, de permitirse, definir si el código anterior debe retornar a su estado previo de forma automática o mediante confirmación administrativa.
+  - ✅ **[Dato Resuelto / Confirmado]:** Se permite desasociar una reubicación previamente guardada apagando el switch interactivo "Reubicación" (`OFF`) en el código receptor. Al realizar esta acción, el sistema despliega el diálogo modal interactivo de confirmación y alerta `MSG-SIT-CNF-006`: *"El código único {codigo_anterior} ya no se encuentra reubicado en el código único {codigo_receptor}."*. Al confirmar y presionar "GUARDAR", la relación de reubicación se elimina atómicamente; sin embargo, el código anterior sustituido **permanece inalterado en su condición de `Estado Global: Inactivo` y `Operatividad Global: Inoperativo` (`RN-SIT-084`)**. El sistema no lo reactiva automáticamente; cualquier restitución a condición activa y operativa debe ser realizada de forma manual por un gestor autorizado desde el formulario de edición individual (`HU-SIT-004`).
 
 ---
 
@@ -127,7 +127,7 @@ priority: High
 | **Nombre de Estación** | Input text / Solo lectura | **Sí** | Nombre técnico del emplazamiento en edición. | ✅ [Dato Entregado]. |
 | **Estado Global** | Toggle Switch interactivo | **Sí** | Indica `Activo` (`ON`) o `Inactivo` (`OFF`). En el código receptor permanece `Activo`. En el anterior pasa a `Inactivo`. | ✅ [Dato Entregado]. |
 | **Operatividad Global** | Toggle Switch interactivo | **Sí** | Indica `Operativo` (`ON`) o `Inoperativo` (`OFF`). En el receptor permanece `Operativo`. En el anterior pasa a `Inoperativo`. | ✅ [Dato Entregado]. |
-| **Reubicación** | Toggle Switch interactivo (`OFF`/`ON`) | **Sí** | Por defecto en `OFF`. Al pasar a `ON`, despliega inmediatamente el campo selector `Código unico (Anterior)`. Al apagarlo (`OFF`), oculta y limpia el selector (`RN-SIT-072`). | ✅ [Dato Entregado]. |
+| **Reubicación** | Toggle Switch interactivo (`OFF`/`ON`) | **Sí** | Por defecto en `OFF`. Al pasar a `ON`, despliega inmediatamente el campo selector `Código unico (Anterior)`. Al apagarlo (`OFF`) en un receptor con reubicación guardada, dispara el modal preventivo de alerta y confirmación `MSG-SIT-CNF-006`. Al persistir, elimina la asociación pero el código anterior permanece en `Inactivo` e `Inoperativo` (`RN-SIT-072`, `RN-SIT-084`). | ✅ [Dato Resuelto / Confirmado]. |
 | **Microtexto de Trazabilidad Reubicación** | Label informativo contextual | No | Visible **únicamente en códigos que son origen de reubicación** (sitios anteriores). Se ubica exactamente sobre el switch `Reubicación` mostrando: `"Codigo único reubicado en: {CODIGO_RECEPTOR}"` (`RN-SIT-076` / `MSG-SIT-INF-007`). | ✅ [Dato Entregado]. |
 | **Código unico (Anterior)** | Selector combobox (`react-select`) predictivo | **Condicional (Sí)** | **Condicional estricto:** Solo visible y obligatorio si `Reubicación = ON`. Permite tipeo sensitivo, sugerencias en tiempo real, selección de coincidencia y botón de borrado rápido ("x"). Aplica anti-autorreferencia (`RN-SIT-073`) y anti-colisión (`RN-SIT-074`). | ✅ [Dato Entregado]. |
 | **Codigo único similar** | Toggle Switch interactivo | No | Control coexistente para agrupación de homónimos (`RN-SIT-063..071`). Independiente del flujo de reubicación. | ✅ [Dato Entregado]. |
@@ -173,6 +173,7 @@ priority: High
 | **`RN-SIT-075`** | **Cascada Transaccional de Inactivación e Inoperatividad Automática del Sitio Anterior** | Al guardar en el receptor, el código anterior pasa atómicamente a `estado_global = 'INACTIVO'` y `operatividad_global = 'INOPERATIVO'`. Rollback con `MSG-SIT-ERR-067` si falla. Requiere confirmación con `MSG-SIT-CNF-004`. | ✅ [Dato Entregado]. |
 | **`RN-SIT-076`** | **Trazabilidad Cruzada y Microtexto Informativo en Sitio Anterior** | En la ficha del sitio anterior, se muestra sobre el switch `Reubicación`: `"Codigo único reubicado en: {CODIGO_RECEPTOR}"` (`MSG-SIT-INF-007`). El switch queda en `OFF` y bloqueado. | ✅ [Dato Entregado]. |
 | **`RN-SIT-077`** | **Control de Acceso y Permisos RBAC para Reubicación de Código Único** | Requiere rol `DESPLIEGUE_MOVIL_GESTOR` o `Reubicador`, y permisos `Editar Codigo Unico` y `Editar Codigo Unico Anterior`. Rechaza con `MSG-SIT-ERR-009` si no cuenta con los permisos. | ✅ [Dato Entregado]. |
+| **`RN-SIT-084`** | **Desvinculación Explícita de Reubicación y Preservación de Estado Inactivo/Inoperativo en Sitio Anterior** | Si un código receptor preasociado desactiva el switch "Reubicación" (`OFF`), el sistema exige confirmación modal mediante `MSG-SIT-CNF-006` (*"El código único {codigo_anterior} ya no se encuentra reubicado en el código único {codigo_receptor}."*). Al confirmar y guardar, se desvinculan las referencias cruzadas pero el código anterior PERMANECE en estado Inactivo e Inoperativo (no se reactiva automáticamente; requiere reactivación manual explícita en `HU-SIT-004`). | ✅ [Dato Resuelto / Confirmado]: Validación funcional completada por el analista. |
 
 ---
 
@@ -180,13 +181,21 @@ priority: High
 
 *(Mensajes formalizados en `01_glosario/dominios/sites_inventory.md`)*
 
-- **Mensaje de Éxito:** `MSG-SIT-SUC-005`  
-  *Texto oficial:* `"El código único {codigo_actual} ha sido actualizado correctamente y se ha registrado la reubicación del sitio {codigo_anterior}."`  
-  *Contexto de Uso:* Notificación Toast tras persistir exitosamente la asociación de reubicación y la cascada de estados (`RN-SIT-075`).
+- **Mensajes de Éxito:**
+  - `MSG-SIT-SUC-001`:  
+    *Texto oficial:* `"El código unico se ha actualizado correctamente."`  
+    *Contexto de Uso:* Notificación Toast tras persistir la desvinculación explícita de reubicación o la edición general de atributos del código único.
+  - `MSG-SIT-SUC-005`:  
+    *Texto oficial:* `"El código único {codigo_actual} ha sido actualizado correctamente y se ha registrado la reubicación del sitio {codigo_anterior}."`  
+    *Contexto de Uso:* Notificación Toast tras persistir exitosamente la asociación de reubicación y la cascada de estados (`RN-SIT-075`).
 
-- **Mensaje de Confirmación (Modal):** `MSG-SIT-CNF-004`  
-  *Texto oficial:* `"¿Está seguro de asociar el código único {codigo_anterior} como sitio anterior reubicado? Esta acción cambiará automáticamente su estado a Inactivo e Inoperativo."`  
-  *Contexto de Uso:* Diálogo modal emergente que se dispara al pulsar "GUARDAR" cuando la reubicación está habilitada (`RN-SIT-075`).
+- **Mensajes de Confirmación (Modal):**
+  - `MSG-SIT-CNF-004`:  
+    *Texto oficial:* `"¿Está seguro de asociar el código único {codigo_anterior} como sitio anterior reubicado? Esta acción cambiará automáticamente su estado a Inactivo e Inoperativo."`  
+    *Contexto de Uso:* Diálogo modal emergente que se dispara al pulsar "GUARDAR" cuando la reubicación está habilitada (`RN-SIT-075`).
+  - `MSG-SIT-CNF-006`:  
+    *Texto oficial:* `"El código único {codigo_anterior} ya no se encuentra reubicado en el código único {codigo_receptor}."`  
+    *Contexto de Uso:* Diálogo modal interactivo de alerta y confirmación disparado cuando un gestor autorizado desactiva el switch interactivo "Reubicación" (`OFF`) en un código receptor que ya tenía una reubicación previa registrada (`RN-SIT-084`).
 
 - **Mensajes de Error y Bloqueo:**
   - `MSG-SIT-ERR-064`: *"Debe seleccionar un código único anterior válido si la opción de reubicación está habilitada."* (`RN-SIT-072`).
@@ -199,8 +208,8 @@ priority: High
   *Texto oficial:* `"Codigo único reubicado en: {codigo_receptor}"`  
   *Contexto de Uso:* Microtexto fijo situado directamente encima del switch inactivo de `Reubicación` en el formulario y ficha del código anterior (`RN-SIT-076`).
 
-- ⚠️ **Definiciones Pendientes para el Analista Funcional:**
-  - Definir si se requiere un mensaje modal de confirmación específico cuando un gestor autorizado intente apagar el switch de `Reubicación` (`OFF`) en un código receptor que ya tenía guardada una reubicación previa (desvinculación explícita).
+- **Definiciones Resueltas por el Analista Funcional:**
+  - ✅ **[Dato Resuelto / Confirmado]:** Se confirmó la obligatoriedad de un diálogo modal preventivo de alerta y confirmación al desactivar el switch interactivo "Reubicación" (`OFF`) en un código receptor con reubicación preexistente: `MSG-SIT-CNF-006` (*"El código único {codigo_anterior} ya no se encuentra reubicado en el código único {codigo_receptor}."*). Al confirmar y pulsar "GUARDAR", el backend desvincula las referencias cruzadas pero el código anterior sustituido **permanece en estado Inactivo e Inoperativo (`RN-SIT-084`)**. No se reactiva de forma automática; para volver a cursar servicio o estar operativo, debe ser reactivado de forma manual por un gestor desde el formulario individual de dicho código (`HU-SIT-004`).
 
 ---
 
