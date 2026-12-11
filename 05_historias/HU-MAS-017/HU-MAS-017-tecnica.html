@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-017 (Técnica): Atención Masiva en Lote de Edición de Orden de Compra CAPEX</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 680px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 5px; background: rgba(255,255,255,.95); padding: 5px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zb { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 6px; color: #334155; cursor: pointer; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica (SDD)</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-017: ms-obras-mas-despliegue – Atención Masiva Edición OC CAPEX</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-017-funcional.html" class="px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition shadow-sm">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <!-- Resumen de Arquitectura -->
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Microservicio</span>
+      <p class="font-bold text-indigo-600 text-sm">ms-obras-mas-despliegue</p>
+      <p class="text-slate-500">Puerto 8084 • Spring Boot 3.3</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Bounded Context</span>
+      <p class="font-bold text-slate-800 text-sm">atencion_orden_compra</p>
+      <p class="text-slate-500">Dominio: mas_despliegue</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Scope OAuth2</span>
+      <p class="font-bold text-purple-600 text-sm truncate">mas_despliegue:orden_compra:atender_edicion_capex</p>
+      <p class="text-slate-500">Roles: ROLE_GETEC / ROLE_ADMIN</p>
+    </div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+      <span class="font-bold text-slate-400 block uppercase mb-1">Persistencia & Mensajería</span>
+      <p class="font-bold text-emerald-600 text-sm">Aurora PostgreSQL + MSK</p>
+      <p class="text-slate-500">CloudEvents 1.0 JSON</p>
+    </div>
+  </div>
+
+  <!-- Contratos REST y DDL -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contratos OpenAPI 3.0 & Modelo DDL PostgreSQL</h2>
+    <div class="bg-slate-900 text-slate-200 font-mono text-xs p-5 rounded-xl overflow-x-auto space-y-4">
+      <div>
+        <span class="text-indigo-400 font-bold block mb-1"># Endpoints REST (ms-obras-mas-despliegue)</span>
+        <pre class="text-slate-300">GET  /api/v1/mas-despliegue/orden-compra/capex/edicion/plantilla
+     → 200 OK: application/octet-stream (solicitud_oc.xls de 3 columnas)
+
+POST /api/v1/mas-despliegue/orden-compra/capex/edicion/validar
+     Content-Type: multipart/form-data (archivo xls/xlsx, max 10MB)
+     → 200 OK: { totalFilas: 3, filasValidas: 2, filasObservadas: 1, filas: [...] }
+     → 422 Unprocessable Entity: MSG-MAS-DEV-003 (Sin Itemplan asociado)
+
+POST /api/v1/mas-despliegue/orden-compra/capex/edicion/procesar
+     Content-Type: application/json
+     → 200 OK: { codigoRespuesta: 0, mensaje: "Se procesaron satisfactoriamente...", totalProcesadas: 2 }
+     → 409 Conflict: MSG-MAS-DEV-002 (Tiene solicitud en quiebre)</pre>
+      </div>
+
+      <div class="border-t border-slate-700 pt-4">
+        <span class="text-indigo-400 font-bold block mb-1"># Sentencias DDL y Actualización Transaccional</span>
+        <pre class="text-slate-300">-- 1. Actualización de solicitudes de edición CAPEX a ATENDIDO (2)
+UPDATE solicitud_orden_compra
+SET estado = 2,
+    costo_sap = :costoSap,
+    usuario_valida = :usuario,
+    fecha_valida = CURRENT_TIMESTAMP
+WHERE codigo_solicitud = :codigoSolicitud AND tipo_solicitud = 2 AND estado = 1;
+
+-- 2. Actualización de costo en planobra y bandera estado_oc_dev
+UPDATE planobra
+SET costo_sap = :costoSap,
+    estado_oc_dev = 'ATENDIDO',
+    solicitud_oc_dev = :codigoSolicitud
+WHERE itemplan = :itemplan;
+
+-- 3. Desbloqueo y sincronización de certificaciones retenidas (RN-MAS-008)
+UPDATE solicitud_orden_compra
+SET estado = CASE WHEN :idEstadoFirma = 5 THEN 1 ELSE 5 END,
+    fecha_modificacion = CURRENT_TIMESTAMP
+WHERE itemplan = :itemplan AND tipo_solicitud = 3 AND estado = 4;
+
+-- 4. Registro en log de auditoría
+INSERT INTO log_seguimiento_sol_oc_rpa (
+    codigo_solicitud, itemplan, tipo_solicitud, estado_anterior, estado_nuevo,
+    orden_compra, costo_sap, usuario_registro, fecha_registro, tipo_accion
+) VALUES (
+    :codigoSolicitud, :itemplan, 2, 1, 2,
+    :ordenCompra, :costoSap, :usuario, CURRENT_TIMESTAMP, 'ATENCION MASIVA EDICION CAPEX'
+);</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama de Secuencia E2E -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-2">
+      <h2 class="text-lg font-bold text-slate-900">Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+      <span class="text-xs text-slate-500">Arrastra para mover • Botones +/- para zoom</span>
+    </div>
+    <div class="dv" id="vp">
+      <div class="zt">
+        <button class="zb" onclick="zi()" title="Acercar">+</button>
+        <button class="zb" onclick="zo()" title="Alejar">-</button>
+        <button class="zb" onclick="rz()" title="Restablecer">⟲</button>
+      </div>
+      <div class="dc" id="dc">
+        <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor User as Analista GETEC (ROLE_GETEC)
+    participant UI as Angular 18+ (/atencion-masiva-edicion-oc-capex)
+    participant GW as API Gateway (OAuth2 / TLS 1.3)
+    participant MS as ms-obras-mas-despliegue (Spring Boot 3)
+    participant DB as Amazon Aurora PostgreSQL
+    participant KFK as Amazon MSK (Kafka)
+
+    Note over User,UI: Fase 1: Descarga de Plantilla Oficial
+    User->>UI: Clic en "btnDescargarFormato"
+    UI->>GW: GET .../edicion/plantilla
+    GW->>MS: Proxy forward con JWT
+    MS-->>UI: Retorna plantilla binaria 'solicitud_oc.xls' (3 columnas)
+    User->>UI: Sube archivo completado (fupArchivoExcel) y pulsa "btnSubirArchivo"
+
+    Note over UI,MS: Fase 2: Pre-Validación en Memoria
+    UI->>GW: POST .../edicion/validar (multipart)
+    GW->>MS: Parseo con Apache POI (Streaming SXSSF)
+    loop Por cada fila del Excel
+        MS->>DB: Consulta solicitud y planobra (tipo = 2, estado = 1)
+        DB-->>MS: Retorna registro de solicitud, cant y quiebre
+        MS->>MS: Valida ausencia de quiebres y unicidad de Itemplan (cant = 1)
+        MS->>MS: Dictamina fila: VALIDO (OK) u OBSERVADO
+    end
+    MS-->>UI: Retorna DTO con resumen y grilla
+    UI-->>User: Renderiza grilla con badges verde/rojo y contadores
+
+    Note over User,MS: Fase 3: Persistencia y Sincronización RN-MAS-008
+    User->>UI: Clic en "btnProcesar" y confirma modal
+    UI->>GW: POST .../edicion/procesar (JSON válidos)
+    GW->>MS: Inicia transacción @Transactional(Isolation.READ_COMMITTED)
+    loop Por cada solicitud válida
+        MS->>DB: UPDATE solicitud_orden_compra (estado = 2, costo_sap)
+        MS->>DB: UPDATE planobra (estado_oc_dev = 'ATENDIDO', costo_sap)
+        MS->>DB: SELECT certificacion vinculada (tipo = 3, estado = 4) y firmas
+        opt Si existe certificación retenida
+            MS->>DB: UPDATE certificacion (estado = 1 si firmas completas, 5 si faltan)
+        end
+    end
+    MS->>DB: INSERT INTO log_seguimiento_sol_oc_rpa (...)
+    DB-->>MS: Commit exitoso
+    MS->>KFK: Publica CloudEvent pe.com.telefonica.mas.ordencompra.edicion_capex_atendida
+    MS-->>GW: Retorna 200 OK (MSG-MAS-SUC-002)
+    GW-->>FE: Retorna respuesta exitosa
+    FE-->>User: Notificación Toast de éxito y reset de consola
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, tx = 0, ty = 0;
+  function ut() { document.getElementById('dc').style.transform = `translate(${tx}px,${ty}px) scale(${s})`; }
+  function zi() { s = Math.min(s + .15, 2.5); ut(); }
+  function zo() { s = Math.max(s - .15, .4); ut(); }
+  function rz() { s = 1; tx = 0; ty = 0; ut(); }
+  let dr = false, sx, sy;
+  document.getElementById('vp').addEventListener('mousedown', e => {
+    if (e.target.closest('.zt')) return;
+    dr = true; sx = e.clientX - tx; sy = e.clientY - ty;
+  });
+  window.addEventListener('mousemove', e => {
+    if (!dr) return;
+    tx = e.clientX - sx; ty = e.clientY - sy; ut();
+  });
+  window.addEventListener('mouseup', () => { dr = false; });
+</script>
+</body>
+</html>
+

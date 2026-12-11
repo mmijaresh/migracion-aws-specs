@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-212 (Funcional): Descarga de Materiales en Excel con Layout SAP (16 Col.)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Gestión VR · CAPEX</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-212: Descarga de Materiales en Excel (Layout SAP)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-212-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-212</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 11</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Flujo: FL-FIJ-RT-LIQUI</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Centro: PR02</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-100 text-teal-700">Layout SAP: 16 Columnas (A-P)</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Descarga y Auditoría de Evidencias de Materiales en Excel con Layout SAP y Centro Logístico PR02</h2>
+      <p class="mt-2 text-slate-600 leading-relaxed text-sm sm:text-base">
+        Generación y descarga de la planilla de evidencias de materiales en formato Excel (.xlsx) estructurada bajo la hoja "ValeDatos" con las 16 columnas oficiales de SAP ERP, Centro mandatorio PR02 y determinación determinística de almacén.
+      </p>
+    </div>
+
+    <!-- 1. Declaración de Historia de Usuario -->
+    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6 shadow-sm">
+      <h3 class="text-sm font-bold text-blue-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+        <span>📋 Declaración de Historia de Usuario</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-blue-600 uppercase">Como</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Gestor de Integratel (TDP) con permiso DB 11 en la Bandeja de Aprobación CAPEX (<code>/liqui</code>),</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-indigo-600 uppercase">Quiero</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Hacer clic en el botón inferior de la columna ACCIÓN para descargar una hoja de cálculo en Excel con el layout logístico de 16 columnas (A a P) de SAP ERP,</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-emerald-600 uppercase">Para</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Auditar exhaustivamente los códigos de materiales, validar el almacén asignado por Jefatura y EECC y disponer del insumo directo para alimentar SAP ERP.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Alcance Operativo -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h4 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="text-emerald-500">✓</span> Alcance de la Microhistoria (Dentro)
+        </h4>
+        <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+          <li>Disparo de la exportación al pulsar el botón inferior de la columna ACCIÓN (<code>btnDescargarEvidencia</code>).</li>
+          <li>Activación de micro-spinner reactivo (<code>spnDescargaExcel</code>) durante la generación del stream binario.</li>
+          <li>Generación del archivo Excel en formato OpenXML (<code>.xlsx</code>) con nombre <code>ValeDatos_[CODIGO_PO].xlsx</code>.</li>
+          <li>Estructuración obligatoria de la hoja <strong><code>ValeDatos</code></strong> con exactamente 16 columnas (A a P).</li>
+          <li>Fijación constante del valor <strong><code>PR02</code></strong> en la columna B (Centro logístico nacional).</li>
+          <li>Resolución de almacén determinística según cruce Jefatura x EECC (<code>RN-FIJ-037</code>), ej. Huancayo x LARI $\rightarrow$ <code>BZ05</code>.</li>
+          <li>Preservación de columnas técnicas intermedias en blanco (D, E, I, J, K, M, O) para compatibilidad con SAP ERP.</li>
+          <li>Formato de fecha en columna L con puntos (<code>DD.MM.AAAA</code>, ej. <code>20.11.2026</code>).</li>
+        </ul>
+      </div>
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h4 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="text-rose-500">✗</span> Fuera de Alcance
+        </h4>
+        <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+          <li>Edición o recalculo de cantidades de materiales dentro de la hoja Excel.</li>
+          <li>Apertura del modal de captura y validación del Vale de Reserva (cubierto en <code>HU-FIJ-213</code>).</li>
+          <li>Aprobación transaccional y orquestación a SIOM/SISEGO (cubierto en <code>HU-FIJ-214</code>).</li>
+          <li>Exportación general de la grilla de la bandeja (cubierto en <code>HU-FIJ-211</code>).</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 3. Gobernanza y Matriz SoD -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🛡️ Gobernanza, Perfilamiento RBAC y Segregación SoD</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-800 font-semibold uppercase text-xs">
+            <tr>
+              <th class="py-3 px-4">ID</th>
+              <th class="py-3 px-4">Perfil Oficial (SSOT)</th>
+              <th class="py-3 px-4">Familia / Dominio</th>
+              <th class="py-3 px-4">Rol Operativo</th>
+              <th class="py-3 px-4">Scopes JWT Target</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">145</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_INGENIERIA_GESTOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Operador Principal</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:materiales:audit</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">124</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_GESTOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Gestor Territorial</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:materiales:audit</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">150</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_CERTIFICADOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">Certificador PEX</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:materiales:audit</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">151</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_HFC_OPERACIONES</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">Operaciones HFC</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:materiales:audit</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">126</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_INGENIERIA_SOPORTE</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Soporte Zonal</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:materiales:audit</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">106</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">DESPLIEGUE_SOPORTE</td>
+              <td class="py-2.5 px-4">Despliegue Red Fija y Móvil</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Soporte Despliegue</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:support:manage</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">149</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TI_SOPORTE</td>
+              <td class="py-2.5 px-4">Soporte, Auditoría y SoD</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-medium">Super-Usuario TI</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:admin:soporte, fija:capex:approve</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">4</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">ADMINISTRADOR</td>
+              <td class="py-2.5 px-4">Administración y Seguridad</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">Gobierno Global</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:admin:global, fija:system:audit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs sm:text-sm text-amber-900 leading-relaxed">
+        <strong>Segregación SoD (SOD-FIJ-001):</strong> Bloqueo estricto para perfiles de contratas (EECC). La descarga de evidencias de materiales con layout SAP es facultad exclusiva del mandante Telefónica del Perú.
+      </div>
+    </div>
+
+    <!-- 4. Diagrama de Navegación Operativa (Mermaid con Pan & Zoom) -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span>🗺️ Flujo de Generación y Descarga de Archivo Excel</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Usa los controles o el cursor para interactuar con el diagrama de flujo.</p>
+        </div>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <pre class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo de Auditoría desde Grilla CAPEX (/liqui)"]
+        A(["🟢 Inicio: Grilla /liqui"]) --> B["Gestor localiza orden en estado 'Pre-aprobado'"]
+        B --> C{"¿Gestor posee Permiso DB 11 y Scope fija:materiales:audit?"}
+        C -- "No" --> D["🔴 Bloqueo SoD: HTTP 403 Forbidden"]
+        C -- "Sí" --> E["Clic en botón inferior ACCIÓN (btnDescargarEvidencia)"]
+        E --> F["Capturar itemplan, codigoPo e idEmpresaColab"]
+        F --> G["Activar micro-spinner spnDescargaExcel en botón"]
+    end
+
+    subgraph S2 ["2. Orquestación Backend y Resolución de Almacén"]
+        G --> H["Consultar partidas en planobra_po_detalle_mat"]
+        H --> I["Resolver Almacén según RN-FIJ-037 (Jefatura x EECC)"]
+        I --> J{"¿Existe almacén en Catálogo Maestro?"}
+        J -- "No" --> K["🔴 422 Unprocessable: Toast MSG-FIJ-ERR-009"]
+        J -- "Sí" --> L["Asignar código de almacén (ej. BZ05) y fijar Centro PR02"]
+        L --> M["Construir libro Excel 'ValeDatos' con 16 columnas (A a P)"]
+    end
+
+    subgraph S3 ["3. Entrega de Archivo Binario y Feedback"]
+        M --> N["Transmitir stream binario con MIME OpenXML"]
+        N --> O["Desactivar micro-spinner y restaurar icono en botón"]
+        O --> P["Descarga automática del archivo en navegador: ValeDatos_[PO].xlsx"]
+        P --> Q(["🏁 Fin: Hoja lista para auditoría y carga en SAP ERP"])
+        K --> R["Restaurar botón y mantener grilla operable"]
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Estructura de 16 Columnas SAP -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>📊 Estructura del Archivo Excel (Hoja "ValeDatos" - 16 Columnas A a P)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-800 font-semibold uppercase text-xs">
+            <tr>
+              <th class="py-3 px-3 text-center">Col</th>
+              <th class="py-3 px-4">Encabezado Fila 1</th>
+              <th class="py-3 px-4">Tipo Dato</th>
+              <th class="py-3 px-4">Ejemplo Corroborado</th>
+              <th class="py-3 px-4">Regla de Negocio / Comportamiento</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2.5 px-3 text-center font-bold text-blue-700 font-mono">A</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-800">MATERIAL</td>
+              <td class="py-2.5 px-4">Numérico</td>
+              <td class="py-2.5 px-4 font-mono">10402520314</td>
+              <td class="py-2.5 px-4">Código maestro SAP oficial del material solicitado (11 dígitos).</td>
+            </tr>
+            <tr class="bg-emerald-50/50">
+              <td class="py-2.5 px-3 text-center font-bold text-emerald-700 font-mono">B</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-emerald-800">CENTRO</td>
+              <td class="py-2.5 px-4">Texto Fijo</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">PR02</td>
+              <td class="py-2.5 px-4">Centro logístico mandatorio nacional de Planta Fija en SAP ERP.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 text-center font-bold text-blue-700 font-mono">C</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-800">CTD</td>
+              <td class="py-2.5 px-4">Numérico</td>
+              <td class="py-2.5 px-4 font-mono">1</td>
+              <td class="py-2.5 px-4">Cantidad física requerida de unidades del material.</td>
+            </tr>
+            <tr class="text-slate-400">
+              <td class="py-2.5 px-3 text-center font-mono">D, E</td>
+              <td class="py-2.5 px-4 italic">(Cabecera vacía)</td>
+              <td class="py-2.5 px-4">Vacío</td>
+              <td class="py-2.5 px-4 italic">(En blanco)</td>
+              <td class="py-2.5 px-4">Columnas reservadas para compatibilidad con SAP ERP.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 text-center font-bold text-blue-700 font-mono">F</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-800">T</td>
+              <td class="py-2.5 px-4">Texto (1c)</td>
+              <td class="py-2.5 px-4 font-mono">L</td>
+              <td class="py-2.5 px-4">Tipo de imputación / movimiento logístico de almacén.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 text-center font-bold text-blue-700 font-mono">G</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-800">R</td>
+              <td class="py-2.5 px-4">Texto (1c)</td>
+              <td class="py-2.5 px-4 italic">(En blanco)</td>
+              <td class="py-2.5 px-4">Indicador auxiliar de reserva (rótulo R en cabecera).</td>
+            </tr>
+            <tr class="bg-indigo-50/50">
+              <td class="py-2.5 px-3 text-center font-bold text-indigo-700 font-mono">H</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-indigo-800">ALMACEN</td>
+              <td class="py-2.5 px-4">Alfanumérico</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-indigo-700">BZ05</td>
+              <td class="py-2.5 px-4">Resuelto según Catálogo Maestro por cruce Jefatura x EECC (RN-FIJ-037).</td>
+            </tr>
+            <tr class="text-slate-400">
+              <td class="py-2.5 px-3 text-center font-mono">I, J, K</td>
+              <td class="py-2.5 px-4 italic">(Cabeceras vacías)</td>
+              <td class="py-2.5 px-4">Vacío</td>
+              <td class="py-2.5 px-4 italic">(En blanco)</td>
+              <td class="py-2.5 px-4">Columnas reservadas para interfaz SAP.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 text-center font-bold text-blue-700 font-mono">L</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-800">FECHA</td>
+              <td class="py-2.5 px-4">Fecha</td>
+              <td class="py-2.5 px-4 font-mono">20.11.2026</td>
+              <td class="py-2.5 px-4">Fecha del reporte en formato con puntos <code>DD.MM.AAAA</code>.</td>
+            </tr>
+            <tr class="text-slate-400">
+              <td class="py-2.5 px-3 text-center font-mono">M</td>
+              <td class="py-2.5 px-4 italic">(Cabecera vacía)</td>
+              <td class="py-2.5 px-4">Vacío</td>
+              <td class="py-2.5 px-4 italic">(En blanco)</td>
+              <td class="py-2.5 px-4">Columna reservada para interfaz SAP.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 text-center font-bold text-blue-700 font-mono">N</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-800">OBSERV</td>
+              <td class="py-2.5 px-4">Texto Libre</td>
+              <td class="py-2.5 px-4 italic">(En blanco)</td>
+              <td class="py-2.5 px-4">Campo de notas u observaciones logísticas.</td>
+            </tr>
+            <tr class="text-slate-400">
+              <td class="py-2.5 px-3 text-center font-mono">O</td>
+              <td class="py-2.5 px-4 italic">(Cabecera vacía)</td>
+              <td class="py-2.5 px-4">Vacío</td>
+              <td class="py-2.5 px-4 italic">(En blanco)</td>
+              <td class="py-2.5 px-4">Columna reservada para interfaz SAP.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-3 text-center font-bold text-blue-700 font-mono">P</td>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-800">CODIGO PO</td>
+              <td class="py-2.5 px-4">Alfanumérico</td>
+              <td class="py-2.5 px-4 font-mono">2026-881600267</td>
+              <td class="py-2.5 px-4">Código correlativo de la orden auditada (coincide con la grilla).</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 6. Reglas de Negocio y Mensajes -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>📜 Reglas de Negocio Oficiales (SSOT)</span>
+        </h3>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-GLO-001</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Inmutabilidad de Identificadores</p>
+            <p class="text-slate-600 mt-1">Los códigos de material y PO coinciden estrictamente con la base de datos.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-FIJ-037</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Determinación de Almacén de Despacho</p>
+            <p class="text-slate-600 mt-1">Resuelve el código de almacén cruzando Jefatura y EECC bajo Centro PR02.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-FIJ-025</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Trazabilidad de Auditoría</p>
+            <p class="text-slate-600 mt-1">La descarga queda registrada en los logs operativos del servidor.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>💬 Catálogo Oficial de Mensajes</span>
+        </h3>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="p-3 bg-rose-50 rounded-xl border border-rose-200">
+            <span class="font-bold text-rose-700 font-mono">MSG-FIJ-ERR-008</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"Error al generar el reporte de materiales de la orden seleccionada."</p>
+            <p class="text-slate-600 mt-1">Falla en la generación binaria o timeout en el servidor.</p>
+          </div>
+          <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+            <span class="font-bold text-amber-700 font-mono">MSG-FIJ-ERR-009</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"No se encontró un almacén configurado para la combinación de Jefatura y Contrata."</p>
+            <p class="text-slate-600 mt-1">Combinación territorial sin correspondencia en el Catálogo Maestro.</p>
+          </div>
+          <div class="p-3 bg-rose-50 rounded-xl border border-rose-200">
+            <span class="font-bold text-rose-700 font-mono">MSG-FIJ-617</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"Acceso denegado: El usuario no cuenta con el permiso para la Bandeja de Aprobación."</p>
+            <p class="text-slate-600 mt-1">Bloqueo perimetral para contratas o usuarios no autorizados.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Evidencias Visuales -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🖼️ Evidencias Visuales del Módulo</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+          <img src="assets/Grilla%20principal.png" alt="Grilla Principal" class="w-full h-56 object-cover">
+          <div class="p-3 text-xs text-slate-600">
+            <strong>Grilla Principal:</strong> Botón inferior de descarga de evidencias en la columna ACCIÓN.
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+          <img src="assets/Reporte%20Excel.png" alt="Reporte Excel Layout SAP" class="w-full h-56 object-cover">
+          <div class="p-3 text-xs text-slate-600">
+            <strong>Reporte Excel:</strong> Hoja "ValeDatos" con 16 columnas (A a P), Centro PR02 y almacén resuelto.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Criterios de Aceptación BDD -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🥒 Criterios de Aceptación BDD Gherkin</span>
+      </h3>
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># language: es
+@HU-FIJ-212 @gestion_vr @reporte_excel_capex @despliegue_fija
+Característica: Descarga y Auditoría de Evidencias de Materiales en Excel con Layout SAP y Centro Logístico PR02
+
+  @smoke @happy_path
+  Escenario: Descarga exitosa de archivo Excel de materiales con layout SAP de 16 columnas
+    Dado que el Gestor localiza la orden "2026-881600267" (Huancayo, LARI) en "/liqui"
+    Cuando hace clic en el botón inferior "btnDescargarEvidencia" de la columna ACCIÓN
+    Entonces el backend resuelve el almacén "BZ05" conforme a RN-FIJ-037
+    Y genera y descarga el archivo ".xlsx" con la hoja "ValeDatos"
+    Y el archivo contiene exactamente 16 columnas (A a P) respetando el layout SAP:
+      | Columna | Rótulo | Valor / Formato |
+      | A | MATERIAL | Código numérico SAP ("10402520314") |
+      | B | CENTRO | Valor fijo "PR02" |
+      | C | CTD | Cantidad requerida de unidades ("1") |
+      | D, E | (Cabecera vacía) | Celdas en blanco para compatibilidad SAP |
+      | F | T | Valor fijo "L" |
+      | G | R | Cabecera con rótulo "R" y celdas en blanco |
+      | H | ALMACEN | Código de almacén resuelto "BZ05" |
+      | I, J, K | (Cabecera vacía) | Celdas en blanco para interfaz SAP |
+      | L | FECHA | Fecha actual en formato "DD.MM.AAAA" (ej. "20.11.2026") |
+      | M | (Cabecera vacía) | Celdas en blanco para interfaz SAP |
+      | N | OBSERV | Cabecera con rótulo "OBSERV" y celdas en blanco |
+      | O | (Cabecera vacía) | Celdas en blanco para interfaz SAP |
+      | P | CODIGO PO | Código correlativo "2026-881600267" |
+
+  @negative @almacen_inexistente
+  Escenario: Alerta ante combinación territorial sin almacén configurado
+    Dado que una orden posee una combinación territorial anómala sin almacén en Catálogo Maestro
+    Cuando el gestor solicita la descarga de materiales
+    Entonces el backend retorna código de error HTTP 422
+    Y el frontend muestra la notificación Toast "MSG-FIJ-ERR-009"
+    Y detiene la descarga preservando la integridad del proceso.</code></pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    let scale = 1, posX = 0, posY = 0, isDragging = false, startX, startY;
+    const content = document.getElementById('flow-content');
+    const viewport = document.getElementById('flow-viewport');
+
+    function updateTransform() {
+      content.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    function zoomIn() { scale = Math.min(scale * 1.2, 3); updateTransform(); }
+    function zoomOut() { scale = Math.max(scale / 1.2, 0.4); updateTransform(); }
+    function resetZoom() { scale = 1; posX = 0; posY = 0; updateTransform(); }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - posX;
+      startY = e.clientY - posY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      posX = e.clientX - startX;
+      posY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      scale = Math.min(Math.max(scale * delta, 0.4), 3);
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

@@ -21,7 +21,8 @@
 | **DLT** | Dead Letter Topic | Tópico Kafka de descarte y reintento de mensajes fallidos |
 | **JWT** | JSON Web Token | Token de autenticación transmitido en cabecera `Authorization` |
 | **MSK** | Amazon Managed Streaming for Apache Kafka | Broker de eventos administrado en AWS |
-| **HubLean** | Framework Hub Lean | Plataforma de orquestación del flujo de obras y generación Docs-as-Code |
+| **HubLean** | Plataforma Hub Lean | Sistema / Portal objetivo para la orquestación del flujo de obras |
+| **Hamlin / Jablin / Happing** | Plan de Obras (Sistema As-Is) | Alias / nombres informales con los que el equipo denomina al sistema actual Plan de Obras (el cual alberga los 4 módulos de gestión de obras) |
 | **GETEC** | Gestión Económica | Área responsable de emisión y atención de Órdenes de Compra (OC) y certificaciones |
 | **EECC** | Empresa Colaboradora | Empresa subcontratada para cotización, diseño y ejecución en campo |
 | **SAP** | SAP (ERP) | Sistema ERP corporativo para registro económico-contable |

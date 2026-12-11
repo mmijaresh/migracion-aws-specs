@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-294: Aprobación Transaccional de Cancelación Definitiva de PO de Materiales</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 500px; height: 600px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.9); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; transition: all 0.15s ease; }
+    .zb:hover { background: #f1f5f9; color: #0f172a; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-100 text-rose-800 border border-rose-200">Funcional · Transaccional ACID</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Dominio Fija · Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-294: Cancelación Definitiva PO (/cancelPO)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-294-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Módulo: HubLean → Gestión VR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Flujo: FL-FIJ-RT-CANCELPO</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">Épica Madre: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Permiso DB: 149 (cancelPO)</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-FIJ-294 — Aprobación Transaccional de Cancelación Definitiva de PO de Materiales con Asiento en LOG PO y Notificación TO BE</h2>
+      <p class="mt-2 text-slate-600 text-sm leading-relaxed max-w-4xl">
+        Confirmación unidireccional (<code>RN-FIJ-VR-011</code>) y cierre atómico de anulación de POs de materiales: transición a <code>CANCELADO</code>, liberación presupuestal y de reservas (<code>RN-FIJ-054</code>), asiento inmutable en <code>LOG PO</code> del Detalle del ItemPlan (<code>RN-FIJ-VR-013</code>), saneamiento de la notificación legacy defectuosa hacia Toast formal TO-BE (<code>MSG-FIJ-606</code>) y remoción reactiva de fila.
+      </p>
+    </div>
+
+    <!-- 1. Pilares Funcionales -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-rose-600 rounded-full"></span>
+        <span>1. Principios de Cancelación Definitiva y Calidad TO-BE</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-rose-50 p-4 rounded-xl border border-rose-200">
+          <span class="text-rose-800 font-bold block mb-1">Flujo Unidireccional (RN-FIJ-VR-011)</span>
+          <p class="text-slate-700 font-semibold">Solo Aprobación · Sin Reversión</p>
+          <p class="text-slate-600 mt-1">La bandeja no permite rechazar ni revertir a estados previos; si no procede la baja, se pulsa <code>Cerrar</code> conservando la fila en <code>Pre-cancelado</code>.</p>
+        </div>
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+          <span class="text-blue-800 font-bold block mb-1">Atomicidad + LOG PO (RN-FIJ-VR-013)</span>
+          <p class="text-slate-700 font-semibold">Estado + Presupuesto + Bitácora</p>
+          <p class="text-slate-600 mt-1">Muta a <code>CANCELADO</code>, libera <code>VALOR MAT.</code> y reservas, y estampa al Gestor TDP con motivo y observación originales en <code>LOG PO</code>.</p>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+          <span class="text-emerald-800 font-bold block mb-1">Feedback TO-BE (RN-FIJ-VR-014)</span>
+          <p class="text-slate-700 font-semibold">Toast Formal + Remoción en Caliente</p>
+          <p class="text-slate-600 mt-1">Elimina el modal defectuoso <code>Se actualiz&amp;oacute; correctamente!!</code> y muestra <code>MSG-FIJ-606</code> con PO e ItemPlan removiendo la fila al instante.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Catálogo de Mensajes -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-amber-600 rounded-full"></span>
+        <span>2. Catálogo Oficial de Mensajes (AS-IS vs. TO-BE)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Código</th>
+              <th class="p-3 border-b border-slate-200">Tipo</th>
+              <th class="p-3 border-b border-slate-200">Texto AS-IS</th>
+              <th class="p-3 border-b border-slate-200">Texto Oficial TO-BE</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr><td class="p-3 font-mono font-bold text-rose-900">MSG-FIJ-604</td><td class="p-3">Advertencia</td><td class="p-3 italic text-slate-500">"¿Está seguro de realizar esta acción? Al aceptar, se cancelará el PO."</td><td class="p-3 font-semibold">"¿Está seguro de realizar esta acción? Al aceptar, se cancelará la PO."</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-slate-500">MSG-FIJ-605</td><td class="p-3">Deprecado</td><td class="p-3 font-mono text-rose-700">Success / Se actualiz&amp;oacute; correctamente!!</td><td class="p-3 text-slate-500">Sustituido formalmente por <code>MSG-FIJ-606</code>.</td></tr>
+            <tr class="bg-emerald-50/50"><td class="p-3 font-mono font-bold text-emerald-900">MSG-FIJ-606</td><td class="p-3">Éxito TO-BE</td><td class="p-3 text-slate-400">N/A</td><td class="p-3 font-semibold text-emerald-900">"Operación Exitosa: Se aprobó la cancelación de la PO [CÓDIGO_PO] (ItemPlan: [CÓDIGO_ITEMPLAN]) correctamente."</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-rose-900">MSG-FIJ-607</td><td class="p-3">Error ACID</td><td class="p-3 text-slate-400">N/A</td><td class="p-3 font-semibold">"Error transaccional al cancelar la orden en base de datos. Se cancelaron los cambios."</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-amber-900">MSG-FIJ-608</td><td class="p-3">Concurrencia</td><td class="p-3 text-slate-400">N/A</td><td class="p-3 font-semibold">"La orden no se encuentra en estado Pre-cancelado habilitado para confirmación."</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Diagrama de Flujo con Pan & Zoom -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+          <span>3. Diagrama de Flujo de Interacción Funcional (Mermaid Interactivo)</span>
+        </h3>
+        <span class="text-xs text-slate-500 font-medium">Use scroll para zoom y arrastre para desplazar</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.15)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+flowchart TD
+    Start(["🟢 Gestor TDP pulsa btnAccionCancelar (HU-FIJ-293)"]) --> OpenConfirm["Abrir mdlConfirmacionCancelacion<br/>MSG-FIJ-604: ¿Está seguro de realizar esta acción?<br/>Al aceptar, se cancelará la PO."]
+    
+    OpenConfirm --> Choice{"Decisión del Gestor"}
+    
+    Choice -- Cerrar / X / ESC --> Abort["Cerrar modal sin cambios<br/>PO permanece en Pre-cancelado"]
+    Abort --> EndFlow(["🟢 Retorno a Bandeja Cancelación PO"])
+    
+    Choice -- Aceptar --> LockUI["Deshabilitar botones y mostrar spnCancelacion<br/>Ejecutar transacción atómica en backend"]
+    
+    LockUI --> CheckState{"¿PO sigue en estado<br/>Pre-cancelado?<br/>(Control Concurrencia)"}
+    
+    CheckState -- No --> Conflict["🔴 Abortar operación: MSG-FIJ-608<br/>Refrescar grilla para sincronizar estado"]
+    Conflict --> EndFlow
+    
+    CheckState -- Sí --> AtomicTx["Transacción Atómica:<br/>1. Mutar estado a CANCELADO<br/>2. Liberar presupuesto y reservas (RN-FIJ-054)<br/>3. Asentar LOG PO inmutable (RN-FIJ-VR-013)"]
+    
+    AtomicTx --> TxOk{"¿Transacción exitosa?"}
+    
+    TxOk -- No (Error) --> Rollback["🔴 Rollback total: PO queda en Pre-cancelado<br/>Mostrar tstNotificacionError (MSG-FIJ-607)"]
+    Rollback --> EndFlow
+    
+    TxOk -- Sí --> Success["Cerrar modal + Remover fila reactivamente de grilla<br/>Mostrar tstNotificacionExito (MSG-FIJ-606)"]
+    Success --> EndFlow
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Evidencias Visuales Locales -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>4. Evidencias Visuales de Referencia (Assets Locales)</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 1: Modal de Advertencia Previa</span>
+          <img src="assets/Mensaje%20de%20validación.png" alt="Mensaje de validación cancelación PO" class="w-full rounded-lg border border-slate-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">Diálogo confirmatorio <code>mdlConfirmacionCancelacion</code> con botones <code>Cerrar</code> y <code>Aceptar</code>.</p>
+        </div>
+        <div class="space-y-2 border border-amber-200 rounded-xl p-3 bg-amber-50/40">
+          <span class="text-xs font-bold text-amber-900 block">Figura 2: Modal Legacy AS-IS (Sustituido en TO-BE)</span>
+          <img src="assets/Mensaje%20de%20confirmación.png" alt="Mensaje de confirmación legacy" class="w-full rounded-lg border border-amber-200 shadow-sm">
+          <p class="text-[11px] text-slate-600">Evidencia el defecto HTML <code>&amp;oacute;</code> y falta de trazabilidad, reemplazado por Toast <code>MSG-FIJ-606</code>.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-294 · Especificación Funcional · Cancelación Definitiva PO · AWS Docs-as-Code Framework
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    const z = { 1: { s: 1, x: 0, y: 0, d: false, lx: 0, ly: 0 } };
+
+    function up(id) {
+      const c = document.getElementById('c' + id);
+      if (c) c.style.transform = `translate(${z[id].x}px, ${z[id].y}px) scale(${z[id].s})`;
+    }
+
+    function zm(id, d) {
+      z[id].s = Math.max(0.4, Math.min(3, z[id].s + d));
+      up(id);
+    }
+
+    function rz(id) {
+      z[id].s = 1; z[id].x = 0; z[id].y = 0;
+      up(id);
+    }
+
+    document.querySelectorAll('.dv').forEach(v => {
+      const id = v.id.replace('v', '');
+      v.addEventListener('wheel', e => {
+        e.preventDefault();
+        zm(id, e.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      v.addEventListener('mousedown', e => {
+        if (e.target.closest('.zt')) return;
+        z[id].d = true;
+        z[id].lx = e.clientX - z[id].x;
+        z[id].ly = e.clientY - z[id].y;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!z[id].d) return;
+        z[id].x = e.clientX - z[id].lx;
+        z[id].y = e.clientY - z[id].ly;
+        up(id);
+      });
+
+      window.addEventListener('mouseup', () => { z[id].d = false; });
+    });
+  </script>
+</body>
+</html>

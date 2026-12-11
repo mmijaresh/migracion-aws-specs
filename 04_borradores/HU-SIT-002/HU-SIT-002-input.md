@@ -1,19 +1,19 @@
 ---
 id: HU-SIT-002
 title: Consultar Detalle de Sitio (Información Básica, Torre, Infraestructura y Actividades)
-epic: Sites Inventory
+epic: Gestión y Consulta Individual de Códigos Únicos
 domain: sites_inventory
-bounded_context: sites_inventory
+bounded_context: gestion_codigos_unicos
 shared_dependencies:
   - usuarios
 prerequisites:
-  - HU-SIT-001
+  - HU-SIT-003
 applicable_business_rules:
   - RN-SIT-005
   - RN-SIT-009
   - RN-SIT-010
   - RN-SIT-011
-status: Draft
+status: Validado_Funcional
 priority: Medium
 ---
 
@@ -38,11 +38,11 @@ priority: Medium
   *(✅ Identificado en el flujo operativo y en la URL de prueba).*
 - **Módulo Funcional:** Unique Codes / Códigos Únicos (`/uniquecodes/#!` y `/uniquecodes/{codigo_unico}`).  
   *(✅ Módulo verificado en navegación).*
-- **Rol de Usuario (Como):** Gestor de Implementación / Gestor de Operaciones.  
-  *(⚠️ El analista funcional debe confirmar si otros perfiles como Gestor de Energía, Gestor Legal, Gestor de Contratos o Contratistas externos tienen habilitado el acceso a esta ficha según la matriz de permisos de `RN-SIT-005`).*
+- **Rol de Usuario (Como):** Usuario autenticado con rol `Operaciones`, `Administrador`, `Planning`, `Legal`, `Implementador` o `Contratista (EECC)` que cuente con la capacidad oficial `"Visualizar Codigo Unico"`.  
+  *(✅ [Dato Entregado / Resuelto]: Matriz de perfiles y capacidades RBAC formalmente definida en [`02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/flujos/sites_inventory/permisos_perfiles/permisos_perfiles.md)).*
 - **Acción / Necesidad (Quiero):** Acceder a la información detallada de un sitio específico a partir de la grilla de Códigos Únicos mediante la opción "Ver Detalle", navegando de forma reactiva entre sus pestañas de Información Básica, Torre, Propietario / Infraestructura y Actividades.  
   *(✅ Definido a partir del flujo de operación verificado).*
-- **Valor / Beneficio (Para):** Consultar, auditar y validar los atributos técnicos maestros, datos del soporte estructural e historial de intervenciones del sitio (ej: código `AR00863`) en modo solo lectura, garantizando la integridad de los datos sin riesgo de alteración accidental antes de emitir órdenes de trabajo o aprobaciones de mantenimiento.  
+- **Valor / Beneficio (Para):** Consultar, auditar y validar los atributos técnicos maestros, datos del soporte estructural e historial de intervenciones del sitio (ej: código `TU00112`) en modo solo lectura, garantizando la integridad de los datos sin riesgo de alteración accidental antes de emitir órdenes de trabajo o aprobaciones de mantenimiento.  
   *(✅ Valor operativo y de control de riesgo confirmado).*
 
 ---
@@ -53,19 +53,20 @@ priority: Medium
   En las operaciones de telecomunicaciones y despliegue de infraestructura, los gestores de operaciones e implementación requieren auditar frecuentemente la información técnica consolidada de un sitio registrado para verificar su condición operativa, titularidad, tipo de torre y trabajos ejecutados antes de emitir órdenes de trabajo, autorizar mantenimientos o gestionar regularizaciones prediales. La consulta centralizada evita dispersión de datos y previene errores en obra.
 
 - **Paso previo en la operación (Ruta de Acceso) (✅ Entregado):**  
-  1. El usuario autenticado accede al módulo de Códigos Únicos (`https://siteinventory.plandeobras.com/uniquecodes/#!`).
+  1. El usuario autenticado accede al módulo de Códigos Únicos.
   2. Visualiza la grilla general de sitios (con paginación y filtros operativos).
-  3. Identifica el registro objetivo (en la evidencia de sesión: fila 8 correspondiente al sitio `AR00863`).
+  3. Identifica el registro objetivo (en la evidencia de sesión: fila 8 correspondiente al sitio `TU00112`).
   4. Despliega el menú contextual de acciones por fila (icono kebab / tres puntos verticales `⋮`).
-  5. Selecciona la opción **"Ver Detalle"**, la cual ejecuta la redirección hacia la ficha técnica en la ruta `/uniquecodes/{codigo_unico}` (ej: `/uniquecodes/AR00863`).
+  5. Selecciona la opción **"Ver Detalle"**, la cual ejecuta la redirección hacia la ficha técnica en la ruta `/uniquecodes/{codigo_unico}` (ej: `/uniquecodes/TU00112`).
 
-- **Paso posterior en la operación (⚠️ FALTA AGREGAR / POR DEFINIR):**  
-  - Tras auditar los bloques de información básica, características de la torre, datos de infraestructura/propietario y bitácora de actividades, el operador puede retornar a la grilla general mediante la barra de navegación/breadcrumb, o bien continuar hacia otros módulos de Sites Inventory (ej: Búsqueda y Saneamiento, Mantenimiento, Cell Inventory, Descomisión / Baja de Sitios o vinculación a una obra en Gestión de Obras).  
-  - ⚠️ *El funcional debe definir si la ficha contará con accesos directos ("deep linking") para iniciar trámites derivados sobre el sitio consultado (ej: botón "Solicitar Mantenimiento" o "Iniciar Baja") o si se mantendrá como visor puro de consulta.*
+- **Paso posterior en la operación (✅ Entregado):**  
+  - Tras auditar los bloques de información básica, características de la torre, datos de propietario y bitácora de actividades, el operador puede retornar a la grilla general mediante la barra de navegación/breadcrumb.  
+  - ✅ Solo es visual como visor de consulta: la ficha técnica no cuenta con accesos directos ("deep linking") para iniciar trámites derivados sobre el sitio consultado (ej: no cuenta con botón "Solicitar Mantenimiento" ni "Iniciar Baja").
 
 - **Premisa de Estado Operativo y Modo de Visualización (✅ Entregado):**  
-  - El sitio debe encontrarse previamente registrado en el inventario con un Código Único válido (ej: `AR00863`).
+  - El sitio debe encontrarse previamente registrado en el inventario con un Código Único válido (ej: `TU00112`).
   - La visualización de la ficha técnica en esta historia es estrictamente de **solo lectura (consulta)** para este perfil, no admitiendo edición de campos ni reasignación de códigos dentro de esta pantalla.
+  - El acceso a la visualización de la ficha técnica completa y sus cuatro pestañas está gobernado por el permiso base `Visualizar Codigo Unico` del catálogo oficial de seguridad. No aplican restricciones ni bloqueos de acceso por pestañas específicas en modo consulta/solo lectura (la segregación granular por pestañas rige exclusivamente para la edición en `HU-SIT-004`).
 
 ---
 
@@ -88,8 +89,8 @@ priority: Medium
 La vista de detalle organiza la información en cuatro pestañas horizontales de navegación reactiva:
 1. **Tab 1 - Información Básica:** Activa por defecto al ingresar. Agrupa los datos generales, ubicación y estados del sitio organizados en agrupadores (fieldsets).
 2. **Tab 2 - Torre:** Datos estructurales del soporte de antenas.
-3. **Tab 3 - Propietario:** Atributos de infraestructura, titularidad de servicios y condiciones de predio.
-4. **Tab 4 - Actividades:** Bitácora cronológica de eventos, solicitudes de saneamiento y órdenes de trabajo asociadas.
+3. **Tab 3 - Propietario:** Estructurada en 6 subsecciones: Términos Contractuales, Infraestructura, Piso, Servidumbre de Paso, Suministro Eléctrico y Espacio Adicional.
+4. **Tab 4 - Actividades:** Pestaña organizada en dos secciones principales: 'Registro de actividades' (contenedor de historial/eventos que en el sistema legacy opera como visor sin grilla de datos y despliega el estado informativo 'Sin datos registrados.') y 'Documentos' (contenedor de gobierno documental condicionado por el permiso RBAC 'Ver Documentos', mostrando advertencia restrictiva ante la ausencia de privilegios).
 
 ---
 
@@ -97,64 +98,163 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 #### A. Pestaña 'Información Básica' (Fieldsets de Datos Maestros)
 
-| Campo / Control | Tipo de Control | Modo | Valor de Referencia (AR00863) | ⚠️ Estado / Qué falta definir |
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia (TU00112) | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Código Único** | Texto / Badge identificador | Solo lectura | `AR00863` | ✅ Confirmado en grabación. |
-| **Nombre Estación** | Campo de texto | Solo lectura | `OCONA_REEM` | ✅ Confirmado en grabación. |
 | **Estado Global** | Badge semántico | Solo lectura | `ACTIVO` | ✅ Confirmado en grabación. |
 | **Operatividad Global** | Badge semántico | Solo lectura | `OPERATIVO` | ✅ Confirmado en grabación. |
-| **Tipo de Estación** | Campo de texto | Solo lectura | `EBC` | ✅ Confirmado en grabación. |
-| **Estado Req. Alta** | Badge semántico | Solo lectura | `finalizado-implementacion` | ⚠️ *Definir catálogo exhaustivo de estados del requerimiento de alta.* |
+| **Tráfico Móvil** | Indicador visual de color (verde/rojo) | Solo lectura | `Verde` (Tráfico Activo) | ✅ Confirmado en sesión técnica. |
+| **Reubicación** | Toggle / Switch (deshabilitado) | Solo lectura | `No` (Inactivo) | ✅ Confirmado en sesión técnica. |
+| **Código único / Código único (Anterior)** | Campo de texto | Solo lectura | `TU00112` / `-` | ✅ Confirmado en grabación. |
+| **Nombre de Estación** | Campo de texto | Solo lectura | `OCONA_REEM` | ✅ Confirmado en grabación. |
+| **Tipo de estacion** | Campo de texto | Solo lectura | `EBC` | ✅ Confirmado en grabación. |
+| **Fecha de Baja de Sitio** | Campo de fecha | Solo lectura | `-` (No aplica) | ✅ Confirmado en sesión técnica. |
+| **Tipo Servicio** | Campo de texto | Solo lectura | `Móvil` | ✅ Confirmado en sesión técnica. |
+| **Propietario Servicio** | Campo de texto | Solo lectura | `TDP` | ✅ Confirmado en sesión técnica. |
+| **Codigo del MTC** | Campo de texto | Solo lectura | `MTC-00112` | ✅ Confirmado en sesión técnica. |
+| **Medio TX** | Campo de texto | Solo lectura | `Microondas` | ✅ Confirmado en sesión técnica. |
+| **Vendor Equipo** | Campo de texto | Solo lectura | `HUAWEI` | ✅ Confirmado en sesión técnica. |
+| **Estado de Requerimiento de Alta** | Badge semántico | Solo lectura | `Finalizado Implementacion` | ✅ Catálogo definido: `Por asignar`, `Asignado`, `En Proceso B&S`, `Finalizado B&S`, `En Proceso de Implementacion`, `Finalizado Implementacion`, `Trunco en B&S`, `Trunco en Implementacion`. |
+| **Ultima Fecha de Trafico registrado** | Campo de fecha | Solo lectura | `20/04/2021` | ✅ Confirmado en grabación. |
+| **Fecha Inicial de Puesta En servicio** | Campo de fecha | Solo lectura | `15/04/2021` | ✅ Confirmado en grabación. |
+| **Subtipo (EBC)** | Campo de texto | Solo lectura | `Estación Base Celular` | ✅ Confirmado en sesión técnica. |
+| **Fecha Trunco** | Campo de fecha | Solo lectura | `-` (No aplica) | ✅ Confirmado en sesión técnica. |
+| **Dirección** | Campo de texto | Solo lectura | `CALLE PRINCIPAL S/N - PREDIO EL CARMEN` | ✅ Confirmado en grabación. |
+| **Latitud** | Campo numérico decimal | Solo lectura | `-16.425120` | ✅ Confirmado en grabación. |
+| **Longitud** | Campo numérico decimal | Solo lectura | `-73.104580` | ✅ Confirmado en grabación. |
 | **Departamento** | Campo de texto | Solo lectura | `AREQUIPA` | ✅ Confirmado en grabación. |
 | **Provincia** | Campo de texto | Solo lectura | `CAMANA` | ✅ Confirmado en grabación. |
 | **Distrito** | Campo de texto | Solo lectura | `OCONA` | ✅ Confirmado en grabación. |
-| **Dirección / Predio** | Campo de texto | Solo lectura | `CALLE PRINCIPAL S/N - PREDIO EL CARMEN` | ✅ Confirmado en grabación. |
-| **Latitud** | Campo numérico decimal | Solo lectura | `-16.425120` | ✅ Confirmado en grabación. |
-| **Longitud** | Campo numérico decimal | Solo lectura | `-73.104580` | ✅ Confirmado en grabación. |
-| **Fecha P.E.S.** | Campo de fecha | Solo lectura | `15/04/2021` (o nulo) | ✅ Confirmado en grabación. |
-| **Fecha Tráfico** | Campo de fecha | Solo lectura | `20/04/2021` (o nulo) | ✅ Confirmado en grabación. |
-| **Renta** | Campo de texto | Solo lectura | `Predio Arrendado` | ⚠️ *Precisar si este campo se visualiza en este fieldset o en Tab Propietario.* |
-| **Disolución Contractual** | Campo de texto | Solo lectura | `No Aplica` (o motivo si disuelto) | ⚠️ *Confirmar visibilidad condicional según estado del contrato.* |
+| **Centro Poblado** | Campo de texto | Solo lectura | `OCONA` | ✅ Confirmado en sesión técnica. |
+| **Código Ubigeo** | Campo de texto | Solo lectura | `040201` | ✅ Confirmado en sesión técnica. |
+| **Tipo de zona** | Campo de texto | Solo lectura | `URBANA` | ✅ Confirmado en sesión técnica. |
+| **M.S.N.M** | Campo numérico entero | Solo lectura | `15` | ✅ Confirmado en sesión técnica. |
+| **Alrededor centro penitenciario?** | Toggle / Switch (deshabilitado) | Solo lectura | `No` (Inactivo) | ✅ Confirmado en sesión técnica. |
+| **Google Maps (Ver coordenadas)** | Enlace / Link externo | Solo lectura | `https://maps.google.com/?q=-16.425120,-73.104580` | ✅ Enlace externo de consulta geográfica. |
 
 ---
 
 #### B. Pestaña 'Torre' (Soporte Estructural)
 
-| Campo / Atributo | Tipo de Control | Modo | Valor de Referencia | ⚠️ Estado / Qué falta definir |
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Tipo de Torre** | Campo de texto | Solo lectura | `Autosoportada` (Monopolo, Mástil, etc.) | ✅ Confirmado en sesión técnica. |
-| **Altura de la Torre** | Numérico con unidad | Solo lectura | `30.00 m` | ✅ Confirmado en sesión técnica. |
-| **Titularidad / Propiedad** | Campo de texto | Solo lectura | `Propiedad Integratel` (o tercero) | ✅ Confirmado en sesión técnica. |
-| **Instalador de la Torre** | Campo de texto | Solo lectura | `CONTRATA_TORRES_SUR_SAC` | ✅ Confirmado en sesión técnica. |
-| **Torrero Responsable** | Campo de texto | Solo lectura | `TORRERO_OFICIAL_01` | ✅ Confirmado en sesión técnica. |
-| **Fecha Instalación Torre** | Campo de fecha | Solo lectura | `10/02/2021` | ⚠️ *Definir si es un campo obligatorio en el modelo histórico legacy.* |
+| **Ubicación de torre** | Campo de texto | Solo lectura | `OUTDOOR` | ✅ Confirmado en sesión técnica. |
+| **Clasificación de torre** | Campo de texto | Solo lectura | `ROOFTOP` | ✅ Confirmado en sesión técnica. |
+| **Tipo de torre** | Campo de texto | Solo lectura | `Autosoportada` | ✅ Confirmado en sesión técnica. |
+| **Altura de torre (m)** | Campo numérico | Solo lectura | `30.00` | ✅ Confirmado en sesión técnica. |
+| **Altura de edificio (m)** | Campo numérico | Solo lectura | `0.00` | ✅ Confirmado en sesión técnica. |
+| **Tipo de Mimetizado** | Campo de texto | Solo lectura | `No Aplica` | ✅ Confirmado en sesión técnica. |
+| **Mimetizado** | Campo de texto | Solo lectura | `No` | ✅ Confirmado en sesión técnica. |
+
+> [!NOTE]
+> **Campos de torre retirados / no visualizados en la interfaz actual:**
+> Los siguientes campos estaban definidos en la matriz original, pero han sido eliminados o no se visualizan en la interfaz actual:
+> - `Titularidad / Propiedad`
+> - `Instalador de la Torre`
+> - `Torrero Responsable`
+> - `Fecha Instalación Torre`
 
 ---
 
-#### C. Pestaña 'Propietario' / Infraestructura
+#### C. Pestaña 'Propietario'
 
-| Campo / Atributo | Tipo de Control | Modo | Valor de Referencia | ⚠️ Estado / Qué falta definir |
+##### C.1 Pestaña 'Propietario' / Términos Contractuales
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
 | :--- | :--- | :---: | :--- | :--- |
-| **Propietario del Servicio** | Campo de texto | Solo lectura | `TDP` | ✅ Confirmado en sesión técnica. |
-| **Propietario Infraestructura**| Campo de texto | Solo lectura | `INTEGRATEL` | ✅ Confirmado en sesión técnica. |
-| **Instalación Pública** | Indicador Booleano | Solo lectura | `No` (Predio Privado) | ✅ Confirmado en sesión técnica. |
-| **Equipamiento Complementario**| Bloque de atributos | Solo lectura | Por especificar | ⚠️ *[FALTA AGREGAR / POR DEFINIR]: El funcional debe precisar el catálogo de equipos técnicos (energía, climatización, generador).* |
-| **Datos de Saneamiento Legal** | Bloque de texto | Solo lectura | Por especificar | ⚠️ *[FALTA AGREGAR / POR DEFINIR]: Precisar si se muestran referencias a título predial, ficha registral SUNARP o contrato de arrendamiento.* |
+| **Instalación en Vía Pública** | Casilla de verificación (deshabilitada) | Solo lectura | `Desmarcado` (No) | ✅ Catálogo del sistema: `Si` / `No`. |
+| **Instalación Equipos por Torrero** | Casilla de verificación (deshabilitada) | Solo lectura | `Marcado` (Sí) | ✅ Confirmado en sesión técnica. |
+| **Tipo de Gerencia** | Campo de texto | Solo lectura | `B2B` | ✅ Confirmado en sesión técnica. |
+
+##### C.2 Pestaña 'Propietario' / Infraestructura
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Indicativo Renta** | Campo de texto | Solo lectura | `Con renta` | ✅ Catálogo del sistema: `Con renta`, `Sin renta`. |
+| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `TELEFONICA DEL PERU S.A.A.` | ✅ Catálogo oficial de adquisiciones (30 razones sociales). Abreviatura: `TDP`. |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Torrero` | ✅ Catálogo del sistema: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. |
+| **Tipo plazo** | Campo de texto | Solo lectura | `Plazo forzoso` | ✅ Catálogo del sistema (Disolución contractual): `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)`. |
+| **Plazo del Contrato** | Campo de texto | Solo lectura | `10 años` | ✅ Confirmado en sesión técnica. |
+| **Límite de días** | Campo de texto | Solo lectura | `30` | ✅ Confirmado en sesión técnica. |
+| **Fecha inicio contrato** | Campo de fecha | Solo lectura | `01/01/2020` | ✅ Confirmado en sesión técnica. |
+| **Fecha fin contrato** | Campo de fecha | Solo lectura | `31/12/2029` | ✅ Confirmado en sesión técnica. |
+
+##### C.3 Pestaña 'Propietario' / Piso
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Indicativo Renta** | Campo de texto | Solo lectura | `Con renta` | ✅ Catálogo del sistema: `Con renta`, `Sin renta`. |
+| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `TORRES UNIDAS DEL PERU S.R.L.` | ✅ Catálogo oficial de adquisiciones (Abrev: `TORRES UNIDAS`) / Clasificación tercero: `Persona Natural`, `Persona Jurídica`, `Organismo Gubernamental`, `Sector Defensa`, `Comunidad`. |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Tercero` | ✅ Catálogo del sistema: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. |
+| **Tipo plazo** | Campo de texto | Solo lectura | `Plazo forzoso` | ✅ Catálogo del sistema (Disolución contractual): `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)`. |
+| **Plazo del Contrato** | Campo de texto | Solo lectura | `5 años` | ✅ Confirmado en sesión técnica. |
+| **Límite de días** | Campo de texto | Solo lectura | `30` | ✅ Confirmado en sesión técnica. |
+| **Fecha inicio contrato** | Campo de fecha | Solo lectura | `15/02/2020` | ✅ Confirmado en sesión técnica. |
+| **Fecha fin contrato** | Campo de fecha | Solo lectura | `14/02/2025` | ✅ Confirmado en sesión técnica. |
+
+##### C.4 Pestaña 'Propietario' / Servidumbre de Paso
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Tercero` | ✅ Catálogo del sistema: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. |
+| **Tipo plazo** | Campo de texto | Solo lectura | `Plazo no forzoso` | ✅ Catálogo del sistema (Disolución contractual): `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)`. |
+| **Límite de días** | Campo de texto | Solo lectura | `-` | ✅ Confirmado en sesión técnica. |
+| **Fecha inicio contrato** | Campo de fecha | Solo lectura | `01/03/2020` | ✅ Confirmado en sesión técnica. |
+| **Fecha fin contrato** | Campo de fecha | Solo lectura | `-` | ✅ Confirmado en sesión técnica. |
+
+##### C.5 Pestaña 'Propietario' / Suministro Eléctrico
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Tipo de Adquisición** | Campo de texto | Solo lectura | `Propio` | ✅ Catálogo del sistema: `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador`. |
+| **Razón Social de la Empresa** | Campo de texto | Solo lectura | `TELEFONICA DEL PERU S.A.A.` | ✅ Catálogo oficial de adquisiciones (`TDP`). |
+| **Empresa suministro electrico** | Campo de texto | Solo lectura | `SOCIEDAD ELÉCTRICA DEL SUR OESTE S.A.` | ✅ Empresa concesionaria eléctrica regional (SEAL). |
+| **N° de Suministro** | Campo de texto | Solo lectura | `SUM-8834912` | ✅ Confirmado en sesión técnica. |
+| **Tarifa S.E.** | Campo de texto | Solo lectura | `BT5B` | ✅ Catálogo oficial de tarifas: `BT5B`, `BT5`, `BT4`, `MT4`, `MT3`, `BT3`, `MT2`, `BT2`, `CL`, `BT5D`, `BT5A`. |
+| **Local S.E.** | Campo de texto | Solo lectura | `SUB-ESTACIÓN OCOÑA` | ✅ Confirmado en sesión técnica. |
+| **Potencia Contratada** | Campo de texto | Solo lectura | `15.00 kW` | ✅ Confirmado en sesión técnica. |
+
+##### C.6 Pestaña 'Propietario' / Espacio Adicional
+
+| Campo / Control | Tipo de Control | Modo | Valor de Referencia | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Indicativo renta** | Campo de texto | Solo lectura | `Con renta` | ✅ Catálogo del sistema: `Con renta`, `Sin renta`. |
+| **Tipo Moneda** | Campo de texto | Solo lectura | `PEN (S/)` | ✅ Confirmado en sesión técnica. |
+| **Monto** | Campo de texto | Solo lectura | `1,500.00` | ✅ Confirmado en sesión técnica. |
+| **Fecha inicio Contrato** | Campo de fecha | Solo lectura | `01/06/2020` | ✅ Confirmado en sesión técnica. |
+| **Fecha Fin Contrato** | Campo de fecha | Solo lectura | `31/05/2025` | ✅ Confirmado en sesión técnica. |
+| **Tipo Plazo** | Campo de texto | Solo lectura | `Plazo forzoso` | ✅ Catálogo del sistema (Disolución contractual): `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)`. |
 
 ---
 
-#### D. Pestaña 'Actividades' (Historial y Bitácora de Eventos)
+##### C.7 Catálogo Maestro del Sistema — Módulo Propietarios (Sites Inventory)
 
-| Componente / Columna | Tipo de Control | Comportamiento en Pantalla | ⚠️ Estado / Qué falta definir |
-| :--- | :--- | :--- | :--- |
-| **Tabla de Actividades** | Grilla interactiva | Lista cronológica descendente de eventos e intervenciones asociadas al código único. | ✅ Confirmado en sesión técnica. |
-| **Fecha / Hora** | Columna de fecha | Muestra la fecha y hora de registro de cada intervención. | ✅ Verificado en flujo. |
-| **Tipo de Actividad** | Columna de texto | Clasificación del evento (ej: `Mantenimiento Preventivo`, `Saneamiento Legal`, `Inspección TSS`, `Ficha FVT`, `Obra Civil`). | ✅ Verificado en flujo. |
-| **Código Requerimiento / OT**| Columna de texto / enlace | Identificador del requerimiento u orden de trabajo vinculada. | ⚠️ *Definir si el código debe ser un hipervínculo navegable al módulo correspondiente.* |
-| **Responsable / Contratista**| Columna de texto | Nombre de la entidad o persona que ejecutó la actividad. | ✅ Verificado en flujo. |
-| **Estado de la Actividad** | Badge semántico | Situación de la intervención (`Finalizado`, `En Proceso`, `Observado`). | ✅ Verificado en flujo. |
-| **Comentario / Detalle** | Columna de texto | Observaciones registradas durante la actividad. | ✅ Verificado en flujo. |
-| **Alerta Lista Vacía** | Alerta informativa | Despliega `MSG-SIT-INF-003` si el sitio no cuenta con actividades registradas. | ✅ Confirmado en requerimiento. |
+> Fuente oficial: [`02_contexto/sites_inventory/catalogo_selectores_formulario_codigos_unicos.md`](../../02_contexto/sites_inventory/catalogo_selectores_formulario_codigos_unicos.md)
+
+| Dimensión / Atributo | Valores Catalogados en el Sistema |
+| :--- | :--- |
+| **Disolución Contractual / Tipo Plazo** | `Plazo forzoso`, `Plazo no forzoso`, `Plazo forzoso (con penalidad)`, `Plazo no forzoso (con penalidad)` |
+| **Indicativo Renta** | `Con renta`, `Sin renta` |
+| **Tipo Adquisición** | `Propio`, `Torrero`, `OIMR`, `Tercero`, `Operador` |
+| **Clasificación Tercero** | `Persona Natural`, `Persona Jurídica`, `Organismo Gubernamental`, `Sector Defensa`, `Comunidad` |
+| **Instalación en Vía Pública** | `Si`, `No` |
+| **Tarifa S.E.** | `BT5B`, `BT5`, `BT4`, `MT4`, `MT3`, `BT3`, `MT2`, `BT2`, `CL`, `BT5D`, `BT5A` |
+| **Razones Sociales Oficiales (Adquisiciones)** | `CONTINENTAL TOWERS PERU S.A.` (`CONTINENTAL TOWERS`), `TORRES UNIDAS DEL PERU S.R.L.` (`TORRES UNIDAS`), `INVERSIONES BALESIA S.A.C` (`BALESIA`), `TORRES ANDINAS S.A.` (`TORRES ANDINAS`), `ATC SITIOS DEL PERU S.R.L` (`ATC`), `TELXIUS TORRES PERU S.A.C` (`TELXIUS`), `AWC PERU S.A.C` (`AWC`), `PHOENIX TOWER INTERNATIONAL PERU S.A.C.` (`PHOENIX`), `SBA TORRES PERU S.A.C.` (`SBA`), `BTS TOWERS DEL PERÚ S.A.C` (`BTS TOWERS`), `TELECOMMUNICATIONS PARTNERS S.A.C.` (`TEL. PARTNERS`), `DESARROLLO DE INFRAESTRUCTURA DE TELECOMUNICACIONES PERU S.A.C.` (`INFRATEL`), `DESARROLLOS TERRESTRES PERU S.A.` (`DESARROLLOS TERRESTRE`), `TELECOM BUSINESS SOLUTION S.R.L.` (`TBS`), `TORRECOM PERU S.R.L` (`TORRECOM`), `INFRATEL TOWERS S.A.C.` (`INFRATEL TOWERS`), `ANDEAN TELECOM PARTNER` (`ATP`), `QMC TELECOM PERU S.A.C` (`QMC`), `LAP INMOBILIARIA S.R.L` (`LAP`), `ICON TOWER PERU S.R.L.` (`ICON TOWER`), `ENTEL PERU S.A.` (`ENTEL`), `AMERICA MOVIL PERU S.A.C.` (`CLARO`), `VIETTEL PERU S.A.C.` (`BITEL`), `MAYU TELECOMUNICACIONES SOCIEDAD ANONIMA CERRADA` (`MAYUTEL`), `FONDO DE INVERSION EN TELECOMUNICACIONES - FITEL` (`FITEL`), `IPT PERU S.A.C.` (`IPT`), `ANDESAT PERU S.A.C.` (`ANDESAT PERU`), `PROGRAMA NACIONAL DE TELECOMUNICACIONES - PRONATEL` (`PRONATEL`), `TELEFONICA DEL PERU S.A.A.` (`TDP`), `AP WIRELESS PERU SERVICES S.R.L.` (`Ap Wireless`) |
+
+---
+
+#### D. Pestaña 'Actividades' (Registro de Actividades y Sección Documental)
+
+> 📌 **Comportamiento As-Is Verificado (Evidencia `HU-SIT-002-ref05`):**  
+> En el sistema Legacy no existe una grilla interactiva ni visualización tabular de datos para las actividades. La pestaña se compone de dos fieldsets/contenedores visuales:  
+> 1. **Registro de actividades:** Área informativa de solo lectura sin estructura de columnas, que al no contar con registros asociados despliega el texto estático `"Sin datos registrados."` (`MSG-SIT-INF-003`).  
+> 2. **Documentos:** Contenedor documental protegido por control de acceso RBAC. En ausencia del permiso requerido (`Ver Documentos`), la interfaz bloquea el contenido y despliega el mensaje `"Usted no tiene permisos para ver esta sección"`.
+
+| Componente / Bloque | Tipo de Control | Modo | Comportamiento en Pantalla | Estado / Definición |
+| :--- | :--- | :---: | :--- | :--- |
+| **Fieldset 'Registro de actividades'** | Contenedor / Card informativa | Solo lectura | Despliega el estado de las actividades registradas sobre el código único. En el sistema legacy no cuenta con grilla de columnas. | ✅ Verificado en evidencia As-Is (`HU-SIT-002-ref05`). |
+| **Estado Vacío de Actividades** | Texto / Etiqueta informativa | Solo lectura | Muestra el mensaje literal `"Sin datos registrados."` (`MSG-SIT-INF-003`) cuando no existen intervenciones históricas vinculadas. | ✅ Confirmado en sesión técnica y captura. |
+| **Fieldset 'Documentos'** | Contenedor de visualización documental | Condicionado (RBAC) | Sección destinada a la visualización de los expedientes/documentos asociados al sitio (integrada conceptualmente con `ms-document-manager`). | ✅ Verificado en evidencia As-Is (`HU-SIT-002-ref05`). |
+| **Mensaje de Restricción Documental** | Mensaje de advertencia / Seguridad | Solo lectura | Si el usuario no cuenta con el permiso `Ver Documentos` ([`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)), la sección despliega `"Usted no tiene permisos para ver esta sección"`. | ✅ Confirmado en sesión técnica y captura. |
 
 ---
 
@@ -172,12 +272,11 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 *(Mapeadas formalmente desde el catálogo del repositorio `01_glosario/reglas_negocio/sites_inventory.md`)*
 
-| Código SSOT | Nombre Oficial de la Regla | Condición Funcional en esta HU | ⚠️ Qué falta precisar por el Funcional |
+| Código SSOT | Nombre Oficial de la Regla | Condición Funcional en esta HU | Estado / Definición |
 | :--- | :--- | :--- | :--- |
-| **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | El usuario debe contar con rol activo con permisos de lectura sobre el inventario (`Sites Inventory`). Los contratistas externos solo pueden consultar sitios de su empresa titular. *(Ref. borrador: RN-SIT-005).* | ⚠️ *Precisar matriz RBAC para perfiles con acceso exclusivo a pestañas específicas si aplicara.* |
-| **`RN-SIT-009`** | **Validación de Existencia de Código Único en Consulta** | Si el parámetro en ruta URL (`/uniquecodes/{codigo_unico}`) no existe en la base de datos o está dado de baja definitiva sin registro disponible, el sistema debe bloquear la carga, emitir `MSG-SIT-ERR-004` y facilitar el regreso al listado general. *(Ref. borrador: RN-SIT-006).* | ✅ Validado. Homologado formalmente a `RN-SIT-009` para evitar colisiones en glosario. |
-| **`RN-SIT-010`** | **Navegación Reactiva y Persistencia de Contexto por Pestañas** | La alternancia entre pestañas (Información Básica, Torre, Propietario, Actividades) debe realizarse sin recargar la página completa (SPA/Microfrontend), manteniendo en memoria el contexto del sitio consultado. *(Ref. borrador: RN-SIT-007).* | ✅ Validado. Homologado formalmente a `RN-SIT-010`. |
-| **`RN-SIT-011`** | **Auditoría de Acceso y Consulta de Ficha Técnica** | Todo acceso y visualización de la ficha técnica de un sitio debe registrarse en los logs de auditoría interna (usuario, timestamp, IP, código consultado y pestañas visualizadas). *(Ref. borrador: RN-SIT-008).* | ⚠️ *Definir si se audita cada cambio de pestaña individual o una única entrada por sesión de consulta.* |
+| **`RN-SIT-005`** | **Permisos de Acceso, Segregación y Confidencialidad por Empresa** | Visualización integral en modo solo lectura gobernada por el permiso `Visualizar Codigo Unico`. La segregación por pertenencia de empresa aplica a nivel de listado de sitios. En la pestaña 'Actividades', la subsección 'Documentos' evalúa la capacidad complementaria `Ver Documentos`. | ✅ [Dato Entregado / Resuelto]: La matriz de perfiles y capacidades RBAC se encuentra en [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md). Para esta historia de consulta (solo lectura), todos los roles autorizados con `Visualizar Codigo Unico` acceden a las 4 pestañas; dentro de la pestaña 'Actividades', el bloque 'Documentos' se condiciona al permiso `Ver Documentos`. |
+| **`RN-SIT-009`** | **Validación de Existencia de Código Único en Consulta** | Si no existe se muestra mensaje. | ✅ Validado. Homologado formalmente a `RN-SIT-009` para evitar colisiones en glosario. |
+| **`RN-SIT-010`** | **Navegación Reactiva y Persistencia de Contexto por Pestañas** | Navegación sin recargar la página completa (SPA/Microfrontend), manteniendo en memoria el contexto del sitio consultado. | ✅ Validado. Homologado formalmente a `RN-SIT-010`. |
 
 ---
 
@@ -185,20 +284,19 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 
 *(Alineado con el catálogo oficial `01_glosario/dominios/sites_inventory.md`)*
 
-- **Indicador de Carga / Spinner:** `MSG-SIT-INF-004`  
-  *Texto oficial:* `"Cargando información técnica del sitio..."`  
+- **Mensaje de Carga / Spinner:** `MSG-SIT-INF-004`  
   *Contexto:* Indicador visual reactivo desplegado mientras el microservicio backend responde la trama técnica del sitio.
 
-- **Mensaje de Error (Sitio inexistente):** `MSG-SIT-ERR-004` *(Homologación formal de `MSG-ERR-SIT-001` del borrador)*  
-  *Texto oficial:* `"El sitio con Código Único {codigo_unico} no existe o no se encuentra disponible en el inventario."`  
+- **Mensaje de Error (Sitio inexistente):** `MSG-SIT-ERR-004`  
   *Contexto:* Desplegado cuando el parámetro de ruta en la URL no corresponde a ningún sitio válido en la base de datos.
 
-- **Mensaje de Advertencia / Informativo (Sin actividades registradas):** `MSG-SIT-INF-003` *(Homologación formal de `MSG-INF-SIT-002` del borrador)*  
-  *Texto oficial:* `"No se registran actividades u órdenes de trabajo asociadas a este sitio."`  
-  *Contexto:* Desplegado en el cuerpo de la pestaña "Actividades" cuando la consulta de bitácora no retorna registros históricos.
+- **Mensaje Informativo (Sin actividades registradas):** `MSG-SIT-INF-003`  
+  *Contexto:* Desplegado en el contenedor "Registro de actividades" cuando el sitio no cuenta con intervenciones históricas registradas (texto As-Is: `"Sin datos registrados."`).
+
+- **Mensaje de Restricción de Acceso Documental:** `MSG-SIT-WRN-001`  
+  *Contexto:* Desplegado en el contenedor "Documentos" cuando el usuario carece del permiso `Ver Documentos` (texto As-Is: `"Usted no tiene permisos para ver esta sección"`).
 
 - **Mensaje de Error General de Recuperación:** `MSG-SIT-ERR-002`  
-  *Texto oficial:* `"No fue posible recuperar la información del inventario de sitios. Por favor, intente nuevamente."`  
   *Contexto:* Fallo de comunicación o indisponibilidad del servicio de inventario.
 
 - ⚠️ **Mensajes pendientes de definición funcional:**  
@@ -212,45 +310,41 @@ La vista de detalle organiza la información en cuatro pestañas horizontales de
 * **Archivo local:** [`assets/HU-SIT-002-ref01-grilla-accion-ver-detalle.png`](assets/HU-SIT-002-ref01-grilla-accion-ver-detalle.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Muestra la grilla general de Códigos Únicos en `/uniquecodes/#!`. En la fila 8 (sitio `AR00863`), se observa el menú contextual desplegado con la opción activa "Ver Detalle", que constituye el punto de entrada a este requerimiento.
+  Muestra la grilla general de Códigos Únicos en `/uniquecodes/#!`. En la fila 1 (sitio `TU00112`), se observa el menú contextual desplegado con la opción activa "Ver Detalle", que constituye el punto de entrada a este requerimiento.
 
 ### Referencia Visual 02: Vista de Información Básica (Fieldsets 1, 2, 3 y 4)
 * **Archivo local:** [`assets/HU-SIT-002-ref02-detalle-informacion-basica.png`](assets/HU-SIT-002-ref02-detalle-informacion-basica.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Vista principal de la ficha técnica en `/uniquecodes/AR00863` con la pestaña "Información Básica" activa por defecto, conteniendo los fieldsets de datos generales, ubicación departamental/provincial/distrital, coordenadas geográficas y fechas operativas en modo solo lectura.
+  Vista principal del sitio en `/uniquecodes/TU00112` con la pestaña "Resumen" activa por defecto, conteniendo campos como ubicación departamental/provincial/distrital, coordenadas geográficas y fechas operativas en modo solo lectura.
 
 ### Referencia Visual 03: Vista de Pestaña "Torre"
 * **Archivo local:** [`assets/HU-SIT-002-ref03-detalle-tab-torre.png`](assets/HU-SIT-002-ref03-detalle-tab-torre.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Pestaña "Torre" desplegada, mostrando los campos de tipo de estructura, altura en metros, titularidad Integratel/tercero y responsables de instalación y mantenimiento estructural.
+  Pestaña "Torre" desplegada, mostrando los campos como ubicacion de torre, altura de torre, tipo mimetizado, mimetizado.
 
-### Referencia Visual 04: Vista de Pestaña "Propietario" / Infraestructura
+### Referencia Visual 04: Vista de Pestaña "Propietario"
 * **Archivo local:** [`assets/HU-SIT-002-ref04-detalle-tab-propietario.png`](assets/HU-SIT-002-ref04-detalle-tab-propietario.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Pestaña "Propietario" detallando el propietario del servicio (`TDP`), titular de la infraestructura y el indicador de instalación pública.
+  Pestaña "Propietario" detallando los términos contractuales, condiciones de infraestructura, piso, servidumbre de paso, suministro eléctrico y espacio adicional.
 
 ### Referencia Visual 05: Vista de Pestaña "Actividades"
 * **Archivo local:** [`assets/HU-SIT-002-ref05-detalle-tab-actividades.png`](assets/HU-SIT-002-ref05-detalle-tab-actividades.png)  
 * **Tipo de Referencia:** `[Sistema Actual - As-Is]`  
 * **Descripción Funcional (✅ Verificado en evidencia técnica):**  
-  Pestaña "Actividades" presentando la tabla cronológica de eventos, órdenes de trabajo y solicitudes de saneamiento asociadas al código `AR00863`.
-
-### Referencia Técnica Primaria:
-* **Grabación Chrome DevTools:** `ver_detalle_sitio_informacion_basica.json`  
-  *(Fuente de la traza de interacción, llamadas de red y comportamiento SPA).*
+  Pestaña "Actividades" correspondiente al sitio `LI07237 CALLE_OCONOR`. Se comprueba que en el sistema actual no existe una grilla de datos: el bloque "Registro de actividades" muestra el mensaje "Sin datos registrados." y el bloque inferior "Documentos" presenta la restricción "Usted no tiene permisos para ver esta sección".
 
 ---
 
 ## 7. Referencias Documentales y Trazabilidad
 
-- **URL Sistema Actual (Ficha de Detalle):** `https://siteinventory.plandeobras.com/uniquecodes/AR00863`  
-- **URL Origen (Grilla General):** `https://siteinventory.plandeobras.com/uniquecodes/#!`  
-- **Grabación Técnica Asociada:** `ver_detalle_sitio_informacion_basica.json` (Chrome DevTools Recording)  
-- **Módulo Legacy:** Sites Inventory / GESOSIS — Unique Codes  
-- **Código de Sitio Utilizado en Prueba:** `AR00863` (Fila 8 de grilla general)  
+- **PATH Sistema Actual (Ficha de Detalle):** `/uniquecodes/TU00112`  
+- **PATH Origen (Grilla General):** `/uniquecodes/#!`  
+- **Módulo Legacy:** Sites Inventory / HUBLEAN — codigos unicos  
+- **Código de Sitio Utilizado en Prueba:** `TU00112` (Fila 8 de grilla general)  
+- **Catálogo de Roles y Permisos:** [`02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md`](../../02_contexto/sites_inventory/permisos_perfiles/permisos_perfiles.md)  
 - **Jira / Ticket Origen:** `⚠️ REQ-SIT-002 / JIRA-PENDIENTE` *(Por precisar por el Product Owner)*  
 - **Figma / UX To-Be:** `⚠️ Pendiente de entrega por equipo de UX`  
-- **Trazabilidad Funcional:** Vinculado a Épica `Sites Inventory`, dependiente de la grilla de consulta base `HU-SIT-001`.
+- **Trazabilidad Funcional:** Vinculado al dominio `sites_inventory`, dependiente de la grilla de consulta base `HU-SIT-001`.

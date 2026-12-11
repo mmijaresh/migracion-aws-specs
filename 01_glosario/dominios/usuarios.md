@@ -58,5 +58,72 @@
 
 ---
 
-## 4. Gobernanza y Seguridad
-* Todos los endpoints de los microservicios (`ms-sitios-inventory`, `ms-fija-core`, `ms-despliegue-orchestrator`) deben validar obligatoriamente la presencia de los roles y scopes anteriores en el token JWT (`Authorization: Bearer <token>`).
+## 4. Glosario Exhaustivo de Conceptos de Usuario e Identidad
+
+### 4.1 `Username` (Identificador de Login)
+* **Definición:** Cadena alfanumérica única en minúsculas, sin espacios ni caracteres especiales, asignada a cada persona física o cuenta de servicio para autenticarse en el sistema.
+* **Formato:** Sanitizado en minúsculas (ej: `calvarado`, `jlopez_cobra`). Longitud entre 4 y 30 caracteres.
+
+### 4.2 `Perfil Fija` vs. `Perfil Más Despliegue`
+* **Perfil Fija:** Conjunto de privilegios, roles y permisos de interfaz específicos para la gestión, planificación, diseño, liquidación y certificación de obras de telecomunicaciones de red fija (planta externa, planta interna, rutas ópticas, accesos, etc.).
+* **Perfil Más Despliegue:** Conjunto de privilegios y permisos orientados al despliegue masivo móvil, transporte de fibra óptica (FO), adecuaciones y campañas de red móvil celular.
+* **Coexistencia:** Un usuario puede tener asignados simultáneamente uno o múltiples perfiles de Fija y Más Despliegue según sus atribuciones operativas.
+
+### 4.3 `Nivel de Validación Presupuestal`
+* **Definición:** Escalamiento jerárquico de control de gasto que define la capacidad de un usuario gestor para evaluar, dictaminar o autorizar variaciones y compromisos presupuestales en obras de red fija.
+* **Valores Cerrados:**
+  * `Ninguno`: Usuario sin atribuciones de aprobación presupuestal (solo consulta o ejecución operativa).
+  * `Nivel 1`: Revisión y validación inicial de partidas, cotizaciones y cupos presupuestales.
+  * `Nivel 2`: Aprobación final y dictamen vinculante de autorización de gasto / sobrecostos.
+
+### 4.4 `Jefatura Territorial`
+* **Definición:** División geográfica y operativa del territorio nacional peruano para la administración, supervisión y ejecución de obras de telecomunicaciones.
+* **Catálogo Oficial de 17 Jefaturas Territoriales:**
+  1. `Arequipa`
+  2. `Ayacucho`
+  3. `Cajamarca`
+  4. `Chiclayo`
+  5. `Chimbote`
+  6. `Cusco`
+  7. `Huancayo`
+  8. `Ica`
+  9. `Iquitos`
+  10. `Piura`
+  11. `Puno`
+  12. `Tacna`
+  13. `Trujillo`
+  14. `Lima Centro`
+  15. `Lima Este`
+  16. `Lima Norte`
+  17. `Lima Sur`
+
+### 4.5 `Rol de Firma Digital`
+* **Definición:** Designación institucional que habilita al usuario a visar y rubricar electrónicamente las Actas de Certificación de obra en estricto cumplimiento de la jerarquía secuencial de firmas.
+* **Catálogo de 4 Roles Institucionales:**
+  * `Rol 1 (Gerente)`: Gerente de Telefónica del Perú (TDP). Emite la firma final de cierre financiero del acta.
+  * `Rol 2 (Jefe TDP)`: Jefe de Área de Telefónica del Perú. Realiza la aprobación técnica institucional.
+  * `Rol 3 (Jefe EECC)`: Representante / Jefe de la Empresa Colaboradora (Contrata). Emite la primera firma de conformidad de obra ejecutada.
+  * `Rol 4 (Supervisor)`: Supervisor de Calidad / Obras de Integratel. Realiza la verificación y visto bueno técnico en campo.
+
+### 4.6 `EECC Unitaria` (Principio de Empresa Colaboradora Única)
+* **Definición:** Regla de integridad estructural que establece que toda cuenta de usuario debe pertenecer a una sola Empresa Colaboradora (o TDP interno) a la vez. Aunque el usuario posea múltiples perfiles o proyectos asignados, todas sus acciones contractuales se imputan exclusivamente a dicha contrata.
+
+### 4.7 `Firma Gráfica Estampada`
+* **Definición:** Imagen rasterizada digitalizada (PNG/JPG) con la rúbrica formal del usuario, almacenada de forma segura en repositorios cloud protegidos, que se inserta y estampa dinámicamente en los reportes PDF de Actas de Certificación al momento de emitir la firma electrónica.
+
+---
+
+## 5. Gobernanza y Seguridad
+* Todos los endpoints de los microservicios (`ms-usuarios-iam`, `ms-sites-inventory`, `ms-fija-core`, `ms-despliegue-orchestrator`) deben validar obligatoriamente la presencia de los roles y scopes anteriores en el token JWT (`Authorization: Bearer <token>`).
+
+---
+
+## 6. Referencia a Catálogos Específicos por Dominio
+
+Los perfiles operativos, permisos granulares y rutas de interfaz específicas de cada línea de negocio se encuentran documentados exclusivamente dentro de sus respectivos glosarios y contextos de dominio:
+* **Dominio Fija:** [`01_glosario/dominios/fija.md#4-catálogo-oficial-de-perfiles-operativos-del-dominio-fija-glosario-ssot`](fija.md#4-catálogo-oficial-de-perfiles-operativos-del-dominio-fija-glosario-ssot) y [`02_contexto/fija/permisos_perfiles/catalogo_perfiles_y_capacidades.md`](../../02_contexto/fija/permisos_perfiles/catalogo_perfiles_y_capacidades.md)
+* **Dominio Más Despliegue:** [`01_glosario/dominios/mas_despliegue.md`](mas_despliegue.md)
+* **Dominio Sites Inventory:** [`01_glosario/dominios/sites_inventory.md`](sites_inventory.md)
+
+
+

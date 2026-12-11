@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-035 - Suspensión Presupuestal y Desvío de Solicitudes a Quiebres OPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 480px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-035</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Suspensión Presupuestal y Desvío de Solicitudes a Quiebres OPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-035-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor de Proyectos de Despliegue o Administrador de Órdenes de Compra</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Seleccionar el icono de quiebre en solicitudes con déficit de saldo o inconsistencias, tipificar el motivo y confirmar la derivación</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Suspender de forma controlada el expediente hacia la Bandeja de Quiebres OPEX para gestión financiera sin compromisos viciados</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Flujo Funcional de Desvío a Quiebres OPEX</h2>
+        <p class="text-xs text-slate-500">Secuencia de apertura de catálogo, captura de motivo, validación reactiva y persistencia</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2 py-1 rounded font-mono">FLUJO-MAS-ADM-OC-OPEX</span>
+    </div>
+
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="z(1.2)" title="Acercar">+</button>
+        <button class="zb" onclick="z(0.8)" title="Alejar">-</button>
+        <button class="zb" onclick="r()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Apertura e Inspección de Catálogo"]
+        start_node(["🟢 Inicio: Clic en icnSuspenderQuiebre"]) --> open_modal["🪟 Abrir Diálogo Modal mdlDesvioQuiebreOpex"]
+        open_modal --> fetch_motivos["⚙️ Cargar Catálogo Oficial de Motivos de Quiebre OPEX"]
+        fetch_motivos --> render_form["📋 Desplegar Resumen de Solicitud, Selector y Comentario"]
+    end
+
+    subgraph S2 ["2. Captura y Validaciones Reactivas"]
+        render_form --> select_motivo["📝 Operador selecciona Motivo en cboMotivoQuiebre"]
+        select_motivo --> input_comentario["📝 Operador redacta justificación en txtComentarioQuiebre"]
+        input_comentario --> click_confirm["👆 Clic en btnConfirmarQuiebre"]
+        click_confirm --> check_motivo{"¿Motivo seleccionado?"}
+        check_motivo -- "No" --> err_motivo["⚠️ Alerta: Debe seleccionar un motivo"]
+        err_motivo --> select_motivo
+        check_motivo -- "Sí" --> check_comentario{"¿Comentario válido (>=15 chars)?"}
+        check_comentario -- "No" --> err_comentario["⚠️ Alerta: Debe ingresar un comentario"]
+        err_comentario --> input_comentario
+    end
+
+    subgraph S3 ["3. Validación de Políticas de Proyecto y Cierre"]
+        check_comentario -- "Sí" --> check_policy{"¿Subproyecto admite rechazo / quiebre?"}
+        check_policy -- "No" --> err_policy["⚠️ Alerta: HUBLEAN NO PERMITE RECHAZAR"]
+        check_policy -- "Sí" --> save_quiebre["📝 Suspender Solicitud y Derivar a Bandeja de Quiebres"]
+        save_quiebre --> save_audit["🔒 Registrar Bitácora Inmutable de Auditoría"]
+        save_audit --> show_toast["🔔 Mostrar Notificación: Desvío Exitoso"]
+        show_toast --> refresh_grid["🔄 Remover Solicitud de la Bandeja Activa"]
+        refresh_grid --> end_node(["🔴 Fin: Solicitud Derivada a Quiebres OPEX"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componentes de Interfaz y Reglas -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Componentes de Interfaz (UI Elements)</h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">icnSuspenderQuiebre</span>
+          <p class="text-slate-600 mt-0.5">Botón con icono de cruz roja en la grilla OPEX. Dispara la apertura del modal interactivo de quiebre.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">mdlDesvioQuiebreOpex</span>
+          <p class="text-slate-600 mt-0.5">Diálogo modal con resumen financiero (solicitud, obra, importe), selector de catálogo y área de justificación.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">cboMotivoQuiebre & txtComentarioQuiebre</span>
+          <p class="text-slate-600 mt-0.5">Controles obligatorios: selector de motivos tipificados y justificación circunstanciada (15 a 500 caracteres).</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-purple-700 font-mono">btnConfirmarQuiebre / btnCancelarQuiebre</span>
+          <p class="text-slate-600 mt-0.5">Botones de decisión con indicador de carga reactivo y cierre seguro sin persistencia.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Reglas de Negocio Vinculadas (SSOT)</h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-MAS-024</span>
+          <p class="text-slate-600 mt-0.5">Consistencia contable OPEX y desvío de solicitudes con déficit de saldo o errores en CECO/Cuenta hacia la Bandeja de Quiebres.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-GLO-001</span>
+          <p class="text-slate-600 mt-0.5">Registro inmutable de auditoría transaccional con usuario, fecha, motivo y justificación en la bitácora histórica.</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <span class="font-bold text-slate-900 font-mono">RN-GLO-002</span>
+          <p class="text-slate-600 mt-0.5">Control de concurrencia y bloqueo optimista para prevenir operaciones paralelas sobre expedientes en suspensión.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h3 class="text-sm font-bold text-slate-900 uppercase tracking-wide">Criterios de Aceptación (BDD / Gherkin)</h3>
+    <div class="space-y-4 text-xs font-mono">
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl space-y-1">
+        <span class="text-emerald-400 font-bold block mb-1"># Escenario 1: Derivación Exitosa a Bandeja de Quiebres OPEX (Happy Path)</span>
+        <p><span class="gkw">DADO QUE</span> el Gestor de Despliegue detecta déficit de saldo en la Línea OPEX en una solicitud PENDIENTE,</p>
+        <p><span class="gkw">CUANDO</span> hace clic en icnSuspenderQuiebre, selecciona "SIN SALDO LINEA OPEX", redacta la justificación y confirma,</p>
+        <p><span class="gkw">ENTONCES</span> el sistema valida la gobernanza de no-rechazo del subproyecto,</p>
+        <p><span class="gkw">Y</span> suspende la obra registrando el motivo, justificación y auditoría,</p>
+        <p><span class="gkw">Y</span> muestra la notificación: "La solicitud se derivó satisfactoriamente a la Bandeja de Quiebres Opex.",</p>
+        <p><span class="gkw">Y</span> remueve reactivamente la solicitud de la bandeja activa.</p>
+      </div>
+      <div class="p-4 bg-slate-900 text-slate-100 rounded-xl space-y-1">
+        <span class="text-emerald-400 font-bold block mb-1"># Escenario 2: Bloqueo por Restricción de No-Rechazo</span>
+        <p><span class="gkw">DADO QUE</span> la solicitud pertenece a un subproyecto con directiva de no-rechazo activa,</p>
+        <p><span class="gkw">CUANDO</span> el operador intenta confirmar el envío a quiebre,</p>
+        <p><span class="gkw">ENTONCES</span> el sistema bloquea la transacción,</p>
+        <p><span class="gkw">Y</span> muestra el mensaje oficial: "HUBLEAN NO PERMITE RECHAZAR, COORDINAR CON EL ADMINISTRADOR DEL SISTEMA.".</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+  let s = 1, px = 0, py = 0, d = false, sx = 0, sy = 0;
+  const c = document.getElementById('c1'), v = document.getElementById('v1');
+  function up() { c.style.transform = `translate(${px}px, ${py}px) scale(${s})`; }
+  function z(f) { s = Math.min(Math.max(0.4, s * f), 3); up(); }
+  function r() { s = 1; px = 0; py = 0; up(); }
+  v.addEventListener('mousedown', e => { if (e.target.closest('.zt')) return; d = true; sx = e.clientX - px; sy = e.clientY - py; v.style.cursor = 'grabbing'; });
+  window.addEventListener('mousemove', e => { if (!d) return; px = e.clientX - sx; py = e.clientY - sy; up(); });
+  window.addEventListener('mouseup', () => { d = false; v.style.cursor = 'grab'; });
+</script>
+</body>
+</html>
+

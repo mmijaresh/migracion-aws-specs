@@ -1,0 +1,21 @@
+CREATE DEFINER=`root`@`%` FUNCTION `cell_inventory_db_dev`.`CalcularGananciaAntena`(
+	`bandaFrecuencia` DECIMAL,
+	`modeloAntenaId` INT
+) RETURNS decimal(5,2)
+    READS SQL DATA
+BEGIN
+	DECLARE result DECIMAL(5,2);
+ 
+	SELECT MAF.ganancia_maxima_dbi INTO result
+	FROM modelo_antena_frecuencias MAF  
+	LEFT JOIN modelo_antenas MA ON MAF.modelo_antena_id = MA.id 
+	WHERE MA.id = modeloAntenaId 
+	AND bandaFrecuencia BETWEEN MAF.frecuencia_inferior AND MAF.frecuencia_superior 
+	GROUP BY MA.nombre
+	HAVING MAX(MAF.ganancia_maxima_dbi);
+ 
+	IF result IS NULL THEN
+		RETURN 0;
+	END IF;
+	RETURN result;
+END

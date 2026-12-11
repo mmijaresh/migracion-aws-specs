@@ -9,7 +9,7 @@ participants:
   - Gestor Integratel
   - EECC (Empresa Colaboradora)
   - HubLean (Sistema Orquestador)
-  - GETEC / RPA / SAP
+  - GETEC / SAP ERP
   - Firmantes Digitales
 ---
 
@@ -32,7 +32,7 @@ Aplica transversalmente a los equipos de **Gestión de Red de Integratel**, **Em
 
 ### 1.3 Matriz de Roles y Responsabilidades (RACI)
 
-| Actividad Operativa | Gestor Integratel | EECC (Contratista) | HubLean (Sistema) | GETEC / RPA | Firmantes Digitales |
+| Actividad Operativa | Gestor Integratel | EECC (Contratista) | HubLean (Sistema) | GETEC (Finanzas) | Firmantes Digitales |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | **Registro de Itemplan** | **A / R** | I | C | I | - |
 | **Cotización de Obra** | C | **A / R** | C | - | - |
@@ -81,7 +81,8 @@ flowchart TD
         st_certificado["🏷️ Estado: CERTIFICADO<br>Obra Culminada y Pagada"]
     end
 
-    subgraph sub_getec ["Actor: GETEC / RPA / SAP ERP"]
+    subgraph sub_getec ["Actor: GETEC / SAP ERP"]
+
         act_crear_oc_sap["📋 Atención Creación OC en SAP<br>(Carga Masiva: Cesta, OC, Monto)"]
         act_editar_oc_sap["📋 Atención Edición OC en SAP<br>(Carga Masiva: Solicitud, OC, Monto)"]
         act_certificar_oc_sap["📋 Atención Certificación en SAP<br>(Carga Masiva: Cód. Certificación)"]
@@ -99,7 +100,8 @@ flowchart TD
     st_aprob --> gw_val_cot
 
     %% Compuerta de Validación de Cotización
-    gw_val_cot -->|Aprobar| st_pdt_oc
+    gw_val_cot -->|Aprobar: Estándar con Creación OC| st_pdt_oc
+    gw_val_cot -->|Aprobar: Fast-Track OC Bolsa / Itemplan Hijo| st_en_obra
     gw_val_cot -->|Rechazar: Retorno a EECC| st_reg
 
     %% Creación de OC
@@ -182,14 +184,21 @@ flowchart TD
 * **Estado Resultante:** `EN APROBACIÓN`.
 
 ### 9.3 Validación de Cotización (Módulo: `Consulta +Despliegue`)
-* **Objetivo:** Evaluar la propuesta económica presentada por la EECC.
-* **Actor Responsable:** Gestor Integratel.
+* **Objetivo:** Evaluar la propuesta económica de Mano de Obra (y Materiales) presentada por la EECC para su autorización o rechazo.
+* **Actor Responsable:** Gestor Integratel (`ROLE_GESTOR_INTEGRATEL`).
 * **Entradas:** Cotización registrada en estado `EN APROBACIÓN`.
-* **Actividades:** Consultar Itemplan, auditar montos y cantidades de partidas y seleccionar acción:
-  - **Validar:** Aprueba la cotización y autoriza el trámite de compra.
-  - **Rechazar:** Devuelve el Itemplan al estado `REGISTRADO` para corrección de la EECC.
-* **Salidas:** Decisión de evaluación registrada.
-* **Estado Resultante:** `PDT. OC` (si valida) o `REGISTRADO` (si rechaza).
+* **Actividades y Reglas de Negocio:**
+  1. Consultar el Itemplan en `Consulta +Despliegue` y abrir el modal de acción de validación (`validar` / `Rechazar` / `Cancelar`).
+  2. **Validar:**
+     - Verifica que el Contrato Marco de la EECC se encuentre activo y vigente (`RN-MAS-022`).
+     - Evalúa el cumplimiento de costo mínimo (S/ 30.00, salvo exención configurada).
+     - Control presupuestal SAP: Verifica disponibilidad de saldo en el elemento PEP / Bolsa (CAPEX) o CECO (OPEX). Si no hay saldo disponible, deriva a bandeja de quiebre presupuestal.
+     - **Ruta Estándar:** Si cuenta con saldo y no es bolsa, descuenta el importe, genera la solicitud de `CREACIÓN OC` y transiciona el Itemplan al estado **`PDT. OC`**.
+     - **Ruta Fast-Track (OC Bolsa / Itemplan Hijo - `RN-MAS-021`):** Si la obra opera bajo modalidad `OC Bolsa` o es un `Itemplan Hijo`, el sistema hereda automáticamente la Orden de Compra y Cesta de la bolsa contenedora, omite la generación de solicitud externa en SAP y transiciona directamente al estado **`EN OBRA`** con la OC marcada como atendida.
+  3. **Rechazar (`RN-MAS-002`):**
+     - Anula la cotización y devuelve automáticamente el Itemplan al estado **`REGISTRADO`**, notificando a la EECC para subsanación y recotización.
+* **Salidas:** Decisión registrada con bitácora de auditoría y solicitud de OC (o asignación directa de OC bolsa).
+* **Estado Resultante:** `PDT. OC` (aprobación estándar), `EN OBRA` (aprobación Fast-Track OC Bolsa/Hijo) o `REGISTRADO` (rechazo).
 
 ### 9.4 Generación de Solicitud de Creación de Orden de Compra
 * **Objetivo:** Disparar la solicitud de reserva presupuestaria y emisión de OC en SAP.
@@ -199,15 +208,26 @@ flowchart TD
 * **Salida:** Solicitud de Creación OC encolada para GETEC.
 * **Estado Resultante:** `PDT. OC`.
 
-### 9.5 Atención de Solicitud de Orden de Compra
-* **Objetivo:** Crear la Orden de Compra en SAP y sincronizar los identificadores con HubLean.
-* **Actor Responsable:** GETEC / RPA / SAP.
-* **Entradas:** Solicitud de Creación OC en estado `PENDIENTE`.
-* **Actividades:**
-  1. Descargar reporte `Orden de Compra` desde HubLean y filtrar casos pendientes.
-  2. Gestionar y crear la OC en SAP ERP.
-  3. Ingresar al módulo `Atención Masiva de Orden de Compra` en HubLean y cargar archivo de respuesta con: `Cód. Solicitud`, `Cesta`, `Orden de Compra` y `Monto SAP`.
-* **Salidas:** Solicitud de Creación OC en estado `ATENDIDO`.
+### 9.5 Atención de Solicitud de Orden de Compra (Módulo: `Actualización Masiva de Creación OC`)
+* **Objetivo:** Sincronizar de forma masiva en HubLean las Órdenes de Compra y Cestas emitidas por SAP ERP para solicitudes en estado `PENDIENTE`.
+* **Actor Responsable:** GETEC / Plan Estratégico y Control (`ROLE_GETEC`, perfil `planestrategia_controlador`).
+* **Entradas:** Solicitudes de Creación OC generadas en estado `PENDIENTE` (con Itemplans en estado `PDT. OC`).
+* **Actividades y Reglas de Negocio:**
+  1. Acceso a través de `Módulo Administrativo -> Orden de Compra -> Atención Masiva de Creación OC` (bifurcado por modalidad `CAPEX` u `OPEX`).
+  2. Clic en `1) Exportar Formato`: Descarga la plantilla `solicitud_oc.xlsx` con los casos pendientes.
+  3. Gestión contable en SAP ERP: Emisión de la Cesta y número de Orden de Compra.
+  4. Carga y Pre-procesamiento (`2) Procesar Obras`):
+     - Valida existencia de la solicitud en estado `PENDIENTE` y unicidad de Itemplan asociado.
+     - Valida ausencia de quiebres presupuestales activos (`RN-MAS-024`).
+     - Control de Tolerancia de Costo (`RN-MAS-023`): Discrepancia absoluta $\le 1.00$ para contratos en moneda nacional (`PEN`), eximiendo validación para moneda extranjera (`USD`).
+     - Unicidad de OC (`RN-MAS-024`): Verifica que el número de Orden de Compra no esté asignado a otra obra.
+     - Renderiza la grilla previa con la columna de estado `OBSERVACION: OK` o detalle del error por fila.
+  5. Asignación Transaccional (`3) Asignar OC`):
+     - Actualiza la solicitud a estado **`ATENDIDO`**.
+     - Asigna el número de Orden de Compra, Cesta y Monto SAP al Itemplan y a su PO de Mano de Obra.
+     - Transiciona el estado del Itemplan de `PDT. OC` a **`EN OBRA`**.
+     - Dispara eventos de notificación asíncrona hacia Site Inventory si la obra posee códigos de desmontaje o solicitud de baja de sitio.
+* **Salidas:** Solicitudes en estado `ATENDIDO`, Itemplans promovidos a `EN OBRA` y OC/Cesta sincronizadas.
 * **Estado Resultante:** `EN OBRA`.
 
 ### 9.6 Liquidación de la Obra (Módulo: `Consulta +Despliegue`)
@@ -297,5 +317,5 @@ flowchart TD
 ## 6. Reglas de Negocio Vinculadas
 
 Las validaciones y transiciones de este flujo están estrictamente gobernadas por las reglas del dominio en:
-* [`01_glosario/reglas_negocio/mas_despliegue.md`](../../../01_glosario/reglas_negocio/mas_despliegue.md) (`RN-MAS-001` a `RN-MAS-008`).
+* [`01_glosario/reglas_negocio/mas_despliegue.md`](../../../01_glosario/reglas_negocio/mas_despliegue.md) (`RN-MAS-001` a `RN-MAS-011`).
 * [`01_glosario/dominios/mas_despliegue.md`](../../../01_glosario/dominios/mas_despliegue.md) (Glosario y Mensajes `MSG-MAS-XXX`).

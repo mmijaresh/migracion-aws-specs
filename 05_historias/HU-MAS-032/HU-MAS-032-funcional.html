@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-032 - Validación Transaccional de Solicitudes de Edición de OC OPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 480px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-032</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Validación Transaccional de Solicitudes de Edición de OC OPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-032-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Administrador de Órdenes de Compra o Analista de Gestión Económica (GETEC)</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Validar la adenda de edición de una solicitud OPEX pendiente en una modal de confirmación con el importe devuelto</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Conciliar los montos de gasto operativo en la obra (RN-MAS-006) y liberar automáticamente las solicitudes de certificación en espera (RN-MAS-008)</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 3 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Ciclo de Validación y Conciliación de Edición (3 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+          <h3 class="font-bold text-slate-900">Disparo e Intención</h3>
+        </div>
+        <p class="text-xs text-slate-600">Clic en <code>icnValidarEdicion</code> sobre filas con tipo EDICIÓN y estado PENDIENTE. Se abre el diálogo modal <code>mdlValidarEdicionOpex</code>.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+          <h3 class="font-bold text-slate-900">Resumen y Confirmación</h3>
+        </div>
+        <p class="text-xs text-slate-600">Revisión comparativa de montos (original vs devuelto) e ingreso opcional de justificación. Clic en <code>btnConfirmarEdicion</code>.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+          <h3 class="font-bold text-slate-900">Persistencia y Desbloqueo</h3>
+        </div>
+        <p class="text-xs text-slate-600">Actualización atómica de la solicitud a ATENDIDO, actualización de costo en obra y liberación automática de certificación en espera (RN-MAS-008).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Proceso -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama del Flujo de Validación de Edición</h2>
+        <p class="text-xs text-slate-500">Arrastre con el ratón para desplazar; use los botones (+ / - / ↺) para zoom interactivo.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">FLUJO-MAS-ADM-OC-OPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo e Intención"]
+        start_node(["🟢 Inicio: Clic en icnValidarEdicion"]) --> check_status{"¿Solicitud tipo EDICIÓN y estado PENDIENTE?"}
+        check_status -- "No" --> err_status["⚠️ Acción no permitida para esta solicitud"]
+        check_status -- "Sí" --> open_dialog["🪟 Desplegar Diálogo mdlValidarEdicionOpex"]
+    end
+
+    subgraph S2 ["2. Confirmación de Validación de Edición"]
+        open_dialog --> show_summary["📋 Mostrar Resumen: Solicitud, Itemplan, Monto Original vs Monto Devuelto"]
+        show_summary --> user_decision{"¿Decisión del Operador?"}
+        user_decision -- "Cancelar" --> close_dialog["Cerrar Diálogo sin Cambios"]
+        user_decision -- "Confirmar" --> click_confirm["👆 Clic en btnConfirmarEdicion"]
+    end
+
+    subgraph S3 ["3. Persistencia Atómica y Cascada"]
+        click_confirm --> start_tx["💾 Iniciar Transacción Atómica"]
+        start_tx --> update_sol["📝 Actualizar Solicitud a ATENDIDO con usuario y marca temporal"]
+        update_sol --> update_obra["📝 Actualizar costo de la obra con el monto devuelto"]
+        update_obra --> check_pending_cert{"¿Existe Solicitud de Certificación en Espera de Edición?"}
+        check_pending_cert -- "Sí" --> release_cert["🚀 Actualizar Solicitud de Certificación a PENDIENTE"]
+        check_pending_cert -- "No" --> commit_tx["✅ Confirmar Transacción"]
+        release_cert --> commit_tx
+        commit_tx --> show_toast["🔔 Notificar: 'Se validó la solicitud de edición exitosamente'"]
+        show_toast --> refresh_grid["🔄 Actualizar Fila a ATENDIDO"]
+        refresh_grid --> end_node(["🔴 Fin: Edición OPEX Conciliada"])
+        close_dialog --> end_node
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componentes de Interfaz de Usuario -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Catálogo de Componentes de Interfaz</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Disparador en Grilla</h3>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><strong>icnValidarEdicion:</strong> Botón con icono check verde (btn-success), habilitado en solicitudes de edición pendientes.</li>
+          <li><strong>spnValidandoEdicion:</strong> Spinner de progreso visual durante el commit transaccional.</li>
+        </ul>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Diálogo de Confirmación (mdlValidarEdicionOpex)</h3>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><strong>lblMontoOriginal:</strong> Monto previo cotizado en la Orden de Compra.</li>
+          <li><strong>lblMontoDevuelto:</strong> Monto liquidado conciliado en campo, resaltado en verde.</li>
+          <li><strong>txtComentarioValidacion:</strong> Justificación de control técnico u observaciones.</li>
+          <li><strong>btnConfirmarEdicion & btnCancelarEdicion:</strong> Acciones de resolución.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios de Aceptación (Escenarios BDD Gherkin)</h2>
+    <div class="space-y-3 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 1: Validación Exitosa de Edición de OC OPEX (Happy Path)</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el Administrador de OC visualiza una solicitud de edición en estado "PENDIENTE",<br>
+          <span class="gkw">Cuando</span> hace clic en "icnValidarEdicion" y confirma en "mdlValidarEdicionOpex" pulsando "btnConfirmarEdicion",<br>
+          <span class="gkw">Entonces</span> el sistema actualiza la solicitud al estado "ATENDIDO",<br>
+          <span class="gkw">Y</span> persiste el nuevo importe devuelto en los datos maestros de la obra,<br>
+          <span class="gkw">Y</span> emite la notificación "Se validó la solicitud de edición OPEX exitosamente y se actualizó el maestro de obra." (MSG-MAS-SUC-014),<br>
+          <span class="gkw">Y</span> actualiza la fila en la grilla reflejando el estado atendido.
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 2: Liberación en Cascada de Solicitud de Certificación en Espera</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> la obra vinculada registra una solicitud de certificación en estado "EN ESPERA DE EDICION",<br>
+          <span class="gkw">Cuando</span> el usuario confirma satisfactoriamente la validación de la edición,<br>
+          <span class="gkw">Entonces</span> el sistema actualiza automáticamente dicha solicitud de certificación al estado "PENDIENTE" (RN-MAS-008),<br>
+          <span class="gkw">Y</span> dicha solicitud queda habilitada de inmediato para su posterior procesamiento.
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 3: Cancelación del Diálogo sin Modificaciones</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el operador abrió el modal de validación de edición,<br>
+          <span class="gkw">Cuando</span> pulsa el botón "btnCancelarEdicion",<br>
+          <span class="gkw">Entonces</span> el diálogo se cierra de inmediato,<br>
+          <span class="gkw">Y</span> la solicitud permanece intacta en estado "PENDIENTE" sin ninguna modificación.
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-216 (Funcional): Modal de Consulta y Auditoría Granular de Materiales por Solicitud VR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Gestión VR · Modal Consulta</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-216: Modal Consulta Granular Materiales</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-216-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-216</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 129</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Flujo: FL-FIJ-RT-GETBANDEJAATENCIONSOLICITUD</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Tabla Interna: 9 Columnas</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-100 text-rose-700">Sustento Rechazo: RN-FIJ-027</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Modal de Consulta y Auditoría Granular de Materiales por Solicitud de VR</h2>
+      <p class="mt-2 text-slate-600 leading-relaxed text-sm sm:text-base">
+        Ventana emergente interactiva "CONSULTA" con subtítulo dinámico del ItemPlan y tabla interna de 9 columnas para la auditoría partida por partida de los materiales solicitados, reflejando cantidades iniciales/finales, veredictos individuales y el sustento formal de rechazo.
+      </p>
+    </div>
+
+    <!-- Sección 1: Declaración de la Historia -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-emerald-500 rounded-full inline-block"></span>
+        1. Declaración de la Historia de Usuario
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <p class="text-xs uppercase font-bold text-slate-400 mb-1">Como</p>
+          <p class="text-sm font-semibold text-slate-800">EECC / Gestor Integratel TDP</p>
+          <p class="text-xs text-slate-500 mt-1">Con acceso regulado por Permiso DB ID 129 a la bandeja /getBandejaAtencionSolicitud.</p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <p class="text-xs uppercase font-bold text-slate-400 mb-1">Quiero</p>
+          <p class="text-sm font-semibold text-slate-800">Abrir el modal "CONSULTA" desde la fila</p>
+          <p class="text-xs text-slate-500 mt-1">Examinando la grilla de 9 columnas con partidas, cantidades, veredictos individuales y motivos de rechazo.</p>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-100">
+          <p class="text-xs uppercase font-bold text-slate-400 mb-1">Para</p>
+          <p class="text-sm font-semibold text-slate-800">Auditar minuciosamente cada material</p>
+          <p class="text-xs text-slate-500 mt-1">Conocer la justificación formal ante ítems denegados y constatar los metrados aprobados sin alterar datos.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 2: Contexto Operativo y Alcance -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-indigo-500 rounded-full inline-block"></span>
+        2. Contexto Operativo y Alcance de Negocio
+      </h3>
+      <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+        <p>
+          Permite desglosar las solicitudes que agruparon múltiples movimientos de materiales, conociendo con total claridad qué partidas fueron aprobadas, cuáles denegadas y cuál fue el sustento técnico emitido por el validador de Integratel.
+        </p>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+          <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100 space-y-2">
+            <h4 class="font-bold text-emerald-900 text-sm">Dentro del Alcance (HU-FIJ-216)</h4>
+            <ul class="text-xs space-y-1.5 text-emerald-800 list-disc list-inside">
+              <li>Apertura modal interactiva centrada <code class="bg-white px-1 py-0.5 rounded">mdlConsultaDetalle</code>.</li>
+              <li>Cabecera institucional con título "CONSULTA" y subtítulo dinámico "Itemplan: [CÓDIGO_ITEMPLAN]".</li>
+              <li>Tabla interna de 9 columnas oficiales: PTR, CÓDIGO, CÓDIGO MATERIAL, MATERIAL, CANTIDAD SOLICITUD, CANTIDAD FINAL, TIPO SOLICITUD, DESCRIPCIÓN y VALIDADO (<code class="bg-white px-1 py-0.5 rounded">assets/Consulta.png</code>).</li>
+              <li>Exposición obligatoria del motivo técnico en columna DESCRIPCIÓN ante ítems con veredicto RECHAZADO (<code class="bg-white px-1 py-0.5 rounded">RN-FIJ-027</code>).</li>
+              <li>Badges individuales para los estados: VALIDADO, PENDIENTE, RECHAZADO (<code class="bg-white px-1 py-0.5 rounded">RN-FIJ-026</code>).</li>
+              <li>Herramientas internas: buscador rápido, paginador y utilitarios de exportación a Excel, CSV e impresión.</li>
+              <li>Botón "Cerrar" (<code class="bg-white px-1 py-0.5 rounded">btnCerrarModal</code>) o tecla ESC para cierre limpio sin alteración de datos.</li>
+            </ul>
+          </div>
+          <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+            <h4 class="font-bold text-slate-800 text-sm">Fuera del Alcance (Otras Historias)</h4>
+            <ul class="text-xs space-y-1.5 text-slate-600 list-disc list-inside">
+              <li>Consulta y filtrado de la grilla principal de solicitudes (gobernada en <code class="bg-white px-1 py-0.5 rounded">HU-FIJ-215</code>).</li>
+              <li>Edición, aprobación o rechazo de materiales (gobernada en Bandeja Solicitud VR por Gestores TDP).</li>
+              <li>Imputación o sincronización en SAP ERP.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 3: Gobernanza y Roles -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-purple-500 rounded-full inline-block"></span>
+        3. Gobernanza, Perfilamiento SoD y Matriz de Roles
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-700 uppercase font-semibold">
+            <tr>
+              <th class="p-3 rounded-l-lg">ID Perfil</th>
+              <th class="p-3">Nombre Oficial Rol RBAC</th>
+              <th class="p-3">Familia Funcional</th>
+              <th class="p-3">Nivel de Visibilidad</th>
+              <th class="p-3 rounded-r-lg">Scopes JWT Target</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">127</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_INGENIERIA_CONTRATAS</td><td class="p-3">Contratistas EECC</td><td class="p-3 font-semibold text-amber-700">Restringido a solicitudes de su contrata</td><td class="p-3 font-mono text-xs">fija:materiales:read</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">145</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_INGENIERIA_GESTOR</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3 font-semibold text-emerald-700">Nacional / Multi-contrata</td><td class="p-3 font-mono text-xs">fija:materiales:read</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">126</td><td class="p-3 font-semibold text-slate-800">TERRITORIO_INGENIERIA_SOPORTE</td><td class="p-3">Territorio e Ingeniería PEX</td><td class="p-3 font-semibold text-emerald-700">Zonal / Territorial TDP</td><td class="p-3 font-mono text-xs">fija:materiales:read</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">106</td><td class="p-3 font-semibold text-slate-800">DESPLIEGUE_SOPORTE</td><td class="p-3">Despliegue Red Fija y Móvil</td><td class="p-3 font-semibold text-emerald-700">Nacional TDP</td><td class="p-3 font-mono text-xs">fija:materiales:read</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">149</td><td class="p-3 font-semibold text-slate-800">TI_SOPORTE</td><td class="p-3">Soporte, Auditoría y SoD</td><td class="p-3 font-semibold text-emerald-700">Global / Auditoría TI</td><td class="p-3 font-mono text-xs">fija:materiales:read, fija:system:audit</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">4</td><td class="p-3 font-semibold text-slate-800">ADMINISTRADOR</td><td class="p-3">Administración y Seguridad</td><td class="p-3 font-semibold text-emerald-700">Global Irrestricto</td><td class="p-3 font-mono text-xs">fija:materiales:read, fija:admin:global</td></tr>
+            <tr><td class="p-3 font-mono font-bold text-indigo-600">45</td><td class="p-3 font-semibold text-slate-800">CAP</td><td class="p-3">Control Presupuestal / Auditoría</td><td class="p-3 font-semibold text-emerald-700">Nacional de Consulta</td><td class="p-3 font-mono text-xs">fija:materiales:read</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 flex items-center gap-2">
+        <span class="font-bold">Módulo 100% Read-Only:</span> El modal opera exclusivamente en modo lectura y auditoría. No permite edición de metrados ni alteración de veredictos individuales.
+      </div>
+    </div>
+
+    <!-- Sección 4: Diagrama de Proceso Interactivo (Mermaid) -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-6 bg-teal-500 rounded-full inline-block"></span>
+          4. Diagrama de Navegación e Interacción Operativa
+        </h3>
+        <span class="text-xs text-slate-400">Arrastre para mover · Use controles para zoom</span>
+      </div>
+
+      <div class="dv" id="d1">
+        <div class="zt">
+          <button class="zb" onclick="zi('d1')">+</button>
+          <button class="zb" onclick="zo('d1')">-</button>
+          <button class="zb" onclick="zr('d1')">⟲</button>
+        </div>
+        <div class="dc" id="c_d1">
+          <pre class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo desde Grilla Principal (/getBandejaAtencionSolicitud)"]
+        A(["🟢 Usuario localiza solicitud en grilla principal (HU-FIJ-215)"]) --> B["Clic en botón con ícono de llave inglesa en ACCIÓN (btnConsultarDetalle)"]
+        B --> C["Frontend captura codigo_solicitud e itemplan"]
+    end
+
+    subgraph S2 ["2. Carga y Despliegue de Modal de Consulta"]
+        C --> D["Petición GET /api/v1/fija/gestion-vr/atencion-solicitudes/{codigo_solicitud}/materiales"]
+        D --> E{"¿Petición exitosa 200 OK?"}
+        E -- "No" --> F["Muestra Toast de error MSG-FIJ-626: 'Error al cargar el detalle'"]
+        E -- "Sí" --> G["Abre modal mdlConsultaDetalle con título 'CONSULTA'"]
+        G --> H["Exhibe subtítulo dinámico 'Itemplan: [CÓDIGO_ITEMPLAN]'"]
+        H --> I["Puebla tabla interna tblDetalleMateriales con 9 columnas (Consulta.png)"]
+    end
+
+    subgraph S3 ["3. Auditoría y Cierre Limpio"]
+        I --> J["Operador audita veredicto individual (VALIDADO, PENDIENTE, RECHAZADO)"]
+        J --> K["Si ítem es RECHAZADO: inspecciona sustento en columna DESCRIPCIÓN"]
+        K --> L{"¿Acción de Cierre?"}
+        L -- "Clic en Cerrar o ESC" --> M["btnCerrarModal: Cierra modal limpiamente"]
+        M --> N(["🟢 Retorno a grilla principal sin alteración de datos"])
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 5: Matriz de Controles UI y 9 Columnas de la Tabla Interna -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-amber-500 rounded-full inline-block"></span>
+        5. Matriz de Controles UI y 9 Columnas Oficiales del Modal
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-700 uppercase font-semibold">
+            <tr>
+              <th class="p-3 rounded-l-lg">Columna N°</th>
+              <th class="p-3">Encabezado Modal</th>
+              <th class="p-3">Tipo de Dato</th>
+              <th class="p-3">Ejemplo / Formato</th>
+              <th class="p-3 rounded-r-lg">Regla de Negocio y Justificación</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr><td class="p-3 font-bold text-purple-600">1</td><td class="p-3 font-semibold text-slate-800">PTR</td><td class="p-3">Alfanumérico</td><td class="p-3 font-mono text-xs">2026-1951300004</td><td class="p-3 text-xs">Código de la orden asociada en PlanObra.</td></tr>
+            <tr><td class="p-3 font-bold text-purple-600">2</td><td class="p-3 font-semibold text-slate-800">CÓDIGO</td><td class="p-3">Alfanumérico</td><td class="p-3 font-mono text-xs">201936016</td><td class="p-3 text-xs">Identificador único de la solicitud de VR (<code class="bg-slate-100 px-1 py-0.5 rounded">assets/Consulta.png</code>).</td></tr>
+            <tr><td class="p-3 font-bold text-purple-600">3</td><td class="p-3 font-semibold text-slate-800">CÓDIGO MATERIAL</td><td class="p-3">Alfanumérico (SAP)</td><td class="p-3 font-mono text-xs">10402530107</td><td class="p-3 text-xs">Código maestro de catálogo SAP.</td></tr>
+            <tr><td class="p-3 font-bold text-purple-600">4</td><td class="p-3 font-semibold text-slate-800">MATERIAL</td><td class="p-3">Texto</td><td class="p-3 text-xs">cable f.opt.monomodo kp 32 fibras</td><td class="p-3 text-xs">Descripción técnica normalizada.</td></tr>
+            <tr><td class="p-3 font-bold text-purple-600">5</td><td class="p-3 font-semibold text-slate-800">CANTIDAD SOLICITUD</td><td class="p-3">Numérico Decimal</td><td class="p-3 font-mono text-xs">450</td><td class="p-3 text-xs">Volumen físico formulado originalmente.</td></tr>
+            <tr><td class="p-3 font-bold text-purple-600">6</td><td class="p-3 font-semibold text-slate-800">CANTIDAD FINAL</td><td class="p-3">Numérico Decimal</td><td class="p-3 font-mono text-xs">1200</td><td class="p-3 text-xs">Volumen resultante tras la evaluación técnica.</td></tr>
+            <tr><td class="p-3 font-bold text-purple-600">7</td><td class="p-3 font-semibold text-slate-800">TIPO SOLICITUD</td><td class="p-3">Texto</td><td class="p-3 font-mono text-xs">ADICIONAR</td><td class="p-3 text-xs">Movimiento del ítem (ADICIONAR, DEVOLUCION, MODIFICAR).</td></tr>
+            <tr><td class="p-3 font-bold text-purple-600">8</td><td class="p-3 font-semibold text-slate-800">DESCRIPCIÓN</td><td class="p-3">Texto (Solo lectura)</td><td class="p-3 text-xs text-rose-700">"Excede metrado de ingeniería"</td><td class="p-3 text-xs font-semibold">Sustento técnico obligatorio para ítems rechazados (<code class="bg-slate-100 px-1 py-0.5 rounded">RN-FIJ-027</code>).</td></tr>
+            <tr><td class="p-3 font-bold text-purple-600">9</td><td class="p-3 font-semibold text-slate-800">VALIDADO</td><td class="p-3">Badge de Estado</td><td class="p-3 font-semibold text-emerald-700">VALIDADO</td><td class="p-3 text-xs">Veredicto individual: VALIDADO, PENDIENTE, RECHAZADO (<code class="bg-slate-100 px-1 py-0.5 rounded">RN-FIJ-026</code>).</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Sección 6 y 7: Reglas y Mensajería -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-5 bg-rose-500 rounded-full inline-block"></span>
+          6. Reglas de Negocio Oficiales (SSOT)
+        </h3>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">RN-GLO-001 (Inmutabilidad):</span>
+            <p class="text-slate-600 mt-1">Los códigos de PTR, solicitud de VR y código de material son réplicas inmutables en solo lectura.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">RN-FIJ-026 (Veredicto Individual):</span>
+            <p class="text-slate-600 mt-1">Cada partida refleja de forma determinística VALIDADO, PENDIENTE o RECHAZADO.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">RN-FIJ-027 (Sustento de Rechazo):</span>
+            <p class="text-slate-600 mt-1">Si el ítem es RECHAZADO, la columna DESCRIPCIÓN exhibe obligatoriamente el motivo del validador.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2.5 h-5 bg-amber-500 rounded-full inline-block"></span>
+          7. Catálogo Oficial de Mensajes
+        </h3>
+        <div class="space-y-3 text-xs">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-amber-700">MSG-FIJ-621 [Sesión Caducada]:</span>
+            <p class="text-slate-700 font-medium mt-1">"Su sesión ha caducado, actualizar la página"</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-rose-700">MSG-FIJ-622 [Acceso Denegado]:</span>
+            <p class="text-slate-700 font-medium mt-1">"Acceso denegado: El usuario no cuenta con el permiso para la Bandeja de Atención de Solicitudes VR."</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+            <span class="font-bold text-red-700">MSG-FIJ-626 [Error de Carga]:</span>
+            <p class="text-slate-700 font-medium mt-1">"Error al cargar el detalle de materiales de la solicitud."</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 8: Criterios BDD -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-cyan-500 rounded-full inline-block"></span>
+        8. Criterios de Aceptación y Escenarios BDD (Gherkin)
+      </h3>
+      <div class="space-y-3 text-xs sm:text-sm">
+        <div class="bg-slate-900 text-slate-100 p-4 rounded-xl font-mono text-xs leading-relaxed overflow-x-auto">
+          <span class="text-emerald-400">@HU-FIJ-216 @smoke @happy_path</span><br>
+          <span class="text-cyan-300 font-bold">Escenario:</span> Apertura exitosa de modal CONSULTA con desglose de 9 columnas de materiales<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Dado</span> que el usuario localiza una solicitud en la grilla principal "/getBandejaAtencionSolicitud"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Cuando</span> hace clic en el botón "btnConsultarDetalle" de la columna ACCIÓN<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Entonces</span> el sistema despliega la ventana modal "mdlConsultaDetalle"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> exhibe en la cabecera el título "CONSULTA" y el subtítulo dinámico "Itemplan: [CÓDIGO_ITEMPLAN]"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> carga en la tabla "tblDetalleMateriales" exactamente las 9 columnas oficiales:<br>
+          &nbsp;&nbsp;&nbsp;&nbsp;| PTR | CÓDIGO | CÓDIGO MATERIAL | MATERIAL | CANTIDAD SOLICITUD | CANTIDAD FINAL | TIPO SOLICITUD | DESCRIPCIÓN | VALIDADO |<br><br>
+          <span class="text-emerald-400">@HU-FIJ-216 @auditoria @motivo_rechazo</span><br>
+          <span class="text-cyan-300 font-bold">Escenario:</span> Auditoría y visualización del sustento técnico para ítems rechazados<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Dado</span> que el modal despliega partidas pertenecientes a una solicitud con atención parcial o rechazada<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Cuando</span> el usuario identifica una partida con badge "RECHAZADO" en la columna "VALIDADO"<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Entonces</span> el campo "lblDescripcion" exhibe de forma visible el motivo técnico de rechazo ingresado por el validador<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Permitiendo</span> a la contrata e Integratel conocer el sustento formal de la denegación.<br><br>
+          <span class="text-emerald-400">@HU-FIJ-216 @alternative @cierre_limpio</span><br>
+          <span class="text-cyan-300 font-bold">Escenario:</span> Cierre limpio del modal sin alteraciones de estado<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Dado</span> que el usuario ha culminado de auditar las partidas dentro del modal<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Cuando</span> hace clic en el botón "btnCerrarModal" o presiona la tecla ESC<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Entonces</span> el sistema cierra la ventana emergente<br>
+          &nbsp;&nbsp;<span class="text-amber-300">Y</span> retorna el foco a la grilla principal preservando la posición y filtros seleccionados.
+        </div>
+      </div>
+    </div>
+
+    <!-- Sección 9: Evidencias Visuales Corroboradas -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-6 bg-blue-500 rounded-full inline-block"></span>
+        9. Evidencias Visuales y Referencias de Pantalla
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Botón de Acción en Grilla Principal (Llave Inglesa)</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 p-2">
+            <img src="assets/Boton%20Grilla%20principal.png" alt="Botón Grilla Principal" class="w-full h-auto rounded-lg hover:scale-105 transition duration-200">
+          </div>
+          <p class="text-xs text-slate-500">Botón de la columna ACCIÓN con ícono de herramienta (llave inglesa) que dispara la apertura del modal.</p>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Modal CONSULTA: Grilla Interna de 9 Columnas</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-slate-50 p-2">
+            <img src="assets/Consulta.png" alt="Modal Consulta" class="w-full h-auto rounded-lg hover:scale-105 transition duration-200">
+          </div>
+          <p class="text-xs text-slate-500">Ventana modal con título "CONSULTA", subtítulo dinámico del ItemPlan y desglose de las 9 columnas de materiales.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    let z = { d1: 1 }, tr = { d1: { x: 0, y: 0 } }, dr = { d1: false }, s = { d1: { x: 0, y: 0 } };
+    function uz(id) {
+      document.getElementById('c_' + id).style.transform = `translate(${tr[id].x}px, ${tr[id].y}px) scale(${z[id]})`;
+    }
+    function zi(id) { z[id] = Math.min(z[id] + 0.15, 3.0); uz(id); }
+    function zo(id) { z[id] = Math.max(z[id] - 0.15, 0.4); uz(id); }
+    function zr(id) { z[id] = 1; tr[id] = { x: 0, y: 0 }; uz(id); }
+    ['d1'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        dr[id] = true;
+        s[id] = { x: e.clientX - tr[id].x, y: e.clientY - tr[id].y };
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (!dr[id]) return;
+        tr[id] = { x: e.clientX - s[id].x, y: e.clientY - s[id].y };
+        uz(id);
+      });
+      window.addEventListener('mouseup', () => { dr[id] = false; });
+      el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const d = e.deltaY > 0 ? -0.1 : 0.1;
+        z[id] = Math.max(0.4, Math.min(3.0, z[id] + d));
+        uz(id);
+      }, { passive: false });
+    });
+  </script>
+</body>
+</html>

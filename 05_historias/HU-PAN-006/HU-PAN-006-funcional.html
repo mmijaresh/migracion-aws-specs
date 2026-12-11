@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-PAN-006 — Especificación Funcional: Descarga y Visualización de Documentos de Actas Oficiales de Obra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 600: '#2563eb', 700: '#1d4ed8' } } } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 440px; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center space-x-3 min-w-0">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-PAN-006: Descarga y Visualización de Documentos de Actas Oficiales de Obra</h1>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <a href="HU-PAN-006-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">1. Declaración y Actores</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">2. Controles y Descarga Directa</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">3. Reglas RN y Mensajes</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">4. Flujo Operativo</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">7. Criterios BDD (Gherkin)</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">8. Evidencias Visuales As-Is</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+            <p><strong>Dominio:</strong> PangeaCo (Solo Lectura)</p>
+            <p><strong>Épica:</strong> HL-PAN-001</p>
+            <p><strong>Formatos:</strong> .pdf, .zip, .rar</p>
+            <p><strong>Modo:</strong> Descarga directa sin modal</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Dominio: pangeaco</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Descarga Segura Cloud S3</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-PAN-006 — Descarga y Visualización de Documentos de Actas Oficiales de Obra</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Acción directa en la bandeja principal de Obras Madre para descargar el Acta Oficial de Obra (<code>.pdf</code>, <code>.zip</code> o <code>.rar</code>) con nomenclatura <code>Acta_{codigo_obra_madre}.{ext}</code> sin modal intermedio, control deshabilitado "Sin Acta" (<code>MSG-PAN-003</code>) y segregación multitenant <code>RN-GLO-002</code>.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div id="declaration" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Como:</h3><p>Gestor de Obras Pangea, Gestor de EECC, Jefatura de Obra / Gerencia o Auditor Técnico / Control de Calidad.</p></div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Quiero:</h3><p>Descargar directamente desde la bandeja de Obras Madre el Acta Oficial de Obra (.pdf, .zip, .rar) con validación automática de disponibilidad ("Sin Acta" si no existe), sin modal intermedio y bajo control multitenant.</p></div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Para:</h3><p>Disponer de acceso inmediato, seguro e inmutable al sustento legal y contractual de culminación de obras en AWS sin trámites manuales ni efectos secundarios.</p></div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Matriz de Controles y Comportamiento de Pantalla</h2>
+          </div>
+          <div id="matriz-campos" class="space-y-4">
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr><th class="px-3 py-2 text-left">Control / Elemento</th><th class="px-3 py-2 text-left">Tipo</th><th class="px-3 py-2 text-left">Comportamiento Funcional</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr><td class="px-3 py-2 font-medium">Botón "Descargar Acta"</td><td class="px-3 py-2">Botón de acción</td><td class="px-3 py-2">Habilitado cuando la Obra Madre posee acta emitida; inicia descarga directa del archivo sin modal intermedio.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Indicador "Sin Acta"</td><td class="px-3 py-2">Botón deshabilitado</td><td class="px-3 py-2">Inactivo cuando la obra carece de acta emitida (<code>RN-PAN-012</code>), impidiendo clics y peticiones fallidas.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Tooltip Contextual</td><td class="px-3 py-2">Microtexto flotante</td><td class="px-3 py-2">Activo: "Descargar acta oficial". Inactivo: <code>MSG-PAN-003</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Toast de Inicio</td><td class="px-3 py-2">Notificación temporal</td><td class="px-3 py-2">Confirma inicio de transferencia segura con <code>MSG-PAN-007</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Archivo Descargado</td><td class="px-3 py-2"><code>.pdf</code> / <code>.zip</code> / <code>.rar</code></td><td class="px-3 py-2">Descarga directa con nomenclatura normalizada <code>Acta_{codigo_obra_madre}.{ext}</code> preservando el formato original.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Toast de Indisponibilidad</td><td class="px-3 py-2">Alerta de advertencia</td><td class="px-3 py-2">Despliega <code>MSG-PAN-008</code> si el archivo falta en cloud o el enlace caducó, sin romper la bandeja.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Control Multitenant (EECC)</td><td class="px-3 py-2">Validación sesión</td><td class="px-3 py-2">Bloquea descargas sobre obras ajenas a la contrata con <code>MSG-ERR-001</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900">
+              <strong>🚫 Fuera de Alcance:</strong> Carga, sustitución o eliminación de actas, firma digital (<code>HU-PAN-004</code>), validación de costos, emisión de OC (<code>HU-PAN-005</code>) y modal de previsualización previa.
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <div id="rules" class="space-y-3 text-sm">
+            <ul class="space-y-1.5 text-slate-700">
+              <li><code class="font-semibold text-brand-700">RN-PAN-002</code> / <code class="font-semibold text-brand-700">RN-PAN-003</code> / <code class="font-semibold text-brand-700">RN-GLO-005</code>: Acta centralizada en la Obra Madre respaldada por aprobación multinivel completa.</li>
+              <li><code class="font-semibold text-brand-700">RN-PAN-005</code>: Consulta y descarga 100% de solo lectura e idempotentes.</li>
+              <li><code class="font-semibold text-brand-700">RN-PAN-012</code>: Disponibilidad condicionada a existencia en repositorio cloud, control deshabilitado "Sin Acta" y descarga directa para <code>.pdf</code>, <code>.zip</code> y <code>.rar</code>.</li>
+              <li><code class="font-semibold text-brand-700">RN-GLO-002</code>: Segregación multitenant obligatoria por Empresa Colaboradora (EECC).</li>
+            </ul>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="bg-emerald-50 p-3 rounded-lg border border-emerald-200"><strong><code>MSG-PAN-007</code> (Inicio Descarga):</strong> "Iniciando descarga segura del documento de acta oficial..."</div>
+              <div class="bg-slate-50 p-3 rounded-lg border border-slate-200"><strong><code>MSG-PAN-003</code> (Sin Acta):</strong> "El documento de acta oficial aún no ha sido emitido o se encuentra en proceso de aprobación."</div>
+              <div class="bg-amber-50 p-3 rounded-lg border border-amber-200"><strong><code>MSG-PAN-008</code> (No Disponible Cloud):</strong> "El documento de acta oficial no se encuentra disponible temporalmente en el repositorio de almacenamiento cloud o el enlace ha caducado."</div>
+              <div class="bg-rose-50 p-3 rounded-lg border border-rose-200 text-rose-900"><strong><code>MSG-ERR-001</code> (Seguridad):</strong> "No cuenta con los permisos necesarios para consultar o descargar el documento de acta de esta obra."</div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra o usa zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    start_node(["🟢 Inicio: Fila Obra Madre en HU-PAN-001"]) --> has_acta{"¿Posee acta emitida (RN-PAN-012)?"}
+    has_acta -- "No" --> disabled["Botón deshabilitado Sin Acta (tooltip MSG-PAN-003)"] --> end_node(["🔴 Fin: Permanece en HU-PAN-001"])
+    has_acta -- "Sí" --> click_dl["Clic en Descargar Acta"] --> check_auth{"¿Autorizado RN-GLO-002?"}
+    check_auth -- "No" --> err_auth["Mostrar MSG-ERR-001"] --> end_node
+    check_auth -- "Sí" --> check_s3{"¿Archivo disponible en cloud?"}
+    check_s3 -- "No" --> err_s3["Toast advertencia MSG-PAN-008"] --> end_node
+    check_s3 -- "Sí" --> toast_ok["Toast MSG-PAN-007 + Descarga directa Acta_codigo.ext"] --> end_node
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div id="gherkin"><pre class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs leading-relaxed"><code>@HU-PAN-006 @smoke @happy_path
+Scenario: Descarga directa del Acta Oficial de Obra en formato PDF
+  Given que la Obra Madre "M-EXT-24-12-001" cuenta con acta oficial en formato ".pdf"
+  When el usuario presiona "Descargar Acta" en la bandeja principal
+  Then el sistema muestra "MSG-PAN-007" y descarga "Acta_M-EXT-24-12-001.pdf" sin modal intermedio
+
+@HU-PAN-006 @negative @disabled_control
+Scenario: Control deshabilitado Sin Acta y tooltip MSG-PAN-003
+  Given que la Obra Madre "M-EXT-24-11-020" no registra acta emitida
+  When el usuario posiciona el cursor sobre el control de descarga
+  Then el botón permanece deshabilitado ("Sin Acta") y exhibe el tooltip "MSG-PAN-003"
+
+@HU-PAN-006 @negative @cloud_unavailable
+Scenario: Alerta controlada MSG-PAN-008 si el archivo falta en almacenamiento cloud
+  Given que el archivo de acta no se encuentra accesible en almacenamiento cloud
+  When el usuario presiona "Descargar Acta"
+  Then el sistema muestra la alerta "MSG-PAN-008" sin romper la navegación de la bandeja</code></pre></div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Evidencias Visuales As-Is</h2>
+          </div>
+          <div class="grid grid-cols-1 gap-6">
+            <figure class="space-y-2">
+              <img src="assets/listado_gestion_obra_madre_pangeaco.png" alt="Disparador de Descarga de Acta en Bandeja Principal As-Is" class="w-full rounded-xl border border-slate-200 shadow-sm">
+              <figcaption class="text-xs text-slate-500"><strong>Referencia 01 (As-Is):</strong> Bandeja principal de Consulta de Obra Madre (<code>HU-PAN-001</code>) con la columna ACCIÓN donde se aloja el control de descarga de acta oficial (y estado deshabilitado "Sin Acta" en To-Be).</figcaption>
+            </figure>
+            <figure class="space-y-2">
+              <img src="assets/modal_log_aprobacion_acta_gestion_obra_madre_pangeaco.png" alt="Circuito de Aprobación de Acta As-Is" class="w-full rounded-xl border border-slate-200 shadow-sm">
+              <figcaption class="text-xs text-slate-500"><strong>Referencia 02 (As-Is):</strong> Circuito de aprobación multinivel de acta (<code>HU-PAN-004</code>) cuya culminación origina el documento oficial descargado en <code>HU-PAN-006</code>.</figcaption>
+            </figure>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional • HU-PAN-006</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-008 (Funcional): Cotización y Registro de PO de Mano de Obra</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>body{font-family:'Inter',sans-serif}code,pre{font-family:'JetBrains Mono',monospace}.gkw{color:#7c3aed;font-weight:700}.dv{position:relative;width:100%;min-height:520px;height:640px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:1rem;overflow:hidden;cursor:grab;user-select:none}.dv:active{cursor:grabbing}.dc{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center;display:flex;align-items:center;justify-content:center;padding:1rem}.dc svg{max-width:95%!important;max-height:95%!important}.zt{position:absolute;top:12px;right:12px;z-index:30;display:flex;gap:5px;background:rgba(255,255,255,.95);padding:5px;border-radius:8px;border:1px solid #cbd5e1}.zb{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;background:white;border:1px solid #e2e8f0;border-radius:6px;color:#334155;cursor:pointer}.zb:hover{background:#f1f5f9}@media print{.no-print{display:none!important}.dv{height:auto!important;overflow:visible!important}}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Funcional</span>
+      <h1 class="text-base font-bold text-slate-900">HU-MAS-008: Cotización de Obra y Registro PO Mano de Obra – Estación MOVIL</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-MAS-008-tecnica.html" class="px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition">⚡ Ver Técnica</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir</button>
+    </div>
+  </div>
+</header>
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-purple-600 block uppercase mb-1">Como</span><p class="font-semibold">Empresa Colaboradora / Contratista (ROLE_EECC) asignada a la obra</p></div>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span><p class="font-semibold">Consultar la obra en REGISTRADO, descargar kit de partidas, ingresar cantidades, procesar con baremo y crear la PO de Mano de Obra</p></div>
+    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-xs"><span class="font-bold text-purple-600 block uppercase mb-1">Para</span><p class="font-semibold">Formalizar la cotización y transicionar el Itemplan a EN APROBACIÓN para evaluación del Gestor Integratel</p></div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Pantalla Registro PO / Itemplan – Estación MOVIL (3 Pasos)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+        <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm mb-2">1</div>
+        <h4 class="font-bold text-purple-800 mb-1">Exportar Partidas</h4>
+        <p class="text-xs text-purple-700">Descarga <code class="bg-purple-100 px-1 rounded">partidas.xlsx</code> con el kit de partidas autorizadas del Contrato Marco y Contrata asignados.</p>
+      </div>
+      <div class="p-4 bg-indigo-50 rounded-xl border border-indigo-200">
+        <div class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm mb-2">2</div>
+        <h4 class="font-bold text-indigo-800 mb-1">Procesar Partidas</h4>
+        <p class="text-xs text-indigo-700">Sube el Excel completado (max 50MB). Sistema valida partidas, calcula <code class="bg-indigo-100 px-1 rounded">Total = Costo × Baremo × Cantidad</code> y muestra el totalizador.</p>
+      </div>
+      <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm mb-2">3</div>
+        <h4 class="font-bold text-emerald-800 mb-1">Crear PO</h4>
+        <p class="text-xs text-emerald-700">Persiste la PO de MO. Transiciona Itemplan a <strong>EN APROBACIÓN</strong>. Si es primer hijo de bolsa, promueve el contenedor bolsa.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-red-50 border border-red-200 p-4 rounded-2xl text-sm">
+    <span class="font-bold text-red-800 block mb-1">🚨 RN-MAS-018: Unicidad de PO Activa</span>
+    <p class="text-red-700">Una obra solo puede tener <strong>una PO de Mano de Obra activa</strong>. Si ya existe PO no cancelada → bloqueo <code class="bg-red-100 px-1 rounded">MSG-MAS-021</code>. Si la PO previa está <code>Cancelado</code> → nueva PO permitida.</p>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Flujo Operativo End-to-End</h2>
+    <div class="dv" id="vp"><div class="zt"><button class="zb" onclick="zi()">+</button><button class="zb" onclick="zo()">-</button><button class="zb" onclick="rz()">⟲</button></div>
+      <div class="dc" id="dc"><div class="mermaid">
+flowchart TD
+    Start(["🟢 EECC accede a Consulta +Despliegues"]) --> Filter["Aplica filtros y presiona Consultar"]
+    Filter --> Grid["Visualiza obras en Estado Plan: REGISTRADO"]
+    Grid --> Detail["Hace clic en Detalle (lupa)"]
+    Detail --> Station["Vista DETALLE ITEMPLAN - Estación MOVIL"]
+    Station --> SelectMO["Selecciona MO_MOVIL"]
+    SelectMO --> CheckPO{"¿Ya existe PO activa no cancelada?"}
+    CheckPO -- "Sí" --> BlockPO["Bloqueo MSG-MAS-021"]
+    CheckPO -- "No" --> Step1["Paso 1: Descarga partidas.xlsx del kit autorizado"]
+    Step1 --> FillXLS["Completa CANTIDAD INGRESADA en Excel"]
+    FillXLS --> Step2["Paso 2: Sube archivo y presiona Procesar Partidas"]
+    Step2 --> ValidPartidas{"¿Partidas del catálogo del contrato?"}
+    ValidPartidas -- "No" --> ShowPError["MSG-MAS-022"]
+    ShowPError --> FillXLS
+    ValidPartidas -- "Sí" --> GridProcessed["Grilla procesada con subtotales y TOTAL: S/"]
+    GridProcessed --> Step3["Paso 3: Confirma y presiona Crear PO"]
+    Step3 --> TransOk["Itemplan: REGISTRADO → EN APROBACIÓN"]
+    TransOk --> BolsaCheck{"¿Itemplan hijo de bolsa en REGISTRADO?"}
+    BolsaCheck -- "Sí primer hijo" --> BolsaTrans["Bolsa → EN APROBACIÓN (MSG-MAS-023)"]
+    BolsaCheck -- "No / posterior" --> Skip["Sin cambio en bolsa (idempotencia)"]
+    BolsaTrans --> Success["MSG-MAS-SUC-002: PO generada exitosamente"]
+    Skip --> Success
+    Success --> End(["🔴 Obra en EN APROBACIÓN para Gestor"])
+      </div></div>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios de Aceptación BDD</h2>
+    <div class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono space-y-3">
+      <div><span class="text-purple-400">@HU-MAS-008 @smoke @happy_path</span><br><span class="gkw">Escenario:</span> Cotización exitosa con cálculo por baremo<br>&nbsp;&nbsp;<span class="gkw">Dado</span> que el usuario ROLE_EECC accede a REGISTRO PO / ITEMPLAN de la estación MOVIL sin PO activa<br>&nbsp;&nbsp;<span class="gkw">Cuando</span> descarga partidas.xlsx, ingresa cantidades válidas, procesa y crea PO<br>&nbsp;&nbsp;<span class="gkw">Entonces</span> el Itemplan transiciona a EN APROBACIÓN y emite MSG-MAS-SUC-002</div>
+      <div><span class="text-purple-400">@HU-MAS-008 @idempotencia</span><br><span class="gkw">Escenario:</span> El segundo hijo no vuelve a promover el Itemplan Bolsa<br>&nbsp;&nbsp;<span class="gkw">Dado</span> que el Itemplan Bolsa ya está en EN APROBACIÓN<br>&nbsp;&nbsp;<span class="gkw">Cuando</span> se registra la PO de un segundo hijo<br>&nbsp;&nbsp;<span class="gkw">Entonces</span> el sistema crea la PO sin alterar el estado del Itemplan Bolsa</div>
+    </div>
+  </div>
+
+</div>
+<script>
+  mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});
+  let s=1,tx=0,ty=0;
+  function ut(){document.getElementById('dc').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+  function zi(){s=Math.min(s+.15,2.5);ut();}function zo(){s=Math.max(s-.15,.4);ut();}function rz(){s=1;tx=0;ty=0;ut();}
+  let dr=false,sx,sy;
+  document.getElementById('vp').addEventListener('mousedown',e=>{if(e.target.closest('.zt'))return;dr=true;sx=e.clientX-tx;sy=e.clientY-ty;});
+  window.addEventListener('mousemove',e=>{if(!dr)return;tx=e.clientX-sx;ty=e.clientY-sy;ut();});
+  window.addEventListener('mouseup',()=>{dr=false;});
+</script>
+</body></html>

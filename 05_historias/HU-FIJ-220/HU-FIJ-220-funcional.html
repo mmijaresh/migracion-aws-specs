@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-220: Gestión de Grilla de Materiales de Obra, Kit Material y Cálculo Reactivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.9); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; transition: all 0.15s ease; }
+    .zb:hover { background: #f1f5f9; color: #0f172a; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Funcional · Frontend / Operativo</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Dominio Fija · Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-220: Grilla de Materiales y Kit Material</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-220-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Funcionales -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Módulo: HubLean → Gestión VR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Flujo: FL-FIJ-RT-GETSOLICITUDVR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">Épica Madre: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Permiso DB: 125 (getSolicitudVR)</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-FIJ-220 — Gestión de Grilla de Materiales de Obra, Incorporación de Kit Material y Cálculo Reactivo Multi-Operación</h2>
+      <p class="mt-2 text-slate-600 text-sm leading-relaxed max-w-4xl">
+        Núcleo de dimensionamiento físico y financiero de la Solicitud de Vale de Reserva: grilla de 8 columnas con cabecera azul marino (<code class="text-slate-800 font-mono font-semibold">#004f71</code>), incorporación de códigos homologados desde el modal emergente "KIT MATERIAL" mediante el botón "nuevo material", configuración multi-operación (Seleccionar, Adicionar, Devolución, Modificar) y cálculo reactivo en caliente de saldos sobrantes e importe económico acumulado (<code class="text-pink-600 font-mono font-semibold">total: [importe]</code>).
+      </p>
+    </div>
+
+    <!-- 1. Características Clave del Comportamiento Funcional -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+        <span>1. Principios Operativos y Automatismos de Interfaz</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+          <span class="text-blue-800 font-bold block mb-1">Estructura Oficial de 8 Columnas</span>
+          <p class="text-slate-700 font-medium">Cabecera Azul Marino (#004f71)</p>
+          <p class="text-slate-600 mt-1">Exposición clara de: NRO., CÓDIGO SAP (11 dígitos), MATERIAL, COSTO MATERIAL, CANTIDAD PARA OBRA, CANTIDAD SOBRANTE, TIPO y CANTIDAD.</p>
+        </div>
+        <div class="bg-pink-50 p-4 rounded-xl border border-pink-200">
+          <span class="text-pink-800 font-bold block mb-1">Modal "KIT MATERIAL"</span>
+          <p class="text-slate-700 font-medium">Botón "nuevo material"</p>
+          <p class="text-slate-600 mt-1">Incorporación de códigos SAP autorizados que nacen con metrado de obra en 0.00, emitiendo notificación oficial <code>MSG-FIJ-646</code>.</p>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+          <span class="text-emerald-800 font-bold block mb-1">Cálculo Reactivo (RN-FIJ-VR-CALC)</span>
+          <p class="text-slate-700 font-medium">Sobrante + "total: [importe]"</p>
+          <p class="text-slate-600 mt-1">Actualización inmediata en caliente al cambiar el desplegable o digitar cantidades, impidiendo saldos negativos en devoluciones (<code>MSG-FIJ-643</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Matriz SoD de Gobernanza -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-600 rounded-full"></span>
+        <span>2. Gobernanza de Seguridad y Matriz SoD / ABAC (RN-GLO-002)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Perfil / Rol Funcional</th>
+              <th class="p-3 border-b border-slate-200">ID Perfil</th>
+              <th class="p-3 border-b border-slate-200">Permiso DB</th>
+              <th class="p-3 border-b border-slate-200">Facultad Operativa en la Grilla de Materiales</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900">TERRITORIO_INGENIERIA_CONTRATAS</td>
+              <td class="p-3 font-mono">127</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3">Operador Principal (EECC): Configura movimientos en columna TIPO, digita cantidades, incorpora kit de materiales y confirma con "Aceptar".</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900">TERRITORIO_INGENIERIA_GESTOR</td>
+              <td class="p-3 font-mono">145</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3">Supervisión TDP: Auditoría de precios unitarios oficiales, control de partidas base y seguimiento de variaciones solicitadas.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-3 font-semibold text-slate-900">DESPLIEGUE_SOPORTE</td>
+              <td class="p-3 font-mono">106</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3">Soporte Operativo: Verificación de catálogo de kit de materiales por tipología técnica y resolución de incidencias en metrados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Especificación Detallada de Campos -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>3. Especificación de Controles y Campos de Interfaz</span>
+      </h3>
+      
+      <h4 class="text-sm font-bold text-slate-800">3.1 Grilla Principal de Materiales de Obra (<code class="text-indigo-600 font-mono">tblMaterialesObra</code>)</h4>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-800 text-white">
+            <tr>
+              <th class="p-2.5">N°</th>
+              <th class="p-2.5">Cabecera Oficial</th>
+              <th class="p-2.5">Identificador UI</th>
+              <th class="p-2.5">Tipo Componente</th>
+              <th class="p-2.5">Formato / Valores</th>
+              <th class="p-2.5">Comportamiento y Reglas</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-mono">1</td>
+              <td class="p-2.5 font-bold">NRO.</td>
+              <td class="p-2.5 font-mono text-slate-600">lblNroFila</td>
+              <td class="p-2.5">Texto</td>
+              <td class="p-2.5 font-mono">1, 2, 3...</td>
+              <td class="p-2.5">Numerador secuencial de partidas.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-mono">2</td>
+              <td class="p-2.5 font-bold">CÓDIGO</td>
+              <td class="p-2.5 font-mono text-slate-600">lblCodigoMaterial</td>
+              <td class="p-2.5">Texto alfanumérico</td>
+              <td class="p-2.5 font-mono">11 dígitos (10402520019)</td>
+              <td class="p-2.5">Código SAP oficial del material. Solo lectura e inmutable (RN-GLO-001).</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-mono">3</td>
+              <td class="p-2.5 font-bold">MATERIAL</td>
+              <td class="p-2.5 font-mono text-slate-600">lblDescripcionMaterial</td>
+              <td class="p-2.5">Texto estándar</td>
+              <td class="p-2.5 font-mono">Mayúsculas técnicas</td>
+              <td class="p-2.5">Denominación técnica oficial del material. Solo lectura.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-mono">4</td>
+              <td class="p-2.5 font-bold">COSTO MATERIAL</td>
+              <td class="p-2.5 font-mono text-slate-600">lblCostoMaterial</td>
+              <td class="p-2.5">Numérico decimal</td>
+              <td class="p-2.5 font-mono">#,##0.00 (ej. 235.52)</td>
+              <td class="p-2.5">Precio unitario homologado en catálogo. Solo lectura.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-mono">5</td>
+              <td class="p-2.5 font-bold">CANTIDAD PARA OBRA</td>
+              <td class="p-2.5 font-mono text-slate-600">lblCantidadObra</td>
+              <td class="p-2.5">Numérico decimal</td>
+              <td class="p-2.5 font-mono">#,##0.00 (ej. 2.00, 150.00)</td>
+              <td class="p-2.5">Metrado inicial asignado a la orden aprobada. En nuevos ítems de kit nace en 0.00. Solo lectura.</td>
+            </tr>
+            <tr class="hover:bg-slate-50 bg-amber-50/50">
+              <td class="p-2.5 font-mono">6</td>
+              <td class="p-2.5 font-bold text-amber-900">CANTIDAD SOBRANTE</td>
+              <td class="p-2.5 font-mono text-slate-600">lblCantidadSobrante</td>
+              <td class="p-2.5">Numérico calculado</td>
+              <td class="p-2.5 font-mono text-amber-800 font-bold">#,##0.00</td>
+              <td class="p-2.5">Balance resultante recalculado reactivamente en caliente según RN-FIJ-VR-CALC.</td>
+            </tr>
+            <tr class="hover:bg-slate-50 bg-blue-50/50">
+              <td class="p-2.5 font-mono">7</td>
+              <td class="p-2.5 font-bold text-blue-900">TIPO</td>
+              <td class="p-2.5 font-mono text-slate-600">cboTipo</td>
+              <td class="p-2.5">Selector desplegable</td>
+              <td class="p-2.5 font-mono">Seleccionar, Adicionar, Devolucion, Modificar</td>
+              <td class="p-2.5">Tipo de movimiento sobre la partida. Por defecto inicia en "Seleccionar".</td>
+            </tr>
+            <tr class="hover:bg-slate-50 bg-blue-50/50">
+              <td class="p-2.5 font-mono">8</td>
+              <td class="p-2.5 font-bold text-blue-900">CANTIDAD</td>
+              <td class="p-2.5 font-mono text-slate-600">txtCantidad</td>
+              <td class="p-2.5">Input numérico editable</td>
+              <td class="p-2.5 font-mono">Decimal ≥ 0</td>
+              <td class="p-2.5">Cantidad a operar. Deshabilitado si TIPO es "Seleccionar". Validado en caliente.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4 class="text-sm font-bold text-slate-800 mt-4">3.2 Modal Emergente "KIT MATERIAL" (<code class="text-pink-600 font-mono">mdlKitMaterial</code>)</h4>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-800 text-white">
+            <tr>
+              <th class="p-2.5">Columna Modal</th>
+              <th class="p-2.5">Identificador</th>
+              <th class="p-2.5">Tipo Componente</th>
+              <th class="p-2.5">Comportamiento</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-bold">NRO.</td>
+              <td class="p-2.5 font-mono text-slate-600">lblNroKit</td>
+              <td class="p-2.5">Texto correlativo</td>
+              <td class="p-2.5">Numerador secuencial de materiales de catálogo.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-bold">CÓDIGO</td>
+              <td class="p-2.5 font-mono text-slate-600">lblCodigoKit</td>
+              <td class="p-2.5">Texto alfanumérico</td>
+              <td class="p-2.5">Código SAP homologado de 11 dígitos.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-bold">MATERIAL</td>
+              <td class="p-2.5 font-mono text-slate-600">lblDescKit</td>
+              <td class="p-2.5">Texto estándar</td>
+              <td class="p-2.5">Descripción técnica oficial del material de kit.</td>
+            </tr>
+            <tr class="hover:bg-slate-50">
+              <td class="p-2.5 font-bold">SELECCIONAR</td>
+              <td class="p-2.5 font-mono text-slate-600">chkSeleccionarKit</td>
+              <td class="p-2.5">Checkbox interactivo</td>
+              <td class="p-2.5">Permite marcar múltiples ítems para incorporarlos a la grilla con notificación MSG-FIJ-646.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Reglas de Negocio Oficiales -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-emerald-600 rounded-full"></span>
+        <span>4. Reglas de Negocio Oficiales y Algoritmo de Cálculo Reactivo</span>
+      </h3>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+          <span class="font-bold text-slate-900">RN-GLO-001 — Inmutabilidad de Identificadores y Precios:</span>
+          <span class="text-slate-600 ml-1">Los códigos SAP, descripciones y precios unitarios oficiales son estrictamente de solo lectura durante toda la sesión.</span>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+          <span class="font-bold text-slate-900">RN-GLO-002 — Segregación SoD:</span>
+          <span class="text-slate-600 ml-1">La selección de tipos de movimiento y cantidades es responsabilidad exclusiva de la Empresa Colaboradora (EECC).</span>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+          <span class="font-bold text-slate-900">RN-FIJ-058 — Validación de Catálogo y Kit de Materiales:</span>
+          <span class="text-slate-600 ml-1">El modal "KIT MATERIAL" lista únicamente materiales homologados para la tipología técnica y estación de la obra en curso.</span>
+        </div>
+        <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
+          <span class="font-bold text-emerald-900">RN-FIJ-VR-CALC — Fórmulas Determinísticas de Cálculo Reactivo:</span>
+          <div class="mt-2 grid grid-cols-1 md:grid-cols-2 gap-2 text-slate-700 font-mono">
+            <div class="bg-white p-2 rounded border border-emerald-100">
+              <strong>Seleccionar:</strong> SOBRANTE = OBRA
+            </div>
+            <div class="bg-white p-2 rounded border border-emerald-100">
+              <strong>Adicionar:</strong> SOBRANTE = OBRA + CANTIDAD (CANTIDAD &gt; 0)
+            </div>
+            <div class="bg-white p-2 rounded border border-emerald-100">
+              <strong>Devolucion:</strong> SOBRANTE = OBRA - CANTIDAD (0 &lt; CANTIDAD &le; OBRA)
+            </div>
+            <div class="bg-white p-2 rounded border border-emerald-100">
+              <strong>Modificar:</strong> SOBRANTE = CANTIDAD (CANTIDAD &ge; 0)
+            </div>
+          </div>
+          <p class="text-emerald-800 mt-2 font-sans font-medium">
+            Dinámica de Cabecera: El texto en magenta <code class="bg-white px-1 py-0.5 rounded border border-pink-200 text-pink-700">total: [importe]</code> acumula en caliente la variación económica de las partidas incrementadas: &sum; (CANTIDAD &times; COSTO MATERIAL).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Catálogo Oficial de Mensajes -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-amber-600 rounded-full"></span>
+        <span>5. Catálogo Oficial de Mensajes y Alertas</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono font-bold text-emerald-900">MSG-FIJ-646</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-200 text-emerald-900">Confirmación</span>
+          </div>
+          <p class="font-semibold text-slate-900">"Se ingreso material para la solicitud"</p>
+          <p class="text-slate-600 text-[11px] mt-1">Emitido al confirmar la incorporación de partidas desde el modal "KIT MATERIAL".</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono font-bold text-rose-900">MSG-FIJ-643</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-200 text-rose-900">Validación / Error</span>
+          </div>
+          <p class="font-semibold text-slate-900">"La cantidad a devolver no puede exceder la cantidad asignada para obra (saldo negativo no permitido)."</p>
+          <p class="text-slate-600 text-[11px] mt-1">Desplegado si se intenta ingresar en Devolución una cantidad superior a la asignada en obra.</p>
+        </div>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono font-bold text-amber-900">MSG-FIJ-644</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-900">Advertencia</span>
+          </div>
+          <p class="font-semibold text-slate-900">"Debe ingresar una cantidad mayor a cero para operaciones de tipo Adicionar."</p>
+          <p class="text-slate-600 text-[11px] mt-1">Alerta si se selecciona Adicionar y se deja el campo de cantidad vacío o en cero.</p>
+        </div>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-mono font-bold text-amber-900">MSG-FIJ-645</span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-200 text-amber-900">Advertencia</span>
+          </div>
+          <p class="font-semibold text-slate-900">"Debe configurar al menos un movimiento de material (Adicionar, Devolucion o Modificar) antes de aceptar."</p>
+          <p class="text-slate-600 text-[11px] mt-1">Alerta al hacer clic en "Aceptar" si ninguna fila ha sido modificada respecto a "Seleccionar".</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Diagrama de Flujo de Interacción Funcional con Pan & Zoom -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+          <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+          <span>6. Diagrama de Flujo de Interacción Funcional (Mermaid Interactivo)</span>
+        </h3>
+        <span class="text-xs text-slate-500 font-medium">Use scroll para zoom y arrastre para desplazar</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.15)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+flowchart TD
+    Start(["🟢 Cabecera Logística Cargada (HU-FIJ-219)"]) --> RenderGrid["Desplegar tblMaterialesObra (8 Columnas)<br/>Mostrar partidas base de la orden aprobada"]
+    
+    RenderGrid --> UserOption{"Acción de la Contrata EECC"}
+    
+    UserOption -- Clic en 'nuevo material' --> OpenKitModal["Abrir modal 'KIT MATERIAL'<br/>Listar códigos homologados en tblCatalogoKit"]
+    OpenKitModal --> SelectKitItems["Marcar checkboxes en columna SELECCIONAR"]
+    SelectKitItems --> ConfirmKit{"¿Confirma selección?"}
+    
+    ConfirmKit -- Cancelar / ESC --> CloseKit["Cerrar modal sin cambios"]
+    CloseKit --> RenderGrid
+    
+    ConfirmKit -- Aceptar --> InjectItems["Inyectar filas con CANTIDAD PARA OBRA = 0.00<br/>Notificación MSG-FIJ-646: Se ingreso material"]
+    InjectItems --> RenderGrid
+    
+    UserOption -- Modificar Fila de Material --> SelectTipo["Seleccionar TIPO en cboTipo:<br/>Adicionar / Devolucion / Modificar"]
+    SelectTipo --> InputCantidad["Digitar valor físico en txtCantidad"]
+    
+    InputCantidad --> ValidateRules{"Validación de Reglas (RN-FIJ-VR-CALC)"}
+    
+    ValidateRules -- Devolucion > OBRA --> ErrorNegative["🔴 Borde rojo: MSG-FIJ-643<br/>Saldo negativo no permitido. Bloquear Aceptar"]
+    ErrorNegative --> InputCantidad
+    
+    ValidateRules -- Reglas Válidas --> CalcRow["Recalcular CANTIDAD SOBRANTE en caliente:<br/>- Adicionar: OBRA + CANTIDAD<br/>- Devolucion: OBRA - CANTIDAD<br/>- Modificar: CANTIDAD"]
+    
+    CalcRow --> CalcTotal["Recalcular indicador dinámico:<br/>total: [Importe acumulado variaciones]"]
+    CalcTotal --> ReadyToSubmit{"¿Presiona botón 'Aceptar'?"}
+    
+    ReadyToSubmit -- Sin movimientos configurados --> WarnEmpty["MSG-FIJ-645: Configure al menos un movimiento"]
+    WarnEmpty --> RenderGrid
+    
+    ReadyToSubmit -- Movimientos válidos configurados --> SubmitDownstream["Transicionar hacia HU-FIJ-221<br/>Evaluación presupuestal y envío final"]
+    SubmitDownstream --> EndFlow(["🟢 Fin de Configuración de Materiales"])
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Evidencias Visuales de Referencia (Assets Locales) -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>7. Evidencias Visuales del Sistema Legacy y Pruebas Operativas</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 1: Modal "KIT MATERIAL"</span>
+          <img src="assets/Boton%20nuevo%20material.png" alt="Modal KIT MATERIAL" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Ventana modal emergente con 4 columnas y casillas de selección para incorporar nuevos códigos SAP autorizados.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 2: Desplegable de Tipo de Movimiento</span>
+          <img src="assets/Seleccionar%20Tipo.png" alt="Opciones de Tipo de Movimiento" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Menú desplegable en la columna TIPO con las opciones: Seleccionar, Adicionar, Devolución y Modificar.</p>
+        </div>
+        <div class="space-y-2 border border-slate-200 rounded-xl p-3 bg-slate-50">
+          <span class="text-xs font-bold text-slate-700 block">Figura 3: Grilla con Cálculo Reactivo</span>
+          <img src="assets/Calculo%20previo.png" alt="Cálculo Previo y Balance" class="w-full rounded-lg border border-slate-200 object-cover shadow-sm hover:scale-[1.02] transition-transform">
+          <p class="text-[11px] text-slate-600">Configuración combinada de movimientos con saldos calculados en caliente e indicador "total: 719.36".</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-220 · Especificación Funcional · Sistema de Gestión de Obras Planta Fija · AWS Docs-as-Code Framework
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+
+    // Lógica Pan & Zoom
+    const z = { 1: { s: 1, x: 0, y: 0, d: false, lx: 0, ly: 0 } };
+
+    function up(id) {
+      const c = document.getElementById('c' + id);
+      if (c) c.style.transform = `translate(${z[id].x}px, ${z[id].y}px) scale(${z[id].s})`;
+    }
+
+    function zm(id, d) {
+      z[id].s = Math.max(0.4, Math.min(3, z[id].s + d));
+      up(id);
+    }
+
+    function rz(id) {
+      z[id].s = 1; z[id].x = 0; z[id].y = 0;
+      up(id);
+    }
+
+    document.querySelectorAll('.dv').forEach(v => {
+      const id = v.id.replace('v', '');
+      v.addEventListener('wheel', e => {
+        e.preventDefault();
+        zm(id, e.deltaY < 0 ? 0.1 : -0.1);
+      }, { passive: false });
+
+      v.addEventListener('mousedown', e => {
+        if (e.target.closest('.zt')) return;
+        z[id].d = true;
+        z[id].lx = e.clientX - z[id].x;
+        z[id].ly = e.clientY - z[id].y;
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!z[id].d) return;
+        z[id].x = e.clientX - z[id].lx;
+        z[id].y = e.clientY - z[id].ly;
+        up(id);
+      });
+
+      window.addEventListener('mouseup', () => { z[id].d = false; });
+    });
+  </script>
+</body>
+</html>

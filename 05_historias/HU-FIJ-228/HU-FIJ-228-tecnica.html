@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-228 (Técnica): Consulta y Filtrado Obligatorio por Estado en Bandeja de Habilitación Presupuestal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-228: Filtrado Presupuestal</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-228-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-obras-publicas-fija</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Amazon S3 (Presigned URLs)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permiso DB: 406</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Consulta y Filtrado Obligatorio por Estado en Bandeja de Habilitación Presupuestal</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend en Spring Boot 3 para consulta paginada de 20 columnas oficiales, filtrado obligatorio por estado presupuestal, generación de URLs pre-firmadas temporales de S3 y segregación SoD.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+        <span class="text-xs font-mono text-purple-400">Endpoints GET</span>
+      </div>
+
+      <!-- Endpoint 1: GET Solicitudes Paginadas -->
+      <div class="space-y-3">
+        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-1">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-950 text-blue-400 border border-blue-800">GET</span>
+            <span class="text-purple-400 font-bold">/api/v1/obras-publicas/habilitacion-presupuestal?estado={estado}&codigoSolicitud={sol}&itemplanMadre={ip}&page=0&size=15</span>
+          </div>
+          <p class="text-slate-400">Authorization: Bearer &lt;JWT&gt; (Scope: fija:habilitacion_presupuestal:read)</p>
+          <p class="text-slate-500">Parámetros: estado (obligatorio), codigoSolicitud (opcional), itemplanMadre (opcional), page (0), size (15)</p>
+        </div>
+
+        <div>
+          <span class="text-emerald-400 font-bold block mb-2 font-mono text-xs">Response Payload (200 OK - HabilitacionPresupuestalPageResponseDTO)</span>
+          <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-slate-300 overflow-x-auto text-[11px] leading-relaxed font-mono">
+{
+  "content": [
+    {
+      "id": 104,
+      "codigoSolicitud": "SHP-2026-10-00004",
+      "transaccion": "HABILITACION PEP",
+      "pep1": null,
+      "itemplanMadre": "M-26-10-016",
+      "cui": "2541890",
+      "estadoIpMadre": "Registrado",
+      "ordenCompra": null,
+      "fechaEmisionOc": null,
+      "nombreCliente": "MUNICIPALIDAD METROPOLITANA DE LIMA",
+      "subproyecto": "MUNICIPALIDADES",
+      "monto": 150000.00,
+      "numeroCarta": "OF-2026-MML-001",
+      "prioridad": "SI",
+      "fechaSolicitud": "2026-10-19T17:55:00Z",
+      "estadoSolicitud": "PENDIENTE",
+      "usuarioSolicitud": "C99812",
+      "usuarioGestion": null,
+      "fechaGestion": null,
+      "usuarioAtencion": null,
+      "fechaAtencion": null,
+      "rutaCartaPdf": "cartas/M-26-10-016/Carta_M-26-10-016.pdf",
+      "tieneCartaPdf": true
+    }
+  ],
+  "pageNumber": 0,
+  "pageSize": 15,
+  "totalElements": 1,
+  "totalPages": 1,
+  "isLast": true
+}</pre>
+        </div>
+      </div>
+
+      <!-- Endpoint 2: GET Carta Presigned URL -->
+      <div class="space-y-3 pt-4 border-t border-slate-700">
+        <div class="p-4 bg-slate-950 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 space-y-1">
+          <div class="flex items-center space-x-2">
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-blue-950 text-blue-400 border border-blue-800">GET</span>
+            <span class="text-purple-400 font-bold">/api/v1/obras-publicas/habilitacion-presupuestal/{id}/carta-url</span>
+          </div>
+          <p class="text-slate-400">Authorization: Bearer &lt;JWT&gt; (Scope: fija:habilitacion_presupuestal:read)</p>
+          <p class="text-slate-500">Retorna URL pre-firmada S3 con expiración en 15 minutos</p>
+        </div>
+
+        <div>
+          <span class="text-emerald-400 font-bold block mb-2 font-mono text-xs">Response Payload (200 OK - CartaPresignedUrlResponseDTO)</span>
+          <pre class="p-4 bg-slate-950 rounded-xl border border-slate-800 text-emerald-300 overflow-x-auto text-[11px] leading-relaxed font-mono">
+{
+  "codigoSolicitud": "SHP-2026-10-00004",
+  "itemplanMadre": "M-26-10-016",
+  "nombreArchivo": "Carta_M-26-10-016.pdf",
+  "presignedUrl": "https://bucket-obras-publicas-cartas.s3.amazonaws.com/cartas/M-26-10-016/Carta_M-26-10-016.pdf?X-Amz-Security-Token=...",
+  "expiresAt": "2026-10-19T18:45:00Z"
+}</pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama 1: Sincronización S3 / BD -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-lg font-bold text-white">2. Flujo de Arquitectura y Sincronización</h2>
+        <span class="text-xs text-slate-400 font-mono">Pan & Zoom Interactivo</span>
+      </div>
+      
+      <div class="dv" id="v1">
+        <div class="zt no-print">
+          <button class="zb" onclick="z(1, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="z(1, -0.2)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="c1">
+          <div class="mermaid">
+flowchart TD
+    A["Frontend GET /habilitacion-presupuestal?estado=PENDIENTE"] --> B["API Gateway"]
+    B --> C["ms-obras-publicas-fija"]
+    C -->|Valida JWT y Scope| D{"¿Estado presente?"}
+    D -- No --> E["Error 400 Bad Request: MSG-FIJ-677"]
+    D -- Sí --> F[("PostgreSQL Aurora: Query Paginada con JOIN itemplan_madre")]
+    F -->|Dataset 20 Columnas| G["Response 200 OK PageDTO"]
+    G --> H["Frontend renderiza tabla y paginador"]
+    H -->|Clic en Ícono PDF| I["Frontend GET /{id}/carta-url"]
+    I --> J["Amazon S3: Generate Presigned GetObject URL (15 min)"]
+    J --> K["Descarga directa del binario en browser"]
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama 2: Diagrama de Secuencia E2E -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <h2 class="text-lg font-bold text-white">3. Diagrama de Secuencia E2E</h2>
+        <span class="text-xs text-slate-400 font-mono">Pan & Zoom Interactivo</span>
+      </div>
+      
+      <div class="dv" id="v2">
+        <div class="zt no-print">
+          <button class="zb" onclick="z(2, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="z(2, -0.2)" title="Alejar">-</button>
+          <button class="zb" onclick="rz(2)" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="c2">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel / FinOps
+    participant UI as Bandeja Angular 18+ (/getSolHabiPres)
+    participant Gateway as AWS API Gateway
+    participant Backend as ms-obras-publicas-fija
+    participant DB as PostgreSQL Aurora Serverless v2
+    participant S3 as Amazon S3 Bucket
+
+    Gestor->>UI: Accede a /getSolHabiPres
+    UI->>UI: Inicializa vista con grilla vacía (0 registros)
+
+    Gestor->>UI: Presiona botón "CONSULTAR" sin elegir estado
+    UI-->>Gestor: Despliega alerta bloqueante MSG-FIJ-677
+
+    Gestor->>UI: Selecciona estado "PENDIENTE" y presiona "CONSULTAR"
+    UI->>Gateway: GET /api/v1/obras-publicas/habilitacion-presupuestal?estado=PENDIENTE&page=0&size=15
+    Gateway->>Gateway: Valida token JWT y scope fija:habilitacion_presupuestal:read
+    Gateway->>Backend: Forward request con X-Correlation-ID
+    Backend->>DB: Query paginada con JOIN itemplan_madre (solo estado 'Registrado')
+    DB-->>Backend: Dataset de 20 columnas y totalElements
+    Backend-->>Gateway: HTTP 200 OK (HabilitacionPresupuestalPageResponseDTO)
+    Gateway-->>UI: HTTP 200 OK
+    UI-->>Gestor: Renderiza grilla de 20 columnas con paginación a 15 filas
+
+    Gestor->>UI: Clic en ícono de descarga de carta PDF en columna SOLICITUD
+    UI->>Gateway: GET /api/v1/obras-publicas/habilitacion-presupuestal/{id}/carta-url
+    Gateway->>Backend: Forward request
+    Backend->>S3: GeneratePresignedUrl (GetObject, 15 min expiration)
+    S3-->>Backend: URL pre-firmada segura
+    Backend-->>Gateway: HTTP 200 OK (CartaPresignedUrlResponseDTO)
+    Gateway-->>UI: HTTP 200 OK
+    UI-->>Gestor: Descarga directa del archivo PDF en el explorador
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos Relacional SQL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <h2 class="text-lg font-bold text-white border-b border-slate-700 pb-3">4. Modelo de Datos Relacional (PostgreSQL Aurora)</h2>
+      <pre class="p-4 bg-slate-950 text-emerald-400 rounded-xl overflow-x-auto text-xs leading-relaxed font-mono">
+-- Consulta paginada con filtrado a obras madre en estado 'Registrado' (RN-FIJ-020)
+SELECT 
+    shp.id AS id,
+    shp.codigo_solicitud AS codigo_solicitud,
+    shp.transaccion AS transaccion,
+    shp.pep1 AS pep1,
+    im.itemplan_madre AS itemplan_madre,
+    im.cui AS cui,
+    im.estado AS estado_ip_madre,
+    im.orden_compra AS orden_compra,
+    im.fecha_emision_oc AS fecha_emision_oc,
+    im.nombre_cliente AS nombre_cliente,
+    sp.subproyecto_desc AS subproyecto,
+    im.monto AS monto,
+    im.numero_carta AS numero_carta,
+    im.prioridad AS prioridad,
+    shp.fecha_solicitud AS fecha_solicitud,
+    shp.estado AS estado_solicitud,
+    shp.usuario_solicitud AS usuario_solicitud,
+    shp.usuario_gestion AS usuario_gestion,
+    shp.fecha_gestion AS fecha_gestion,
+    shp.usuario_atencion AS usuario_atencion,
+    shp.fecha_atencion AS fecha_atencion,
+    im.ruta_carta_pdf AS ruta_carta_pdf,
+    CASE WHEN im.ruta_carta_pdf IS NOT NULL THEN TRUE ELSE FALSE END AS tiene_carta_pdf
+FROM solicitud_habilitacion_presupuestal shp
+JOIN itemplan_madre im ON shp.id_itemplan_madre = im.id
+JOIN subproyecto sp ON im.subproyecto_id = sp.id
+WHERE shp.estado = :estado
+  AND im.estado = 'Registrado'
+  AND (:codigoSolicitud IS NULL OR shp.codigo_solicitud ILIKE :codigoSolicitud || '%')
+  AND (:itemplanMadre IS NULL OR im.itemplan_madre = :itemplanMadre)
+ORDER BY shp.fecha_solicitud DESC
+LIMIT :limit OFFSET :offset;</pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const vState = {};
+
+    function initPanZoom(id) {
+      const container = document.getElementById('c' + id);
+      const viewport = document.getElementById('v' + id);
+      if (!container || !viewport) return;
+
+      vState[id] = { scale: 1, pX: 0, pY: 0, isDragging: false, sX: 0, sY: 0 };
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        vState[id].isDragging = true;
+        vState[id].sX = e.clientX - vState[id].pX;
+        vState[id].sY = e.clientY - vState[id].pY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!vState[id] || !vState[id].isDragging) return;
+        vState[id].pX = e.clientX - vState[id].sX;
+        vState[id].pY = e.clientY - vState[id].sY;
+        updTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (vState[id]) vState[id].isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        z(id, delta);
+      }, { passive: false });
+    }
+
+    function z(id, delta) {
+      if (!vState[id]) return;
+      vState[id].scale = Math.min(Math.max(vState[id].scale + delta, 0.4), 3.0);
+      updTransform(id);
+    }
+
+    function rz(id) {
+      if (!vState[id]) return;
+      vState[id].scale = 1;
+      vState[id].pX = 0;
+      vState[id].pY = 0;
+      updTransform(id);
+    }
+
+    function updTransform(id) {
+      const c = document.getElementById('c' + id);
+      if (!c || !vState[id]) return;
+      c.style.transform = `translate(${vState[id].pX}px, ${vState[id].pY}px) scale(${vState[id].scale})`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPanZoom(1);
+      initPanZoom(2);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-246 (Técnica): Consulta y Filtrado Multicriterio de PTRs Rechazadas PIN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 540px; height: 720px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21 LTS</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-246: API Consulta PTRs Rechazadas PIN</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-246-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-planta-interna-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:po_rechazadas:read</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">CQRS Query-Side</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Estado: Generado</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Consulta y Filtrado Multicriterio de PTRs Rechazadas en Planta Interna</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend Cloud-Native desacoplada del controlador monolítico legacy (<code class="text-slate-300">C_bandeja_rechazadas.php</code>). Expone contratos REST OpenAPI 3.0 optimizados para consulta paginada multicriterio de órdenes de trabajo desestimadas, normalización DTO algorítmica de estado (<code class="text-amber-400">01</code> a <code class="text-amber-400">RECHAZADA</code>), amortiguación de filtros maestros en Redis y protección estricta mediante Spring Security OAuth2 / ABAC bajo la política de Segregación de Funciones (SoD).</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">1. Contratos REST OpenAPI 3.0</h2>
+          <p class="text-xs text-slate-400">Endpoints expuestos por fija-planta-interna-service protegidos por OAuth2 y ABAC</p>
+        </div>
+        <span class="text-xs bg-purple-900/50 text-purple-300 border border-purple-700/50 font-semibold px-2.5 py-1 rounded-md">OpenAPI 3.0</span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-slate-700 text-xs text-left">
+          <thead class="bg-slate-900/60 font-bold text-slate-300">
+            <tr>
+              <th class="px-3 py-2.5">Método</th>
+              <th class="px-3 py-2.5">Ruta del Endpoint</th>
+              <th class="px-3 py-2.5">Scope Requerido</th>
+              <th class="px-3 py-2.5">Propósito y Reglas de Negocio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60">
+            <tr>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-blue-400">/api/v1/fija/planta-interna/rechazadas</td>
+              <td class="px-3 py-2 font-mono text-purple-300">fija:po_rechazadas:read</td>
+              <td class="px-3 py-2">Consulta paginada y filtrada multicriterio de órdenes de trabajo rechazadas (12 columnas).</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-blue-400">/api/v1/fija/planta-interna/rechazadas/filtros</td>
+              <td class="px-3 py-2 font-mono text-purple-300">fija:po_rechazadas:read</td>
+              <td class="px-3 py-2">Consulta consolidada de catálogos maestros para los 6 selectores de cabecera con caché Redis.</td>
+            </tr>
+            <tr>
+              <td class="px-3 py-2"><span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-900/80 text-blue-200 border border-blue-700">GET</span></td>
+              <td class="px-3 py-2 font-mono text-blue-400">/api/v1/fija/planta-interna/rechazadas/exportar</td>
+              <td class="px-3 py-2 font-mono text-purple-300">fija:po_rechazadas:read</td>
+              <td class="px-3 py-2">Descarga estructurada en streaming de la grilla filtrada en formato Excel (.xlsx) o CSV UTF-8.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Premisas Técnicas -->
+      <div class="space-y-2">
+        <h3 class="text-sm font-bold text-slate-300">Premisas Técnicas y Códigos de Respuesta</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs font-mono">
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700">
+            <span class="text-amber-400 font-bold block">Seguridad (401)</span>
+            <span class="text-slate-400">code--> 401:message->MSG-FIJ-691: Su sesión ha expirado, ingrese nuevamente al sistema.</span>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700">
+            <span class="text-red-400 font-bold block">Autorización (403)</span>
+            <span class="text-slate-400">code--> 403:message->MSG-FIJ-731: Acceso denegado: este módulo está reservado exclusivamente a personal autorizado de Redes TDP.</span>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700">
+            <span class="text-emerald-400 font-bold block">Consulta Conforme (200)</span>
+            <span class="text-slate-400">code--> 200:message->Consulta ejecutada exitosamente retornando registros paginados normalizados.</span>
+          </div>
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-700">
+            <span class="text-purple-400 font-bold block">Validación Parámetros (400)</span>
+            <span class="text-slate-400">code--> 400:message->Los parámetros de paginación o filtrado no cumplen con la especificación OpenAPI.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Esquemas de Payloads JSON -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">2. Esquemas de Payloads JSON</h2>
+          <p class="text-xs text-slate-400">Contratos de datos con normalización DTO de 12 campos y respuestas RFC 7807</p>
+        </div>
+        <span class="text-xs bg-indigo-900/50 text-indigo-300 border border-indigo-700/50 font-semibold px-2.5 py-1 rounded-md">JSON Schema</span>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="space-y-2">
+          <h3 class="text-xs font-bold text-slate-300 uppercase">Response 200 OK: Consulta Paginada de Grilla</h3>
+          <pre class="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">{
+  "content": [
+    {
+      "codigoPtr": "2019-25060013",
+      "itemplan": "19-2520600013",
+      "subproyecto": "ADECUACIONES INDOOR/OUTDOOR",
+      "idSubproyecto": 142,
+      "zonal": "ICA",
+      "idZonal": 8,
+      "empresaColaboradora": "LARI",
+      "idEmpresaColab": 23,
+      "area": "MO_PIN",
+      "fecPrevista": "2020-01-01",
+      "valorMat": 0.00,
+      "valorMo": 129.57,
+      "total": 129.57,
+      "codigoEstado": "01",
+      "estado": "RECHAZADA",
+      "usuarioGestor": "jrodriguez",
+      "permiteEdicion": true
+    },
+    {
+      "codigoPtr": "2019-26110103",
+      "itemplan": "19-2611100110",
+      "subproyecto": "VIDEO DIGITAL",
+      "idSubproyecto": 189,
+      "zonal": "LIMA OESTE",
+      "idZonal": 1,
+      "empresaColaboradora": "COBRA",
+      "idEmpresaColab": 14,
+      "area": "MO_PIN",
+      "fecPrevista": "2019-12-28",
+      "valorMat": 4168.50,
+      "valorMo": 453.50,
+      "total": 4622.00,
+      "codigoEstado": "01",
+      "estado": "RECHAZADA",
+      "usuarioGestor": "mgallegos",
+      "permiteEdicion": true
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 15
+  },
+  "totalElements": 2,
+  "totalPages": 1,
+  "last": true
+}</pre>
+        </div>
+
+        <div class="space-y-4">
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold text-slate-300 uppercase">Response 403 Forbidden: Violación de Política SoD</h3>
+            <pre class="bg-slate-900 text-red-400 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">{
+  "type": "https://api.telecom.com/errors/forbidden",
+  "title": "Acceso Denegado por Política SoD",
+  "status": 403,
+  "detail": "Acceso denegado: este módulo está reservado exclusivamente a personal autorizado de Redes TDP.",
+  "instance": "/api/v1/fija/planta-interna/rechazadas",
+  "code": "MSG-FIJ-731",
+  "timestamp": "2026-11-09T17:40:00Z"
+}</pre>
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="text-xs font-bold text-slate-300 uppercase">Response 200 OK: Catálogo de Filtros (Caché Redis)</h3>
+            <pre class="bg-slate-900 text-blue-300 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">{
+  "subproyectos": [
+    { "id": 142, "nombre": "ADECUACIONES INDOOR/OUTDOOR" },
+    { "id": 189, "nombre": "VIDEO DIGITAL" }
+  ],
+  "empresasColaboradoras": [
+    { "id": 14, "nombre": "COBRA" },
+    { "id": 23, "nombre": "LARI" }
+  ],
+  "zonales": [
+    { "id": 1, "nombre": "LIMA OESTE" },
+    { "id": 8, "nombre": "ICA" }
+  ],
+  "areas": [
+    { "codigo": "MO_PIN", "descripcion": "Mano de Obra PIN" },
+    { "codigo": "MAT_PIN", "descripcion": "Materiales PIN" }
+  ]
+}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modelo de Datos PostgreSQL DDL -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-bold text-white">3. Modelo de Datos Relacional PostgreSQL (Aurora Serverless v2)</h2>
+          <p class="text-xs text-slate-400">Estructura de almacenamiento, llaves foráneas e índices B-Tree para optimización de consulta &lt; 300 ms</p>
+        </div>
+        <span class="text-xs bg-emerald-900/50 text-emerald-300 border border-emerald-700/50 font-semibold px-2.5 py-1 rounded-md">DDL SQL</span>
+      </div>
+
+      <pre class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">CREATE SCHEMA IF NOT EXISTS fija;
+
+CREATE TABLE IF NOT EXISTS fija.ptr_planta_interna (
+    codigo_ptr VARCHAR(20) NOT NULL,
+    itemplan VARCHAR(13) NOT NULL,
+    id_subproyecto INTEGER NOT NULL,
+    id_zonal INTEGER NOT NULL,
+    id_empresa_colab INTEGER NOT NULL,
+    id_area VARCHAR(10) NOT NULL DEFAULT 'MO_PIN',
+    id_tipo_planta SMALLINT NOT NULL DEFAULT 2, -- 2: Planta Interna (PIN)
+    fec_prevista DATE NOT NULL,
+    mes_previsto SMALLINT GENERATED ALWAYS AS (EXTRACT(MONTH FROM fec_prevista)::SMALLINT) STORED,
+    valor_material NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+    valor_mo NUMERIC(14, 2) NOT NULL DEFAULT 0.00,
+    total_ptr NUMERIC(14, 2) GENERATED ALWAYS AS (valor_material + valor_mo) STORED,
+    estado_ptr VARCHAR(4) NOT NULL DEFAULT '01', -- '01': Rechazada
+    usuario_registro VARCHAR(50) NOT NULL,
+    usuario_asignado VARCHAR(50),
+    fecha_registro TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    fecha_modificacion TIMESTAMPTZ,
+    CONSTRAINT pk_ptr_planta_interna PRIMARY KEY (codigo_ptr),
+    CONSTRAINT fk_ptr_planobra FOREIGN KEY (itemplan) REFERENCES fija.planobra(itemplan),
+    CONSTRAINT fk_ptr_subproyecto FOREIGN KEY (id_subproyecto) REFERENCES fija.subproyecto(id),
+    CONSTRAINT fk_ptr_zonal FOREIGN KEY (id_zonal) REFERENCES fija.zonal(id),
+    CONSTRAINT fk_ptr_empresa_colab FOREIGN KEY (id_empresa_colab) REFERENCES fija.empresa_colaboradora(id),
+    CONSTRAINT chk_total_coherente CHECK (total_ptr = valor_material + valor_mo)
+);
+
+-- Índices B-Tree compuestos para optimización de la consulta de rechazadas
+CREATE INDEX IF NOT EXISTS idx_ptr_pin_rechazadas_compuesto
+ON fija.ptr_planta_interna (id_tipo_planta, estado_ptr, fec_prevista DESC)
+WHERE id_tipo_planta = 2 AND estado_ptr = '01';
+
+CREATE INDEX IF NOT EXISTS idx_ptr_pin_rechazadas_filtros
+ON fija.ptr_planta_interna (id_subproyecto, id_empresa_colab, id_zonal)
+WHERE id_tipo_planta = 2 AND estado_ptr = '01';</pre>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E (Mermaid) -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">4. Diagrama de Secuencia E2E</h2>
+          <p class="text-xs text-slate-400">Interacción entre Angular 18, API Gateway, Spring Security, Redis y Aurora Reader</p>
+        </div>
+        <span class="text-xs text-indigo-400 bg-indigo-950/60 border border-indigo-700/50 px-2 py-0.5 rounded no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+      </div>
+
+      <div class="dv" id="seq-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomDiagram(1.2)" title="Acercar (Zoom In)">+</button>
+          <button class="zb" onclick="zoomDiagram(0.8)" title="Alejar (Zoom Out)">-</button>
+          <button class="zb" onclick="resetDiagram()" title="Restablecer Posición">⟲</button>
+        </div>
+        <div class="dc" id="seq-content">
+          <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP
+    participant UI as Angular 18 (Bandeja Rechazadas)
+    participant GW as AWS API Gateway
+    participant Sec as Spring Security (OAuth2 / ABAC)
+    participant Ctrl as RechazadasController
+    participant Svc as RechazadasQueryService
+    participant Redis as Redis Cache
+    participant DB as Aurora PostgreSQL (Reader)
+
+    Gestor->>UI: Accede a /bandejaRechazados
+    UI->>GW: GET /api/v1/fija/planta-interna/rechazadas/filtros
+    GW->>Sec: Validar Bearer JWT y Scope fija:po_rechazadas:read
+    Sec-->>GW: Token Válido (Claims TDP Conformes)
+    GW->>Ctrl: GET .../rechazadas/filtros
+    Ctrl->>Redis: GET "filtros:pin:rechazadas"
+    alt Catálogo en Caché (Cache Hit)
+        Redis-->>Ctrl: Retorna DTO de Filtros JSON
+    else Catálogo no en Caché (Cache Miss)
+        Ctrl->>DB: Consultar Subproyectos PIN, EECC, Zonales
+        DB-->>Ctrl: Resultados maestros
+        Ctrl->>Redis: SETEX "filtros:pin:rechazadas" 43200 (12h)
+    end
+    Ctrl-->>UI: 200 OK (Catálogos para selectores 2x3)
+
+    UI->>GW: GET /api/v1/fija/planta-interna/rechazadas?page=0&size=15
+    GW->>Sec: Validar Permisos y Claims
+    Sec-->>GW: Autorizado
+    GW->>Ctrl: GET .../rechazadas (Params: default)
+    Ctrl->>Svc: consultarPtrsRechazadas(filtrosDto, pageable)
+    Svc->>DB: SELECT * FROM fija.ptr_planta_interna WHERE id_tipo_planta=2 AND estado_ptr='01' ORDER BY fec_prevista DESC LIMIT 15
+    DB-->>Svc: Retorna filas de órdenes (código 01)
+    Svc->>Svc: Mapear a DTO normalizando estado_ptr '01' -> 'RECHAZADA'
+    Svc-->>Ctrl: PageResponseDto[PtrRechazadaDto]
+    Ctrl-->>UI: 200 OK (JSON con 12 columnas normalizadas)
+    UI-->>Gestor: Renderiza grilla limpia con badge "RECHAZADA" y botones de acción
+
+    opt Intento de Acceso por Empresa Colaboradora (SoD)
+        actor Contrata as Operador EECC
+        Contrata->>UI: Intenta acceder a /bandejaRechazados
+        UI->>GW: GET /api/v1/fija/planta-interna/rechazadas
+        GW->>Sec: Evaluar Claims: custom:tipo_usuario == 'CONTRATA'
+        Sec-->>GW: Acceso Denegado (Violación SoD)
+        GW-->>UI: 403 Forbidden (MSG-FIJ-731)
+        UI-->>Contrata: Muestra pantalla de error de acceso
+    end
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Consideraciones Técnicas CoE y DevSecOps -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-blue-500"></span>
+          <h3 class="font-bold text-white text-sm">Gobierno API y Observabilidad CoE</h3>
+        </div>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+          <li>Endpoints REST normalizados en plural con paginación base cero (<code class="text-blue-300">page=0</code>, <code class="text-blue-300">size=15</code>).</li>
+          <li>Respuestas de error estandarizadas bajo especificación <strong>RFC 7807 ProblemDetails</strong>.</li>
+          <li>Métricas operativas expuestas en <code class="text-purple-300">/actuator/prometheus</code> bajo el prefijo <code>fija.planta_interna.rechazadas</code>.</li>
+          <li>Trazabilidad distribuida con inyección automática de <code>traceId</code> compatible con AWS X-Ray.</li>
+        </ul>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h3 class="font-bold text-white text-sm">Seguridad OAuth2 y DevSecOps</h3>
+        </div>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+          <li>Validación en dos capas: API Gateway (JWT Signature) y Spring Security (<code class="text-emerald-300">@PreAuthorize</code>).</li>
+          <li>Política SoD estricta: Bloqueo a nivel de backend ante perfiles de contratistas (<code>TERRITORIO_INGENIERIA_CONTRATAS</code>).</li>
+          <li>Parámetros de búsqueda sanitizados mediante JPA Criteria para prevenir inyección SQL.</li>
+          <li>Imagen base distroless (<code>gcr.io/distroless/java21-debian12</code>) con cero vulnerabilidades SAST en SonarQube.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Quality Gates Técnicos DoR / DoD -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-purple-500"></span>
+          <h3 class="font-bold text-white text-sm">Definition of Ready (DoR) Técnico</h3>
+        </div>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+          <li>Contratos OpenAPI 3.0 validados para consulta paginada, catálogos y exportación.</li>
+          <li>Modelo DDL en PostgreSQL Aurora con índices B-Tree compuestos para SLA &lt; 300 ms.</li>
+          <li>Políticas RBAC y SoD formalizadas con Permiso DB ID 103 y scope <code>fija:po_rechazadas:read</code>.</li>
+          <li>Configuración de Spring Boot 3 y variables de entorno documentadas en YAML.</li>
+        </ul>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 rounded-2xl border border-slate-700 shadow-xl space-y-3">
+        <div class="flex items-center space-x-2 border-b border-slate-700 pb-2">
+          <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+          <h3 class="font-bold text-white text-sm">Definition of Done (DoD) Técnico</h3>
+        </div>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+          <li>Microservicio desacoplado de la lógica legacy e implementado en Java 21 / Spring Boot 3.</li>
+          <li>Cobertura de pruebas unitarias con JUnit 5 y Mockito &ge; 85%.</li>
+          <li>Pruebas de integración con Testcontainers (PostgreSQL Aurora y Redis) en verde.</li>
+          <li>Escaneo SonarQube superado con calificación "Quality Gate Passed".</li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="bg-slate-900 border-t border-slate-800 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico Oficial · Red Fija · Planta Interna · HL-133
+  </footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', sequence: { actorMargin: 50, useMaxWidth: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('seq-viewport');
+    const content = document.getElementById('seq-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zt')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

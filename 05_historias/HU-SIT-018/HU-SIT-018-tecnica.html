@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-018 (Técnica): Carga Masiva: Edición Segmentada de Banda de Frecuencia y Número de Portadora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 560px;
+      height: 640px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">ms-cell-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-018: Edición Segmentada de Banda de Frecuencia y Número de Portadora</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-018-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">2. Infraestructura Cloud</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">3. Errores y Resiliencia</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">4. Narrativa de Orquestación</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">5. Matriz de Endpoints</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">6. Matriz de Responses DTO</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">7. Payloads JSON</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">8. Eventos Kafka MSK</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">9. Modelo de Datos DDL</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">10. Diagrama de Secuencia</a>
+            <a href="#sec-11" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">11. Quality Gates Técnicos</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 font-mono">HU-SIT-018</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">ms-cell-inventory</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Spring Boot 3.3.x / Java 21</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Edición Segmentada de Banda de Frecuencia y Número de Portadora</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Arquitectura transaccional segmentada (Opción 4: "Editar celdas: Banda Frecuencia y Número Portadora"): ingesta ligera de 3 columnas, validación en caché de catálogos maestros, obligatoriedad condicional en UMTS, recálculo síncrono de parámetros electromagnéticos (PIRE) y persistencia atómica en PostgreSQL Aurora.
+          </p>
+        </div>
+
+        <!-- Section 1: Alcance -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Responsabilidades</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Microservicio Responsable</span>
+              <span class="font-bold text-slate-800 font-mono">ms-cell-inventory (Spring Boot 3.3.x / Java 21)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Bounded Context</span>
+              <span class="font-mono font-bold text-slate-800">gestion_celdas (Dominio Sites Inventory)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Seguridad / Autenticación</span>
+              <span class="font-bold text-slate-800">OAuth2 / JWT Bearer (Scope: sites:cells:edit)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-100">
+              <span class="block text-xs font-semibold text-slate-400 uppercase">Clave de Búsqueda Mandatoria</span>
+              <span class="font-mono font-bold text-purple-700">codigo_celda (C00000000X existente en BD)</span>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs pt-2">
+            <div class="p-3 bg-purple-50 rounded-xl border border-purple-200 text-purple-900">
+              <strong class="block font-bold">📡 Recálculo Síncrono RF</strong>
+              Recalcula Ganancia, Beam Width y PIRE automáticamente al modificarse la banda (RN-SIT-113).
+            </div>
+            <div class="p-3 bg-blue-50 rounded-xl border border-blue-200 text-blue-900">
+              <strong class="block font-bold">🌐 Universalidad Tecnológica</strong>
+              Cualquier banda del catálogo puede asociarse a LTE, GSM, UMTS, CAMBIUM o NR (RN-SIT-230).
+            </div>
+            <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-900">
+              <strong class="block font-bold">📶 Mandatoria en UMTS</strong>
+              Para celdas UMTS la portadora es obligatoria para conmutación de paquetes (RN-SIT-112).
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Infraestructura Cloud -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Infraestructura Cloud Target</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <th class="p-3">Componente</th>
+                  <th class="p-3">Recurso AWS</th>
+                  <th class="p-3">Configuración de Producción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="p-3 font-bold">API Gateway</td>
+                  <td class="p-3 font-mono">apigw-sites.telecom.internal</td>
+                  <td class="p-3">Validación de scope sites:cells:edit, TLS 1.3</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Amazon ECS Fargate</td>
+                  <td class="p-3 font-mono">ms-cell-inventory</td>
+                  <td class="p-3">2 vCPU / 4 GB RAM, autoescalado de 2 a 8 réplicas</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Aurora PostgreSQL 16</td>
+                  <td class="p-3 font-mono">aurora-cell-inventory.cluster.telecom.internal</td>
+                  <td class="p-3">Read-Write, batching JDBC (batch_size=100) sobre celdas y antenas</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Amazon MSK (Kafka)</td>
+                  <td class="p-3 font-mono">msk-cluster.kafka.us-east-1.amazonaws.com:9092</td>
+                  <td class="p-3">Tópico telecom.sites.cellinventory.batch.processed.v1</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Errores y Resiliencia -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Errores de Conectividad y Resiliencia</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <th class="p-3">Código Error</th>
+                  <th class="p-3">Causa Raíz / Condición</th>
+                  <th class="p-3">Comportamiento del Sistema</th>
+                  <th class="p-3">Mitigación / Resiliencia</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="p-3 font-mono font-bold text-rose-600">CELL-NOT-FOUND</td>
+                  <td class="p-3">Código de celda no existe en inventario</td>
+                  <td class="p-3">Fila rechazada con badge ERROR</td>
+                  <td class="p-3">Verificación previa en BD emitiendo MSG-SIT-ERR-078.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono font-bold text-rose-600">CELL-BAND-INVALID</td>
+                  <td class="p-3">Banda informada no existe en catálogo maestro</td>
+                  <td class="p-3">Fila rechazada con badge ERROR</td>
+                  <td class="p-3">Validación en memoria contra Redis emitiendo MSG-SIT-ERR-081.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono font-bold text-rose-600">CELL-CARRIER-INVALID</td>
+                  <td class="p-3">Portadora informada no existe en catálogo maestro</td>
+                  <td class="p-3">Fila rechazada con badge ERROR</td>
+                  <td class="p-3">Validación en memoria contra Redis emitiendo MSG-SIT-ERR-082.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-mono font-bold text-rose-600">CELL-UMTS-CARRIER-MANDATORY</td>
+                  <td class="p-3">Celda UMTS sin portadora informada o vaciada</td>
+                  <td class="p-3">Fila rechazada con badge ERROR</td>
+                  <td class="p-3">Validación condicional de tecnología emitiendo MSG-SIT-ERR-083.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Narrativa -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Narrativa Técnica del Proceso y Orquestación</h2>
+          </div>
+          <div class="p-3 bg-slate-900 text-slate-100 rounded-xl font-mono text-xs space-y-1">
+            <span class="text-purple-400 block">// Estándar de traza corporativa ante excepciones:</span>
+            <span>ms-cell-inventory: code--> {code}:message->{message}</span><br>
+            <span class="text-slate-400">ms-cell-inventory: code--> 400:message->MSG-SIT-ERR-081: Banda de frecuencia no válida según catálogo maestro.</span><br>
+            <span class="text-slate-400">ms-cell-inventory: code--> 400:message->MSG-SIT-ERR-083: Portadora es obligatoria para celdas UMTS y no puede ser nula.</span>
+          </div>
+          <div class="text-xs text-slate-600 space-y-2 leading-relaxed">
+            <p><strong>Recálculo Síncrono de Ingeniería RF (RN-SIT-113):</strong> A diferencia de las reconfiguraciones de sectores, la modificación de banda detona de forma obligatoria el cálculo de Ganancia y Haz en base al modelo de antena instalado, computando el nuevo PIRE síncronamente durante la validación del Paso 2.</p>
+            <p><strong>Independencia y Universalidad As-Is (RN-SIT-229, RN-SIT-230):</strong> El motor no valida la compatibilidad teórica de la banda frente al modelo de antena ni la exclusividad por tecnología; permite asociar cualquier banda válida del catálogo.</p>
+            <p><strong>Persistencia Bipolar Coordinada:</strong> La persistencia en el Paso 3 actualiza simultáneamente la entidad <code>celdas</code> (banda y portadora) y la entidad <code>antenas_celda</code> (parámetros electromagnéticos derivados) en una única transacción.</p>
+          </div>
+        </section>
+
+        <!-- Section 5: Endpoints -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Matriz de Endpoints</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <th class="p-3">Método</th>
+                  <th class="p-3">Endpoint Path</th>
+                  <th class="p-3">Scope OAuth2</th>
+                  <th class="p-3">Descripción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded font-bold bg-blue-100 text-blue-800">POST</span></td>
+                  <td class="p-3 font-mono">/api/v1/celdas/importacion/validar</td>
+                  <td class="p-3 font-mono">sites:cells:edit</td>
+                  <td class="p-3">Valida plantilla de 3 columnas contra catálogos, UMTS y recalcula PIRE</td>
+                </tr>
+                <tr>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded font-bold bg-emerald-100 text-emerald-800">POST</span></td>
+                  <td class="p-3 font-mono">/api/v1/celdas/importacion/ejecutar</td>
+                  <td class="p-3 font-mono">sites:cells:edit</td>
+                  <td class="p-3">Actualiza banda_frecuencia, numero_portadora y derivadas en antenas_celda</td>
+                </tr>
+                <tr>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded font-bold bg-amber-100 text-amber-800">GET</span></td>
+                  <td class="p-3 font-mono">/api/v1/celdas/importacion/plantillas/EDITAR_CELDAS_BANDA_PORTADORA</td>
+                  <td class="p-3 font-mono">sites:cells:read</td>
+                  <td class="p-3">Descarga plantilla CSV con 3 columnas (Celda, Banda, Portadora)</td>
+                </tr>
+                <tr>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded font-bold bg-purple-100 text-purple-800">GET</span></td>
+                  <td class="p-3 font-mono">/api/v1/celdas/importacion/errores/{batchId}</td>
+                  <td class="p-3 font-mono">sites:cells:read</td>
+                  <td class="p-3">Descarga reporte de celdas observadas y motivo de rechazo</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Payloads JSON -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Payloads JSON: Estructuras de Request y Responses</h2>
+          </div>
+          <div class="space-y-4">
+            <div>
+              <span class="text-xs font-bold text-slate-700 block mb-1">Response HTTP 200 OK: Previsualización de Validación (/validar)</span>
+              <pre class="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+{
+  "batchId": "e1f4b2d3-5c63-4d9a-0e21-78f9a0b1c2d3",
+  "tipoOperacion": "EDITAR_CELDAS_BANDA_PORTADORA",
+  "totalRegistros": 4,
+  "registrosValidos": 2,
+  "registrosConError": 1,
+  "registrosSinCambios": 1,
+  "previsualizacion": [
+    {
+      "numeroFila": 1,
+      "codigoCelda": "C000193382",
+      "bandaFrecuencia": "700",
+      "numeroPortadora": "1",
+      "recalculoRf": true,
+      "pireCalculado": 59.20,
+      "gananciaAntena": 17.50,
+      "amplitudBeam": 65.00,
+      "estadoVerificacion": "OK",
+      "detalleError": null
+    },
+    {
+      "numeroFila": 2,
+      "codigoCelda": "C000193383",
+      "bandaFrecuencia": "700",
+      "numeroPortadora": "2",
+      "recalculoRf": true,
+      "pireCalculado": 58.50,
+      "gananciaAntena": 17.50,
+      "amplitudBeam": 65.00,
+      "estadoVerificacion": "OK",
+      "detalleError": null
+    },
+    {
+      "numeroFila": 3,
+      "codigoCelda": "C000193384",
+      "bandaFrecuencia": "850",
+      "numeroPortadora": null,
+      "recalculoRf": false,
+      "pireCalculado": null,
+      "estadoVerificacion": "ERROR",
+      "detalleError": "MSG-SIT-ERR-083: Portadora es obligatoria para celdas UMTS y no puede ser nula."
+    },
+    {
+      "numeroFila": 4,
+      "codigoCelda": "C000193385",
+      "bandaFrecuencia": "850",
+      "numeroPortadora": "1",
+      "recalculoRf": false,
+      "pireCalculado": null,
+      "estadoVerificacion": "SIN_CAMBIOS",
+      "detalleError": null
+    }
+  ]
+}
+              </pre>
+            </div>
+            <div>
+              <span class="text-xs font-bold text-slate-700 block mb-1">Response HTTP 200 OK: Ejecución de Edición (/ejecutar)</span>
+              <pre class="bg-slate-900 text-emerald-400 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+{
+  "batchId": "e1f4b2d3-5c63-4d9a-0e21-78f9a0b1c2d3",
+  "estadoLote": "PROCESADO_PARCIAL",
+  "totalRegistros": 4,
+  "registrosActualizados": 2,
+  "registrosOmitidos": 2,
+  "celdasActualizadas": [
+    {
+      "numeroFila": 1,
+      "codigoCelda": "C000193382",
+      "bandaFrecuencia": "700",
+      "numeroPortadora": "1",
+      "pire": 59.20,
+      "estadoOperacion": "ACTUALIZADO"
+    },
+    {
+      "numeroFila": 2,
+      "codigoCelda": "C000193383",
+      "bandaFrecuencia": "700",
+      "numeroPortadora": "2",
+      "pire": 58.50,
+      "estadoOperacion": "ACTUALIZADO"
+    }
+  ],
+  "mensaje": "MSG-SIT-SUC-011: Archivo procesado con éxito.",
+  "descargaErroresUrl": "/api/v1/celdas/importacion/errores/e1f4b2d3-5c63-4d9a-0e21-78f9a0b1c2d3"
+}
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Eventos Kafka -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Event-Driven Architecture (Kafka MSK)</h2>
+          </div>
+          <div class="space-y-2">
+            <span class="text-xs font-mono text-slate-500">Tópico: telecom.sites.cellinventory.batch.processed.v1 | Key: batchId</span>
+            <pre class="bg-slate-900 text-purple-300 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+{
+  "eventId": "a1b2c3d4-7e8f-0a12-34b5-c6d7e8f9a0b1",
+  "batchId": "e1f4b2d3-5c63-4d9a-0e21-78f9a0b1c2d3",
+  "operationType": "EDITAR_CELDAS_BANDA_PORTADORA",
+  "totalRecords": 4,
+  "successRecords": 2,
+  "failedRecords": 1,
+  "skippedRecords": 1,
+  "cellsUpdated": ["C000193382", "C000193383"],
+  "executedBy": "ivan.araujo@telecom.com",
+  "origin": "carga masiva",
+  "timestamp": "2026-10-22T19:45:00Z"
+}
+            </pre>
+          </div>
+        </section>
+
+        <!-- Section 9: Modelo de Datos DDL -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (PostgreSQL DDL)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-300 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed">
+-- TABLA CELDAS Y RESTRICCIÓN DE PORTADORA EN UMTS
+ALTER TABLE celdas
+    ADD CONSTRAINT chk_umts_portadora CHECK (
+        tecnologia <> 'UMTS' OR numero_portadora IS NOT NULL
+    );
+
+CREATE INDEX IF NOT EXISTS idx_celdas_banda ON celdas(banda_frecuencia);
+CREATE INDEX IF NOT EXISTS idx_celdas_portadora ON celdas(numero_portadora);
+          </pre>
+        </section>
+
+        <!-- Section 10: Diagrama de Secuencia E2E -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">10</span>
+              <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200 no-print">💡 Arrastre y use rueda o botones para Zoom</span>
+          </div>
+
+          <!-- Pan & Zoom Viewport -->
+          <div class="diagram-viewport" id="seq-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('seq', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('seq', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('seq')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="seq-content">
+              <pre class="mermaid text-xs">
+sequenceDiagram
+    autonumber
+    actor Usuario as Ingeniero RF / Planificador
+    participant UI as Microfrontend Angular 17+
+    participant APIGW as AWS API Gateway
+    participant Backend as ms-cell-inventory
+    participant DB as Aurora PostgreSQL
+    participant Kafka as Apache Kafka MSK
+
+    Usuario->>UI: Selecciona "Editar celdas: Banda Frecuencia y Número Portadora" y sube CSV
+    UI->>APIGW: POST /api/v1/celdas/importacion/validar (Multipart CSV)
+    APIGW->>Backend: Valida JWT y scope sites:cells:edit
+    Backend->>Backend: Parsea las 3 columnas (Celda, Banda Frecuencia, Número Portadora)
+    loop Por cada fila en el archivo CSV
+        Backend->>DB: Consulta existencia de codigo_celda (RN-SIT-107)
+        alt Celda no existe en inventario
+            Backend->>Backend: Marca fila como ERROR (MSG-SIT-ERR-078)
+        else Celda existe
+            Backend->>DB: Valida banda en bandas_frecuencia (RN-SIT-111)
+            alt Banda no existe en catálogo
+                Backend->>Backend: Marca fila como ERROR (MSG-SIT-ERR-081)
+            else Banda válida
+                Backend->>DB: Valida portadora en catálogo portadoras
+                alt Portadora inválida
+                    Backend->>Backend: Marca fila como ERROR (MSG-SIT-ERR-082)
+                else Portadora válida o en blanco
+                    alt Celda UMTS sin portadora (RN-SIT-112)
+                        Backend->>Backend: Marca fila como ERROR (MSG-SIT-ERR-083)
+                    else Consistente
+                        alt Valores idénticos a los vigentes en BD (RN-SIT-105)
+                            Backend->>Backend: Marca fila como SIN_CAMBIOS
+                        else Valores con deltas
+                            Backend->>Backend: Invoca RfEngineeringCalculator -> Recalcula Ganancia, Beam y PIRE (RN-SIT-113)
+                            Backend->>Backend: Marca fila como OK con nuevo PIRE
+                        end
+                    end
+                end
+            end
+        end
+    end
+    Backend->>DB: Guarda estado preliminar en lotes_carga_masiva
+    Backend-->>UI: 200 OK con grilla y previsualización (badges OK / ERROR / SIN_CAMBIOS)
+    UI->>Usuario: Muestra Grilla con nuevo PIRE calculado y habilita botón Confirmar
+
+    Usuario->>UI: Clic en botón "Confirmar e importar" (Paso 3)
+    UI->>APIGW: POST /api/v1/celdas/importacion/ejecutar { batchId }
+    APIGW->>Backend: Despacha confirmación de persistencia
+    Backend->>DB: Inicia @Transactional
+    loop Por cada fila con estado OK
+        Backend->>DB: UPDATE celdas SET banda_frecuencia = :bf, numero_portadora = :np, origen = 'carga masiva'
+        Backend->>DB: UPDATE antenas_celda SET ganancia_antena = :ga, amplitud_beam = :ab, pire = :pi
+        Backend->>DB: INSERT INTO auditoria_celdas (valor_anterior vs valor_nuevo)
+    end
+    Backend->>DB: Commit de transacción (JDBC Batching)
+    Backend->>Kafka: Publica CellInventoryBatchProcessedEvent (tópico batch.processed.v1)
+    Backend-->>UI: 200 OK con registros en estado ACTUALIZADO y toast MSG-SIT-SUC-011
+    UI->>Usuario: Presenta resultado con badges ACTUALIZADO y botón Exportar Errores
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 11: Quality Gates -->
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates Técnicos (DoR / DoD) y CoE</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200 space-y-2">
+              <span class="font-bold text-purple-800 uppercase block">Lineamientos de Arquitectura CoE</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Validación en caché ElastiCache de catálogos maestros de frecuencias.</li>
+                <li>Recálculo determinístico de PIRE en microservicio sin llamadas externas.</li>
+                <li>Métricas Micrometer de celdas modificadas y recálculos ejecutados.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 space-y-2">
+              <span class="font-bold text-blue-800 uppercase block">Criterios de Aceptación Técnica (DoD)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Cobertura de pruebas unitarias y de integración &ge; 85%.</li>
+                <li>Persistencia atómica de banda, portadora y derivados electromagnéticos.</li>
+                <li>Visor interactivo técnico con diagramas nativos Mermaid validados.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      sequence: { useMaxWidth: false, showSequenceNumbers: true }
+    });
+
+    const state = {
+      seq: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('seq');
+    });
+  </script>
+</body>
+</html>

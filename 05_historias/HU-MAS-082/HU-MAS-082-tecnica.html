@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-082 - Especificación Técnica SDD (Visor Interactivo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 480px; height: 560px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(30,41,59,0.9); padding:6px; border-radius:10px; border:1px solid #475569; }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:#1e293b; color:#f1f5f9; border:1px solid #475569; border-radius:8px; cursor:pointer; transition: all 0.2s; }
+    .zoom-btn:hover { background: #334155; color: #38bdf8; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-500/20 text-blue-300 border border-blue-500/30">Generado</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-500/20 text-purple-300 border border-purple-500/30">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-MAS-082: Edición y Suspensión Lógica OPEX</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-082-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-500/40 text-xs font-medium rounded-lg text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 transition shadow-sm">📄 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Side Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-slate-800/80 backdrop-blur p-5 rounded-2xl border border-slate-700/80 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico (SDD)</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#tec-1" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">1. Stack y Arquitectura</a>
+            <a href="#tec-2" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">2. DDL PostgreSQL Aurora</a>
+            <a href="#tec-3" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">3. Contratos OpenAPI 3.0</a>
+            <a href="#tec-4" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">4. Secuencia E2E (Mermaid)</a>
+            <a href="#tec-5" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">5. DTOs Java 21 Records</a>
+            <a href="#tec-6" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">6. Lógica Transaccional</a>
+            <a href="#tec-7" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">7. Seguridad y RBAC</a>
+            <a href="#tec-8" class="block px-3 py-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-700/60 rounded-lg transition">8. Matriz CoE</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-700 text-xs text-slate-400 space-y-1">
+            <p><strong>Microservicio:</strong> <code>ms-obras-mas-despliegue</code></p>
+            <p><strong>Puerto:</strong> 8084</p>
+            <p><strong>Esquema:</strong> <code>presupuesto</code></p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-10">
+        
+        <!-- Metadata Header Banner -->
+        <section class="bg-gradient-to-br from-slate-800 to-slate-800/60 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-md">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <span class="px-3 py-1 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded-full text-xs font-semibold tracking-wide">HU-MAS-082 • SDD Técnico</span>
+            <span class="text-xs text-slate-400">Spring Boot 3.3 • Java 21 • Aurora PostgreSQL</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white mb-3">Diseño Técnico de Edición y Suspensión Lógica (Soft Delete) OPEX</h2>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            Implementación atómica en <code class="text-cyan-300">ms-obras-mas-despliegue</code> para actualizar parámetros contractuales cuádruplos y conmutar el estado operativo entre <strong class="text-emerald-400">ACTIVO</strong> (1) e <strong class="text-rose-400">INACTIVO</strong> (0) con soporte para endpoints <code class="text-amber-300">PUT</code> y <code class="text-amber-300">PATCH</code>, auditoría inmutable de modificación (<code class="text-cyan-300">RN-GLO-001</code>) y bloqueo downstream en emisión de órdenes de compra (<code class="text-cyan-300">RN-MAS-022</code>).
+          </p>
+        </section>
+
+        <!-- Section 1: Tech Stack -->
+        <section id="tec-1" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">1.</span> Stack Tecnológico y Componentes de Arquitectura
+          </h3>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs font-mono">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Capa Backend</span>
+              <span class="text-emerald-400 font-bold text-sm">Java 21 LTS</span>
+              <p class="text-slate-400 font-sans mt-1">Spring Boot 3.3.x + Virtual Threads</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Base de Datos</span>
+              <span class="text-cyan-400 font-bold text-sm">Aurora PostgreSQL</span>
+              <p class="text-slate-400 font-sans mt-1">v16.x Compatible, Esquema <code>presupuesto</code></p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Seguridad OAuth2</span>
+              <span class="text-amber-400 font-bold text-sm">Spring Security 6</span>
+              <p class="text-slate-400 font-sans mt-1">JWT Bearer + Scope <code>:write</code></p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <span class="text-slate-400 block text-[10px] uppercase font-semibold mb-1">Capa Frontend</span>
+              <span class="text-rose-400 font-bold text-sm">Angular 18+</span>
+              <p class="text-slate-400 font-sans mt-1">Material Dialog + Reactive Forms</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: DDL -->
+        <section id="tec-2" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">2.</span> Esquema de Datos y DDL PostgreSQL Aurora
+          </h3>
+          <div class="bg-slate-950 p-5 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto">
+            <pre class="text-emerald-400">-- =============================================================================
+-- ESQUEMA: presupuesto | TABLA: lineaopex_proveedor
+-- =============================================================================</pre>
+            <pre class="mt-2"><span class="text-purple-400">CREATE TABLE IF NOT EXISTS</span> presupuesto.lineaopex_proveedor (
+    id_lineaopex_proveedor BIGSERIAL <span class="text-cyan-300">PRIMARY KEY</span>,
+    id_promotor            INT <span class="text-rose-400">NOT NULL</span>,
+    id_lineaopex_origen    INT <span class="text-rose-400">NOT NULL</span>,
+    id_proveedor           INT <span class="text-rose-400">NOT NULL</span>,
+    lineaopex_proveedor    VARCHAR(100) <span class="text-rose-400">NOT NULL</span>,
+    estado                 SMALLINT <span class="text-rose-400">NOT NULL DEFAULT</span> 1, <span class="text-slate-500">-- 1=ACTIVO, 0=INACTIVO</span>
+    usuario_registro       VARCHAR(100) <span class="text-rose-400">NOT NULL</span>,
+    fecha_registro         TIMESTAMPTZ <span class="text-rose-400">NOT NULL DEFAULT</span> CURRENT_TIMESTAMP,
+    usuario_modificacion   VARCHAR(100),
+    fecha_modificacion     TIMESTAMPTZ,
+    
+    <span class="text-purple-400">CONSTRAINT</span> uq_lineaopex_prov_cuadrupla 
+        <span class="text-cyan-300">UNIQUE</span> (id_promotor, id_lineaopex_origen, id_proveedor, lineaopex_proveedor),
+    <span class="text-purple-400">CONSTRAINT</span> ck_lineaopex_prov_estado 
+        <span class="text-cyan-300">CHECK</span> (estado <span class="text-purple-400">IN</span> (0, 1))
+);</pre>
+          </div>
+        </section>
+
+        <!-- Section 3: REST API Contracts -->
+        <section id="tec-3" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">3.</span> Contratos de API REST (OpenAPI 3.0)
+          </h3>
+          <div class="space-y-4 text-xs font-mono">
+            
+            <!-- GET Contract -->
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="px-2 py-0.5 bg-blue-500/20 text-blue-300 border border-blue-500/30 rounded font-bold">GET</span>
+                <span class="text-slate-200">/api/v1/mas-despliegue/presupuesto/linea-opex-proveedor/{id}</span>
+              </div>
+              <p class="text-slate-400 font-sans mb-2">Retorna el detalle completo de la asignación para precargar el modal reactivo.</p>
+              <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-300">
+                <span class="text-slate-500">// Response 200 OK</span>
+                <pre class="text-emerald-400">{
+  "idLineaOpexProveedor": 145,
+  "idPromotor": 1,
+  "nombrePromotor": "TELEFÓNICA DEL PERÚ S.A.A. (TDP)",
+  "idLineaOpexOrigen": 101,
+  "nombreLineaOpexOrigen": "MANTENIMIENTO DE TRANSMISIÓN MÓVIL",
+  "idProveedor": 501,
+  "nombreProveedor": "COBRA PERU S.A.",
+  "lineaOpexProveedor": "MANTENIMIENTO PREVENTIVO MÓVIL",
+  "estado": 1,
+  "descripcionEstado": "ACTIVO"
+}</pre>
+              </div>
+            </div>
+
+            <!-- PUT Contract -->
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="px-2 py-0.5 bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded font-bold">PUT</span>
+                <span class="text-slate-200">/api/v1/mas-despliegue/presupuesto/linea-opex-proveedor/{id}</span>
+              </div>
+              <p class="text-slate-400 font-sans mb-2">Actualización atómica de parámetros contractuales y/o estado operativo.</p>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-300">
+                  <span class="text-slate-500">// Request Payload</span>
+                  <pre class="text-cyan-300">{
+  "idPromotor": 1,
+  "idLineaOpexOrigen": 101,
+  "idProveedor": 501,
+  "lineaOpexProveedor": "MANTENIMIENTO CORRECTIVO",
+  "estado": 0
+}</pre>
+                </div>
+                <div class="bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-300">
+                  <span class="text-slate-500">// Response 200 OK</span>
+                  <pre class="text-emerald-400">{
+  "idLineaOpexProveedor": 145,
+  "estado": 0,
+  "descripcionEstado": "INACTIVO",
+  "usuarioModificacion": "calvarado",
+  "fechaModificacion": "2026-11-11T18:43:15Z"
+}</pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- PATCH Contract -->
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <div class="flex items-center space-x-2 mb-2">
+                <span class="px-2 py-0.5 bg-purple-500/20 text-purple-300 border border-purple-500/30 rounded font-bold">PATCH</span>
+                <span class="text-slate-200">/api/v1/mas-despliegue/presupuesto/linea-opex-proveedor/{id}/estado</span>
+              </div>
+              <p class="text-slate-400 font-sans mb-2">Conmutación directa y específica de estado operativo (Soft Delete / Reactivación).</p>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Section 4: Sequence Diagram -->
+        <section id="tec-4" class="space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <h3 class="text-xl font-bold text-white flex items-center gap-2">
+              <span class="text-purple-400">4.</span> Diagrama de Secuencia E2E (Mermaid)
+            </h3>
+            <span class="text-xs text-slate-400">Controles interactivos de Zoom y Pan</span>
+          </div>
+
+          <div class="diagram-viewport" id="viewport-secuencia">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomSeqDiagram(0.15)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomSeqDiagram(-0.15)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetSeqDiagramZoom()" title="Restablecer">↺</button>
+            </div>
+            <div class="diagram-content" id="seq-diagram-container">
+              <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Operador as Analista GETEC / Supervisor
+    participant UI as Angular 18 (mdlEditLineaOpexProv)
+    participant GW as AWS API Gateway / Kong
+    participant Auth as Spring Security (JWT / Scope)
+    participant Ctrl as LineaOpexProveedorController
+    participant Svc as LineaOpexProveedorService
+    participant Repo as LineaOpexProveedorRepository
+    participant DB as Aurora PostgreSQL (presupuesto)
+    participant Downstream as Módulo OCs / Presupuesto
+
+    %% Flujo 1: Obtención de detalle inicial
+    Note over Operador, DB: 1. Consulta y Precarga de Datos de Asignación Existente
+    Operador->>UI: Click en 'Editar' en fila ID 145 (HU-MAS-080)
+    UI->>GW: GET /api/v1/mas-despliegue/presupuesto/linea-opex-proveedor/145
+    GW->>Auth: Valida Bearer JWT + Scope :read o :write
+    Auth->>Ctrl: getById(145)
+    Ctrl->>Svc: findById(145)
+    Svc->>Repo: findById(145)
+    Repo->>DB: SELECT * FROM presupuesto.lineaopex_proveedor WHERE id = 145
+    DB-->>Repo: Registro existente
+    Repo-->>Svc: Optional<LineaOpexProveedorEntity>
+    Svc-->>Ctrl: LineaOpexProveedorResponseDTO
+    Ctrl-->>GW: HTTP 200 OK + Payload
+    GW-->>UI: Despliega mdlEditLineaOpexProv con datos precargados
+
+    %% Flujo 2: Modificación y Suspensión Lógica
+    Note over Operador, DB: 2. Modificación de Parámetros o Suspensión (Soft Delete)
+    Operador->>UI: Conmuta cboEditEstado a INACTIVO (0) y presiona 'Guardar'
+    UI->>UI: Despliega dlgConfirmarEdicion (MSG-MAS-CNF-082 con advertencia)
+    Operador->>UI: Confirma operación en el diálogo
+    UI->>GW: PUT /api/v1/mas-despliegue/presupuesto/linea-opex-proveedor/145
+    GW->>Auth: Valida Scope 'mas_despliegue:presupuesto:linea_opex_proveedor:write'
+    Auth-->>Ctrl: Autorizado (SecurityContext: sub="usr_calvarado")
+    
+    Ctrl->>Svc: update(145, dto, authUser)
+    
+    rect rgb(20, 30, 45)
+        Note over Svc, DB: Transacción Atómica (@Transactional)
+        Svc->>Repo: findById(145)
+        alt ID no existe
+            Svc-->>Ctrl: throw ResourceNotFoundException("MSG-MAS-PRV-004")
+            Ctrl-->>GW: HTTP 404 Not Found
+        else ID existe
+            Svc->>Svc: Evalúa cambio de combinación cuádrupla
+            opt Si modificó Promotor/Línea/Proveedor/Sublínea
+                Svc->>Repo: existsByCuadrupla(promotor, origen, prov, sub, excludeId=145)
+                alt Colisión detectada
+                    Svc-->>Ctrl: throw DuplicateResourceException("MSG-MAS-PRV-009")
+                    Ctrl-->>GW: HTTP 409 Conflict
+                end
+            end
+            Svc->>Svc: Aplica Soft Delete / Update (estado = 0, audit)
+            Svc->>Repo: save(entity)
+            Repo->>DB: UPDATE presupuesto.lineaopex_proveedor SET estado=0, ...
+            DB-->>Repo: 1 row affected
+        end
+    end
+
+    Svc-->>Ctrl: LineaOpexProveedorResponseDTO (estado: 0)
+    Ctrl-->>GW: HTTP 200 OK + ResponseDTO
+    GW-->>UI: Cierra modal, toast MSG-MAS-SUC-082, refresca badge en grilla
+
+    %% Efecto Downstream
+    Note over DB, Downstream: Downstream: Siguiente intento de emisión de OC consulta estado = 1
+    Downstream->>DB: SELECT estado FROM presupuesto.lineaopex_proveedor WHERE id = 145
+    DB-->>Downstream: estado = 0 (INACTIVO)
+    Downstream-->>Downstream: Bloquea generación de OC (RN-MAS-022)
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: DTOs Java 21 -->
+        <section id="tec-5" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">5.</span> DTOs y Modelos en Java 21 (Records Inmutables)
+          </h3>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 font-mono text-xs text-slate-300 overflow-x-auto">
+            <pre class="text-purple-400">public record <span class="text-cyan-300">UpdateLineaOpexProveedorRequest</span>(
+    <span class="text-amber-400">@NotNull</span>(message = "El idPromotor es obligatorio") Integer idPromotor,
+    <span class="text-amber-400">@NotNull</span>(message = "El idLineaOpexOrigen es obligatorio") Integer idLineaOpexOrigen,
+    <span class="text-amber-400">@NotNull</span>(message = "El idProveedor es obligatorio") Integer idProveedor,
+    <span class="text-amber-400">@NotBlank</span> <span class="text-amber-400">@Size</span>(max = 100) String lineaOpexProveedor,
+    <span class="text-amber-400">@NotNull</span> <span class="text-amber-400">@Min</span>(0) <span class="text-amber-400">@Max</span>(1) Integer estado
+) {}
+
+public record <span class="text-cyan-300">PatchEstadoRequest</span>(
+    <span class="text-amber-400">@NotNull</span> <span class="text-amber-400">@Min</span>(0) <span class="text-amber-400">@Max</span>(1) Integer estado
+) {}</pre>
+          </div>
+        </section>
+
+        <!-- Section 6: Security and RBAC -->
+        <section id="tec-6" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">6.</span> Seguridad y Control de Acceso (OAuth2 / ABAC)
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-bold text-white mb-2">Scope y PreAuthorize</h4>
+              <p class="font-mono text-cyan-300 bg-slate-900 p-2 rounded border border-slate-800">
+                @PreAuthorize("hasAuthority('SCOPE_mas_despliegue:presupuesto:linea_opex_proveedor:write')")
+              </p>
+              <p class="text-slate-400 mt-2">Protege los endpoints PUT y PATCH, exigiendo credenciales activas del módulo presupuestario.</p>
+            </div>
+            <div class="bg-slate-800/60 p-4 rounded-xl border border-slate-700">
+              <h4 class="font-bold text-white mb-2">Auditoría Inmutable (RN-GLO-001)</h4>
+              <p class="text-slate-300">El campo <code class="text-cyan-300">usuario_modificacion</code> se extrae directamente de <code class="text-amber-300">SecurityContextHolder</code> sin admitir manipulación en el cuerpo del request HTTP.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: CoE Matrix -->
+        <section id="tec-7" class="space-y-4">
+          <h3 class="text-xl font-bold text-white flex items-center gap-2 border-b border-slate-800 pb-2">
+            <span class="text-purple-400">7.</span> Matriz de Cumplimiento de Lineamientos CoE
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-300 border-collapse">
+              <thead>
+                <tr class="bg-slate-800 text-slate-400 uppercase tracking-wider border-b border-slate-700">
+                  <th class="py-3 px-4 font-semibold">Lineamiento CoE</th>
+                  <th class="py-3 px-4 font-semibold">Directiva Aplicada</th>
+                  <th class="py-3 px-4 font-semibold text-center">Estado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800 font-sans">
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 font-bold text-cyan-300">Gobierno API</td>
+                  <td class="py-3 px-4 text-slate-300">URIs en kebab-case pluralizado, PUT idempotente, PATCH granular y ProblemDetails (RFC 7807).</td>
+                  <td class="py-3 px-4 text-center text-emerald-400 font-bold">✅ Cumple</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 font-bold text-cyan-300">Seguridad</td>
+                  <td class="py-3 px-4 text-slate-300">Prohibición de eliminación física (Soft Delete), validación de scopes OAuth2 y sanitización Jakarta.</td>
+                  <td class="py-3 px-4 text-center text-emerald-400 font-bold">✅ Cumple</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 font-bold text-cyan-300">Arquitectura Cloud</td>
+                  <td class="py-3 px-4 text-slate-300">Aislamiento por Bounded Context (presupuesto), Java 21 Virtual Threads y Aurora PostgreSQL.</td>
+                  <td class="py-3 px-4 text-center text-emerald-400 font-bold">✅ Cumple</td>
+                </tr>
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-3 px-4 font-bold text-cyan-300">Observabilidad</td>
+                  <td class="py-3 px-4 text-slate-300">Trazabilidad distribuida W3C (traceId/spanId), logs JSON estructurados y métricas Micrometer.</td>
+                  <td class="py-3 px-4 text-center text-emerald-400 font-bold">✅ Cumple</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript Logic -->
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'dark', securityLevel: 'loose' });
+
+    // Sequence Diagram Zoom & Pan
+    let seqScale = 1;
+    let isSeqPanning = false;
+    let seqStartX = 0, seqStartY = 0;
+    let seqTranslateX = 0, seqTranslateY = 0;
+
+    const seqViewport = document.getElementById('viewport-secuencia');
+    const seqContainer = document.getElementById('seq-diagram-container');
+
+    function updateSeqTransform() {
+      seqContainer.style.transform = `translate(${seqTranslateX}px, ${seqTranslateY}px) scale(${seqScale})`;
+    }
+
+    function zoomSeqDiagram(delta) {
+      seqScale = Math.min(Math.max(0.4, seqScale + delta), 2.2);
+      updateSeqTransform();
+    }
+
+    function resetSeqDiagramZoom() {
+      seqScale = 1;
+      seqTranslateX = 0;
+      seqTranslateY = 0;
+      updateSeqTransform();
+    }
+
+    seqViewport.addEventListener('mousedown', (e) => {
+      isSeqPanning = true;
+      seqStartX = e.clientX - seqTranslateX;
+      seqStartY = e.clientY - seqTranslateY;
+      seqViewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isSeqPanning) return;
+      seqTranslateX = e.clientX - seqStartX;
+      seqTranslateY = e.clientY - seqStartY;
+      updateSeqTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isSeqPanning = false;
+      seqViewport.style.cursor = 'grab';
+    });
+  </script>
+</body>
+</html>
+

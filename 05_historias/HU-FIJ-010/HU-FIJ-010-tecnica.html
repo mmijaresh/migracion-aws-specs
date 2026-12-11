@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-010 (Técnica): Padrón de Firmantes EECC por Ámbitos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>body{font-family:'Inter',sans-serif}code,pre{font-family:'JetBrains Mono',monospace}.dv{position:relative;width:100%;min-height:460px;height:560px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:1rem;overflow:hidden;cursor:grab;user-select:none}.dv:active{cursor:grabbing}.dc{position:absolute;top:0;left:0;width:100%;height:100%;transform-origin:center;display:flex;align-items:center;justify-content:center;padding:1rem}.dc svg{max-width:95%!important;max-height:95%!important}.zt{position:absolute;top:12px;right:12px;z-index:30;display:flex;gap:5px;background:rgba(255,255,255,.95);padding:5px;border-radius:8px;border:1px solid #cbd5e1}.zb{width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;background:white;border:1px solid #e2e8f0;border-radius:6px;color:#334155;cursor:pointer}.zb:hover{background:#f1f5f9}@media print{.no-print{display:none!important}.dv{height:auto!important;overflow:visible!important}}</style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+  <div class="max-w-6xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Técnica · Fija</span>
+      <h1 class="text-base font-bold text-slate-900">HU-FIJ-010: Padrón de Firmantes EECC</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="HU-FIJ-010-funcional.html" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">📋 Ver Funcional</a>
+      <button onclick="window.print()" class="px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir</button>
+    </div>
+  </div>
+</header>
+<div class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+  <div class="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-400 font-semibold block uppercase">Microservicio</span><span class="text-sm font-bold font-mono text-slate-800">ms-subproyectos-fija</span></div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-400 font-semibold block uppercase">Edición UI</span><span class="text-sm font-bold text-slate-800">Inline en Fila (In-Place)</span></div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-400 font-semibold block uppercase">Constraint BD</span><span class="text-sm font-bold text-rose-600">CHK Ambito si ACTIVO</span></div>
+    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm"><span class="text-slate-400 font-semibold block uppercase">Streaming Kafka</span><span class="text-sm font-bold text-slate-800">firmante-eecc.actualizado.v1</span></div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Contratos OpenAPI</h2>
+    <div class="space-y-3 text-xs font-mono">
+      <div class="p-3 bg-slate-900 text-slate-200 rounded-xl">
+        <div class="text-blue-400 font-bold">GET /api/v1/fija/firmantes-eecc?page=0&size=15&search={term}</div>
+        <p class="text-slate-400 my-1 font-sans">Retorna el padrón de firmantes con sus ámbitos de actuación.</p>
+        <div class="text-emerald-400">→ 200 OK: Page&lt;FirmanteEeccResumenDTO&gt;</div>
+      </div>
+      <div class="p-3 bg-slate-900 text-slate-200 rounded-xl">
+        <div class="text-amber-400 font-bold">PUT /api/v1/fija/firmantes-eecc/{id}</div>
+        <p class="text-slate-400 my-1 font-sans">Actualización inline. Valida que si está ACTIVO posea al menos 1 ámbito habilitado.</p>
+        <div class="text-emerald-400">→ 200 OK: FirmanteEeccResumenDTO</div>
+        <div class="text-rose-400">→ 400 Bad Request: MSG-FIJ-ERR-010</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-2">Diagrama de Secuencia E2E</h2>
+    <div class="dv" id="vp"><div class="zt"><button class="zb" onclick="zi()">+</button><button class="zb" onclick="zo()">-</button><button class="zb" onclick="rz()">⟲</button></div>
+      <div class="dc" id="dc"><div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Admin as Administrador de Red Fija
+    participant UI as Angular SPA
+    participant GW as API Gateway
+    participant MS as ms-subproyectos-fija
+    participant DB as PostgreSQL Aurora
+    participant MSK as Apache MSK
+
+    Admin->>UI: Modifica controles inline en fila y pulsa Guardar
+    UI->>GW: PUT /api/v1/fija/firmantes-eecc/105
+    GW->>MS: Validar token JWT RBAC
+    MS->>MS: Validar regla RN-FIJ-033 (al menos 1 ámbito si ACTIVO)
+    alt Validación falla
+        MS-->>UI: 400 Bad Request (MSG-FIJ-ERR-010)
+    else Validación exitosa
+        MS->>DB: UPDATE firmantes_eecc_fija SET eecc_id=?, tipo_planta=?, despliegue=?, ... WHERE id = 105
+        MS->>MSK: Publicar evento pe.com.telefonica.fija.firmante-eecc.actualizado
+        DB-->>MS: Commit
+        MS-->>UI: 200 OK FirmanteEeccResumenDTO
+        UI-->>Admin: Muestra MSG-FIJ-033 y bloquea fila en modo lectura
+    end
+      </div></div>
+    </div>
+  </div>
+
+</div>
+<script>
+  mermaid.initialize({startOnLoad:true,theme:'neutral',securityLevel:'loose'});
+  let s=1,tx=0,ty=0;
+  function ut(){document.getElementById('dc').style.transform=`translate(${tx}px,${ty}px) scale(${s})`;}
+  function zi(){s=Math.min(s+.15,2.5);ut();}function zo(){s=Math.max(s-.15,.4);ut();}function rz(){s=1;tx=0;ty=0;ut();}
+  let dr=false,sx,sy;
+  document.getElementById('vp').addEventListener('mousedown',e=>{if(e.target.closest('.zt'))return;dr=true;sx=e.clientX-tx;sy=e.clientY-ty;});
+  window.addEventListener('mousemove',e=>{if(!dr)return;tx=e.clientX-sx;ty=e.clientY-sy;ut();});
+  window.addEventListener('mouseup',()=>{dr=false;});
+</script>
+</body></html>

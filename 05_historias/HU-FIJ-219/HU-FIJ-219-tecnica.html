@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-219 (Técnica): Consulta de ItemPlan y Autocompletado Logístico</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Técnica · Backend / Read-Only</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Aurora PostgreSQL · ABAC</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-219: Consulta ItemPlan Solicitud VR</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-219-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: fija-gestion-vr-service</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Consultas Read-Only Réplicas Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">ABAC (Tenencia Contratas)</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Scope: fija:vr:request:create</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-900/60 text-indigo-300 border border-indigo-700/50">Permiso BD: 125</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">Estado: Validado Funcional</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">HU-FIJ-219 — Especificación Técnica: Consulta de ItemPlan, Filtrado de PTRs Aprobadas con VR y Autocompletado Logístico con Bloqueo Preventivo</h2>
+      <p class="mt-2 text-slate-400 text-sm leading-relaxed max-w-4xl">
+        Diseño de arquitectura target para la consulta reactiva en segundo plano de ItemPlan (sin botón de búsqueda interactivo), evaluación de concurrencia para bloqueo preventivo, recuperación de órdenes en estado Aprobado con VR de 7 dígitos y resolución determinística de Centro PR02 y Almacén en Amazon Aurora PostgreSQL 16.
+      </p>
+    </div>
+
+    <!-- 1. Arquitectura y Stack Tecnológico -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-400 rounded-full"></span>
+        <span>1. Arquitectura de Solución y Stack Tecnológico Target</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-blue-400 font-semibold block mb-1">Capa de Exposición</span>
+          <p class="text-slate-300 font-medium">AWS API Gateway + WAF v2</p>
+          <p class="text-slate-400 mt-1">Validación perimetral de scopes JWT y control ABAC por contrata (<code>custom:eecc_id == itemplan.eecc_id</code>).</p>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-emerald-400 font-semibold block mb-1">Microservicio Backend</span>
+          <p class="text-slate-300 font-medium">Spring Boot 3.3.x (Java 21 LTS)</p>
+          <p class="text-slate-400 mt-1">Virtual Threads (Loom), proyecciones JPQL directas y resolución determinística de almacenes con caché.</p>
+        </div>
+        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70">
+          <span class="text-purple-400 font-semibold block mb-1">Almacenamiento Persistente</span>
+          <p class="text-slate-300 font-medium">Amazon Aurora PostgreSQL 16</p>
+          <p class="text-slate-400 mt-1">Consultas <code>@Transactional(readOnly = true)</code> dirigidas a las réplicas de lectura de Aurora (P95 &lt; 80ms).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Seguridad y Matriz SoD / ABAC -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-400 rounded-full"></span>
+        <span>2. Seguridad, Autenticación y Matriz SoD / ABAC (RN-GLO-002)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-700 rounded-lg">
+          <thead class="bg-slate-900/80 text-slate-300">
+            <tr>
+              <th class="p-3 border-b border-slate-700">Rol de Usuario</th>
+              <th class="p-3 border-b border-slate-700">Scope Requerido</th>
+              <th class="p-3 border-b border-slate-700">Permiso BD (ID)</th>
+              <th class="p-3 border-b border-slate-700">Aislamiento de Tenencia (ABAC)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-700/60 text-slate-300">
+            <tr>
+              <td class="p-3 font-semibold text-white">TERRITORIO_INGENIERIA_CONTRATAS</td>
+              <td class="p-3 font-mono text-purple-300">fija:vr:request:create, fija:materiales:read</td>
+              <td class="p-3 font-mono text-emerald-400">125</td>
+              <td class="p-3 text-emerald-300">Aislamiento por contrata: Solo puede consultar ItemPlans asociados a su <code>custom:eecc_id</code>.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-white">TERRITORIO_INGENIERIA_GESTOR / PEX_GESTOR</td>
+              <td class="p-3 font-mono text-purple-300">fija:vr:request:create, fija:materiales:read</td>
+              <td class="p-3 font-mono text-emerald-400">125</td>
+              <td class="p-3">Supervisión Técnica TDP: Acceso global para consulta y auditoría de cualquier ItemPlan.</td>
+            </tr>
+            <tr>
+              <td class="p-3 font-semibold text-white">Soporte Zonal / Despliegue</td>
+              <td class="p-3 font-mono text-purple-300">fija:materiales:read</td>
+              <td class="p-3 font-mono text-emerald-400">125</td>
+              <td class="p-3">Acceso técnico para soporte ante inconsistencias de catálogo de almacenes.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Contratos OpenAPI 3.0 -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-emerald-400 rounded-full"></span>
+        <span>3. Contratos REST OpenAPI 3.0</span>
+      </h3>
+
+      <div class="space-y-4">
+        <!-- Endpoint 1 -->
+        <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-400 uppercase">1. Validación Previa de Concurrencia (RN-FIJ-074)</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-600/60 font-mono text-xs text-emerald-300 font-bold">GET</span>
+          </div>
+          <p class="font-mono text-xs text-amber-300 mb-2">/api/v1/fija/gestion-vr/itemplans/{itemplan}/validacion-previa</p>
+          <pre class="bg-slate-950 p-3 rounded-lg text-xs text-slate-300 overflow-x-auto font-mono"><code>{
+  "itemplan": "26-7987999620",
+  "tieneSolicitudPendiente": false,
+  "codigoSolicitudPendiente": null,
+  "mensajeBloqueo": null
+}</code></pre>
+        </div>
+
+        <!-- Endpoint 2 -->
+        <div class="bg-slate-900 p-4 rounded-xl border border-slate-700">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold text-slate-400 uppercase">2. Recuperación de PTRs Aprobadas con VR y Metadatos Logísticos</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-600/60 font-mono text-xs text-emerald-300 font-bold">GET</span>
+          </div>
+          <p class="font-mono text-xs text-amber-300 mb-2">/api/v1/fija/gestion-vr/itemplans/{itemplan}/ptrs-aprobadas</p>
+          <pre class="bg-slate-950 p-3 rounded-lg text-xs text-emerald-300 overflow-x-auto font-mono"><code>{
+  "itemplan": "26-7987999620",
+  "eecc": "DOMINION",
+  "jefatura": "AREQUIPA",
+  "centro": "PR02",
+  "almacen": "BD30",
+  "ptrs": [
+    {
+      "ptr": "2026-700100030",
+      "vr": "6020036",
+      "area": "FO",
+      "etiquetaVisual": "2026-700100030 (FO)"
+    }
+  ]
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Modelo de Datos DDL PostgreSQL -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-400 rounded-full"></span>
+        <span>4. Modelo de Datos y DDL (PostgreSQL Aurora)</span>
+      </h3>
+      <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-blue-300 overflow-x-auto max-h-60 font-mono"><code>CREATE TABLE IF NOT EXISTS fija.catalogo_almacen_centro (
+    id_catalogo_almacen BIGSERIAL PRIMARY KEY,
+    centro              VARCHAR(10) NOT NULL DEFAULT 'PR02',
+    id_empresa_colab    INTEGER NOT NULL,
+    id_jefatura         INTEGER NOT NULL,
+    codigo_almacen      VARCHAR(10) NOT NULL, -- ej. 'BD30'
+    descripcion_almacen VARCHAR(100),
+    activo              BOOLEAN NOT NULL DEFAULT TRUE,
+    
+    CONSTRAINT uq_centro_eecc_jefatura UNIQUE (centro, id_empresa_colab, id_jefatura)
+);
+
+CREATE INDEX idx_po_itemplan_aprobado_vr 
+    ON fija.planobra_po (itemplan, estado_po, vr) 
+    WHERE estado_po = 'Aprobado';
+
+CREATE INDEX idx_svr_itemplan_pendiente 
+    ON fija.solicitud_vale_reserva (itemplan, estado_validacion) 
+    WHERE estado_validacion = 'PENDIENTE';</code></pre>
+    </section>
+
+    <!-- 5. Diagrama de Secuencia E2E -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-400 rounded-full"></span>
+        <span>5. Diagrama de Secuencia Técnico E2E</span>
+      </h3>
+      <p class="text-slate-400 text-xs">Flujo interactivo con debounce en cliente, validación de concurrencia en backend y resolución determinística de almacén.</p>
+      
+      <!-- Visor con Pan & Zoom -->
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.2)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor EECC as Usuario EECC (Contrata)
+    participant UI as Angular SPA (/getSolicitudVR)
+    participant APIGW as AWS API Gateway / WAF
+    participant SecFilter as EeccMultiTenantFilter
+    participant Controller as SolicitudVrItemplanController
+    participant Service as SolicitudVrItemplanService
+    participant RepoPo as PlanObraPoRepository
+    participant RepoSvr as SolicitudValeReservaRepository
+    participant DB as Amazon Aurora PostgreSQL (Reader)
+
+    EECC->>UI: Digita ItemPlan "26-7987999620" en txtItemplan (Sin botón de búsqueda)
+    UI->>UI: debounceTime(400ms) tras completar longitud
+    UI->>APIGW: GET /api/v1/fija/gestion-vr/itemplans/26-7987999620/validacion-previa
+    APIGW->>SecFilter: Validar Scope 'fija:vr:request:create' y Tenencia EECC
+
+    alt Violación de Tenencia EECC (RN-GLO-002)
+        SecFilter-->>APIGW: HTTP 403 Forbidden (MSG-GLO-002)
+        APIGW-->>UI: HTTP 403 Forbidden
+        UI-->>EECC: Alerta: "Acceso no autorizado sobre este ItemPlan"
+    end
+
+    SecFilter->>Controller: Forward Request
+    Controller->>Service: validarSolicitudPendiente("26-7987999620")
+    Service->>RepoSvr: existsPendienteByItemplan("26-7987999620")
+    RepoSvr->>DB: SELECT COUNT(1) FROM fija.solicitud_vale_reserva WHERE itemplan = '26-7987999620' AND estado_validacion = 'PENDIENTE'
+    DB-->>RepoSvr: Conteo = 1 (Tiene solicitud previa en trámite)
+
+    alt Solicitud VR Pendiente Detectada (RN-FIJ-074)
+        Service-->>Controller: ValidacionPreviaResponse (tieneSolicitudPendiente = true)
+        Controller-->>UI: HTTP 200 OK (tieneSolicitudPendiente = true, MSG-FIJ-641)
+        UI->>UI: Despliega SweetAlert mdlAlertaBloqueoVr con MSG-FIJ-641
+        UI-->>EECC: Muestra modal bloqueante con botón 'OK'
+    end
+
+    Note over Service,DB: Si no tiene pendientes, consulta PTRs y metadatos logísticos
+    UI->>APIGW: GET /api/v1/fija/gestion-vr/itemplans/26-7987999620/ptrs-aprobadas
+    Controller->>Service: getPtrsAprobadasConVr("26-7987999620")
+    Service->>RepoPo: findPtrsAprobadasConVr("26-7987999620")
+    RepoPo->>DB: SELECT po.codigo_po, po.vr, po.area_material, ec.razon_social, j.nombre FROM fija.planobra_po po ... WHERE po.itemplan = '26-7987999620' AND po.estado_po = 'Aprobado' AND po.vr ~ '^[0-9]{7}$'
+    DB-->>RepoPo: List<PtrAprobadaProjection>
+    Service->>DB: SELECT codigo_almacen FROM fija.catalogo_almacen_centro WHERE centro = 'PR02' AND id_empresa_colab = :eecc AND id_jefatura = :jefatura
+    DB-->>Service: Almacén = "BD30"
+
+    Service-->>Controller: InfoItemplanPtrsResponse
+    Controller-->>APIGW: HTTP 200 OK + JSON Payload
+    APIGW-->>UI: HTTP 200 OK + JSON Payload
+    UI->>UI: Habilita cboPtr con "2026-700100030 (FO)"
+    EECC->>UI: Selecciona la orden en cboPtr
+    UI->>UI: Autocompleta lblVr (6020036), lblEecc (DOMINION), lblJefatura (AREQUIPA), lblCentro (PR02), lblAlmacen (BD30)
+    UI->>UI: Despliega grilla inferior de materiales para la obra (HU-FIJ-220)
+    UI-->>EECC: Vista lista para formulación de materiales
+          </pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. DTOs Java 21 Records & TypeScript -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-amber-400 rounded-full"></span>
+        <span>6. Contratos de Datos (Java 21 Records & TypeScript Interfaces)</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Backend: Java 21 Record</h4>
+          <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-amber-300 overflow-x-auto max-h-56 font-mono"><code>public record InfoItemplanPtrsResponse(
+    String itemplan,
+    String eecc,
+    String jefatura,
+    String centro,
+    String almacen,
+    List&lt;PtrAprobadaItemDto&gt; ptrs
+) {}
+
+public record PtrAprobadaItemDto(
+    String ptr,
+    String vr,
+    String area,
+    String etiquetaVisual
+) {}</code></pre>
+        </div>
+        <div>
+          <h4 class="text-xs font-bold text-slate-400 uppercase mb-2">Frontend: TypeScript Interface</h4>
+          <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-sky-300 overflow-x-auto max-h-56 font-mono"><code>export interface InfoItemplanPtrsResponse {
+  itemplan: string;
+  eecc: string;
+  jefatura: string;
+  centro: string;
+  almacen: string;
+  ptrs: PtrAprobadaItem[];
+}
+
+export interface PtrAprobadaItem {
+  ptr: string;
+  vr: string;
+  area: string;
+  etiquetaVisual: string;
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Manejo de Errores RFC 7807 -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-rose-400 rounded-full"></span>
+        <span>7. Manejo de Errores RFC 7807 (Problem Details)</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+          <span class="text-rose-400 font-bold block mb-1">409 Conflict · MSG-FIJ-641</span>
+          <p class="text-slate-300">Solicitud VR pendiente en Bandeja Solicitud Vale Reserva: Bloqueo preventivo de la obra.</p>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+          <span class="text-amber-400 font-bold block mb-1">404 Not Found · MSG-FIJ-642</span>
+          <p class="text-slate-300">ItemPlan sin órdenes PTR de materiales en estado Aprobado con Vale de Reserva asignado.</p>
+        </div>
+        <div class="bg-slate-900 p-3 rounded-lg border border-slate-700">
+          <span class="text-purple-400 font-bold block mb-1">403 Forbidden · MSG-GLO-002</span>
+          <p class="text-slate-300">Violación perimetral ABAC: Contrata intentando consultar un ItemPlan que no le pertenece.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Componente Frontend Angular 18+ -->
+    <section class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl space-y-4">
+      <h3 class="text-xl font-bold text-white flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-teal-400 rounded-full"></span>
+        <span>8. Componente Frontend Angular 18+ Standalone</span>
+      </h3>
+      <pre class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-teal-300 overflow-x-auto max-h-56 font-mono"><code>@Component({
+  selector: 'app-cabecera-solicitud-vr',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule],
+  templateUrl: './cabecera-solicitud-vr.component.html'
+})
+export class CabeceraSolicitudVrComponent implements OnInit {
+  private readonly fb = inject(FormBuilder);
+  private readonly service = inject(SolicitudVrItemplanService);
+  public cabeceraForm!: FormGroup;
+
+  ngOnInit(): void {
+    this.cabeceraForm = this.fb.group({
+      itemplan: ['', Validators.required],
+      ptr: [{ value: '', disabled: true }],
+      centro: [{ value: 'PR02', disabled: true }]
+    });
+
+    this.cabeceraForm.get('itemplan')?.valueChanges.pipe(
+      debounceTime(400),
+      distinctUntilChanged()
+    ).subscribe(val =&gt; {
+      if (val &amp;&amp; val.length &gt;= 13) this.validarYConsultar(val);
+    });
+  }
+}</code></pre>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-800 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-219 · Especificación Técnica Oficial · Arquitectura Cloud AWS · Spring Boot 3 + Angular 18+ · Generado para HubLean
+  </footer>
+
+  <!-- Script Mermaid y Pan & Zoom -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, sans-serif',
+      sequence: {
+        diagramMarginX: 20,
+        diagramMarginY: 20,
+        actorMargin: 40,
+        width: 140,
+        height: 45,
+        boxMargin: 10
+      }
+    });
+
+    const zs = {};
+    function ini(id) {
+      if (!zs[id]) {
+        zs[id] = { sc: 1, x: 0, y: 0, drg: false, sx: 0, sy: 0 };
+        const v = document.getElementById('v' + id);
+        const c = document.getElementById('c' + id);
+        if (!v || !c) return;
+
+        v.addEventListener('mousedown', (e) => {
+          if (e.target.closest('.zt')) return;
+          zs[id].drg = true;
+          zs[id].sx = e.clientX - zs[id].x;
+          zs[id].sy = e.clientY - zs[id].y;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!zs[id].drg) return;
+          zs[id].x = e.clientX - zs[id].sx;
+          zs[id].y = e.clientY - zs[id].sy;
+          upd(id);
+        });
+
+        window.addEventListener('mouseup', () => {
+          zs[id].drg = false;
+        });
+      }
+    }
+
+    function upd(id) {
+      const c = document.getElementById('c' + id);
+      if (c && zs[id]) {
+        c.style.transform = `translate(${zs[id].x}px, ${zs[id].y}px) scale(${zs[id].sc})`;
+      }
+    }
+
+    function zm(id, d) {
+      ini(id);
+      zs[id].sc = Math.min(Math.max(0.3, zs[id].sc + d), 3.0);
+      upd(id);
+    }
+
+    function rz(id) {
+      ini(id);
+      zs[id].sc = 1;
+      zs[id].x = 0;
+      zs[id].y = 0;
+      upd(id);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => ini(1));
+  </script>
+</body>
+</html>

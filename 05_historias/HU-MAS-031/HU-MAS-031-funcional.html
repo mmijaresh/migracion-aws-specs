@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-031 - Generación y Descarga de Acta de Certificación OPEX en PDF</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 480px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-031</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Generación y Descarga de Acta de Certificación OPEX en PDF</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-031-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor de Despliegue, Administrador de OC, Analista GETEC o Contratista EECC</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Seleccionar el icono de PDF sobre una solicitud de certificación OPEX, compilar y previsualizar o descargar el Acta oficial con las firmas digitales</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Contar con el respaldo contractual probatorio indispensable para la certificación contable (RN-MAS-008) y facilitar la liquidación y pago de la contrata</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 3 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Ciclo de Generación y Descarga de Acta OPEX (3 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center text-xs font-bold">1</span>
+          <h3 class="font-bold text-slate-900">Petición Documental</h3>
+        </div>
+        <p class="text-xs text-slate-600">Clic en <code>icnDescargarActaPdf</code>. Se valida el scope de seguridad y se activa el spinner <code>spnGenerandoPdf</code>.</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-indigo-600 text-white flex items-center justify-center text-xs font-bold">2</span>
+          <h3 class="font-bold text-slate-900">Compilación en Memoria</h3>
+        </div>
+        <p class="text-xs text-slate-600">El motor de reportes compila el dataset de obra, partidas de transporte y los 4 sellos digitales con código QR de verificación (RN-MAS-008).</p>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <div class="flex items-center space-x-2 mb-2">
+          <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">3</span>
+          <h3 class="font-bold text-slate-900">Visor Modal y Descarga</h3>
+        </div>
+        <p class="text-xs text-slate-600">Despliegue del documento en <code>pnlVisorPdf</code> incrustado y opción de guardado directo a disco con <code>btnDescargarPdfLocal</code>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Proceso -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama del Flujo de Emisión de Acta OPEX</h2>
+        <p class="text-xs text-slate-500">Arrastre con el ratón para desplazar; use los botones (+ / - / ↺) para zoom interactivo.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded border border-purple-200">FLUJO-MAS-ADM-OC-OPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Disparo de Generación"]
+        start_node(["🟢 Inicio: Clic en icnDescargarActaPdf"]) --> check_auth{"¿Usuario con Permiso Documental?"}
+        check_auth -- "No" --> err_auth["🔴 Bloqueo: Notificación 403 Forbidden"]
+        check_auth -- "Sí" --> show_spn["⏳ Activar Indicador spnGenerandoPdf"]
+    end
+
+    subgraph S2 ["2. Compilación del Documento Legal"]
+        show_spn --> fetch_data["⚙️ Recuperar Datos de Obra, Partidas y Firmas Digitales"]
+        fetch_data --> check_found{"¿Datos Existentes?"}
+        check_found -- "No" --> err_404["⚠️ Notificar: 'Hoja de Gestión o Solicitud no válida'"]
+        check_found -- "Sí" --> generate_pdf["📄 Compilar Documento PDF Oficial en Memoria"]
+        generate_pdf --> stream_pdf["📤 Transmitir Archivo al Navegador"]
+    end
+
+    subgraph S3 ["3. Previsualización y Descarga"]
+        stream_pdf --> open_modal["🪟 Desplegar Ventana Modal mdlVisorActaPdfOpex"]
+        open_modal --> render_view["📋 Renderizar Documento en pnlVisorPdf"]
+        render_view --> user_action{"¿Acción del Operador?"}
+        user_action -- "Descargar a Disco" --> click_download["👆 Clic en botón 'Descargar'"]
+        user_action -- "Cerrar Visor" --> click_close["👆 Clic en botón 'Cerrar'"]
+        click_download --> save_file["💾 Guardado de Acta en el Equipo"]
+        save_file --> end_node(["🔴 Fin: Documento Descargado"])
+        click_close --> end_node
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Componentes de Interfaz de Usuario -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Catálogo de Componentes de Interfaz</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Control de Disparo en Grilla</h3>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><strong>icnDescargarActaPdf:</strong> Botón con icono PDF disponible para solicitudes de certificación (tipo 3).</li>
+          <li><strong>spnGenerandoPdf:</strong> Spinner de progreso con texto informativo durante la compilación.</li>
+        </ul>
+      </div>
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <h3 class="font-bold text-slate-900 mb-2">Ventana Modal (mdlVisorActaPdfOpex)</h3>
+        <ul class="space-y-1.5 text-slate-600">
+          <li><strong>pnlVisorPdf:</strong> Visor PDF integrado con zoom, navegación y herramientas seguras.</li>
+          <li><strong>btnDescargarPdfLocal:</strong> Descarga binaria con nomenclatura <code>Acta_Certificacion_OPEX_{id}.pdf</code>.</li>
+          <li><strong>btnCerrarVisorPdf:</strong> Cierre de ventana y liberación del Blob URL.</li>
+          <li><strong>Estampado de Firmas:</strong> 4 niveles jerárquicos normados (RN-MAS-008).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Criterios de Aceptación (Escenarios BDD Gherkin)</h2>
+    <div class="space-y-3 text-xs">
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 1: Generación y Visualización Exitosa del Acta OPEX (Happy Path)</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el Gestor de Despliegue visualiza una solicitud de certificación OPEX en la grilla,<br>
+          <span class="gkw">Cuando</span> hace clic en el botón "icnDescargarActaPdf",<br>
+          <span class="gkw">Entonces</span> el sistema activa "spnGenerandoPdf", compila el documento en el backend y abre el modal "mdlVisorActaPdfOpex",<br>
+          <span class="gkw">Y</span> despliega en "pnlVisorPdf" el reporte completo con partidas liquidadas de transporte, combinatoria contable OPEX y las 4 firmas digitales suscritas (RN-MAS-008),<br>
+          <span class="gkw">Y</span> al presionar "btnDescargarPdfLocal", descarga el archivo "Acta_Certificacion_OPEX_2026-03-00045.pdf" en su equipo.
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 2: Control de Acceso por Scope Requerido</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> un usuario no cuenta con el scope "mas_despliegue:orden_compra_opex:read_documents",<br>
+          <span class="gkw">Cuando</span> intenta solicitar el flujo binario del acta PDF,<br>
+          <span class="gkw">Entonces</span> el sistema rechaza la petición con código HTTP 403 Forbidden y no expone el contenido del documento.
+        </p>
+      </div>
+
+      <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+        <span class="font-bold text-indigo-700 block mb-1">Escenario 3: Solicitud Inválida o Inexistente</span>
+        <p class="text-slate-600 font-mono">
+          <span class="gkw">Dado que</span> el código de solicitud solicitado no existe en el sistema,<br>
+          <span class="gkw">Cuando</span> el cliente solicita el acta PDF,<br>
+          <span class="gkw">Entonces</span> el sistema devuelve código HTTP 404 Not Found con el mensaje "Hoja de Gestión o Solicitud no válida." (MSG-MAS-OPE-002).
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

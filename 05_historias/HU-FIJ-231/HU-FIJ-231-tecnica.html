@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-231 (Técnica): Carga Automática y Consulta de ItemPlan Madre para Validación Técnica</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 660px; background: #0f172a; border: 1px solid #334155; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(30,41,59,0.9); padding: 6px; border-radius: 10px; border: 1px solid #475569; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.3); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #1e293b; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #334155; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-900 text-slate-100 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50">Técnica · Backend / Cloud</span>
+        <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Spring Boot 3 · Java 21</span>
+        <h1 class="text-base sm:text-lg font-bold text-white truncate">HU-FIJ-231: Validación de ItemPlan Madre</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-231-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-500/50 text-xs font-medium rounded-lg text-blue-300 bg-blue-950/60 hover:bg-blue-900/60 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-700 text-xs font-medium rounded-lg text-slate-300 bg-slate-800 hover:bg-slate-700 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Técnicos -->
+    <div class="bg-slate-800/80 rounded-2xl p-6 sm:p-8 border border-slate-700 shadow-xl">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-700 text-slate-200">Microservicio: ms-obras-publicas-fija</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-900/60 text-emerald-300 border border-emerald-700/50">PostgreSQL Aurora</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-900/60 text-amber-300 border border-amber-700/50">Permiso DB: 299</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-900/60 text-blue-300 border border-blue-700/50">Scope: fija:validacion_itemplan_madre:read</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Especificación Técnica: Carga Automática y Consulta de ItemPlan Madre para Validación Técnica</h1>
+      <p class="mt-2 text-slate-400 text-sm sm:text-base leading-relaxed">Arquitectura backend en Spring Boot 3 para la consulta paginada y carga automática inicial de obras macro en fase de diseño con hijos en estado "Diseño Ejecutado", con índices optimizados en Aurora PostgreSQL.</p>
+    </div>
+
+    <!-- Contratos REST OpenAPI 3.0 -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-6">
+      <div class="border-b border-slate-700 pb-3 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-white">1. Contrato REST OpenAPI 3.0</h2>
+        <span class="text-xs font-mono text-purple-400">Endpoint GET /validacion-itemplan-madre</span>
+      </div>
+
+      <div class="space-y-3">
+        <div class="p-3 bg-slate-900/80 rounded-xl border border-slate-700/80 flex items-center space-x-3">
+          <span class="px-2.5 py-1 text-xs font-bold rounded bg-blue-500/20 text-blue-400 border border-blue-500/30">GET</span>
+          <code class="text-xs text-purple-300 font-mono flex-1">/api/v1/obras-publicas/validacion-itemplan-madre?itemplanMadre={codigo}&page={0}&size={15}</code>
+          <span class="text-xs text-slate-400 font-mono">Scope: fija:validacion_itemplan_madre:read</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">DTO Record: ItemPlan Madre (Java 21)</h3>
+            <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-emerald-400 border border-slate-800 overflow-x-auto">
+public record ItemplanMadreValidacionDTO(
+    String itemplanMadre,
+    Integer itemplanHijos,
+    String nombre,
+    String proyecto,
+    String subProyecto,
+    String prioridad,
+    BigDecimal monto,
+    String solicitud,
+    String ordenCompra,
+    String eecc,
+    String encargado,
+    String numeroCarta,
+    LocalDate fechaRecepcion
+) {}</pre>
+          </div>
+
+          <div>
+            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">DTO Record: PagedResponse</h3>
+            <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-blue-400 border border-slate-800 overflow-x-auto">
+public record PagedResponse&lt;T&gt;(
+    List&lt;T&gt; content,
+    int page,
+    int size,
+    long totalElements,
+    int totalPages,
+    boolean last
+) {}</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Diagrama de Secuencia E2E Interactivo con Pan/Zoom -->
+    <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3">
+        <div>
+          <h2 class="text-base font-bold text-white">2. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          <p class="text-xs text-slate-400">Interacción: Gestor TDP, Frontend Angular 18, API Gateway, Spring Boot 3 y Aurora PostgreSQL.</p>
+        </div>
+        <span class="px-2.5 py-1 text-xs font-semibold bg-purple-900/60 text-purple-300 border border-purple-700/50 rounded-md">Sequence E2E</span>
+      </div>
+
+      <div class="dv" id="v2">
+        <div class="zt">
+          <button class="zb" onclick="z(2, 0.15)" title="Acercar">+</button>
+          <button class="zb" onclick="z(2, -0.15)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(2)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c2">
+          <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor TDP (Integratel)
+    participant UI as Frontend (Angular 18)
+    participant GW as API Gateway (AWS)
+    participant Ctrl as ValidacionItemplanMadreCtrl
+    participant Svc as ValidacionItemplanMadreSvc
+    participant Repo as ItemplanMadreValiRepo
+    participant DB as Aurora PostgreSQL
+
+    Gestor->>UI: Accede a ruta /banIMadreVali
+    UI->>UI: Activar spinner spnCarga y preparar autoLoad
+    UI->>GW: GET /api/v1/obras-publicas/validacion-itemplan-madre?page=0&size=15
+    GW->>GW: Validar token Bearer JWT y scope fija:validacion_itemplan_madre:read
+    GW->>Ctrl: Forward request con Correlation-ID
+    Ctrl->>Svc: obtenerItemsMadreParaValidacion(null, Pageable[page=0, size=15])
+    
+    rect rgb(30, 41, 59)
+        Note over Svc,DB: Consulta @Transactional(readOnly = true)
+        Svc->>Repo: buscarItemsMadreParaValidacion(null, pageable)
+        Repo->>DB: Ejecutar SELECT con JOIN itemplan_hijo (estado = 'Diseño Ejecutado')
+        DB-->>Repo: ResultSet paginado (15 registros)
+        Repo-->>Svc: Page<ItemplanMadreValidacionDTO>
+    end
+
+    Svc-->>Ctrl: PagedResponse<ItemplanMadreValidacionDTO>
+    Ctrl-->>GW: HTTP 200 OK + JSON payload
+    GW-->>UI: HTTP 200 OK
+    UI->>UI: Renderizar tblItemplanMadreVali con 14 columnas oficiales
+    UI-->>Gestor: Exhibe grilla poblada con ícono de organigrama en Columna 1
+    
+    opt Filtrado puntual por código
+        Gestor->>UI: Ingresa "M-26-10-016" en txtItemplanMadre y clic en Consultar
+        UI->>GW: GET /api/v1/.../validacion-itemplan-madre?itemplanMadre=M-26-10-016
+        GW->>Ctrl: Forward con parámetro itemplanMadre
+        Ctrl->>DB: Consulta con filtro exacto
+        DB-->>UI: Retorna expediente específico "M-26-10-016"
+        UI-->>Gestor: Grilla actualizada con 1 registro
+    end
+
+    opt Apertura de modal de evaluación
+        Gestor->>UI: Clic en icnVerHijos en Columna 1
+        UI->>UI: Capturar código y disparar modal #modalItemplanHijos
+        Note over UI: Transición a HU-FIJ-232 (Evaluación por Frentes)
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- SQL Optimizado e Índices -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+        <h2 class="text-base font-bold text-white border-b border-slate-700 pb-2">3. Consulta SQL de Alta Performance</h2>
+        <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-cyan-300 border border-slate-800 overflow-x-auto">
+SELECT 
+    im.itemplan_madre AS itemplanMadre,
+    COUNT(ih.itemplan) AS itemplanHijos,
+    im.nombre_proyecto AS nombre,
+    'OBRAS PUBLICAS' AS proyecto,
+    sp.subproyecto_desc AS subProyecto,
+    CASE WHEN im.flg_prioridad = 1 THEN 'SI' ELSE 'NO' END AS prioridad,
+    im.monto_presupuestal AS monto,
+    shp.codigo_solicitud AS solicitud,
+    socm.codigo_oc AS ordenCompra,
+    e.empresa_colab_desc AS eecc,
+    u.nombre_completo AS encargado,
+    im.numero_carta AS numeroCarta,
+    im.fecha_recepcion AS fechaRecepcion
+FROM itemplan_madre im
+INNER JOIN subproyecto sp ON im.id_subproyecto = sp.id_subproyecto
+LEFT JOIN empresa_colaboradora e ON im.id_empresa_colab = e.id_empresa_colab
+LEFT JOIN usuario u ON im.id_usuario_responsable = u.id_usuario
+LEFT JOIN solicitud_habilitacion_presupuestal shp ON im.itemplan_madre = shp.itemplan_madre
+LEFT JOIN solicitud_orden_compra_madre socm ON im.itemplan_madre = socm.itemplan_madre
+INNER JOIN itemplan_hijo ih ON im.itemplan_madre = ih.itemplan_madre
+WHERE im.estado = 'En Diseño'
+  AND ih.estado = 'Diseño Ejecutado'
+  AND (:itemplanMadre IS NULL OR im.itemplan_madre = :itemplanMadre)
+GROUP BY 
+    im.itemplan_madre, im.nombre_proyecto, sp.subproyecto_desc, 
+    im.flg_prioridad, im.monto_presupuestal, shp.codigo_solicitud, 
+    socm.codigo_oc, e.empresa_colab_desc, u.nombre_completo, 
+    im.numero_carta, im.fecha_recepcion
+ORDER BY im.fecha_recepcion DESC;</pre>
+      </div>
+
+      <div class="bg-slate-800/80 p-6 sm:p-8 rounded-2xl border border-slate-700 shadow-xl space-y-4">
+        <h2 class="text-base font-bold text-white border-b border-slate-700 pb-2">4. Índices Parciales en PostgreSQL Aurora</h2>
+        <pre class="bg-slate-950 p-4 rounded-xl text-xs font-mono text-amber-300 border border-slate-800 overflow-x-auto">
+-- Índice compuesto para JOIN de hijos en estado 'Diseño Ejecutado'
+CREATE INDEX IF NOT EXISTS idx_ih_madre_estado 
+    ON itemplan_hijo (itemplan_madre, estado) 
+    WHERE estado = 'Diseño Ejecutado';
+
+-- Índice para acelerar el escaneo de obras madre en fase de diseño
+CREATE INDEX IF NOT EXISTS idx_im_estado_fecha 
+    ON itemplan_madre (estado, fecha_recepcion DESC) 
+    WHERE estado = 'En Diseño';
+
+-- Índice primario sobre código maestro
+CREATE UNIQUE INDEX IF NOT EXISTS idx_im_codigo_pk 
+    ON itemplan_madre (itemplan_madre);</pre>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'dark',
+      securityLevel: 'loose',
+      sequence: { useMaxWidth: false, showSequenceNumbers: true }
+    });
+
+    const vState = {};
+
+    function initPanZoom(id) {
+      const container = document.getElementById('c' + id);
+      const viewport = document.getElementById('v' + id);
+      if (!container || !viewport) return;
+
+      vState[id] = { scale: 1, pX: 0, pY: 0, isDragging: false, sX: 0, sY: 0 };
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zt')) return;
+        vState[id].isDragging = true;
+        vState[id].sX = e.clientX - vState[id].pX;
+        vState[id].sY = e.clientY - vState[id].pY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!vState[id] || !vState[id].isDragging) return;
+        vState[id].pX = e.clientX - vState[id].sX;
+        vState[id].pY = e.clientY - vState[id].sY;
+        updTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (vState[id]) vState[id].isDragging = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? -0.1 : 0.1;
+        z(id, delta);
+      }, { passive: false });
+    }
+
+    function z(id, delta) {
+      if (!vState[id]) return;
+      vState[id].scale = Math.min(Math.max(vState[id].scale + delta, 0.4), 3.0);
+      updTransform(id);
+    }
+
+    function rz(id) {
+      if (!vState[id]) return;
+      vState[id].scale = 1;
+      vState[id].pX = 0;
+      vState[id].pY = 0;
+      updTransform(id);
+    }
+
+    function updTransform(id) {
+      const c = document.getElementById('c' + id);
+      if (!c || !vState[id]) return;
+      c.style.transform = `translate(${vState[id].pX}px, ${vState[id].pY}px) scale(${vState[id].scale})`;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initPanZoom(2);
+    });
+  </script>
+</body>
+</html>

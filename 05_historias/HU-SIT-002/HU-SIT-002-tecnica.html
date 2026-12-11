@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-002 (Técnica): Microservicio de Consulta Detallada de Sitio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container {
+      position: relative;
+      width: 100%;
+      height: 480px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+    }
+    .mermaid-container:active { cursor: grabbing; }
+    .diagram-content-erd {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.08s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .diagram-content-erd svg {
+      max-width: 95% !important;
+      max-height: 95% !important;
+      filter: drop-shadow(0 2px 8px rgba(0,0,0,0.04));
+    }
+    .zoom-controls {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 4px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #1e293b;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #2563eb; }
+    @media print {
+      .no-print { display: none !important; }
+      .mermaid-container { height: auto !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">DoR Aprobado</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-SIT-002 (Técnica)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-002-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <!-- Sidebar Table of Contents -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">1. Alcance General</a>
+            <a href="#sec-2" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">2. Infraestructura</a>
+            <a href="#sec-3" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">3. Salud Actuator</a>
+            <a href="#sec-4" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">4. Narrativa Técnica</a>
+            <a href="#sec-5" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">5. Endpoints</a>
+            <a href="#sec-6" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">6. Parámetros Salida</a>
+            <a href="#sec-7" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">7. Payloads JSON</a>
+            <a href="#sec-8" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">8. Sincronización</a>
+            <a href="#sec-9" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">9. Modelo BD (ERD)</a>
+            <a href="#sec-10" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">10. Secuencia E2E</a>
+            <a href="#sec-11" class="block px-3 py-1.5 rounded-lg text-slate-600 hover:text-blue-600 hover:bg-blue-50 transition">11. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-4">
+            <span class="px-3 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-full">HU-SIT-002-TECNICA</span>
+            <span class="px-3 py-1 bg-slate-100 text-slate-800 text-xs font-semibold rounded-full font-mono">ms-sites-inventory</span>
+            <span class="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-semibold rounded-full">Spring Boot 3 / Java 21</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Microservicio de Consulta Detallada de Sitio</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Arquitectura de software para recuperación relacional optimizada con JOIN FETCH, agregación de DTOs en cuatro pestañas, auditoría Kafka y evaluación granular de scopes RBAC.
+          </p>
+        </div>
+
+        <!-- Section 1: Alcance -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General</h2>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">
+            Implementación en <code class="bg-slate-100 text-slate-900 px-2 py-0.5 rounded font-mono text-sm">ms-sites-inventory</code> del endpoint de lectura profunda <code class="bg-slate-100 text-slate-900 px-2 py-0.5 rounded font-mono text-sm">GET /api/v1/sitios/{codigoUnico}</code>, consolidando datos maestros de red, características de torre, contratos de propietario y bitácora histórica en modo solo lectura.
+          </p>
+        </section>
+
+        <!-- Section 2: Infraestructura -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Conexión e Infraestructura Target (AWS)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-xs font-bold text-blue-600 uppercase tracking-wider block mb-1">Base de Datos</span>
+              <p class="font-bold text-slate-900">Amazon Aurora PostgreSQL 16</p>
+              <p class="text-slate-500 font-mono text-xs mt-1">Endpoint Reader (Lectura)</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-xs font-bold text-blue-600 uppercase tracking-wider block mb-1">Event Broker</span>
+              <p class="font-bold text-slate-900">Amazon MSK (Kafka 3.6)</p>
+              <p class="text-slate-500 font-mono text-xs mt-1">telecom.auditoria.operaciones.v1</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="text-xs font-bold text-blue-600 uppercase tracking-wider block mb-1">Documentos</span>
+              <p class="font-bold text-slate-900">Amazon S3 / Doc Manager</p>
+              <p class="text-slate-500 font-mono text-xs mt-1">telecom-sitios-documentos-prod</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Errores de Salud -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Conectividad y Salud (Actuator)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-semibold">
+                <tr>
+                  <th class="p-3 border-b">Componente</th>
+                  <th class="p-3 border-b">Endpoint Actuator</th>
+                  <th class="p-3 border-b">Estado DOWN</th>
+                  <th class="p-3 border-b">Código de Error</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-600">
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Aurora PostgreSQL</td>
+                  <td class="p-3 font-mono text-xs">/actuator/health/db</td>
+                  <td class="p-3 text-red-600 font-semibold">DOWN</td>
+                  <td class="p-3 font-mono text-xs text-red-700">DATABASE_CONNECTION_FAILURE</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">Amazon MSK</td>
+                  <td class="p-3 font-mono text-xs">/actuator/health/kafka</td>
+                  <td class="p-3 text-red-600 font-semibold">DOWN</td>
+                  <td class="p-3 font-mono text-xs text-red-700">KAFKA_BROKER_UNREACHABLE</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-semibold text-slate-900">ms-document-manager</td>
+                  <td class="p-3 font-mono text-xs">/actuator/health/documents</td>
+                  <td class="p-3 text-red-600 font-semibold">DOWN</td>
+                  <td class="p-3 font-mono text-xs text-red-700">DOC_SERVICE_UNAVAILABLE</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 5: Endpoints -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints API (OpenAPI 3.0 Contract)</h2>
+          </div>
+          <div class="space-y-3">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-0.5 rounded font-mono">GET</span>
+                <span class="font-mono text-sm font-bold text-slate-900 ml-2">/api/v1/sitios/{codigoUnico}</span>
+                <p class="text-xs text-slate-600 mt-1">Recuperación completa de la ficha técnica del sitio (Información básica, torre, propietario, actividades).</p>
+              </div>
+              <span class="text-xs text-slate-500 font-mono">200 OK, 400 Bad Request, 403 Forbidden, 404 Not Found, 500 Error</span>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-0.5 rounded font-mono">GET</span>
+                <span class="font-mono text-sm font-bold text-slate-900 ml-2">/api/v1/sitios/{codigoUnico}/actividades</span>
+                <p class="text-xs text-slate-600 mt-1">Carga diferida / refresh del historial de intervenciones.</p>
+              </div>
+              <span class="text-xs text-slate-500 font-mono">200 OK, 404 Not Found</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 7: Payloads JSON -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Payloads JSON: Request y Responses</h2>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-slate-500 uppercase block mb-1">HTTP 200 OK — SitioDetalleDTO (`TU00112`)</span>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs font-mono leading-relaxed"><code>{
+  "codigoUnico": "TU00112",
+  "nombreEstacion": "OCONA_REEM",
+  "estadoGlobal": "ACTIVO",
+  "operatividadGlobal": "OPERATIVO",
+  "informacionBasica": {
+    "traficoMovil": true,
+    "reubicacion": false,
+    "tipoEstacion": "EBC",
+    "propietarioServicio": "TDP",
+    "estadoReqAlta": "Finalizado Implementacion",
+    "ultimaFechaTrafico": "2021-04-20",
+    "fechaPes": "2021-04-15",
+    "departamento": "AREQUIPA",
+    "provincia": "CAMANA",
+    "distrito": "OCONA",
+    "latitud": -16.425120,
+    "longitud": -73.104580,
+    "googleMapsUrl": "https://maps.google.com/?q=-16.425120,-73.104580"
+  },
+  "torre": {
+    "ubicacionTorre": "OUTDOOR",
+    "clasificacionTorre": "ROOFTOP",
+    "tipoTorre": "Autosoportada",
+    "alturaTorreMetros": 30.00,
+    "mimetizado": false
+  },
+  "propietario": {
+    "infraestructura": {
+      "indicativoRenta": "Con renta",
+      "razonSocial": "TELEFONICA DEL PERU S.A.A.",
+      "tipoAdquisicion": "Torrero",
+      "tipoPlazo": "Plazo forzoso",
+      "fechaInicio": "2020-01-01",
+      "fechaFin": "2029-12-31"
+    }
+  },
+  "actividades": {
+    "listaActividades": [],
+    "documentosPermitidos": false,
+    "mensajeDocumentos": "Usted no tiene permisos para ver esta sección"
+  }
+}</code></pre>
+          </div>
+        </section>
+
+        <!-- Section 9: Modelo de Datos ERD -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa zoom</span>
+          </div>
+
+          <div class="mermaid-container" id="erd-viewport">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomERD(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomERD(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetERD()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content-erd" id="erd-content">
+              <div class="mermaid" id="erd-mermaid">
+erDiagram
+    SITIOS ||--o| TORRES_SITIO : "cuenta_con"
+    SITIOS ||--o{ PROPIETARIOS_SITIO : "registra_acuerdos"
+    SITIOS ||--o{ ACTIVIDADES_SITIO : "posee_historial"
+    EMPRESAS ||--o{ PROPIETARIOS_SITIO : "es_titular"
+    
+    SITIOS {
+        bigint id PK
+        varchar codigo_unico UK
+        varchar nombre_estacion
+        varchar estado_global
+        varchar operatividad_global
+        bigint propietario_empresa_id FK
+    }
+    
+    TORRES_SITIO {
+        bigint id PK
+        bigint sitio_id FK
+        varchar ubicacion_torre
+        varchar clasificacion_torre
+        varchar tipo_torre
+        numeric altura_torre
+        numeric altura_edificio
+        boolean mimetizado
+    }
+    
+    PROPIETARIOS_SITIO {
+        bigint id PK
+        bigint sitio_id FK
+        varchar seccion_tipo
+        varchar indicativo_renta
+        bigint empresa_id FK
+        varchar tipo_adquisicion
+        date fecha_inicio
+        date fecha_fin
+    }
+    
+    ACTIVIDADES_SITIO {
+        bigint id PK
+        bigint sitio_id FK
+        varchar tipo_actividad
+        text descripcion
+        timestamp fecha_actividad
+    }
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Diagrama de Secuencia E2E -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E (Mermaid Nativo)</h2>
+          </div>
+          <div class="overflow-x-auto bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Usuario as Operador / Gestor
+    participant UI as Angular 17 Frontend
+    participant Gateway as AWS API Gateway
+    participant Backend as ms-sites-inventory
+    participant DB as Aurora PostgreSQL (Reader)
+    participant Kafka as Amazon MSK (Auditoría)
+
+    Usuario->>UI: Clic en "Ver Detalle" sobre sitio TU00112
+    UI->>UI: Cambia ruta a /uniquecodes/TU00112 y despliega Spinner
+    UI->>Gateway: GET /api/v1/sitios/TU00112 (Auth Bearer JWT, X-Correlation-Id)
+    Gateway->>Backend: Enruta petición con token validado
+    
+    activate Backend
+    Backend->>Backend: JwtAuthenticationFilter extrae roles, scopes y companyId
+    
+    Backend->>DB: SELECT s FROM sitios s JOIN FETCH s.torre WHERE s.codigo_unico = 'TU00112'
+    activate DB
+    alt Sitio no existe
+        DB-->>Backend: Empty result
+        Backend-->>Gateway: HTTP 404 Not Found (MSG-SIT-ERR-004)
+        Gateway-->>UI: 404 Not Found
+        UI-->>Usuario: Despliega alerta "Sitio no encontrado" con botón de retorno
+    else Sitio existe
+        DB-->>Backend: Retorna SitioEntity con entidades relacionadas
+        deactivate DB
+        
+        alt Usuario es Contratista ajeno a la empresa titular
+            Backend-->>Gateway: HTTP 403 Forbidden (MSG-SIT-ERR-009)
+            Gateway-->>UI: 403 Forbidden
+            UI-->>Usuario: Despliega alerta de acceso restringido
+        else Usuario autorizado
+            Backend->>Backend: Evalúa scope 'sites_inventory:documents:read'
+            Backend->>Kafka: Publica evento telecom.auditoria.operaciones.v1 (RN-SIT-011)
+            Backend-->>Gateway: HTTP 200 OK con SitioDetalleDTO
+            deactivate Backend
+            Gateway-->>UI: HTTP 200 OK con payload completo
+            UI->>UI: Renderiza vista de detalle con pestaña 1 (Información Básica) activa
+            UI-->>Usuario: Muestra datos maestros en modo solo lectura
+        end
+    end
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">
+    HU-Factory (Docs-as-Code) — Visor Técnico HU-SIT-002
+  </footer>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'neutral',
+      er: { useMaxWidth: true },
+      sequence: { useMaxWidth: true, showSequenceNumbers: true }
+    });
+
+    let erdScale = 1;
+    let erdX = 0;
+    let erdY = 0;
+    let isDraggingERD = false;
+    let startERDX = 0;
+    let startERDY = 0;
+
+    const erdViewport = document.getElementById('erd-viewport');
+    const erdContent = document.getElementById('erd-content');
+
+    function updateERDTransform() {
+      erdContent.style.transform = `translate(${erdX}px, ${erdY}px) scale(${erdScale})`;
+    }
+
+    function zoomERD(factor) {
+      erdScale = Math.min(Math.max(erdScale * factor, 0.4), 3.0);
+      updateERDTransform();
+    }
+
+    function resetERD() {
+      erdScale = 1;
+      erdX = 0;
+      erdY = 0;
+      updateERDTransform();
+    }
+
+    erdViewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+      zoomERD(zoomFactor);
+    }, { passive: false });
+
+    erdViewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zoom-controls')) return;
+      isDraggingERD = true;
+      startERDX = e.clientX - erdX;
+      startERDY = e.clientY - erdY;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDraggingERD) return;
+      erdX = e.clientX - startERDX;
+      erdY = e.clientY - startERDY;
+      updateERDTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDraggingERD = false;
+    });
+  </script>
+</body>
+</html>

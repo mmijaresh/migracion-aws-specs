@@ -20,7 +20,7 @@ HUS_DIR = os.path.join(ROOT, '05_historias')
 RN_DIR = os.path.join(ROOT, '01_glosario', 'reglas_negocio')
 
 ID_RE = re.compile(r'^HU-[A-Z]+-\d{3,}$')
-ALLOWED_DOMAINS = {'sites_inventory', 'fija', 'mas_despliegue', 'pangeaco', 'ticketera'}
+ALLOWED_DOMAINS = {'sites_inventory', 'fija', 'mas_despliegue', 'pangeaco', 'ticketera', 'usuarios'}
 
 try:
     import yaml
@@ -83,8 +83,8 @@ def load_all_rn_codes():
                 text = f.read()
         except Exception:
             continue
-        # buscar patrones RN-XXX-### y RN-GLO-###
-        found = re.findall(r"(RN-[A-Z]+-\d{3})", text)
+        # buscar patrones RN-XXX-###, RN-GLO-### y códigos sub-clasificados (ej. RN-FIJ-OP-01)
+        found = re.findall(r"(RN-[A-Z0-9]+(?:-[A-Z0-9]+)*)", text)
         for c in found:
             codes.add(c)
     return codes
@@ -97,6 +97,8 @@ def main():
         print('Advertencia: no se encontraron códigos RN en', RN_DIR)
     # recorrer HUs
     for md in glob(os.path.join(HUS_DIR, '**', '*.md'), recursive=True):
+        if 'assets' in md.split(os.sep):
+            continue
         fm = read_frontmatter(md)
         rel = os.path.relpath(md, ROOT)
         if fm is None:

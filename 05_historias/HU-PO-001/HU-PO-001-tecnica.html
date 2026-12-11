@@ -142,7 +142,7 @@
             Se desarrollará el servicio que permita la búsqueda de información de sitios en inventario y la creación formal de la solicitud de requerimiento de baja de sitio bajo la casuística de reubicación permanente. El servicio se definirá como:
           </p>
           <div class="p-3 bg-slate-900 text-emerald-400 font-mono font-bold text-sm rounded-xl inline-block">
-            ms-sitios-inventory
+            ms-sites-inventory
           </div>
         </section>
 
@@ -183,7 +183,7 @@
             <table class="w-full text-left text-xs border-collapse">
               <thead>
                 <tr class="bg-blue-600 text-white font-bold">
-                  <th class="p-3 border-r border-blue-500 w-1/2">ms-sitios-inventory</th>
+                  <th class="p-3 border-r border-blue-500 w-1/2">ms-sites-inventory</th>
                   <th colspan="2" class="p-3 text-center">Kafka / Infraestructura</th>
                 </tr>
                 <tr class="bg-blue-50 text-blue-900 font-semibold border-b border-blue-200">
@@ -224,7 +224,7 @@
             <span class="font-bold block text-sm">📌 Premisas y Formato Estándar de Errores</span>
             <p>Para la invocación de servicios internos, validaciones de persistencia y publicación en tópicos de Kafka / DLT, se contempla la premisa para el campo <code>errorMessage</code>:</p>
             <code class="block bg-white p-2 rounded border border-amber-300 font-mono text-amber-950 font-semibold">{Nombre_Servicio_Error}: code--&gt; {code de Respuesta}:message-&gt;{message de Respuesta}</code>
-            <p class="text-[11px] text-amber-800"><em>Ejemplo:</em> <code>ms-sitios-inventory: code--&gt; FAILED_PRECONDITION:message-&gt;El sitio no se encuentra en estado ACTIVO o Propietario diferente de TDP</code></p>
+            <p class="text-[11px] text-amber-800"><em>Ejemplo:</em> <code>ms-sites-inventory: code--&gt; FAILED_PRECONDITION:message-&gt;El sitio no se encuentra en estado ACTIVO o Propietario diferente de TDP</code></p>
           </div>
 
           <!-- Flujo Paso a Paso -->
@@ -236,7 +236,7 @@
               <span class="px-2.5 py-1 bg-blue-100 text-blue-800 text-xs font-bold rounded-md">Fase 1: Consulta y Resolución Reactiva de Sitio (GET /busqueda-codigo)</span>
               <ol class="list-decimal list-inside text-xs text-slate-700 space-y-2 leading-relaxed">
                 <li>El frontend <strong>Angular 17+</strong> envía la petición <code>GET /api/v1/sitios/busqueda-codigo?codigo={codigoUnico}</code> con cabeceras <code>Authorization</code> (JWT) y <code>X-Correlation-Id</code>.</li>
-                <li>El backend <strong>ms-sitios-inventory</strong> valida el formato del query param <code>codigo</code> con regex <code>^[A-Z0-9]+$</code>.
+                <li>El backend <strong>ms-sites-inventory</strong> valida el formato del query param <code>codigo</code> con regex <code>^[A-Z0-9]+$</code>.
                   <ul class="list-disc list-inside ml-4 text-slate-600 space-y-1">
                     <li><strong class="text-rose-600">Si</strong> es inválido: Retorna HTTP <code>400 Bad Request</code> con <code>codigoError=MSG-ERR-012</code> y finaliza la atención.</li>
                     <li><strong class="text-emerald-600">Sino:</strong> Continúa con el flujo.</li>
@@ -578,7 +578,7 @@
             <pre class="bg-slate-900 text-slate-100 p-3.5 rounded-xl text-xs overflow-x-auto"><code>{
   "specversion": "1.0",
   "type": "com.telecom.sitios.baja.solicitud_creada",
-  "source": "/servicios/ms-sitios-inventory",
+  "source": "/servicios/ms-sites-inventory",
   "id": "e4b3c2a1-0987-4321-bcde-1234567890ab",
   "time": "2026-09-02T13:55:00Z",
   "datacontenttype": "application/json",
@@ -664,7 +664,7 @@ erDiagram
 sequenceDiagram
     autonumber
     actor Gestor as Gestor / Frontend (Angular 17+)
-    participant MS as ms-sitios-inventory
+    participant MS as ms-sites-inventory
     participant S3 as Amazon S3
     participant DB as Aurora PostgreSQL
     participant Kafka as Amazon MSK (Kafka)

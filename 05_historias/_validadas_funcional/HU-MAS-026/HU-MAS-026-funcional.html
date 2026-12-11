@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-026 - Suspensión Presupuestal y Desvío a Bandeja de Quiebres CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 460px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-026</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Suspensión Presupuestal y Desvío a Bandeja de Quiebres CAPEX</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-026-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor de Proyectos de Despliegue (ROLE_GESTOR_DESPLIEGUE) o Administrador de Órdenes de Compra (ROLE_ADMIN_OC)</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Seleccionar la acción de suspensión/quiebre en solicitudes con insuficiencia presupuestal PEP 2, capturar el motivo y redactar la justificación</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Suspender ordenadamente las órdenes con incidencias (RN-MAS-023), canalizándolas a la Bandeja de Quiebres Capex para ampliación presupuestal</p>
+    </div>
+  </div>
+
+  <!-- Fases Operativas en 3 Pasos -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Ciclo de Suspensión y Desvío a Quiebres (3 Fases Operativas)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="p-4 bg-purple-50 rounded-xl border border-purple-200">
+        <div class="w-8 h-8 rounded-full bg-purple-600 text-white flex items-center justify-center font-bold text-sm mb-2">1</div>
+        <h4 class="font-bold text-purple-800 mb-1">Detección y Clic</h4>
+        <p class="text-xs text-purple-700">El gestor identifica la solicitud con impedimento de saldo o técnico en la bandeja y pulsa el botón de aspa roja (<code class="bg-purple-100 px-1 rounded">icnSuspenderQuiebre</code>).</p>
+      </div>
+      <div class="p-4 bg-amber-50 rounded-xl border border-amber-200">
+        <div class="w-8 h-8 rounded-full bg-amber-600 text-white flex items-center justify-center font-bold text-sm mb-2">2</div>
+        <h4 class="font-bold text-amber-800 mb-1">Dictamen y Sustento</h4>
+        <p class="text-xs text-amber-700">El modal carga el catálogo oficial de motivos (<code class="bg-amber-100 px-1 rounded">cboMotivoQuiebre</code>) y exige una justificación detallada de mínimo 15 caracteres.</p>
+      </div>
+      <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200">
+        <div class="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm mb-2">3</div>
+        <h4 class="font-bold text-emerald-800 mb-1">Persistencia y Enrutamiento</h4>
+        <p class="text-xs text-emerald-700">Se valida que el subproyecto no tenga política de no-rechazo activa; se persiste en la bitácora histórica y se traslada a la Bandeja de Quiebres Capex.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Controles UI -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Matriz de Componentes y Controles UI (Estándar Java/.NET)</h2>
+    <table class="min-w-full divide-y divide-slate-200 text-xs">
+      <thead class="bg-slate-50 text-slate-700">
+        <tr>
+          <th class="px-3 py-2 text-left font-semibold">Identificador</th>
+          <th class="px-3 py-2 text-left font-semibold">Tipo</th>
+          <th class="px-3 py-2 text-center font-semibold">Obligatorio</th>
+          <th class="px-3 py-2 text-left font-semibold">Función Operativa</th>
+          <th class="px-3 py-2 text-left font-semibold">Comportamiento Reactivo (Angular 18+)</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">icnSuspenderQuiebre</td>
+          <td class="px-3 py-2">Botón Icono (Aspa roja)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Dispara la acción de suspensión y apertura del modal</td>
+          <td class="px-3 py-2">Habilitado solo en filas con estado == PENDIENTE</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">mdlDesvioQuiebre</td>
+          <td class="px-3 py-2">Diálogo Modal (MatDialog)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Ventana centrada de captura de motivo y justificación</td>
+          <td class="px-3 py-2">Bloqueo de backdrop oscuro y soporte para tecla Escape</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">cboMotivoQuiebre</td>
+          <td class="px-3 py-2">Selector Desplegable (MatSelect)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Despliega el catálogo oficial de motivos de quiebre</td>
+          <td class="px-3 py-2">Carga reactiva asíncrona; obligatorio para habilitar confirmación</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">txtComentarioQuiebre</td>
+          <td class="px-3 py-2">Área de Texto (Textarea)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Captura la justificación descriptiva del quiebre</td>
+          <td class="px-3 py-2">Mínimo 15 caracteres; contador reactivo dinámico</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnConfirmarQuiebre</td>
+          <td class="px-3 py-2">Botón Peligro (btn-danger)</td>
+          <td class="px-3 py-2 text-center text-rose-600 font-bold">Sí</td>
+          <td class="px-3 py-2">Ejecuta la transacción de desvío al backend</td>
+          <td class="px-3 py-2">Inactivo mientras falten motivo o justificación</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">btnCancelarQuiebre</td>
+          <td class="px-3 py-2">Botón Descarte</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Cierra el modal descartando la acción</td>
+          <td class="px-3 py-2">Cierra el diálogo inmediatamente sin mutar datos</td>
+        </tr>
+        <tr>
+          <td class="px-3 py-2 font-mono font-bold text-purple-700">tstNotificacionQuiebre</td>
+          <td class="px-3 py-2">Toast Flotante</td>
+          <td class="px-3 py-2 text-center text-slate-500">No</td>
+          <td class="px-3 py-2">Muestra el mensaje de éxito tras confirmar</td>
+          <td class="px-3 py-2">Despliega MSG-MAS-SUC-011 durante 4 segundos</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Diagrama de Flujo Funcional con Mermaid Pan/Zoom -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-900">Diagrama de Flujo Funcional (Mermaid Interactivo)</h2>
+        <p class="text-xs text-slate-500">Arrastre para mover y use los botones (+ / - / Reset) para ampliar o restablecer la visualización.</p>
+      </div>
+      <span class="text-xs font-mono text-purple-600 bg-purple-50 px-2 py-1 rounded-md border border-purple-200">FLUJO-MAS-ADM-OC-CAPEX</span>
+    </div>
+    <div class="dv" id="v1">
+      <div class="zt">
+        <button class="zb" onclick="zi('c1')">+</button>
+        <button class="zb" onclick="zo('c1')">-</button>
+        <button class="zb" onclick="rz('c1')">↺</button>
+      </div>
+      <div class="dc" id="c1">
+        <div class="mermaid">
+flowchart TD
+    Inicio(["🟢 Inicio: Clic en icnSuspenderQuiebre"]) --> AbreModal["Abrir modal mdlDesvioQuiebre"]
+    AbreModal --> CargaCatalogo["Cargar catálogo oficial de motivos de quiebre"]
+    CargaCatalogo --> SeleccionaMotivo["Operador selecciona motivo en cboMotivoQuiebre"]
+    SeleccionaMotivo --> RedactaComentario["Operador redacta justificación en txtComentarioQuiebre"]
+    
+    RedactaComentario --> ClicConfirmar["Operador hace clic en btnConfirmarQuiebre"]
+    ClicConfirmar --> ValidaMotivo{"¿Motivo seleccionado?"}
+    ValidaMotivo -- "No" --> AlertaMotivo["Mostrar error: MSG-MAS-ADM-005"]
+    
+    ValidaMotivo -- "Sí" --> ValidaTexto{"¿Comentario no vacío (>= 15 caracteres)?"}
+    ValidaTexto -- "No" --> AlertaTexto["Mostrar error: MSG-MAS-ADM-004"]
+    
+    ValidaTexto -- "Sí" --> ValidaPolitica{"¿Subproyecto admite rechazo/quiebre?"}
+    ValidaPolitica -- "No" --> AlertaPolitica["Mostrar bloqueo: MSG-MAS-ADM-006"]
+    
+    ValidaPolitica -- "Sí" --> Transac["Ejecutar persistencia atómica en backend"]
+    Transac --> UpdObra["Actualizar motivo, comentario, usuario y fecha en planobra"]
+    UpdObra --> GrabaBitacora["Insertar evento en log_bandeja_quiebre"]
+    GrabaBitacora --> CommitFin["Confirmar transacción y publicar evento Kafka"]
+    
+    CommitFin --> NotifToast["Mostrar notificación: MSG-MAS-SUC-011"]
+    NotifToast --> ActualizaGrilla["Remover solicitud de la bandeja activa"]
+    ActualizaGrilla --> Fin(["🔴 Fin: Solicitud en Bandeja de Quiebres Capex"])
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reglas de Negocio Vinculadas -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+    <h2 class="text-lg font-bold text-slate-900 mb-4">Reglas de Negocio Oficiales Aplicadas (SSOT)</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+      <div class="p-4 rounded-xl border border-purple-200 bg-purple-50/50">
+        <span class="font-mono font-bold text-purple-700 block text-sm mb-1">RN-MAS-023: Derivación Mandatoria a Quiebres por Saldo PEP 2</span>
+        <p class="text-slate-600 mb-2">Si la solicitud presenta saldo insuficiente en su bolsa PEP 2 asignada o incompatibilidad presupuestal, debe suspenderse inmediatamente y derivarse a la Bandeja de Quiebres Capex con tipificación obligatoria.</p>
+        <span class="inline-block px-2 py-0.5 bg-purple-100 text-purple-800 rounded font-semibold text-[11px]">Enrutamiento: Bandeja de Quiebres Capex</span>
+      </div>
+      <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50">
+        <span class="font-mono font-bold text-emerald-700 block text-sm mb-1">RN-GLO-001: Registro Inmutable de Auditoría Transaccional</span>
+        <p class="text-slate-600 mb-2">Toda suspensión guarda el usuario ejecutor, fecha y hora exacta, motivo tipificado y genera un nuevo registro histórico en la bitácora <code class="bg-white px-1 border rounded">log_bandeja_quiebre</code>.</p>
+        <span class="inline-block px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded font-semibold text-[11px]">Trazabilidad: log_bandeja_quiebre</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Escenarios BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-lg font-bold text-slate-900">Criterios de Aceptación y Escenarios BDD (Gherkin)</h2>
+    
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-emerald-400 font-bold mb-2"># Escenario 1: Derivación Exitosa a Bandeja de Quiebres Capex (Happy Path)</div>
+      <p><span class="gkw">DADO</span> que el Gestor de Despliegue con scope "mas_despliegue:orden_compra_capex:divert_quiebre" visualiza una solicitud en estado "PENDIENTE"</p>
+      <p><span class="gkw">CUANDO</span> pulsa "icnSuspenderQuiebre", selecciona "SIN SALDO EN BOLSA PEP 2" en "cboMotivoQuiebre", ingresa "Se requiere ampliación de presupuesto PEP 2 en Finanzas" y pulsa "btnConfirmarQuiebre"</p>
+      <p><span class="gkw">ENTONCES</span> el sistema persiste la suspensión en la base de datos</p>
+      <p><span class="gkw">Y</span> graba el evento en la bitácora histórica de quiebres</p>
+      <p><span class="gkw">Y</span> emite la notificación "La solicitud se derivó satisfactoriamente a la Bandeja de Quiebres Capex." (MSG-MAS-SUC-011)</p>
+      <p><span class="gkw">Y</span> remueve la solicitud de la bandeja operativa activa</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-amber-400 font-bold mb-2"># Escenario 2: Bloqueo de Confirmación por Omisión de Comentario Justificativo</div>
+      <p><span class="gkw">DADO</span> que el usuario selecciona un motivo pero deja el campo "txtComentarioQuiebre" en blanco</p>
+      <p><span class="gkw">CUANDO</span> intenta confirmar la operación</p>
+      <p><span class="gkw">ENTONCES</span> el sistema bloquea el avance y despliega la advertencia "Debe ingresar un comentario" (MSG-MAS-ADM-004)</p>
+    </div>
+
+    <div class="border border-slate-200 rounded-xl p-4 bg-slate-900 text-slate-100 font-mono text-xs">
+      <div class="text-rose-400 font-bold mb-2"># Escenario 3: Bloqueo por Política de No-Rechazo en el Subproyecto</div>
+      <p><span class="gkw">DADO</span> que la solicitud pertenece a un subproyecto con directiva institucional de no-rechazo activa</p>
+      <p><span class="gkw">CUANDO</span> el usuario intenta derivar la solicitud a quiebre</p>
+      <p><span class="gkw">ENTONCES</span> el sistema rechaza la operación y muestra el mensaje "HUBLEAN NO PERMITE RECHAZAR, COORDINAR CON EL ADMINISTRADOR DEL SISTEMA." (MSG-MAS-ADM-006)</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Pan/Zoom Script -->
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'default', securityLevel: 'loose' });
+  const sc = {};
+  function zi(id) {
+    sc[id] = (sc[id] || 1) * 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function zo(id) {
+    sc[id] = (sc[id] || 1) / 1.2;
+    document.getElementById(id).style.transform = `scale(${sc[id]})`;
+  }
+  function rz(id) {
+    sc[id] = 1;
+    document.getElementById(id).style.transform = `scale(1)`;
+  }
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-013 (Técnica): Vista de Listado General de Celdas, Consulta Multicriterio y Exportación Dual CSV</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#faf5ff', 100: '#f3e8ff', 600: '#9333ea', 700: '#7e22ce', 900: '#581c87' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">ms-cell-inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-013: Arquitectura, OpenAPI y Streaming Dual CSV</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-013-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-emerald-300 text-xs font-medium rounded-lg text-emerald-700 bg-emerald-50 hover:bg-emerald-100 transition shadow-sm">
+          📋 Ver Especificación Funcional
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Table of Contents Sidebar -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">1. Alcance y Arquitectura</a>
+            <a href="#sec-2" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">2. Infraestructura Cloud</a>
+            <a href="#sec-3" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">3. Resiliencia y Errores</a>
+            <a href="#sec-4" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">4. Pipeline de Streaming</a>
+            <a href="#sec-5" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">5. Matriz de Endpoints</a>
+            <a href="#sec-6" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">6. Payloads JSON</a>
+            <a href="#sec-7" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">7. Event-Driven (Kafka)</a>
+            <a href="#sec-8" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">8. Modelo de Datos DDL</a>
+            <a href="#sec-9" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">9. Secuencia E2E</a>
+            <a href="#sec-10" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-purple-600 hover:bg-purple-50 transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700 font-mono">HU-SIT-013-tecnica</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">ms-cell-inventory</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Java 21 / Spring Boot 3.3.x</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Consulta Paginada de Celdas, Streaming Dual CSV y Poka-Yoke RBAC</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">
+            Diseño de microservicio Cloud Native en ECS Fargate con persistencia en Aurora PostgreSQL 16, ordenamiento homologado sobre 6 criterios, streaming CSV asíncrono con HTTP Chunked Transfer y control granular de scopes JWT.
+          </p>
+        </div>
+
+        <!-- Section 1: Alcance -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Responsabilidades</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-purple-700">Consulta Paginada Server-Side:</span>
+              <p class="text-slate-600">Endpoint <code>GET /api/v1/celdas</code> con Spring Data <code>Pageable</code>, tamaño fijo de 20 registros, proyección DTO camelCase de 42 columnas técnicas y ordenamiento sobre Sector Físico, Sector Lógico y Azimuth.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-purple-700">Segregación Institucional (RN-SIT-005):</span>
+              <p class="text-slate-600">Inyección de predicados dinámicos mediante JPA Criteria API para restringir contratistas externos a celdas montadas en sitios de su propiedad.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-purple-700">Streaming Dual CSV (RN-SIT-088):</span>
+              <p class="text-slate-600">Endpoints de exportación técnica y geográfica con <code>StreamingResponseBody</code> y cursores JDBC (fetchSize=500), eliminando consumo excesivo de memoria heap.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
+              <span class="font-bold text-purple-700">Protección Poka-Yoke (RN-SIT-089):</span>
+              <p class="text-slate-600">Claims JWT y directivas UI que previenen renderizar la acción "Editar celda" si no se cuenta con scope <code>sites:cells:write</code>, asegurando control en backend con HTTP 403.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Infraestructura -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Datos de Conexión e Infraestructura Cloud</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <th class="p-3">Componente</th>
+                  <th class="p-3">Recurso / Endpoint AWS</th>
+                  <th class="p-3">Configuración Técnica</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 text-slate-700">
+                <tr>
+                  <td class="p-3 font-bold">API Gateway</td>
+                  <td class="p-3 font-mono">apigw-sites.telecom.internal</td>
+                  <td class="p-3">HTTP/2, TLS 1.3, validación JWT OAuth2, timeout 180s.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Backend ECS Fargate</td>
+                  <td class="p-3 font-mono">ms-cell-inventory</td>
+                  <td class="p-3">Java 21 LTS, Spring Boot 3.3.x, 2 vCPU / 4 GB RAM.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Aurora PostgreSQL</td>
+                  <td class="p-3 font-mono">aurora-cell-inventory.cluster-ro.telecom.internal:5432/cell_db</td>
+                  <td class="p-3">PostgreSQL 16, isolation READ_COMMITTED, réplica de lectura para exportaciones.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 font-bold">Event Broker MSK</td>
+                  <td class="p-3 font-mono">msk-cluster.kafka.us-east-1.amazonaws.com:9092</td>
+                  <td class="p-3">Tópico: <code>telecom.sites.cellinventory.eventos.v1</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 3: Resiliencia y Errores -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Tabla de Resiliencia y Manejo de Errores</h2>
+          </div>
+          <div class="space-y-2 text-xs">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 flex justify-between items-center">
+              <div>
+                <span class="font-bold text-rose-700 font-mono">CELL-RBAC-403</span>: Token carece de scope requerido.
+              </div>
+              <span class="text-slate-500 font-mono">HTTP 403 Forbidden (MSG-SIT-ERR-069)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 flex justify-between items-center">
+              <div>
+                <span class="font-bold text-amber-700 font-mono">CELL-STREAM-ABORT</span>: Desconexión abrupta del cliente durante la descarga.
+              </div>
+              <span class="text-slate-500 font-mono">Liberación inmediata de cursor JDBC</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200 flex justify-between items-center">
+              <div>
+                <span class="font-bold text-blue-700 font-mono">CELL-EMPTY-SET</span>: Filtros no arrojan registros coincidentes.
+              </div>
+              <span class="text-slate-500 font-mono">HTTP 200 con totalElements: 0 (MSG-SIT-INF-009)</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 4: Endpoints Matrix -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Contratos de Endpoints OpenAPI 3.0</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <th class="p-3">Método</th>
+                  <th class="p-3">Path</th>
+                  <th class="p-3">Scope JWT</th>
+                  <th class="p-3">Content-Type</th>
+                  <th class="p-3">Descripción</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 font-mono text-slate-700">
+                <tr>
+                  <td class="p-3 text-blue-700 font-bold">GET</td>
+                  <td class="p-3">/api/v1/celdas</td>
+                  <td class="p-3">sites:cells:read</td>
+                  <td class="p-3">application/json</td>
+                  <td class="p-3 font-sans">Consulta paginada con filtros multicriterio y ordenamiento homologado.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-emerald-700 font-bold">GET</td>
+                  <td class="p-3">/api/v1/celdas/exportar/tecnico</td>
+                  <td class="p-3">sites:cells:read</td>
+                  <td class="p-3">text/csv; charset=UTF-8</td>
+                  <td class="p-3 font-sans">Streaming masivo de CSV con 42 columnas técnicas completas.</td>
+                </tr>
+                <tr>
+                  <td class="p-3 text-emerald-700 font-bold">GET</td>
+                  <td class="p-3">/api/v1/celdas/exportar/geo</td>
+                  <td class="p-3">sites:cells:read</td>
+                  <td class="p-3">text/csv; charset=UTF-8</td>
+                  <td class="p-3 font-sans">Streaming masivo de CSV acotado a geolocalización y coordenadas WGS84.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 6: Payloads JSON -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Payloads JSON: 200 OK y Errores Controlados</h2>
+          </div>
+          
+          <div class="space-y-3">
+            <h4 class="text-xs font-bold text-slate-700 uppercase">Respuesta 200 OK (Consulta Paginada DTO camelCase)</h4>
+            <div class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs font-mono max-h-80 overflow-y-auto">
+<pre>{
+  "content": [
+    {
+      "codigoCelda": "C000192827",
+      "propietarioServicio": "INTEGRATEL",
+      "codigoUnico": "LI07185",
+      "nombreEstacion": "ASGARD",
+      "latitud": -12.11542,
+      "longitud": -77.03418,
+      "codigoCruce": "CR-7185",
+      "nombreNodo": "LI07185_ASGARD",
+      "sectorFisico": 1,
+      "sectorLogico": 1,
+      "numeroPortadora": "L1",
+      "tecnologia": "LTE",
+      "bandaFrecuencia": "700",
+      "controlador": "BSC05HLV",
+      "lacTac": 2300,
+      "enodeB": "107185",
+      "eutranCellId": "27439369",
+      "cellId": 45251,
+      "azimuth": 90.0,
+      "tiltMecanico": 0.0,
+      "tiltElectrico": 6.6,
+      "amplitudBeam": 65.0,
+      "gananciaAntena": 17.5,
+      "pire": 63.7,
+      "potencia": 40.0,
+      "alturaAntena": 30.0,
+      "arfcn": 9410,
+      "fechaCreacion": "2024-03-15",
+      "tipoConector": "Superflex 1/2\"",
+      "perdidaConector": 0.1,
+      "modeloJumper": "FSJ4-50B",
+      "longitudJumper": 3.0,
+      "estado": "En servicio",
+      "departamento": "LIMA",
+      "provincia": "LIMA",
+      "distrito": "SAN MIGUEL",
+      "modeloAntena": "ESBANT2R4Y65M",
+      "vendorAntena": "ESB",
+      "modeloEquipo": "BBU5900",
+      "vendorEquipo": "HUAWEI",
+      "subtipoEbc": "MACRO-CELDA"
+    }
+  ],
+  "pageable": {
+    "pageNumber": 0,
+    "pageSize": 20,
+    "sort": { "sorted": true, "unsorted": false, "empty": false }
+  },
+  "totalElements": 1842,
+  "totalPages": 93,
+  "size": 20,
+  "number": 0,
+  "empty": false
+}</pre>
+            </div>
+
+            <h4 class="text-xs font-bold text-slate-700 uppercase pt-2">Respuesta 403 Forbidden (Control RBAC)</h4>
+            <div class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs font-mono">
+<pre>{
+  "timestamp": "2026-10-20T12:00:00Z",
+  "status": 403,
+  "error": "Forbidden",
+  "code": "CELL-RBAC-DENIED",
+  "message": "No cuenta con permisos suficientes para acceder al inventario de celdas.",
+  "path": "/api/v1/celdas"
+}</pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Modelo de Datos DDL & ERD -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Modelo de Datos y Persistencia (PostgreSQL Aurora)</h2>
+          </div>
+          
+          <div class="bg-slate-900 text-slate-200 p-4 rounded-xl text-xs font-mono max-h-64 overflow-y-auto">
+<pre>-- Índices B-Tree optimizados para filtros frecuentes y ordenamiento
+CREATE INDEX IF NOT EXISTS idx_celdas_codigo_unico ON celdas (codigo_unico);
+CREATE INDEX IF NOT EXISTS idx_celdas_tecnologia_banda ON celdas (tecnologia, banda_frecuencia);
+CREATE INDEX IF NOT EXISTS idx_celdas_orden_sf ON celdas (sector_fisico ASC);
+CREATE INDEX IF NOT EXISTS idx_celdas_orden_sl ON celdas (sector_logico ASC);
+CREATE INDEX IF NOT EXISTS idx_celdas_orden_azimuth ON celdas (azimuth ASC);
+
+-- Vista desnormalizada de lectura para 42 columnas
+CREATE OR REPLACE VIEW v_inventario_celdas_completo AS
+SELECT 
+    c.codigo_celda, c.propietario_servicio, s.codigo_unico, s.nombre_estacion,
+    c.latitud, c.longitud, s.codigo_cruce, c.nombre_nodo, c.sector_fisico,
+    c.sector_logico, c.numero_portadora, c.tecnologia, c.banda_frecuencia,
+    ctrl.nombre_controlador AS controlador, c.lac_tac, c.enode_b,
+    c.eutran_cell_id, c.cell_id, c.azimuth, c.tilt_mecanico, c.tilt_electrico,
+    c.amplitud_beam, c.ganancia_antena, c.pire, c.potencia, c.altura_antena,
+    c.arfcn, c.fecha_creacion, c.tipo_conector, c.perdida_conector,
+    c.modelo_jumper, c.longitud_jumper, c.estado, s.departamento, s.provincia,
+    s.distrito, ant.nombre_modelo AS modelo_antena, ant.vendor AS vendor_antena,
+    eq.nombre_modelo AS modelo_equipo, eq.vendor AS vendor_equipo,
+    c.subtipo_ebc, s.empresa_titular_id
+FROM celdas c
+INNER JOIN sitios s ON c.codigo_unico = s.codigo_unico
+LEFT JOIN modelo_antenas ant ON c.modelo_antena_id = ant.id
+LEFT JOIN controladores ctrl ON c.controlador_id = ctrl.id
+LEFT JOIN equipos_celda eq ON c.modelo_equipo_id = eq.id;</pre>
+          </div>
+        </section>
+
+        <!-- Section 9: Secuencia E2E (Mermaid) -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">7</span>
+              <h2 class="text-xl font-bold text-slate-900">7. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-purple-600 bg-purple-50 px-2 py-0.5 rounded border border-purple-200 no-print">💡 Arrastra para mover o usa la rueda para zoom</span>
+          </div>
+
+          <div class="diagram-viewport" id="seq-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('seq', 1.2)" title="Acercar (Zoom In)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('seq', 0.8)" title="Alejar (Zoom Out)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('seq')" title="Restablecer Posición">⟲</button>
+            </div>
+            <div class="diagram-content" id="seq-content">
+              <pre class="mermaid">
+sequenceDiagram
+    autonumber
+    actor U as Usuario (Angular 17+)
+    participant AGW as AWS API Gateway
+    participant MS as ms-cell-inventory
+    participant DB as Aurora PostgreSQL
+    participant K as Kafka MSK
+
+    U->>AGW: GET /api/v1/celdas?page=0&size=20&sort=azimuth,asc (Bearer JWT)
+    AGW->>MS: Enrutar petición validando JWT
+    MS->>MS: Validar scope sites:cells:read y extraer empresaTitularId
+    MS->>DB: SELECT * FROM v_inventario_celdas_completo WHERE empresa_titular_id = ? ORDER BY azimuth ASC LIMIT 20 OFFSET 0
+    DB-->>MS: 20 registros + Total: 1,842
+    MS-->>AGW: HTTP 200 OK (Page<CeldaItemResponseDto>)
+    AGW-->>U: Renderizar grilla y paginador
+
+    U->>AGW: GET /api/v1/celdas/exportar/tecnico (Filtros activos)
+    AGW->>MS: Delegar stream con timeout 180s
+    MS->>U: HTTP 200 OK (Content-Type: text/csv, Transfer-Encoding: chunked)
+    MS->>DB: Cursor streaming (fetchSize = 500)
+    loop Bloques de 500 registros
+        DB-->>MS: Chunks de proyección CSV
+        MS-->>U: Escribir bytes directamente en OutputStream
+    end
+    MS->>K: Emitir ReporteCeldasExportadoEvent
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Quality Gates -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-purple-100 text-purple-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Quality Gates Técnicos y Criterios DoR / DoD</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200 space-y-2">
+              <span class="font-bold text-purple-800 uppercase block">Lineamientos CoE Arquitectura</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Contrato OpenAPI 3.0 con DTOs inmutables camelCase.</li>
+                <li>Streaming HTTP con Chunked Transfer Encoding.</li>
+                <li>Telemetría Kafka MSK y Spring Boot Actuator.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 uppercase block">Lineamientos CoE Seguridad</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Scopes OAuth2 <code>sites:cells:read</code> y <code>write</code>.</li>
+                <li>Segregación por empresa mediante inyección de claim.</li>
+                <li>Sanitización contra Inyección SQL en Specification.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      sequence: { useMaxWidth: false, htmlLabels: true, curve: 'basis' }
+    });
+
+    const state = {
+      seq: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('seq');
+    });
+  </script>
+</body>
+</html>

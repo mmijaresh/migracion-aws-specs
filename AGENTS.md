@@ -7,7 +7,7 @@
 
 ## 🛑 1. Reglas de Oro e Invariantes para la IA (Poka-Yoke)
 
-Para evitar alucinaciones, contaminación del contexto y desalineación con el backend, toda IA **DEBE** respetar estrictamente:
+Para evitar alucinaciones, contaminación del contexto y desalineación con el backend, toda IA **DEBE** respetar strictly:
 
 1. 🚫 **Cero Código de Presentación en Markdown:** Los archivos `.md` deben generarse en Markdown limpio y puro. No incluir tags HTML (`<div>`, `<span>`, etc.) ni clases de Tailwind CSS en el Markdown.
    - ✅ Formatos separados: Los visores y artefactos de presentación (archivos `*.html`) son los encargados de la capa visual y deben construirse exclusivamente inyectando el contenido Markdown/mermaid dentro de las plantillas oficiales ubicadas en `03_plantillas/` (`plantilla-visor-funcional.html`, `plantilla-visor-tecnico.html`). Nunca incrustes HTML/CSS en los archivos `.md`.
@@ -15,7 +15,7 @@ Para evitar alucinaciones, contaminación del contexto y desalineación con el b
 3. 🚫 **Cero Redundancia Narrativa:** No duplicar explicaciones entre la cabecera, la descripción y los escenarios BDD.
 4. 🚫 **Prohibida la Invención de Contratos:** Los endpoints, esquemas de BD y eventos Kafka deben apegarse a los lineamientos oficiales de `02_contexto/` y `01_glosario/`.
 5. 🛡️ **Frontera Funcional vs. Técnica:**
-   - La **Historia Funcional** NUNCA debe incluir entidades de base de datos (`entities`, tablas, columnas, JPA, DDL), ya que ese contexto no pertenece al analista funcional.
+   - La **Historia Funcional** (y los insumos en `04_borradores/` y catálogos en `01_glosario/reglas_negocio/`) NUNCA debe incluir entidades de base de datos (`entities`, tablas, columnas, banderas tipo `flg_...`, `flgCodigoSitio`, JPA, DDL, SQL), ya que ese contexto no pertenece al analista funcional. Usar estrictamente vocabulario de negocio y componentes de interfaz (ej: *"opción marcada / activa"*, *"Código Sitio"*, *"Estado: ACTIVO / INACTIVO"*).
    - La **Especificación Técnica** es el único lugar donde se diseñan las entidades SQL, DDL, endpoints REST y eventos Kafka.
 6. 🧱 **Aislamiento estricto de Bounded Contexts (DDD):**
    - Cada Historia de Usuario **debe** pertenecer a un único dominio/ bounded context explícito (campo `domain` en frontmatter). Está prohibido mezclar reglas de negocio, códigos RN/MSG o supuestos entre dominios distintos dentro de la misma historia.
@@ -23,15 +23,36 @@ Para evitar alucinaciones, contaminación del contexto y desalineación con el b
 7. 📄 **Repositorio exclusivo Docs-as-Code (Markdown-only):**
    - Este repositorio contiene exclusivamente especificaciones, plantillas y habilidades en formato Markdown y visores HTML generados. **NO** generar, compilar ni subir código fuente (Java, TypeScript, etc.) desde los agentes.
    - Todos los outputs deben ser archivos Markdown ubicados en `05_historias/<codigo>/` y las evidencias en `05_historias/<codigo>/assets/`.
-8. 🧭 **Inmutabilidad de `.gemini/skills/` y cumplimiento del `SKILL.md`:**
+8. 🧭 **Inmutabilidad operativa y cumplimiento del `SKILL.md`:**
    - Antes de cualquier generación automatizada, consulta la habilidad operativa correspondiente (por ejemplo `.gemini/skills/generar-historia-usuario/SKILL.md`) y respeta sus reglas (lectura de insumos, nombres exactos de salida, copiado de assets y notificación al usuario).
    - NO editar archivos dentro de `.gemini/skills/` desde el agente; considéralos la orquestación operativa autorizada.
+9. 🗂️ **Estrategia de Matrices por Dominio y Prevención de Conflictos Git (Trabajo en Equipo):**
+   - El archivo `02_contexto/matriz_procesos_operaciones.csv` actúa como catálogo macro / maestro de procesos (SSOT Macro). Para evitar conflictos de merge en Git entre múltiples desarrolladores, **está prohibido insertar filas intermedias o re-indexar masivamente el archivo maestro**.
+   - Cada dominio cuenta con su matriz dedicada en `02_contexto/matrices/matriz_<dominio>.csv` (ej. `matriz_fija.csv`, `matriz_usuarios.csv`, `matriz_mas_despliegue.csv`). Cuando un macro-proceso es refinado, la fila del maestro se marca como `Consolidado en matriz_<dominio>.csv` y las historias hijas detalladas se gestionan exclusivamente en la matriz de su dominio.
+10. 🌳 **Modelo Jerárquico de Historias (Historia Madre / Épica $\rightarrow$ Historias Hijas / Entregables):**
+    - Un macro-proceso no debe redactarse como un entregable monolítico único. Debe estructurarse como una **Historia Madre** (ej. `HL-133` Mantenimiento de Proyectos, `HL-134` Gestión de Usuarios) que se desglosa en $N$ **Historias Hijas** (`HU-[DOM]-XXX`).
+    - Las historias hijas constituyen los entregables oficiales en `05_historias/<ID>/`. Las dependencias transversales (como autenticación, permisos RBAC o catálogos compartidos de `usuarios`) se declaran formalmente en `shared_dependencies` del Frontmatter YAML.
+11. 🔄 **Existencia Obligatoria de Flujo de Proceso por Historia / Módulo:**
+    - Toda Historia de Usuario o módulo funcional **DEBE** contar con su respectivo diagrama y especificación de flujo de proceso en `02_contexto/flujos/<dominio>/<flujo>.md`. Si no existe un flujo para el módulo o requerimiento ingresado, la IA **DEBE** crear o actualizar dicho flujo antes de formalizar la historia de usuario.
+12. 🏷️ **Ciclo de Vida de Estados y Quality Gate Funcional (`Validado_Funcional`):**
+    - Todo entregable generado por `generar-historia-usuario` **DEBE** nacer estrictamente con `status: Generated` en su Frontmatter YAML.
+    - Únicamente tras la validación exhaustiva del analista funcional y la ejecución de la habilidad `sincronizar-historias-funcionales`, se actualiza el estado a `status: Validado_Funcional` y se aprovisiona (o chanca) la copia aislada en `05_historias/_validadas_funcional/<codigo>/` para la revisión y aprobación posterior del equipo de Integratel.
+13. 🛡️ **Principio de Inmutabilidad Textual y Anclaje a Línea Base (Anti-Drift):**
+    - Si la carpeta de una historia (`05_historias/<codigo>/`) ya existe en el disco al solicitar su generación o actualización, la IA **DEBE** tratar los archivos existentes como Línea Base Oficial. Queda terminantemente prohibido parafrasear, reescribir frases, reordenar tablas o alterar secciones no observadas. Se aplican exclusivamente ediciones quirúrgicas sobre los elementos modificados y se registra la bitácora de control de cambios.
+14. 🌐 **Cero Rutas Absolutas en Archivos Versionados (Portabilidad Total Docs-as-Code):**
+    - Queda terminantemente prohibido generar, inyectar o preservar cualquier tipo de ruta absoluta (ej. esquemas `file:///`, letras de unidad `C:/`, `D:/`, rutas de usuario `/Users/...`, `/home/...`, rutas de proyectos específicos `c:/GESOSIS/...`, `c:/projects/...` o cualquier path absoluto del sistema operativo) dentro de los archivos Markdown (`.md`), HTML (`.html`), YAML o CSV del repositorio.
+    - Todos los enlaces, imágenes, evidencias y referencias inter-documentales DENTRO de los archivos deben ser 100% portables y estrictamente relativos a la ubicación del propio archivo:
+      * **Evidencias visuales e imágenes:** `assets/<nombre_imagen>.<ext>` (o `![Alt](assets/<nombre_imagen>.<ext>)`), nunca con prefijos absolutos.
+      * **Documentos hermanos en la misma carpeta:** `<codigo>-funcional.md`, `<codigo>-tecnica.md` (o `./<codigo>-funcional.md`).
+      * **Documentos en otras carpetas del repositorio:** Rutas relativas navegadas, ej. `../../01_glosario/dominios/<dominio>.md` o `../../02_contexto/flujos/<dominio>/<flujo>.md`.
+    - ⚠️ **Distinción Crítica (Poka-Yoke de Fuga de Instrucción):** Las directivas de enlaces `file:///` o rutas absolutas de herramientas o entornos de IA aplican ÚNICAMENTE a los mensajes interactivos en el chat con el usuario. NUNCA deben filtrarse ni escribirse dentro del contenido de los archivos que se persisten en el repositorio.
+
 
 ---
 
 ## 🔄 2. Pipeline Secuencial de Precedencia (Paso 1 al 6)
 
-La IA **DEBE** seguir estrictamente la secuencia numérica de las carpetas al procesar requerimientos:
+La IA **DEBE** seguir strictly la secuencia numérica de las carpetas al procesar requerimientos:
 
 ```mermaid
 flowchart LR
@@ -87,7 +108,13 @@ migracion-aws-specs/
 │       └── 📁 assets/                        # Capturas y evidencias específicas de este caso
 │
 ├── 📁 05_historias/                          # FASE 5: Entregables Oficiales Generados (Outputs)
-│   └── 📁 HU-PO-001/                         # Carpeta final de la historia generada
+│   ├── 📁 _validadas_funcional/              # CARPETA STAGING: Entregables validados listos para Integratel
+│   │   └── 📁 HU-PO-001/                     # Subcarpeta aislada por historia validada
+│   │       ├── 📄 HU-PO-001-funcional.md     # Especificación funcional validada
+│   │       ├── 🌐 HU-PO-001-funcional.html   # Visor interactivo funcional (badge Validado Funcional)
+│   │       └── 📁 assets/                    # Evidencias visuales locales
+│   │
+│   └── 📁 HU-PO-001/                         # Carpeta final de la historia generada (status: Generated / Validado_Funcional)
 │       ├── 📁 assets/                        # Imágenes y evidencias locales de la historia
 │       ├── 📄 HU-PO-001.md                   # Entregable Unificado (5 Secciones + YAML)
 │       ├── 📄 HU-PO-001-funcional.md         # Historia Funcional Markdown detallada
@@ -95,16 +122,10 @@ migracion-aws-specs/
 │       ├── 📄 HU-PO-001-tecnica.md           # Historia Técnica Markdown detallada
 │       └── 🌐 HU-PO-001-tecnica.html         # Visor HTML Técnico (Mermaid nativo)
 │
-├── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes
-│   ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
-│   └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
-│
-├── 📁 scripts/                               # Automatizaciones y Validación CI/CD
-│   └── 🐍 validate_hus.py                    # Validador de frontmatter, dominios y reglas de negocio
-│
-└── 📁 .gemini/skills/                        # Habilidades Portables para Agentes de IA
-    └── 📁 generar-historia-usuario/
-        └── 📄 SKILL.md                       # Protocolo operativo de generación automatizada
+└── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes
+    ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
+    └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
+
 ```
 
 ## 🧭 Directiva de Resolución Semántica (Prioridad de Consulta)
@@ -120,9 +141,9 @@ Cuando la IA necesite resolver ambigüedades o cruces terminológicos, **debe** 
 
 Nota: La IA **no** debe mezclar terminología de dominios distintos dentro de la misma historia. Si existe una dependencia cross-domain, crea historias enlazadas y usa `shared_dependencies` en el frontmatter.
 
-- 📌 **Directiva específica Más Despliegue:** Para historias del dominio Más Despliegue (`HU-MAS-XXX`), consultar obligatoriamente `02_contexto/flujos/mas_despliegue/obras_despliegue.md` y `01_glosario/reglas_negocio/mas_despliegue.md` para heredar la máquina de estados y compuertas de OC/Certificación.
+- 📌 **Directiva específica Más Despliegue:** Para historias del dominio Más Despliegue (`HU-MAS-XXX`), consultar obligatoriamente `02_contexto/flujos/mas_despliegue/obras_despliegue.md` (para ejecución/certificación de obras) o `02_contexto/flujos/mas_despliegue/mantenimiento_subproyectos_movil.md` (para administración y configuración de subproyectos) y `01_glosario/reglas_negocio/mas_despliegue.md` para heredar la máquina de estados, compuertas y reglas de negocio.
 - 📌 **Directiva específica Sites Inventory:** Para historias del dominio Sites Inventory (`HU-SIT-XXX`), consultar obligatoriamente `02_contexto/flujos/sites_inventory/` para asociar si la historia corresponde a Desmontaje NR, Reubicación R o alguna de las 8 fases de B&S, heredando sus reglas `RN-SIT-010` a `RN-SIT-023` y el glosario de `01_glosario/dominios/sites_inventory.md`.
-- 📌 **Directiva específica Fija:** Para historias del dominio Fija (`HU-FIJ-XXX`), consultar obligatoriamente el flujo correspondiente en `02_contexto/flujos/fija/<subflujo>.md` y las reglas `RN-FIJ-010` a `RN-FIJ-020` en `01_glosario/reglas_negocio/fija.md` para mapear de forma exacta las transiciones de estado, integraciones con SMART/SIROPE y requisitos de OC.
+- 📌 **Directiva específica Fija:** Para historias del dominio Fija (`HU-FIJ-XXX`), consultar obligatoriamente el flujo correspondiente en `02_contexto/flujos/fija/<subflujo>.md` (incluyendo `detalle_obra.md` para la consola unificada de control de Itemplan, recordando que **Obra $\equiv$ Itemplan**) y las reglas `RN-FIJ-010` a `RN-FIJ-020` en `01_glosario/reglas_negocio/fija.md` para mapear de forma exacta las transiciones de estado, integraciones con SMART/SIROPE y requisitos de OC.
 - 📌 **Directiva específica Dashboards y Control de Obra:** Para historias de usuario relacionadas con tableros de control, reportes o dashboards de obras (`HU-FIJ-XXX` o `HU-MAS-XXX`), consultar `02_contexto/modulos/dashboard_control_obra.md` y las reglas `RN-REP-001` a `RN-REP-004`.
 
 Optimización de contexto y consumo de tokens:
@@ -144,15 +165,23 @@ Cuando se solicite procesar un nuevo requerimiento:
 3. **Paso 3 (Alineación Técnica en `02_contexto/`):** Consulta `02_contexto/stack-tecnologico.md` y `02_contexto/target-springboot-aws-to-be.md` para inferir endpoints OpenAPI, DTOs camelCase, PostgreSQL DDL y eventos Kafka.
    - **Revisión de Sugerencias y Normas CoE:** Además de los documentos de arquetipo, la IA **DEBE** consultar, cuando corresponda según la naturaleza técnica del requerimiento, los archivos en `02_contexto/lineamientos_coe/` (por ejemplo: `Gobierno API.md` para contratos REST/OpenAPI; `CoE Seguridad.md` y `Lineamiento DevSecOps.md` para autenticación, autorización, manejo de secretos y políticas de CI/CD; `CoE Observabilidad.md` para métricas, logging y trazabilidad). Si durante la revisión se identifican puntos de atención, riesgos o recomendaciones relevantes, la IA **DEBE** incorporarlos explícitamente en la sección de consideraciones técnicas del entregable (SDD) o notificar al usuario señalando la recomendación y la fuente.
 4. **Paso 4 (Selección de Plantilla en `03_plantillas/`):** Utiliza `03_plantillas/plantilla-unificada-docs-as-code.md` para el entregable ejecutivo y las plantillas de visor HTML para la presentación interactiva.
-5. **Paso 5 (Generación en `05_historias/`):** Genera la suite de entregables dentro de `05_historias/<codigo_historia>/`:
-   - `05_historias/<codigo>/<codigo>.md`: Entregable unificado de 5 secciones con YAML.
-   - `05_historias/<codigo>/<codigo>-funcional.md` y `.html`: Especificación funcional y visor interactivo.
-   - `05_historias/<codigo>/<codigo>-tecnica.md` y `.html`: Especificación técnica con diagrama de secuencia E2E y visor interactivo.
-   - Copia las evidencias visuales a `05_historias/<codigo>/assets/`.
+5. **Paso 5 (Generación en `05_historias/`):** Aplica la detección inteligente de modo:
+   - **Modo Limpio (Cold):** Si `05_historias/<codigo>/` no existe (o fue eliminada), genera la suite desde cero. Todo entregable nace estrictamente con `status: Generated` en YAML y badge HTML.
+   - **Modo Incremental (Warm / Anti-Drift):** Si `05_historias/<codigo>/` ya existe (corrección post-observación de Integratel), carga la versión previa como Línea Base Oficial, preserva el 100% del contenido no observado y aplica únicamente ediciones quirúrgicas, agregando la bitácora de control de cambios.
+   - Entregables generados:
+     * `05_historias/<codigo>/<codigo>.md`: Entregable unificado de 5 secciones con YAML.
+     * `05_historias/<codigo>/<codigo>-funcional.md` y `.html`: Especificación funcional y visor interactivo.
+     * `05_historias/<codigo>/<codigo>-tecnica.md` y `.html`: Especificación técnica con diagrama de secuencia E2E y visor interactivo.
+     * Copia las evidencias visuales a `05_historias/<codigo>/assets/`.
+     * 🌐 **Portabilidad Estricta de Enlaces:** Todo enlace interno o referencia a evidencias dentro de los archivos generados debe ser 100% relativo (`assets/<imagen>`, `<codigo>-funcional.md`, `../../02_contexto/...`). Queda estrictamente prohibido incluir rutas absolutas o esquemas `file:///` dentro de los archivos.
 6. **Paso 6 (Diagramas Nativos en Mermaid - Reglas Poka-Yoke de Sintaxis):**
    - Todo diagrama debe estar embebido directamente en sintaxis Mermaid nativa (`flowchart`, `sequenceDiagram`, `erDiagram`). No usar herramientas externas ni crear subcarpetas `diagramas/`.
    - 🛡️ **Sintaxis Mermaid Poka-Yoke:**
      * Nodos de inicio/fin en cápsula/estadio: usar siempre `id(["🟢 Texto"])` o `id(["🔴 Texto"])`. **NUNCA** combinar paréntesis y corchetes como `id(([...]))` ya que causa error de parseo léxico (`STADIUMSTART`).
      * Textos de nodos con caracteres especiales, dos puntos o emojis deben ir **siempre entre comillas dobles**: `id["Texto: Detalle"]`, `decision{"¿Aprobado?"}`.
      * En subgrafos con etiquetas complejas: usar comillas dobles `subgraph G1 ["1. Integratel"]`.
+7. **Paso 7 (Quality Gate Funcional y Staging para Integratel):**
+   - Tras la validación funcional, el analista marca el borrador como `status: Validado_Funcional` y ejecuta `sincronizar-historias-funcionales`.
+   - La IA actualiza la historia en `05_historias/` a `Validado_Funcional` y aprovisiona (o chanca) la copia aislada en `05_historias/_validadas_funcional/<codigo>/` para revisión del equipo de Integratel.
+
 

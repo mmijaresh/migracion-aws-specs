@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-055 - Creación Masiva de Solicitudes OC CAPEX vía Excel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; display:flex; align-items:center; justify-content:center; }
+    .zt { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zb { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer; }
+    .gkw { color: #f43f5e; font-weight: 600; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- Top Navigation -->
+<header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">HU-MAS-055</span>
+      <h1 class="text-base font-bold text-slate-900 truncate">Carga y Procesamiento Masivo de Solicitudes de Creación de OC CAPEX vía Excel</h1>
+    </div>
+    <div class="flex items-center space-x-2">
+      <a href="HU-MAS-055-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+      <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+    </div>
+  </div>
+</header>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+  <!-- Resumen de Usuario -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Como</span>
+      <p class="font-semibold text-slate-700">Gestor Móvil Telefónica / Gestor Integratel</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Quiero</span>
+      <p class="font-semibold text-slate-700">Cargar una plantilla Excel con Itemplans, auditar en previsualización su estado PDT. OC y saldo PEP y confirmar la creación masiva</p>
+    </div>
+    <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm text-xs">
+      <span class="font-bold text-purple-600 block uppercase mb-1">Para</span>
+      <p class="font-semibold text-slate-700">Canalizar en lote expedientes contractuales hacia GETEC y SAP eliminando el tipeo manual individual</p>
+    </div>
+  </div>
+
+  <!-- Diagrama Interactivo de Flujo -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Flujo de Carga, Auditoría y Creación Masiva de Solicitudes OC</h2>
+        <p class="text-xs text-slate-500">Carga de archivo Excel, validación fila por fila de estado PDT. OC y cotización aprobada, control de saldos PEP y persistencia atómica en PENDIENTE</p>
+      </div>
+      <span class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1 rounded-md font-mono">Mermaid Nativo</span>
+    </div>
+
+    <div class="dv" id="diagramView">
+      <div class="zt">
+        <button class="zb" onclick="zoom(0.1)" title="Acercar">+</button>
+        <button class="zb" onclick="zoom(-0.1)" title="Alejar">-</button>
+        <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+      </div>
+      <div class="dc" id="diagramContainer">
+        <div class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Carga de Plantilla y Archivo"]
+        start_node(["🟢 Inicio: Sub-Consola Creación Masiva"]) --> check_file{"¿Dispone de Plantilla?"}
+        check_file -- "No" --> download_tpl["📥 Clic en btnDescargarPlantillaCreacion"]
+        download_tpl --> fill_excel["📝 Completar columna Itemplan en Excel"]
+        fill_excel --> upload_excel
+        check_file -- "Sí" --> upload_excel["📂 Subir archivo en fupPlantillaCreacionOc (.xlsx <= 10MB)"]
+        upload_excel --> click_proc["👆 Clic en btnProcesarArchivoCreacion"]
+    end
+
+    subgraph S2 ["2. Auditoría y Previsualización Batch"]
+        click_proc --> show_spin["⏳ Mostrar spnProcesandoLoteCreacion"]
+        show_spin --> eval_rules{"¿Auditoría Fila por Fila en Backend?"}
+        eval_rules --> check_state{"¿Estado = PDT. OC y Cotización Aprobada?"}
+        check_state -- "No" --> mark_no_apto["🚫 Marcar NO APTO: Estado Inválido"]
+        check_state -- "Sí" --> check_pep{"¿Saldo Disponible en PEP 1 / PEP 2?"}
+        check_pep -- "No" --> mark_pep_err["🚫 Marcar NO APTO: Saldo PEP Insuficiente"]
+        check_pep -- "Sí" --> mark_apto["✅ Marcar APTO para Creación de OC"]
+        
+        mark_no_apto --> render_tbl["📋 Desplegar tblPrevisualizacionCreacionOc y Resumen"]
+        mark_pep_err --> render_tbl
+        mark_apto --> render_tbl
+    end
+
+    subgraph S3 ["3. Confirmación y Persistencia Transaccional"]
+        render_tbl --> check_aptos{"¿Total Aptos > 0?"}
+        check_aptos -- "No (0 Aptos)" --> block_btn["🔒 Botón Confirmar Deshabilitado"]
+        block_btn --> discard_opt["❌ Descartar Lote y Reintentar"]
+        
+        check_aptos -- "Sí (>= 1 Apto)" --> click_confirm["👆 Clic en btnConfirmarGeneracionCreacion"]
+        click_confirm --> open_modal["🪟 Desplegar Modal mdlConfirmacionCreacion (MSG-MAS-CNF-055)"]
+        open_modal --> confirm_action["✅ Confirmar Generación"]
+        confirm_action --> persist_db["⚡ Persistir Solicitudes en solicitud_orden_compra (tipo=1, estado=1, prod=5000045046)"]
+        persist_db --> toast_success["🎉 Toast Verde MSG-MAS-SUC-055: N solicitudes generadas"]
+        toast_success --> reset_view["🔄 Limpiar formulario y dejar listo para nuevo lote"]
+        reset_view --> end_ok(["🔴 Fin: Solicitudes Encoladas para GETEC"])
+    end
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matriz de Reglas de Negocio -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Reglas de Negocio Aplicables (SSOT)</h2>
+    <div class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 text-xs">
+        <thead class="bg-slate-50">
+          <tr>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Código</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Nombre de la Regla</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-600">Condición Lógica / Validación Algorítmica</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200 bg-white">
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-001</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Condición de Itemplans para Emisión Masiva de OC</td>
+            <td class="px-4 py-2 text-slate-600">Solo pueden procesarse obras en estado PDT. OC (idEstadoPlan = 24) con cotización de MO formalmente aprobada.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-010</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Imputación Presupuestaria Condicional y Excluyente OPEX vs CAPEX</td>
+            <td class="px-4 py-2 text-slate-600">Toda solicitud generada se imputa a proyectos de inversión CAPEX vinculados a PEP 1 y PEP 2 con producto estándar 5000045046.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-022</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Validación de Disponibilidad Presupuestal PEP 1 / PEP 2</td>
+            <td class="px-4 py-2 text-slate-600">Valida concurrentemente que la suma acumulada de los costos cotizados de las obras no supere el saldo disponible en SAP ERP.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-MAS-024</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Unicidad de Orden de Compra y Estado de Solicitud</td>
+            <td class="px-4 py-2 text-slate-600">Cada orden creada en lote se persiste en estado PENDIENTE (estado = 1, tipo_solicitud = 1) vinculada unívocamente al Itemplan.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-001</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Auditoría Inmutable</td>
+            <td class="px-4 py-2 text-slate-600">Toda solicitud creada registra usuario de sesión y timestamp exacto, generando trazabilidad histórica en base de datos.</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-2 font-mono font-bold text-purple-600">RN-GLO-002</td>
+            <td class="px-4 py-2 font-medium text-slate-900">Prerrequisito de Autenticación y Rol Activo RBAC/JWT</td>
+            <td class="px-4 py-2 text-slate-600">Exige sesión activa y posesión del scope mas_despliegue:solicitud_oc_capex:creacion_masiva:write.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Catálogo de Mensajes y Controles UI -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Mensajería Oficial</h2>
+      <div class="space-y-2 text-xs">
+        <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+          <span class="font-bold text-emerald-800 font-mono">MSG-MAS-SUC-055 (Éxito):</span>
+          <p class="text-emerald-700 mt-0.5">"Se generaron exitosamente {total} solicitudes de creación de OC en estado PENDIENTE."</p>
+        </div>
+        <div class="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+          <span class="font-bold text-blue-800 font-mono">MSG-MAS-CNF-055 (Confirmación):</span>
+          <p class="text-blue-700 mt-0.5">"¿Está seguro de generar las solicitudes de creación de OC para los {total_aptos} Itemplans válidos procesados?"</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+          <span class="font-bold text-rose-800 font-mono">MSG-MAS-PEP-003 (Saldo PEP):</span>
+          <p class="text-rose-700 mt-0.5">"Saldo presupuestal insuficiente en los elementos PEP asociados para autorizar la emisión de OC."</p>
+        </div>
+        <div class="p-3 bg-amber-50 border border-amber-200 rounded-lg">
+          <span class="font-bold text-amber-800 font-mono">MSG-MAS-ERR-055 (Obras No Aptas):</span>
+          <p class="text-amber-700 mt-0.5">"El archivo contiene Itemplans no válidos o que no se encuentran en estado PDT. OC con cotización aprobada."</p>
+        </div>
+        <div class="p-3 bg-rose-50 border border-rose-200 rounded-lg">
+          <span class="font-bold text-rose-800 font-mono">MSG-MAS-GMC-005 (Formato Inválido):</span>
+          <p class="text-rose-700 mt-0.5">"El archivo cargado no cumple con el formato estructurado requerido."</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+      <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Matriz de Controles UI (Angular 18+)</h2>
+      <div class="space-y-2 text-xs">
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnDescargarPlantillaCreacion</span>
+            <p class="text-slate-500">Botón de descarga de archivo Excel de cabecera Itemplan</p>
+          </div>
+          <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-[10px] font-semibold">Descarga</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">fupPlantillaCreacionOc</span>
+            <p class="text-slate-500">File uploader drag-and-drop (.xlsx hasta 10MB)</p>
+          </div>
+          <span class="bg-purple-100 text-purple-700 px-2 py-0.5 rounded text-[10px] font-semibold">Obligatorio</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">tblPrevisualizacionCreacionOc</span>
+            <p class="text-slate-500">Grilla de previsualización con diagnóstico y estado APTO/NO APTO</p>
+          </div>
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">Grilla 9 Cols</span>
+        </div>
+        <div class="flex justify-between items-start border-b border-slate-100 pb-2">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnConfirmarGeneracionCreacion</span>
+            <p class="text-slate-500">Botón transaccional activado reactivamente si totalAptos > 0</p>
+          </div>
+          <span class="bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded text-[10px] font-semibold">Persistencia</span>
+        </div>
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="font-bold font-mono text-purple-700">btnDescartarLoteCreacion</span>
+            <p class="text-slate-500">Botón de limpieza de memoria y reseteo de la vista</p>
+          </div>
+          <span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px] font-semibold">Descarte</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Criterios de Aceptación BDD Gherkin -->
+  <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+    <h2 class="text-sm font-bold text-slate-900 uppercase tracking-wider">Criterios de Aceptación (BDD Gherkin)</h2>
+    <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto"><code><span class="gkw">@HU-MAS-055</span> <span class="text-cyan-400">@smoke</span> <span class="text-cyan-400">@happy_path</span>
+<span class="text-amber-400">Escenario:</span> Carga y generación masiva exitosa de solicitudes de Creación de OC CAPEX
+  <span class="gkw">Dado que</span> el gestor con rol "ROLE_GESTOR_MOVIL" y scope "mas_despliegue:solicitud_oc_capex:creacion_masiva:write" está autenticado
+  <span class="gkw">Y</span> dispone de un archivo Excel con 10 Itemplans en estado "PDT. OC" con cotización aprobada y saldo en PEP 1 y PEP 2
+  <span class="gkw">Cuando</span> carga el archivo en "fupPlantillaCreacionOc" y presiona "btnProcesarArchivoCreacion"
+  <span class="gkw">Entonces</span> el sistema valida el lote y despliega las 10 filas en "tblPrevisualizacionCreacionOc" con badge "APTO"
+  <span class="gkw">Y</span> al presionar "btnConfirmarGeneracionCreacion" y aceptar el modal "mdlConfirmacionCreacion"
+  <span class="gkw">Entonces</span> el sistema persiste 10 registros en "solicitud_orden_compra" con estado "PENDIENTE", tipo solicitud 1 y producto "5000045046"
+  <span class="gkw">Y</span> muestra el mensaje de éxito oficial "MSG-MAS-SUC-055"
+
+<span class="gkw">@HU-MAS-055</span> <span class="text-cyan-400">@negative</span> <span class="text-cyan-400">@validation</span>
+<span class="text-amber-400">Escenario:</span> Detección y clasificación de Itemplans no aptos en el archivo cargado
+  <span class="gkw">Dado que</span> el archivo Excel contiene 5 Itemplans en estado "PDT. OC" y 2 Itemplans en estado "REGISTRADO" (sin cotización aprobada)
+  <span class="gkw">Cuando</span> el gestor procesa el archivo
+  <span class="gkw">Entonces</span> la grilla marca 5 filas como "APTO" y 2 filas como "NO APTO" con diagnóstico "Estado inválido: se requiere PDT. OC"
+  <span class="gkw">Y</span> el resumen muestra "Aptos: 5 | Rechazados: 2"
+  <span class="gkw">Y</span> permite confirmar la generación exclusivamente para las 5 obras aptas
+
+<span class="gkw">@HU-MAS-055</span> <span class="text-cyan-400">@negative</span> <span class="text-cyan-400">@business_rule</span>
+<span class="text-amber-400">Escenario:</span> Bloqueo de creación por insuficiencia presupuestal en grafos PEP
+  <span class="gkw">Dado que</span> el costo acumulado de los Itemplans evaluados supera el saldo presupuestal disponible en el elemento PEP 1 asociado
+  <span class="gkw">Cuando</span> el sistema ejecuta la validación financiera según la regla "RN-MAS-022"
+  <span class="gkw">Entonces</span> marca las filas afectadas con diagnóstico "Saldo PEP insuficiente" y badge "NO APTO"
+  <span class="gkw">Y</span> bloquea la confirmación de dichas solicitudes mostrando la alerta "MSG-MAS-PEP-003"</code></pre>
+  </div>
+
+</div>
+
+<script>
+  mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+  let scale = 1;
+  let isPanning = false;
+  let startX = 0, startY = 0;
+  let translateX = 0, translateY = 0;
+
+  const container = document.getElementById('diagramContainer');
+  const view = document.getElementById('diagramView');
+
+  function updateTransform() {
+    container.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+  }
+
+  function zoom(delta) {
+    scale = Math.min(Math.max(0.4, scale + delta), 2.5);
+    updateTransform();
+  }
+
+  function resetZoom() {
+    scale = 1;
+    translateX = 0;
+    translateY = 0;
+    updateTransform();
+  }
+
+  view.addEventListener('mousedown', (e) => {
+    isPanning = true;
+    startX = e.clientX - translateX;
+    startY = e.clientY - translateY;
+    view.style.cursor = 'grabbing';
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!isPanning) return;
+    translateX = e.clientX - startX;
+    translateY = e.clientY - startY;
+    updateTransform();
+  });
+
+  window.addEventListener('mouseup', () => {
+    isPanning = false;
+    view.style.cursor = 'grab';
+  });
+
+  view.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const delta = e.deltaY > 0 ? -0.05 : 0.05;
+    zoom(delta);
+  });
+</script>
+</body>
+</html>
+

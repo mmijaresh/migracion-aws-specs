@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-219: Consulta de ItemPlan y Autocompletado Logístico con Bloqueo Preventivo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 520px; height: 640px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.9); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; color: #334155; cursor: pointer; transition: all 0.15s ease; }
+    .zb:hover { background: #f1f5f9; color: #0f172a; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Funcional · Frontend / Operativo</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Dominio Fija · Gestión VR</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-219: Solicitud VR (/getSolicitudVR)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-219-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges Funcionales -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Módulo: HubLean → Gestión VR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800 border border-blue-200">Flujo: FL-FIJ-RT-GETSOLICITUDVR</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-800 border border-indigo-200">Épica Madre: HL-133</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">Permiso DB: 125 (getSolicitudVR)</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-FIJ-219 — Consulta de ItemPlan, Filtrado de PTRs Aprobadas con VR y Autocompletado Logístico con Bloqueo Preventivo</h2>
+      <p class="mt-2 text-slate-600 text-sm leading-relaxed max-w-4xl">
+        Punto de entrada operativo de la consola de Solicitud de Vale de Reserva para contratas colaboradoras: consulta reactiva automática al ingresar el ItemPlan (sin botón de búsqueda), bloqueo preventivo ante trámites pendientes en bandeja, selección de órdenes en estado Aprobado con VR de 7 dígitos y resolución determinística de Centro PR02 y Almacén.
+      </p>
+    </div>
+
+    <!-- 1. Características Clave del Comportamiento Funcional -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-blue-600 rounded-full"></span>
+        <span>1. Principios Operativos y Automatismos de Interfaz</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <div class="bg-blue-50 p-4 rounded-xl border border-blue-200">
+          <span class="text-blue-800 font-bold block mb-1">Sin Botón de Búsqueda</span>
+          <p class="text-slate-700 font-medium">Búsqueda Reactiva Automática</p>
+          <p class="text-slate-600 mt-1">El usuario digita el código en <code>txtItemplan</code> y el sistema dispara la validación en backend de forma inmediata y transparente.</p>
+        </div>
+        <div class="bg-rose-50 p-4 rounded-xl border border-rose-200">
+          <span class="text-rose-800 font-bold block mb-1">Bloqueo Preventivo</span>
+          <p class="text-slate-700 font-medium">No Concurrencia (RN-FIJ-074)</p>
+          <p class="text-slate-600 mt-1">Si el ItemPlan registra una solicitud VR pendiente en validación, se despliega el modal <code>mdlAlertaBloqueoVr</code> con <code>MSG-FIJ-641</code> bloqueando la grilla.</p>
+        </div>
+        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-200">
+          <span class="text-emerald-800 font-bold block mb-1">Autocompletado Logístico</span>
+          <p class="text-slate-700 font-medium">Centro PR02 + Almacén Deducido</p>
+          <p class="text-slate-600 mt-1">Al seleccionar la orden aprobada, se fija Centro en <code>PR02</code> y el Almacén se deduce automáticamente cruzando EECC y Jefatura (ej. <code>BD30</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Matriz SoD de Gobernanza -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-purple-600 rounded-full"></span>
+        <span>2. Gobernanza de Seguridad y Matriz SoD / ABAC (RN-GLO-002)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-3 border-b border-slate-200">Perfil / Rol Funcional</th>
+              <th class="p-3 border-b border-slate-200">ID Perfil</th>
+              <th class="p-3 border-b border-slate-200">Permiso DB</th>
+              <th class="p-3 border-b border-slate-200">Facultad Operativa en Solicitud VR</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr class="bg-blue-50/50">
+              <td class="p-3 font-semibold text-blue-950">TERRITORIO_INGENIERIA_CONTRATAS</td>
+              <td class="p-3 font-mono">127</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3 text-blue-800">Operador Principal (EECC): Consulta ItemPlans de su contrata y formula solicitudes VR.</td>
+            </tr>
+            <tr class="bg-emerald-50/50">
+              <td class="p-3 font-semibold text-emerald-950">TERRITORIO_INGENIERIA_GESTOR / PEX_GESTOR</td>
+              <td class="p-3 font-mono">145 / 124</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3 text-emerald-800">Supervisión Técnica TDP: Auditoría transversal y seguimiento de solicitudes de obra.</td>
+            </tr>
+            <tr class="bg-emerald-50/50">
+              <td class="p-3 font-semibold text-emerald-950">TERRITORIO_INGENIERIA_SOPORTE / DESPLIEGUE_SOPORTE</td>
+              <td class="p-3 font-mono">126 / 106</td>
+              <td class="p-3 font-mono">125</td>
+              <td class="p-3 text-emerald-800">Soporte Operativo: Asistencia ante incidencias de asignación y catálogos de almacén.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. Controles de Cabecera y Matriz de Campos -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+        <span>3. Especificación de Controles de Cabecera Logística (pnlCabeceraLogistica)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+          <thead class="bg-slate-100 text-slate-700">
+            <tr>
+              <th class="p-2 border-b border-slate-200">Control UI</th>
+              <th class="p-2 border-b border-slate-200">Etiqueta Visible</th>
+              <th class="p-2 border-b border-slate-200">Tipo de Control</th>
+              <th class="p-2 border-b border-slate-200">Ejemplo de Dato</th>
+              <th class="p-2 border-b border-slate-200">Comportamiento / Regla</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 text-slate-700">
+            <tr><td class="p-2 font-mono text-indigo-700 font-bold">txtItemplan</td><td class="p-2 font-semibold">Itemplan</td><td class="p-2">Input editable</td><td class="p-2 font-mono">26-7987999620</td><td class="p-2">Dispara búsqueda automática reactiva en backend sin botón interactivo.</td></tr>
+            <tr><td class="p-2 font-mono text-indigo-700 font-bold">cboPtr</td><td class="p-2 font-semibold">PTR</td><td class="p-2">Selector desplegable</td><td class="p-2 font-mono">2026-700100030 (FO)</td><td class="p-2">Poblado con órdenes en estado "Aprobado" con VR de 7 dígitos.</td></tr>
+            <tr><td class="p-2 font-mono text-slate-600">lblVr</td><td class="p-2 font-semibold">VR</td><td class="p-2">Campo readonly</td><td class="p-2 font-mono font-bold text-blue-800">6020036</td><td class="p-2">Autocompletado con el código de Vale de Reserva oficial de 7 dígitos.</td></tr>
+            <tr><td class="p-2 font-mono text-slate-600">lblEecc</td><td class="p-2 font-semibold">EECC</td><td class="p-2">Campo readonly</td><td class="p-2">DOMINION</td><td class="p-2">Razón social de la contrata asociada al ItemPlan.</td></tr>
+            <tr><td class="p-2 font-mono text-slate-600">lblJefatura</td><td class="p-2 font-semibold">Jefatura</td><td class="p-2">Campo readonly</td><td class="p-2">AREQUIPA</td><td class="p-2">Demarcación territorial técnica del proyecto.</td></tr>
+            <tr><td class="p-2 font-mono text-slate-600">lblCentro</td><td class="p-2 font-semibold">Centro</td><td class="p-2">Campo readonly</td><td class="p-2 font-mono font-bold text-emerald-800">PR02</td><td class="p-2">Valor determinístico fijo de Planta Fija (RN-FIJ-075).</td></tr>
+            <tr><td class="p-2 font-mono text-slate-600">lblAlmacen</td><td class="p-2 font-semibold">Almacen</td><td class="p-2">Campo readonly</td><td class="p-2 font-mono font-bold text-emerald-800">BD30</td><td class="p-2">Deducido cruzando EECC (DOMINION) y Jefatura (AREQUIPA) en PR02.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Diagrama de Flujo Interactivo con Pan & Zoom -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-emerald-600 rounded-full"></span>
+        <span>4. Flujo de Interacción Funcional (Mermaid Interactivo)</span>
+      </h3>
+      <p class="text-slate-600 text-xs">Utiliza los botones de control para acercar (+), alejar (−) o restablecer (⟲) el diagrama de flujo.</p>
+
+      <div class="dv" id="v1">
+        <div class="zt">
+          <button class="zb" onclick="zm(1, 0.2)" title="Acercar">+</button>
+          <button class="zb" onclick="zm(1, -0.2)" title="Alejar">−</button>
+          <button class="zb" onclick="rz(1)" title="Restablecer">⟲</button>
+        </div>
+        <div class="dc" id="c1">
+          <pre class="mermaid">
+flowchart TD
+    Start(["🟢 Usuario EECC ingresa a /getSolicitudVR"]) --> InputItemPlan["Digita código de ItemPlan en txtItemplan<br/>(Sin requerir botón de búsqueda)"]
+    InputItemPlan --> CheckTenant{"¿ItemPlan pertenece a la EECC?<br/>(RN-GLO-002 / ABAC)"}
+    
+    CheckTenant -- No --> BlockTenant["🔴 MSG-GLO-002: Acceso Denegado<br/>Bloqueo de consulta"]
+    
+    CheckTenant -- Sí --> QueryBackend["Búsqueda reactiva automática en backend"]
+    QueryBackend --> CheckPendingVR{"¿Tiene solicitud VR pendiente en bandeja?<br/>(RN-FIJ-074)"}
+    
+    CheckPendingVR -- Sí --> ShowLockModal["Desplegar Modal mdlAlertaBloqueoVr<br/>MSG-FIJ-641: TIENE SOLICITUD PENDIENTE DE VALIDACIÓN"]
+    ShowLockModal --> ClickOkLock["Usuario presiona botón 'OK'"]
+    ClickOkLock --> ResetFocus["Cierra modal y mantiene foco en txtItemplan<br/>Grilla deshabilitada"]
+    
+    CheckPendingVR -- No --> CheckPtrEligible{"¿Existen PTRs de materiales en estado 'Aprobado'<br/>con VR de 7 dígitos? (RN-FIJ-001, RN-FIJ-023)"}
+    
+    CheckPtrEligible -- No --> ShowNoPtr["Notificación informativa: MSG-FIJ-642<br/>cboPtr permanece inactivo"]
+    
+    CheckPtrEligible -- Sí --> PopulatePtr["Poblar desplegable cboPtr con órdenes elegibles<br/>ej. 2026-700100030 (FO)"]
+    PopulatePtr --> SelectPtr["Usuario selecciona orden en cboPtr"]
+    
+    SelectPtr --> AutoComplete["Autocompletar en modo solo lectura:<br/>- lblVr = 6020036<br/>- lblEecc = DOMINION<br/>- lblJefatura = AREQUIPA<br/>- lblCentro = PR02 (RN-FIJ-075)<br/>- lblAlmacen = BD30 (RN-FIJ-075)"]
+    
+    AutoComplete --> EnableMaterialGrid["Desplegar grilla inferior de materiales (HU-FIJ-220)<br/>Habilitar botón 'nuevo material'"]
+    EnableMaterialGrid --> EndFlow(["🟢 Cabecera Lista para Gestión de Materiales"])
+          </pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Evidencias Visuales de Referencia -->
+    <section class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+      <h3 class="text-xl font-bold text-slate-900 flex items-center space-x-2">
+        <span class="w-2.5 h-2.5 bg-amber-600 rounded-full"></span>
+        <span>5. Evidencias Visuales de Referencia (Assets Locales)</span>
+      </h3>
+      
+      <div class="space-y-4">
+        <h4 class="text-sm font-bold text-slate-800">5.1 Cabecera Logística y Ausencia de Botón de Búsqueda</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-100 p-2 text-center">
+          <img src="assets/Filtros.png" alt="Cabecera Logística Solicitud VR" class="max-w-full h-auto mx-auto rounded shadow-sm">
+        </div>
+        <p class="text-xs text-slate-500 italic">Figura 1: Cabecera con título 'SOLICITUD VR' y los 7 campos en dos filas. Se verifica que no existe botón de búsqueda de Itemplan.</p>
+      </div>
+
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h4 class="text-sm font-bold text-slate-800">5.2 Modal de Bloqueo Preventivo por Solicitud VR Pendiente</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-100 p-2 text-center">
+          <img src="assets/Mensaje%20de%20solicitud%20pendiente.png" alt="Alerta Bloqueo Preventivo" class="max-w-full h-auto mx-auto rounded shadow-sm">
+        </div>
+        <p class="text-xs text-slate-500 italic">Figura 2: Diálogo emergente bloqueante con el texto exacto 'TIENE SOLICITUD PENDIENTE DE VALIDACIÓN EN "BANDEJA SOLICITUD VALE RESERVA".'</p>
+      </div>
+
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h4 class="text-sm font-bold text-slate-800">5.3 Metadatos Autocompletados y Despliegue de Materiales</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-100 p-2 text-center">
+          <img src="assets/Tabla%20materiales%20-%20part1.png" alt="Tabla Materiales Parte 1" class="max-w-full h-auto mx-auto rounded shadow-sm">
+        </div>
+        <p class="text-xs text-slate-500 italic">Figura 3: Datos autocompletados en tiempo real (Itemplan 26-7987999620, PTR 2026-700100030 (FO), VR 6020036, DOMINION, AREQUIPA, PR02, BD30) y grilla de materiales.</p>
+      </div>
+
+      <div class="space-y-4 pt-4 border-t border-slate-200">
+        <h4 class="text-sm font-bold text-slate-800">5.4 Continuidad de Grilla y Envío</h4>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-100 p-2 text-center">
+          <img src="assets/Tabla%20materiales%20-%20part2.png" alt="Tabla Materiales Parte 2" class="max-w-full h-auto mx-auto rounded shadow-sm">
+        </div>
+        <p class="text-xs text-slate-500 italic">Figura 4: Partidas subsiguientes y botón 'Aceptar' para tramitación downstream.</p>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="mt-12 py-6 border-t border-slate-200 text-center text-xs text-slate-500 no-print">
+    HU-FIJ-219 · Especificación Funcional Oficial · Telefónica del Perú / Integratel · Sistema HubLean
+  </footer>
+
+  <!-- Script Mermaid y Pan & Zoom -->
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      fontFamily: 'Inter, sans-serif'
+    });
+
+    const zs = {};
+    function ini(id) {
+      if (!zs[id]) {
+        zs[id] = { sc: 1, x: 0, y: 0, drg: false, sx: 0, sy: 0 };
+        const v = document.getElementById('v' + id);
+        const c = document.getElementById('c' + id);
+        if (!v || !c) return;
+
+        v.addEventListener('mousedown', (e) => {
+          if (e.target.closest('.zt')) return;
+          zs[id].drg = true;
+          zs[id].sx = e.clientX - zs[id].x;
+          zs[id].sy = e.clientY - zs[id].y;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!zs[id].drg) return;
+          zs[id].x = e.clientX - zs[id].sx;
+          zs[id].y = e.clientY - zs[id].y;
+          upd(id);
+        });
+
+        window.addEventListener('mouseup', () => {
+          zs[id].drg = false;
+        });
+      }
+    }
+
+    function upd(id) {
+      const c = document.getElementById('c' + id);
+      if (c && zs[id]) {
+        c.style.transform = `translate(${zs[id].x}px, ${zs[id].y}px) scale(${zs[id].sc})`;
+      }
+    }
+
+    function zm(id, d) {
+      ini(id);
+      zs[id].sc = Math.min(Math.max(0.3, zs[id].sc + d), 3.0);
+      upd(id);
+    }
+
+    function rz(id) {
+      ini(id);
+      zs[id].sc = 1;
+      zs[id].x = 0;
+      zs[id].y = 0;
+      upd(id);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => ini(1));
+  </script>
+</body>
+</html>

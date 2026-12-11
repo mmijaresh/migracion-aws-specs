@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-MAS-001 (Técnica): ms-obras-mas-despliegue – Registro de Obra</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position:relative; width:100%; min-height:520px; height:620px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:1rem; overflow:hidden; cursor:grab; user-select:none; }
+    .diagram-viewport:active { cursor:grabbing; }
+    .diagram-content { position:absolute; top:0; left:0; width:100%; height:100%; transform-origin:center center; transition:transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem; }
+    .diagram-content svg { max-width:95%!important; max-height:95%!important; }
+    .zoom-toolbar { position:absolute; top:14px; right:14px; z-index:30; display:flex; gap:6px; background:rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1); }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; color:#334155; cursor:pointer; transition:all 0.15s; }
+    .zoom-btn:hover { background:#f1f5f9; }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important;overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900">HU-MAS-001: ms-obras-mas-despliegue</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-MAS-001-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-indigo-300 text-xs font-medium rounded-lg text-indigo-700 bg-indigo-50 hover:bg-indigo-100 transition">📋 Ver Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-3">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Contenido Técnico</h3>
+            <nav class="space-y-1 text-sm">
+              <a href="#arquitectura" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">1. Arquitectura</a>
+              <a href="#contrato" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">2. Contrato OpenAPI</a>
+              <a href="#modelo" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">3. Modelo PostgreSQL</a>
+              <a href="#secuencia" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">4. Secuencia E2E</a>
+              <a href="#kafka" class="block px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-indigo-700 hover:bg-indigo-50 transition font-medium">5. Eventos Kafka</a>
+            </nav>
+          </div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-400">Microservicio</span><span class="font-mono font-semibold text-slate-700">ms-obras-mas-despliegue</span></div>
+            <div class="flex justify-between py-1 border-b border-slate-100"><span class="text-slate-400">Runtime</span><span class="font-semibold">Java 21 / Spring Boot 3</span></div>
+            <div class="flex justify-between py-1"><span class="text-slate-400">Database</span><span class="font-semibold text-indigo-700">PostgreSQL (Aurora)</span></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-10">
+
+        <section id="arquitectura" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 1</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Resumen de Arquitectura</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-indigo-700 block mb-1">Formulario Reactivo</span>
+              <p class="text-slate-600">Angular Reactive Forms con dependencias encadenadas via RxJS switchMap (Proyecto → Subproyecto → Tipo Presupuesto).</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-indigo-700 block mb-1">Integración Site Inventory</span>
+              <p class="text-slate-600">Adaptador SiteInventoryClient detrás de SiteInventoryPort (Hexagonal). Permite migración de protocolo sin impactar dominio.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-indigo-700 block mb-1">Código Correlativo</span>
+              <p class="text-slate-600">Generado via secuencia PostgreSQL: formato <span class="font-mono">{YY}-{10 dígitos}</span>. Único e irrepetible por año.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="contrato" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 2</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Contrato REST OpenAPI 3.0</h2>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto">
+            <span class="text-emerald-400 font-bold">POST</span> /api/v1/mas/obras<br>
+            <span class="text-slate-400 mt-2 block">// 201 Created → { codigoObra: "26-1920000036", estado: "REGISTRADO" }</span>
+            <span class="text-slate-400">// 400 Bad Request → MSG-MAS-001 (campos obligatorios)</span><br>
+            <span class="text-slate-400">// 409 Conflict → MSG-MAS-012 (sitio inactivo)</span><br>
+            <span class="text-slate-400">// 422 Unprocessable Entity → MSG-MAS-014 (cupo agotado)</span>
+          </div>
+        </section>
+
+        <section id="modelo" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 3</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Modelo PostgreSQL DDL</h2>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto">
+            <pre class="text-slate-300">CREATE TABLE itemplans (
+    id BIGSERIAL PRIMARY KEY,
+    codigo_obra CHAR(12) UNIQUE NOT NULL,
+    proyecto_id BIGINT NOT NULL,
+    subproyecto_id BIGINT NOT NULL,
+    fase INT NOT NULL,
+    tipo_presupuesto VARCHAR(10) CHECK (tipo_presupuesto IN ('OPEX','CAPEX')),
+    codigo_sitio VARCHAR(30) NOT NULL,
+    descripcion_obra TEXT NOT NULL,
+    estado VARCHAR(30) DEFAULT 'REGISTRADO',
+    created_by VARCHAR(80) NOT NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);</pre>
+          </div>
+        </section>
+
+        <section id="secuencia" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 4</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-2">Diagrama de Secuencia E2E</h2>
+          <p class="text-xs text-slate-500 mb-4">Interactivo: arrastrar para mover, botones para zoom.</p>
+          <div class="diagram-viewport" id="viewport-tech">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomIn('content-tech')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('content-tech')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('content-tech')">⟲</button>
+            </div>
+            <div class="diagram-content" id="content-tech">
+              <div class="mermaid">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel
+    participant UI as Angular SPA
+    participant GW as AWS API Gateway
+    participant MS as ms-obras-mas-despliegue
+    participant SiteMS as ms-sitios-inventory
+    participant DB as PostgreSQL Aurora
+    participant Kafka as Apache MSK
+
+    Gestor->>UI: Selecciona Proyecto y Subproyecto
+    Gestor->>UI: Ingresa Código Sitio y presiona búsqueda
+    UI->>GW: GET /api/v1/sitios/{codigoSitio}
+    GW->>SiteMS: Validar existencia
+    alt Sitio No Existe
+        SiteMS-->>UI: 404 Not Found (MSG-MAS-012)
+    else Sitio Existe
+        SiteMS-->>UI: 200 OK (coords, nombre, ubicación)
+        UI-->>Gestor: Autocompleta campos y mapa
+    end
+    Gestor->>UI: Completa Sección 4 y presiona Guardar
+    UI->>GW: POST /api/v1/mas/obras
+    GW->>MS: Enruta con X-Correlation-Id
+    MS->>MS: Validar campos, presupuesto y cupo (RN-MAS-001, 010, 014)
+    MS->>DB: INSERT INTO itemplans
+    DB-->>MS: 201 Created
+    MS--)Kafka: Publish pe.com.telefonica.mas.obra.registered
+    MS-->>UI: 201 Created codigoObra
+    UI-->>Gestor: MSG-MAS-SUC-001 con código correlativo
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="kafka" class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+          <span class="text-xs font-bold tracking-widest text-indigo-600 uppercase">Sección 5</span>
+          <h2 class="text-xl font-bold text-slate-900 mt-1 mb-4">Evento Kafka (CloudEvents v1.0)</h2>
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-900 text-slate-200 font-mono text-xs overflow-x-auto">
+            <pre class="text-slate-300">{
+  "specversion": "1.0",
+  "type": "pe.com.telefonica.mas.obra.registered",
+  "source": "ms-obras-mas-despliegue",
+  "time": "2026-09-17T12:00:00Z",
+  "data": {
+    "codigoObra": "26-1920000036",
+    "subproyectoId": 87,
+    "proveedorId": 22,
+    "codigoSitio": "LI01234",
+    "estado": "REGISTRADO"
+  }
+}</pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', securityLevel: 'loose' });
+    let scales = { 'content-tech': 1 }, translates = { 'content-tech': { x:0, y:0 } };
+    function updateTransform(id) { const el = document.getElementById(id); el.style.transform = `translate(${translates[id].x}px, ${translates[id].y}px) scale(${scales[id]})`; }
+    function zoomIn(id) { scales[id] = Math.min(scales[id]+0.15, 2.5); updateTransform(id); }
+    function zoomOut(id) { scales[id] = Math.max(scales[id]-0.15, 0.4); updateTransform(id); }
+    function resetZoom(id) { scales[id] = 1; translates[id] = {x:0,y:0}; updateTransform(id); }
+    ['content-tech'].forEach(id => {
+      const content = document.getElementById(id), viewport = content.parentElement;
+      let isDragging = false, startX, startY;
+      viewport.addEventListener('mousedown', e => { if(e.target.closest('.zoom-toolbar')) return; isDragging=true; startX=e.clientX-translates[id].x; startY=e.clientY-translates[id].y; });
+      window.addEventListener('mousemove', e => { if(!isDragging) return; translates[id].x=e.clientX-startX; translates[id].y=e.clientY-startY; updateTransform(id); });
+      window.addEventListener('mouseup', () => { isDragging=false; });
+    });
+  </script>
+</body>
+</html>

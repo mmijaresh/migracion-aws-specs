@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-211 (Funcional): Consulta y Filtrado Multicriterio en Bandeja de Aprobación CAPEX</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .dv { position: relative; width: 100%; min-height: 480px; height: 600px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .dv:active { cursor: grabbing; }
+    .dc { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1.5rem; }
+    .dc svg { max-width: 95%!important; max-height: 95%!important; }
+    .zt { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+    .zb { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; color: #334155; cursor: pointer; transition: background 0.15s ease; }
+    .zb:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none!important; } .dv { height: auto!important; overflow: visible!important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Encabezado Fijo Superior -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Funcional · Fija</span>
+        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Gestión VR · CAPEX</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-211: Bandeja de Aprobación CAPEX (Triple Condición)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-211-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Tarjeta de Título y Badges -->
+    <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+      <div class="flex flex-wrap gap-2 mb-3">
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-211</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Permiso DB: 11</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Flujo: FL-FIJ-RT-LIQUI</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Triple Condición de Visibilidad</span>
+        <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-teal-100 text-teal-700">Grilla TO BE: 24 Columnas</span>
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Consulta y Filtrado Multicriterio en Bandeja de Aprobación CAPEX con Triple Condición de Visibilidad (liqui)</h2>
+      <p class="mt-2 text-slate-600 leading-relaxed text-sm sm:text-base">
+        Consola central para la auditoría técnica y fiscalización de órdenes de materiales en proyectos de inversión CAPEX, aplicando la triple condición simultánea de visibilidad (PEP 2, Grafo SAP y estado Pre-aprobado) y monitoreo de trazas de robot RPA.
+      </p>
+    </div>
+
+    <!-- 1. Declaración de Historia de Usuario -->
+    <div class="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6 shadow-sm">
+      <h3 class="text-sm font-bold text-blue-900 uppercase tracking-wider mb-4 flex items-center gap-2">
+        <span>📋 Declaración de Historia de Usuario</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-blue-600 uppercase">Como</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Gestor de Integratel (TDP) con permiso DB 11 en la Bandeja de Aprobación CAPEX (<code>/liqui</code>),</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-indigo-600 uppercase">Quiero</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Consultar y filtrar la grilla consolidada de órdenes de materiales CAPEX bajo la triple condición de visibilidad (PEP 2, Grafo y Pre-aprobado) con filtros depurados TO BE,</p>
+        </div>
+        <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-xs">
+          <p class="text-xs font-bold text-emerald-600 uppercase">Para</p>
+          <p class="mt-1 text-sm font-medium text-slate-800">Auditar expedientes, supervisar trazas del robot RPA y priorizar la asignación formal de Vales de Reserva asegurando la oportuna ejecución física en campo.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Alcance Operativo -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h4 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="text-emerald-500">✓</span> Alcance de la Microhistoria (Dentro)
+        </h4>
+        <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+          <li>Control de acceso estricto con Permiso DB 11 y scope <code>fija:capex:approve</code>.</li>
+          <li>Filtro obligatorio por <strong>Triple Condición de Visibilidad</strong> (PEP 2 válida, Grafo asociado y estado PO en <code>Pre-aprobado</code>).</li>
+          <li>Visualización del estado del ItemPlan en la columna <code>ESTADO PLAN</code> (cualquier estado operativo no posterior a <code>En Obra</code>; <code>En Aprobación</code> no es obligatorio, ya que <code>Pre-Liquidado</code> valida automáticamente que no existan VR ni materiales pendientes).</li>
+          <li>Panel de filtros superiores TO BE: Subproyecto, EECC, Fase, Zonal, Mes Previsto y Año con botón disparador <code>btnBuscar</code>.</li>
+          <li>Depuración de filtros obsoletos del AS IS: eliminación de <code>CON ITEM PLAN</code>, <code>ESTADO</code> y <code>ÁREA</code>.</li>
+          <li>Grilla principal de <strong>24 columnas TO BE</strong> con cabecera formalizada como <strong>`"ACCIÓN"`</strong>.</li>
+          <li>Alojamiento de controles duales: <code>btnAprobarVr</code> (superior) y <code>btnDescargarEvidencia</code> (inferior).</li>
+          <li>Monitoreo del robot RPA mediante columnas <code>F. ENVÍO ROBOT</code> y <code>ÚLTIMO MENSAJE ROBOT</code>.</li>
+          <li>Buscador reactivo en caliente con debounce de 300 ms (<code>txtBuscarRegistros</code>) y paginación configurable (15 por defecto, 30, 45, Todo).</li>
+        </ul>
+      </div>
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+        <h4 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+          <span class="text-rose-500">✗</span> Fuera de Alcance
+        </h4>
+        <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+          <li>Extracción y generación del reporte Excel de materiales en layout SAP de 16 columnas (gobernado en <code>HU-FIJ-212</code>).</li>
+          <li>Modal interactivo de ingreso y validación del código de Vale de Reserva (gobernado en <code>HU-FIJ-213</code>).</li>
+          <li>Aprobación atómica, débito presupuestal y orquestación externa a SIOM/SISEGO (gobernado en <code>HU-FIJ-214</code>).</li>
+          <li>Órdenes de Mano de Obra (MO) que operan en consolas independientes.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- 3. Gobernanza y Matriz SoD -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🛡️ Gobernanza, Perfilamiento RBAC y Segregación SoD</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-800 font-semibold uppercase text-xs">
+            <tr>
+              <th class="py-3 px-4">ID</th>
+              <th class="py-3 px-4">Perfil Oficial (SSOT)</th>
+              <th class="py-3 px-4">Familia / Dominio</th>
+              <th class="py-3 px-4">Rol Operativo</th>
+              <th class="py-3 px-4">Scopes JWT Target</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">145</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_INGENIERIA_GESTOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Operador Principal</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:materiales:audit</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">124</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_GESTOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-medium">Gestor Territorial</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:materiales:audit</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">150</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_CERTIFICADOR</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">Certificador PEX</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:materiales:audit</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">151</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_PEX_HFC_OPERACIONES</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-medium">Operaciones HFC</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:materiales:audit</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">126</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TERRITORIO_INGENIERIA_SOPORTE</td>
+              <td class="py-2.5 px-4">Territorio e Ingeniería PEX</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Soporte Zonal</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:materiales:audit</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">106</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">DESPLIEGUE_SOPORTE</td>
+              <td class="py-2.5 px-4">Despliegue Red Fija y Móvil</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Soporte Despliegue</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:capex:approve, fija:support:manage</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">149</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">TI_SOPORTE</td>
+              <td class="py-2.5 px-4">Soporte, Auditoría y SoD</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-medium">Super-Usuario TI</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:admin:soporte, fija:capex:approve</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-slate-900">4</td>
+              <td class="py-2.5 px-4 font-semibold text-slate-800">ADMINISTRADOR</td>
+              <td class="py-2.5 px-4">Administración y Seguridad</td>
+              <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-medium">Gobierno Global</span></td>
+              <td class="py-2.5 px-4 font-mono text-xs">fija:admin:global, fija:system:audit</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 bg-amber-50 rounded-xl border border-amber-200 text-xs sm:text-sm text-amber-900 leading-relaxed">
+          <strong>Segregación SoD (SOD-FIJ-001):</strong> Bloqueo perimetral HTTP 403 Forbidden para usuarios de Empresas Colaboradoras (EECC) y cotizadores. Las contratas carecen de facultades de auditoría sobre esta bandeja.
+        </div>
+        <div class="p-4 bg-blue-50 rounded-xl border border-blue-200 text-xs sm:text-sm text-blue-900 leading-relaxed">
+          <strong>Agente Automatizado Robot RPA:</strong> El usuario técnico <code>RPASAPUSER</code> opera de forma desatendida vía API/M2M en SAP sin sesión web interactiva, estampando su diagnóstico en las columnas 23 y 24.
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. Diagrama de Navegación Operativa (Mermaid con Pan & Zoom) -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span>🗺️ Flujo de Consulta y Filtrado con Triple Condición</span>
+          </h3>
+          <p class="text-xs text-slate-500 mt-0.5">Usa los controles o el cursor para explorar el diagrama de flujo interactivo.</p>
+        </div>
+      </div>
+
+      <div class="dv" id="flow-viewport">
+        <div class="zt">
+          <button class="zb" onclick="zoomIn()" title="Acercar">+</button>
+          <button class="zb" onclick="zoomOut()" title="Alejar">−</button>
+          <button class="zb" onclick="resetZoom()" title="Restablecer">↺</button>
+        </div>
+        <div class="dc" id="flow-content">
+          <pre class="mermaid">
+flowchart TD
+    subgraph S1 ["1. Autenticación, SoD y Acceso al Módulo (/liqui)"]
+        A(["🟢 Inicio: Acceso a /liqui"]) --> B{"¿Usuario posee Permiso DB 11 y Scope fija:capex:approve?"}
+        B -- "No (EECC o no autorizado)" --> C["🔴 Bloqueo SoD: HTTP 403 + Mostrar MSG-FIJ-617"]
+        B -- "Sí" --> D["Cargar consola y evaluar filtros de cabecera TO BE"]
+    end
+
+    subgraph S2 ["2. Consulta y Motor de Filtrado con Triple Condición"]
+        D --> E["Gestor selecciona filtros: Subproyecto, EECC, Fase, Zonal, Mes, Año"]
+        E --> F["Clic en botón 'Buscar' (btnBuscar)"]
+        F --> G["Ejecutar consulta backend aplicando Triple Condición"]
+        G --> H{"¿Cumple simultáneamente: PEP 2 válida + Grafo SAP + Estado PO == 'Pre'?"}
+        H -- "No" --> I["Descartar registro del dataset"]
+        H -- "Sí" --> J["Incluir en dataset resultante (ItemPlan con estado variable)"]
+    end
+
+    subgraph S3 ["3. Renderizado de Grilla y Herramientas Reactivas"]
+        J --> K["Renderizar grilla tblAprobacionCapex con 24 columnas"]
+        K --> L["Columna 1 formalizada como 'ACCIÓN' (btnAprobarVr y btnDescargarEvidencia)"]
+        K --> M["Visualización de columnas RPA: F. ENVÍO ROBOT y ÚLTIMO MENSAJE ROBOT"]
+        K --> N["Gestor tipea en txtBuscarRegistros (Filtrado instantáneo debounce 300ms)"]
+        K --> O["Paginación reactiva (15 por defecto, 30, 45, Todo)"]
+        K --> P["Acciones Utilitarias: Pantalla Completa, Imprimir o Exportar Excel"]
+    end
+          </pre>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. Filtros y Columnas de Grilla -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🎛️ Panel de Filtros Superiores (TO BE)</span>
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs sm:text-sm text-slate-600">
+          <thead class="bg-slate-100 text-slate-800 font-semibold uppercase text-xs">
+            <tr>
+              <th class="py-3 px-4">Identificador Control</th>
+              <th class="py-3 px-4">Tipo</th>
+              <th class="py-3 px-4 text-center">¿Obligatorio?</th>
+              <th class="py-3 px-4">Función Operativa</th>
+              <th class="py-3 px-4">Comportamiento y Regla de Negocio</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">cboSubProyecto</td>
+              <td class="py-2.5 px-4">Select2</td>
+              <td class="py-2.5 px-4 text-center font-bold text-slate-400">No</td>
+              <td class="py-2.5 px-4">Filtra por subproyecto técnico. Evento <code>onChange</code>.</td>
+              <td class="py-2.5 px-4">Despliega catálogo de subproyectos activos de Planta Fija.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">cboEecc</td>
+              <td class="py-2.5 px-4">Select2</td>
+              <td class="py-2.5 px-4 text-center font-bold text-slate-400">No</td>
+              <td class="py-2.5 px-4">Filtra por contratista. Evento <code>onChange</code>.</td>
+              <td class="py-2.5 px-4">Catálogo de 13 empresas colaboradoras (COBRA, LARI, DOMINION, etc.).</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">cboFase</td>
+              <td class="py-2.5 px-4">Select2</td>
+              <td class="py-2.5 px-4 text-center font-bold text-slate-400">No</td>
+              <td class="py-2.5 px-4">Filtra por año presupuestal / fase.</td>
+              <td class="py-2.5 px-4">Lista años operativos vigentes (ej. 2026).</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">cboZonal</td>
+              <td class="py-2.5 px-4">Select2</td>
+              <td class="py-2.5 px-4 text-center font-bold text-slate-400">No</td>
+              <td class="py-2.5 px-4">Filtra por demarcación territorial.</td>
+              <td class="py-2.5 px-4">Catálogo de Zonales técnicas (Lima Norte, Arequipa, etc.).</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">cboMesPrevisto</td>
+              <td class="py-2.5 px-4">Select2</td>
+              <td class="py-2.5 px-4 text-center font-bold text-slate-400">No</td>
+              <td class="py-2.5 px-4">Filtra por mes programado de obra.</td>
+              <td class="py-2.5 px-4">Meses del año (<code>ENE</code> a <code>DIC</code>).</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-blue-700">cboAnio</td>
+              <td class="py-2.5 px-4">Select2</td>
+              <td class="py-2.5 px-4 text-center font-bold text-slate-400">No</td>
+              <td class="py-2.5 px-4">Filtra por año de registro del ItemPlan.</td>
+              <td class="py-2.5 px-4">Serie cronológica anual.</td>
+            </tr>
+            <tr>
+              <td class="py-2.5 px-4 font-mono font-bold text-emerald-700">btnBuscar</td>
+              <td class="py-2.5 px-4">Botón Principal</td>
+              <td class="py-2.5 px-4 text-center font-bold text-emerald-600">Sí</td>
+              <td class="py-2.5 px-4">Disparador HTTP/AJAX. Dispara <code>onClick</code>.</td>
+              <td class="py-2.5 px-4">Aplica la combinación de filtros y recarga la grilla reactiva.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="p-3 bg-slate-100 rounded-xl text-xs text-slate-600">
+        <strong>Depuración TO BE:</strong> Se eliminaron los filtros obsoletos <code>CON ITEM PLAN</code> (redundante), <code>ESTADO</code> (redundante) y <code>ÁREA</code> (solo aplica materiales).
+      </div>
+    </div>
+
+    <!-- 6. Reglas de Negocio y Mensajes -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>📜 Reglas de Negocio Oficiales (SSOT)</span>
+        </h3>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-GLO-001</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Inmutabilidad de Identificadores</p>
+            <p class="text-slate-600 mt-1">Los códigos de ItemPlan, PTR/PO, PEP 2 y Grafo son de solo lectura en la grilla.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-GLO-002</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Segregación SoD</p>
+            <p class="text-slate-600 mt-1">Acceso restringido a Gestores TDP con Permiso DB 11. Bloqueo total a contratas EECC.</p>
+          </div>
+          <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+            <span class="font-bold text-blue-700 font-mono">RN-FIJ-005</span>
+            <p class="font-semibold text-slate-800 mt-0.5">Triple Condición Obligatoria de Visibilidad</p>
+            <p class="text-slate-600 mt-1">Solo se listan órdenes con PEP 2 != null, Grafo != null y estado_po = 'Pre' (código 2).</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-3">
+        <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+          <span>💬 Catálogo Oficial de Mensajes</span>
+        </h3>
+        <div class="space-y-3 text-xs sm:text-sm">
+          <div class="p-3 bg-rose-50 rounded-xl border border-rose-200">
+            <span class="font-bold text-rose-700 font-mono">MSG-FIJ-617</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"Acceso denegado: El usuario no cuenta con el permiso para la Bandeja de Aprobación."</p>
+            <p class="text-slate-600 mt-1">Respuesta perimetral HTTP 403 para usuarios de EECC o sin atribuciones.</p>
+          </div>
+          <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+            <span class="font-bold text-amber-700 font-mono">MSG-FIJ-612</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"Su sesión ha caducado, actualizar la página"</p>
+            <p class="text-slate-600 mt-1">Token de sesión vencido durante la navegación.</p>
+          </div>
+          <div class="p-3 bg-blue-50 rounded-xl border border-blue-200">
+            <span class="font-bold text-blue-700 font-mono">MSG-FIJ-INF-001</span>
+            <p class="font-semibold text-slate-800 mt-0.5">"No se encontraron órdenes CAPEX que cumplan con los criterios de búsqueda seleccionados."</p>
+            <p class="text-slate-600 mt-1">Estado de consulta sin registros coincidentes.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 7. Evidencias Visuales -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🖼️ Evidencias Visuales del Módulo</span>
+      </h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+          <img src="assets/Filtros.png" alt="Filtros Superiores" class="w-full h-56 object-cover">
+          <div class="p-3 text-xs text-slate-600">
+            <strong>Filtros Superiores:</strong> Panel de control AS IS con selectores vigentes y filtros depurados en TO BE.
+          </div>
+        </div>
+        <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+          <img src="assets/Grilla%20principal.png" alt="Grilla Principal" class="w-full h-56 object-cover">
+          <div class="p-3 text-xs text-slate-600">
+            <strong>Grilla Principal:</strong> Cabecera formalizada "ACCIÓN" con botones duales y columnas de diagnóstico RPA.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 8. Criterios de Aceptación BDD -->
+    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+      <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+        <span>🥒 Criterios de Aceptación BDD Gherkin</span>
+      </h3>
+      <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs sm:text-sm overflow-x-auto"><code># language: es
+@HU-FIJ-211 @gestion_vr @bandeja_capex @despliegue_fija
+Característica: Consulta y Filtrado Multicriterio en Bandeja de Aprobación CAPEX con Triple Condición de Visibilidad
+
+  @smoke @happy_path
+  Escenario: Carga inicial de la grilla bajo la triple condición obligatoria de visibilidad
+    Dado que el Gestor TDP con Permiso DB 11 y scope "fija:capex:approve" accede a "/liqui"
+    Cuando el sistema consulta el repositorio de órdenes CAPEX
+    Entonces despliega la grilla "tblAprobacionCapex" con 24 columnas estructuradas
+    Y la columna 1 se titula obligatoriamente como "ACCIÓN" alojando los botones duales "btnAprobarVr" y "btnDescargarEvidencia"
+    Y la grilla lista únicamente registros que satisfacen simultáneamente:
+      | Atributo | Validación Mandatoria |
+      | PEP 2 | po.pep2 no es nulo, no está vacío y es distinto de "SIN CONFIGURACIÓN" |
+      | Grafo | po.grafo no es nulo y no está vacío |
+      | Estado PO | estado_po es estrictamente "Pre" (Pre-aprobado / 2) |
+    Y permite visualizar la columna "ESTADO PLAN" con estados variables de obra
+    Y configura la paginación reactiva en 15 registros por defecto.
+
+  @filtering @multicriterio
+  Escenario: Filtrado multicriterio superior y búsqueda reactiva en tiempo real
+    Dado que la bandeja "/liqui" presenta órdenes cargadas
+    Cuando el gestor selecciona "FTTH BARRANCA" en "cboSubProyecto"
+    Y selecciona "COBRA" en "cboEecc"
+    Y pulsa el botón "btnBuscar"
+    Entonces el backend actualiza la grilla mostrando solo órdenes coincidentes
+    Y cuando el gestor escribe "2026-0303" en el buscador reactivo "txtBuscarRegistros"
+    Entonces la tabla filtra en memoria cliente sin recargar la página mostrando las filas que contienen dicha cadena.
+
+  @rpa @diagnostico
+  Escenario: Fiscalización de trazas diagnósticas emitidas por el robot RPA
+    Dado que existen órdenes procesadas por el agente automatizado "RPASAPUSER"
+    Cuando el gestor revisa las columnas de diagnóstico en la grilla
+    Entonces visualiza en "lblFEnvioRobot" la marca temporal exacta del procesamiento
+    Y visualiza en "lblUltimoMsgRobot" la traza descriptiva del bot (ej. "No se encontró el elemento")
+    Permitiendo la detección inmediata de quiebres para su atención manual.
+
+  @negative @security_sod
+  Escenario: Bloqueo perimetral a usuarios de contratas EECC
+    Dado que un usuario con perfil "JEFE DE OBRA EECC" o "TECNICO EECC" intenta acceder a "/liqui"
+    Cuando emite la solicitud de navegación o invoca el endpoint de consulta
+    Entonces el API Gateway intercepta la llamada por carecer del scope "fija:capex:approve"
+    Y retorna código de error HTTP 403 Forbidden
+    Y el frontend despliega el mensaje de seguridad "MSG-FIJ-617": "Acceso denegado: El usuario no cuenta con el permiso para la Bandeja de Aprobación."</code></pre>
+    </div>
+
+  </div>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+
+    let scale = 1, posX = 0, posY = 0, isDragging = false, startX, startY;
+    const content = document.getElementById('flow-content');
+    const viewport = document.getElementById('flow-viewport');
+
+    function updateTransform() {
+      content.style.transform = `translate(${posX}px, ${posY}px) scale(${scale})`;
+    }
+
+    function zoomIn() { scale = Math.min(scale * 1.2, 3); updateTransform(); }
+    function zoomOut() { scale = Math.max(scale / 1.2, 0.4); updateTransform(); }
+    function resetZoom() { scale = 1; posX = 0; posY = 0; updateTransform(); }
+
+    viewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.zt')) return;
+      isDragging = true;
+      startX = e.clientX - posX;
+      startY = e.clientY - posY;
+      viewport.style.cursor = 'grabbing';
+    });
+
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      posX = e.clientX - startX;
+      posY = e.clientY - startY;
+      updateTransform();
+    });
+
+    window.addEventListener('mouseup', () => {
+      isDragging = false;
+      viewport.style.cursor = 'grab';
+    });
+
+    viewport.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY > 0 ? 0.9 : 1.1;
+      scale = Math.min(Math.max(scale * delta, 0.4), 3);
+      updateTransform();
+    }, { passive: false });
+  </script>
+</body>
+</html>

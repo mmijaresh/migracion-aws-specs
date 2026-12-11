@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-SIT-034 (Funcional): Consulta y Visualización del Log de Auditoría e Historial de Cambios de Celda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Mermaid v10 -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'], mono: ['JetBrains Mono', 'monospace'] },
+          colors: { brand: { 50: '#f0fdf4', 100: '#dcfce7', 600: '#16a34a', 700: '#15803d', 900: '#14532d' } }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .gherkin-kw { color: #16a34a; font-weight: 700; }
+    
+    .diagram-viewport {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      height: 600px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 1rem;
+      overflow: hidden;
+      cursor: grab;
+      user-select: none;
+    }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      transform-origin: 0 0;
+      transition: transform 0.05s ease-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .zoom-toolbar {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(4px);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 4px 12px -2px rgba(0,0,0,0.08);
+    }
+    .zoom-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      background: white;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      color: #334155;
+      transition: all 0.15s ease;
+      cursor: pointer;
+    }
+    .zoom-btn:hover { background: #f1f5f9; color: #0f172a; border-color: #94a3b8; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <span class="text-xs font-bold text-slate-600">Sites Inventory / Cell Inventory</span>
+        <span class="text-xs font-mono font-medium text-slate-400">|</span>
+        <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate">HU-SIT-034: Log de Auditoría e Historial de Cambios</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-SIT-034-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">
+          ⚡ Ver Especificación Técnica
+        </a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">
+          🖨️ Imprimir / PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      
+      <!-- Sticky Sidebar Navigation -->
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">1. Control de Cambios</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">2. Resumen Ejecutivo</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">3. Actores y Permisos (RBAC)</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">4. Matriz de Componentes</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">5. Reglas de Negocio</a>
+            <a href="#sec-6" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">6. Mensajería Oficial</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">7. Flujo Operativo</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">8. Criterios de Aceptación (BDD)</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">9. Evidencias Visuales</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition">10. Quality Gates</a>
+          </nav>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="lg:col-span-9 space-y-8">
+
+        <!-- Title & Metadata Card -->
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+          <div class="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -z-0 opacity-60"></div>
+          <div class="relative z-10 space-y-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-800 tracking-wide font-mono">HU-SIT-034</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+              <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Épica: HL-SIT-002</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Consulta y Visualización del Log de Auditoría e Historial de Cambios de Celda</h1>
+            <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+              Especificación funcional para la consulta histórica inmutable, timeline cronológico descendente, cálculo y comparativa diferencial (delta) de atributos técnicos, filtros multicriterio con limpieza rápida por campo, paginación a nivel de servidor de 10 en 10 registros y exportación a CSV/Excel.
+            </p>
+          </div>
+        </div>
+
+        <!-- Section 1: Identificación y Control de Cambios -->
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Identificación y Control de Cambios</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Código / Dominio</span>
+              <span class="text-slate-800 font-bold font-mono">HU-SIT-034 / sites_inventory (gestion_celdas)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Dependencias Compartidas</span>
+              <span class="text-slate-800 font-bold">usuarios (RBAC, Scopes JWT)</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Historias Prerrequisito</span>
+              <span class="text-slate-800 font-bold font-mono">HU-SIT-001, HU-SIT-013, HU-SIT-033</span>
+            </div>
+            <div class="p-3 bg-slate-50 rounded-xl space-y-1">
+              <span class="text-slate-400 font-semibold block uppercase">Estado / Prioridad</span>
+              <span class="text-emerald-700 font-bold">Validado Funcional / Prioridad Alta</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 2: Resumen Ejecutivo -->
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Resumen Ejecutivo y Objetivos de Negocio</h2>
+          </div>
+          <div class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <p>
+              En la gestión técnica de radiofrecuencia (RF), las celdas experimentan reconfiguraciones periódicas (ajustes de orientación de azimuth, variaciones de potencia de transmisión, cambios de inclinación mecánica o eléctrica, reemplazo de modelos de antenas y equipos BBU).
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Trazabilidad Inmutable</h4>
+                <p class="text-xs text-slate-600">Garantía estricta de no repudio (Write-Once, Read-Only): ningún registro histórico puede ser modificado ni purgado.</p>
+              </div>
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Cálculo Diferencial Delta</h4>
+                <p class="text-xs text-slate-600">En eventos de actualización, expone exclusivamente los atributos que sufrieron variaciones ("Valores antiguos" vs "Valores nuevos").</p>
+              </div>
+              <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-100">
+                <h4 class="font-bold text-emerald-900 text-xs uppercase mb-1">Búsqueda y Exportación</h4>
+                <p class="text-xs text-slate-600">Filtros independientes por usuario exacto y fecha con botones de limpieza (X), paginación fija de 10 en 10 y exportación CSV/Excel.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 3: Actores y Matriz de Permisos (RBAC) -->
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Permisos (RBAC)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Rol / Perfil</th>
+                  <th class="p-3">Permiso Asignado</th>
+                  <th class="p-3 text-center">¿Ve Opción "Ver Log"?</th>
+                  <th class="p-3 text-center">¿Accede a `/cell-inventory/logdetails`?</th>
+                  <th class="p-3">Comportamiento del Sistema</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Administrador / Auditor RF</td>
+                  <td class="p-3 font-mono text-purple-700">Visualizar Log Auditoria Cell</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-center text-emerald-600 font-bold">Sí</td>
+                  <td class="p-3 text-slate-600">Acceso irrestricto de consulta, filtrado multicriterio y exportación CSV/Excel.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Operador Solo Lectura</td>
+                  <td class="p-3 font-mono text-slate-500">Visualizar celdas</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-slate-600">Opción oculta en menú de fila; intento directo retorna HTTP 403 (MSG-SIT-ERR-121).</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-semibold text-slate-900">Contratista / Torrero (EECC)</td>
+                  <td class="p-3 font-mono text-slate-400">Sin permisos de auditoría</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-center text-red-500 font-bold">No</td>
+                  <td class="p-3 text-slate-600">Exclusión absoluta en frontend y backend conforme a RN-SIT-005.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 4: Matriz de Componentes y Atributos Auditables -->
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Interfaz de Usuario y Matriz de Componentes</h2>
+          </div>
+          
+          <div class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                <h4 class="font-bold text-slate-900 text-sm">Filtros de Búsqueda</h4>
+                <ul class="space-y-1 text-slate-600">
+                  <li><strong>Usuario:</strong> Input de texto para búsqueda por coincidencia exacta (sin autocompletado reactivo). Posee botón individual <code>(X)</code>.</li>
+                  <li><strong>Fecha:</strong> Selector calendario en formato <code>DD/MM/YYYY</code>. Valida sintaxis sin restringir fechas futuras. Posee botón individual <code>(X)</code>.</li>
+                  <li><strong>Botón FILTRAR:</strong> Dispara la consulta al servidor. Si se presiona vacío, recarga el historial completo.</li>
+                  <li><strong>Botón EXPORTAR:</strong> Descarga streaming del historial filtrado en formato CSV o Excel.</li>
+                </ul>
+              </div>
+
+              <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+                <h4 class="font-bold text-slate-900 text-sm">Tarjetas de Eventos (Timeline)</h4>
+                <ul class="space-y-1 text-slate-600">
+                  <li><strong>Encabezado:</strong> Ícono circular, fecha/hora <code>DD/MM/YYYY HH:mm:ss</code>, acción (<code>creacion</code>, <code>actualizacion</code>, <code>eliminacion</code>) y nombre del usuario.</li>
+                  <li><strong>Cálculo Delta en Actualización:</strong> Compara en dos columnas "Valores antiguos" vs "Valores nuevos" mostrando exclusivamente los campos modificados.</li>
+                  <li><strong>Evento Creación:</strong> Columna antigua vacía y columna nueva con los 27 parámetros iniciales.</li>
+                  <li><strong>Paginación:</strong> Bloques fijos de 10 eventos por página con controles <code>&lt;</code>, números y <code>&gt;</code>.</li>
+                </ul>
+              </div>
+            </div>
+
+            <h4 class="font-bold text-slate-900 text-sm pt-2">Matriz de los 27 Atributos Técnicos Auditables Soportados</h4>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border border-slate-200 rounded-lg">
+                <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="p-2 text-center">#</th>
+                    <th class="p-2">Atributo Auditable</th>
+                    <th class="p-2">Bloque Funcional</th>
+                    <th class="p-2">Descripción de Negocio</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200">
+                  <tr><td class="p-1.5 text-center font-mono">1</td><td class="p-1.5 font-mono font-semibold text-purple-700">codigo_unico_id</td><td class="p-1.5 text-slate-600">Identificación / Sitio</td><td class="p-1.5 text-slate-600">Código Único del sitio físico portante donde reside la celda.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">2</td><td class="p-1.5 font-mono font-semibold text-purple-700">sector_fisico</td><td class="p-1.5 text-slate-600">Red / Sectorización</td><td class="p-1.5 text-slate-600">Posición física o número de sector en torre.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">3</td><td class="p-1.5 font-mono font-semibold text-purple-700">sector_logico</td><td class="p-1.5 text-slate-600">Red / Sectorización</td><td class="p-1.5 text-slate-600">Sector lógico configurado en la unidad base BBU.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">4</td><td class="p-1.5 font-mono font-semibold text-purple-700">ci_sac</td><td class="p-1.5 text-slate-600">Red / Identificadores</td><td class="p-1.5 text-slate-600">Cell Identifier / Service Area Code.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">5</td><td class="p-1.5 font-mono font-semibold text-purple-700">tilt_mecanico</td><td class="p-1.5 text-slate-600">Antena / RF</td><td class="p-1.5 text-slate-600">Inclinación mecánica del soporte físico de la antena en grados.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">6</td><td class="p-1.5 font-mono font-semibold text-purple-700">tilt_electrico</td><td class="p-1.5 text-slate-600">Antena / RF</td><td class="p-1.5 text-slate-600">Inclinación eléctrica del haz de radiación en grados.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">7</td><td class="p-1.5 font-mono font-semibold text-purple-700">altura_antena</td><td class="p-1.5 text-slate-600">Antena / Infraestructura</td><td class="p-1.5 text-slate-600">Altura del centro de radiación sobre el terreno en metros.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">8</td><td class="p-1.5 font-mono font-semibold text-purple-700">azimuth</td><td class="p-1.5 text-slate-600">Antena / RF</td><td class="p-1.5 text-slate-600">Orientación angular geográfica respecto al norte (0° a 360°).</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">9</td><td class="p-1.5 font-mono font-semibold text-purple-700">jumper_id</td><td class="p-1.5 text-slate-600">Conectividad / Cableado</td><td class="p-1.5 text-slate-600">Modelo de cable coaxial flexible instalado.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">10</td><td class="p-1.5 font-mono font-semibold text-purple-700">longitud_jumper</td><td class="p-1.5 text-slate-600">Conectividad / Cableado</td><td class="p-1.5 text-slate-600">Longitud física del cable jumper en metros.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">11</td><td class="p-1.5 font-mono font-semibold text-purple-700">perdida_conector</td><td class="p-1.5 text-slate-600">Conectividad / RF</td><td class="p-1.5 text-slate-600">Pérdida de inserción en conectores en dB.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">12</td><td class="p-1.5 font-mono font-semibold text-purple-700">estado_servicio_id</td><td class="p-1.5 text-slate-600">Operatividad</td><td class="p-1.5 text-slate-600">Estado operativo (En Servicio / Fuera de Servicio).</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">13</td><td class="p-1.5 font-mono font-semibold text-purple-700">fecha_puesta_servicio</td><td class="p-1.5 text-slate-600">Hito Temporal</td><td class="p-1.5 text-slate-600">Fecha de puesta en servicio comercial (DD/MM/YYYY).</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">14</td><td class="p-1.5 font-mono font-semibold text-purple-700">modelo_antena_id</td><td class="p-1.5 text-slate-600">Antena / Hardware</td><td class="p-1.5 text-slate-600">Modelo técnico homologado de la antena de transmisión.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">15</td><td class="p-1.5 font-mono font-semibold text-purple-700">nombre_nodo</td><td class="p-1.5 text-slate-600">Identificación</td><td class="p-1.5 text-slate-600">Nombre identificador del nodo técnico de red.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">16</td><td class="p-1.5 font-mono font-semibold text-purple-700">lac_tac</td><td class="p-1.5 text-slate-600">Red / Identificadores</td><td class="p-1.5 text-slate-600">Local Area Code (GSM/UMTS) o Tracking Area Code (LTE).</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">17</td><td class="p-1.5 font-mono font-semibold text-purple-700">enode_b</td><td class="p-1.5 text-slate-600">Red / Identificadores</td><td class="p-1.5 text-slate-600">Identificador de estación base eNodeB (LTE).</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">18</td><td class="p-1.5 font-mono font-semibold text-purple-700">potencia</td><td class="p-1.5 text-slate-600">Antena / RF</td><td class="p-1.5 text-slate-600">Potencia de transmisión nominal en Watts o dBm.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">19</td><td class="p-1.5 font-mono font-semibold text-purple-700">origen</td><td class="p-1.5 text-slate-600">Auditoría / Ingesta</td><td class="p-1.5 text-slate-600">Vía de ejecución de la mutación (Carga masiva, Manual, API).</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">20</td><td class="p-1.5 font-mono font-semibold text-purple-700">amplitud_beam</td><td class="p-1.5 text-slate-600">Ingeniería RF</td><td class="p-1.5 text-slate-600">Ancho del haz horizontal de radiación derivado en grados.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">21</td><td class="p-1.5 font-mono font-semibold text-purple-700">ganancia_antena</td><td class="p-1.5 text-slate-600">Ingeniería RF</td><td class="p-1.5 text-slate-600">Ganancia nominal de la antena en dBi.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">22</td><td class="p-1.5 font-mono font-semibold text-purple-700">pire</td><td class="p-1.5 text-slate-600">Ingeniería RF</td><td class="p-1.5 text-slate-600">Potencia Isótropa Radiada Equivalente calculada.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">23</td><td class="p-1.5 font-mono font-semibold text-purple-700">id</td><td class="p-1.5 text-slate-600">Sistema</td><td class="p-1.5 text-slate-600">Identificador unívoco del registro de la celda.</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">24</td><td class="p-1.5 font-mono font-semibold text-purple-700">codigo</td><td class="p-1.5 text-slate-600">Identificación</td><td class="p-1.5 text-slate-600">Código alfanumérico asignado a la celda (ej: C000193381).</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">25</td><td class="p-1.5 font-mono font-semibold text-purple-700">tecnologia</td><td class="p-1.5 text-slate-600">Red / Frecuencia</td><td class="p-1.5 text-slate-600">Tecnología de acceso celular (1X, GSM, UMTS, LTE, CAMBIUM, NR).</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">26</td><td class="p-1.5 font-mono font-semibold text-purple-700">banda_frecuencia</td><td class="p-1.5 text-slate-600">Red / Frecuencia</td><td class="p-1.5 text-slate-600">Rango de frecuencia operativa (ej: 850, 1900, AWS, 3500).</td></tr>
+                  <tr><td class="p-1.5 text-center font-mono">27</td><td class="p-1.5 font-mono font-semibold text-purple-700">modelo_equipo</td><td class="p-1.5 text-slate-600">Hardware</td><td class="p-1.5 text-slate-600">Modelo de la unidad base de procesamiento (ej: BBU5900).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 5: Reglas de Negocio -->
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Reglas de Negocio Aplicables</h2>
+          </div>
+          
+          <div class="space-y-3 text-xs leading-relaxed">
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-005: Permisos de Acceso y Segregación por Empresa (Bloqueante)</span>
+              <p class="text-slate-600 mt-1">Personal interno corporativo de Telefónica e Integratel tiene acceso a nivel nacional. Los contratistas y empresas colaboradoras externas (TORRERO, CONTRATISTA) carecen absolutamente del permiso en la matriz de seguridad.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-168: Control de Acceso y Autorización para Visualización del Log (Bloqueante)</span>
+              <p class="text-slate-600 mt-1">Exige el permiso explícito <code>Visualizar Log Auditoria Cell</code>. De carecer de él, la opción se oculta en la grilla y el backend deniega con HTTP 403 Forbidden y el mensaje <code>MSG-SIT-ERR-121</code>.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-169: Inmutabilidad del Registro de Auditoría de Celdas (Mandatorio)</span>
+              <p class="text-slate-600 mt-1">La bitácora es de estricta solo lectura e inmutable (Write-Once, Read-Only). Queda prohibido modificar, depurar o eliminar eventos históricos. No se habilitan acciones de reversión automática.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-170: Ordenamiento Cronológico Descendente por Defecto</span>
+              <p class="text-slate-600 mt-1">Los eventos se ordenan de forma predeterminada del más reciente al más antiguo. Cada tarjeta expone timestamp con segundos (<code>DD/MM/YYYY HH:mm:ss</code>), acción y usuario. En fallas de red emite <code>MSG-SIT-ERR-119</code>.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-171: Cálculo y Visualización Delta en Eventos de Actualización</span>
+              <p class="text-slate-600 mt-1">En eventos de actualización, calcula y expone exclusivamente los atributos técnicos modificados comparando "Valores antiguos" vs "Valores nuevos". En eventos de creación, la columna antigua queda vacía y la nueva detalla los 27 atributos.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-172: Paginación Obligatoria a Nivel de Servidor en Log de Celdas</span>
+              <p class="text-slate-600 mt-1">Paginación a nivel de backend con tamaño fijo de 10 eventos por página. El paginador inferior permite avanzar, retroceder y navegar entre páginas conservando los filtros aplicados.</p>
+            </div>
+
+            <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200">
+              <span class="font-bold text-emerald-800 font-mono">RN-SIT-173: Filtrado Multicriterio Combinado y Acumulativo de Eventos de Log</span>
+              <p class="text-slate-600 mt-1">Filtros independientes de Usuario (nombre exacto) y Fecha (<code>DD/MM/YYYY</code>) con botones de limpieza (X). Si la fecha es inválida emite <code>MSG-SIT-ERR-120</code>. Si no hay coincidencias emite <code>MSG-SIT-INF-013</code>. Habilita exportación a CSV/Excel.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 6: Mensajería Oficial -->
+        <section id="sec-6" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">6</span>
+            <h2 class="text-xl font-bold text-slate-900">6. Catálogo Oficial de Mensajería</h2>
+          </div>
+          <div class="overflow-x-auto text-xs">
+            <table class="w-full text-left border border-slate-200 rounded-lg">
+              <thead class="bg-slate-50 text-slate-700 font-bold border-b border-slate-200">
+                <tr>
+                  <th class="p-3">Código Oficial</th>
+                  <th class="p-3">Tipo</th>
+                  <th class="p-3">Texto del Mensaje</th>
+                  <th class="p-3">Disparador / Causa Funcional</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-blue-600">MSG-SIT-INF-013</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Informativo</span></td>
+                  <td class="p-3 text-slate-700 italic">"No se encontraron registros de auditoría para la celda seleccionada con los criterios aplicados."</td>
+                  <td class="p-3 text-slate-600">Búsqueda sin coincidencias o celda sin historial registrado.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-red-600">MSG-SIT-ERR-119</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Error</span></td>
+                  <td class="p-3 text-slate-700 italic">"Ocurrió un error al obtener el historial de auditoría de la celda. Por favor, intente nuevamente."</td>
+                  <td class="p-3 text-slate-600">Falla asíncrona de comunicación o timeout con el microservicio.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-amber-600">MSG-SIT-ERR-120</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Validación</span></td>
+                  <td class="p-3 text-slate-700 italic">"El formato de la fecha seleccionada no es válido."</td>
+                  <td class="p-3 text-slate-600">Formato de fecha que no coincide con la sintaxis DD/MM/YYYY.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-red-600">MSG-SIT-ERR-121</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Seguridad</span></td>
+                  <td class="p-3 text-slate-700 italic">"No cuenta con los permisos necesarios para visualizar el log de auditoría de celdas."</td>
+                  <td class="p-3 text-slate-600">Usuario sin permiso o contratista externo intentando acceder.</td>
+                </tr>
+                <tr class="hover:bg-slate-50/50">
+                  <td class="p-3 font-mono font-bold text-red-600">MSG-SIT-ERR-070</td>
+                  <td class="p-3"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Error</span></td>
+                  <td class="p-3 text-slate-700 italic">"La celda con código {codigo_celda} no existe o no se encuentra disponible."</td>
+                  <td class="p-3 text-slate-600">Celda inexistente en la ruta de acceso al log.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Section 7: Flujo Operativo y Diagrama de Proceso -->
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">7</span>
+              <h2 class="text-xl font-bold text-slate-900">7. Flujo Operativo y Diagrama de Proceso (Mermaid Nativo)</h2>
+            </div>
+            <span class="text-xs text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 no-print">💡 Pan & Zoom disponible</span>
+          </div>
+
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram('flow', 0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram('flow')" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid text-xs">
+flowchart TD
+    subgraph G1 ["1. Grilla General (Cell Inventory)"]
+        A(["🟢 Inicio: Usuario autenticado"]) --> B["Navega a Cell Inventory (HU-SIT-013)"]
+        B --> C["Ubica celda y hace clic en menú de fila (⋮)"]
+        C --> D{"¿Tiene permiso<br>Visualizar Log Auditoria Cell?<br>(RN-SIT-168)"}
+        D -- "No" --> E["🚫 Oculta opción 'Ver Log' en menú contextual"]
+        D -- "Sí" --> F["Muestra opción 'Ver Log' y usuario hace clic"]
+    end
+
+    subgraph G2 ["2. Carga y Presentación de Auditoría"]
+        F --> G["Navega a /cell-inventory/logdetails/:codigoCelda"]
+        G --> H["Frontend solicita eventos al servidor (GET, page=0, size=10)"]
+        H --> I{"¿Celda existe y<br>usuario autorizado?"}
+        I -- "No Autorizado (403)" --> J["🔴 Bloquea acceso y emite MSG-SIT-ERR-121"]
+        I -- "No Existe (404)" --> K["🔴 Emite MSG-SIT-ERR-070"]
+        I -- "Exitoso (200 OK)" --> L["Renderiza cabecera 'LOG CELDA: {codigo}',<br>filtros y primeras 10 tarjetas cronológicas"]
+    end
+
+    subgraph G3 ["3. Interacción con Filtros y Delta"]
+        L --> M{"¿Desea filtrar<br>o navegar?"}
+        M -- "Filtrar por Usuario / Fecha" --> N["Ingresa usuario exacto o selecciona fecha DD/MM/YYYY"]
+        N --> O{"¿Formato fecha válido?<br>(RN-SIT-173)"}
+        O -- "Inválido" --> P["⚠️ Alerta: MSG-SIT-ERR-120"]
+        O -- "Válido" --> Q["Hace clic en botón 'FILTRAR'"]
+        Q --> R["Servidor aplica filtros combinados y retorna resultados"]
+        R --> S{"¿Existen registros?"}
+        S -- "No" --> T["ℹ️ Muestra: MSG-SIT-INF-013"]
+        S -- "Sí" --> U["Renderiza tarjetas con comparativa delta (RN-SIT-171)"]
+        
+        M -- "Limpiar Filtro" --> V["Presiona botón (X) individual de campo y hace clic en FILTRAR"]
+        V --> L
+
+        M -- "Cambiar Página" --> W["Presiona control de paginación (<, >, pág)"]
+        W --> X["Servidor entrega bloque solicitado preservando filtros (RN-SIT-172)"]
+
+        M -- "Exportar Historial" --> Y["Presiona botón 'EXPORTAR' (CSV / Excel)"]
+        Y --> Z["Descarga archivo streaming con el historial filtrado"]
+    end
+
+    U --> END(["🔴 Fin de la Consulta"])
+    T --> END
+    Z --> END
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 8: Criterios de Aceptación BDD -->
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Escenarios de Aceptación BDD (Gherkin)</h2>
+          </div>
+          
+          <div class="space-y-4 text-xs font-mono">
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto leading-relaxed">
+              <span class="text-emerald-400 font-bold block mb-2">@smoke @happy_path</span>
+              <p><span class="gherkin-kw">Scenario:</span> Consulta exitosa del log de auditoría con orden cronológico descendente y paginación</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> el usuario autenticado cuenta con el permiso "Visualizar Log Auditoria Cell"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> la celda con código "C000193381" existe en el inventario con 25 eventos históricos</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> el usuario accede a la vista "/cell-inventory/logdetails/C000193381"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el sistema despliega el título "LOG CELDA: C000193381"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> renderiza los primeros 10 eventos ordenados del más reciente al más antiguo</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> cada tarjeta expone la fecha en formato "DD/MM/YYYY HH:mm:ss", la acción y el usuario responsable</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> el paginador inferior indica 3 páginas disponibles con la página 1 activa</p>
+            </div>
+
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto leading-relaxed">
+              <span class="text-emerald-400 font-bold block mb-2">@delta @actualizacion</span>
+              <p><span class="gherkin-kw">Scenario:</span> Visualización diferencial (delta) en evento de actualización técnica</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> el usuario visualiza el log de la celda "C000193381"</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> localiza un evento de tipo "actualizacion" efectuado por "operador_rf_integratel"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> la columna "Valores antiguos" muestra únicamente los atributos modificados con su valor previo</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> la columna "Valores nuevos" muestra únicamente dichos atributos con su valor actualizado</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> los atributos que no sufrieron variaciones no se despliegan en la tarjeta</p>
+            </div>
+
+            <div class="p-4 bg-slate-900 text-slate-100 rounded-xl overflow-x-auto leading-relaxed">
+              <span class="text-emerald-400 font-bold block mb-2">@filters @multicriterio</span>
+              <p><span class="gherkin-kw">Scenario:</span> Filtrado combinado exitoso por nombre exacto de usuario y fecha calendario</p>
+              <p class="pl-4"><span class="gherkin-kw">Given</span> el usuario se encuentra en la pantalla de log de la celda "C000193381"</p>
+              <p class="pl-4"><span class="gherkin-kw">When</span> ingresa el usuario exacto "operador_rf_integratel" en el campo "Usuario"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> selecciona la fecha "12/10/2026" en el selector "Fecha"</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> hace clic en el botón "FILTRAR"</p>
+              <p class="pl-4"><span class="gherkin-kw">Then</span> el sistema presenta únicamente los eventos que coincidan simultáneamente con ambos criterios</p>
+              <p class="pl-4"><span class="gherkin-kw">And</span> actualiza el paginador inferior en función de las coincidencias encontradas</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 9: Evidencias Visuales -->
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales As-Is y Trazabilidad To-Be</h2>
+          </div>
+          
+          <div class="space-y-6 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 01: Botón y Menú de Acciones en Tabla de Celdas</span>
+              <p class="text-slate-600">Menú contextual desplegable (⋮) en la columna "Acción", conteniendo las opciones "Editar celda" y "Ver Log".</p>
+              <img src="assets/boton_acciones_celda_ver_log_auditoria.png" alt="Botón Acciones Ver Log" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 02: Vista Principal del Log de Auditoría y Filtros</span>
+              <p class="text-slate-600">Cabecera LOG CELDA: C000193381, filtros de búsqueda por Usuario y Fecha, y tarjetas comparativas con enfoque delta.</p>
+              <img src="assets/log_auditoria_celda_1.png" alt="Log Auditoría Vista Principal" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+              <span class="font-bold text-slate-800 block text-sm">Referencia Visual 03: Detalle de Alta/Creación y Paginación Inferior</span>
+              <p class="text-slate-600">Detalle de evento inicial de creación con todos los atributos técnicos y barra de paginación de 10 en 10 registros.</p>
+              <img src="assets/log_auditoria_celda_2.png" alt="Log Auditoría Creación y Paginación" class="rounded-lg border border-slate-300 max-w-full shadow-sm">
+            </div>
+          </div>
+        </section>
+
+        <!-- Section 10: Quality Gates Funcionales -->
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 text-sm font-bold">10</span>
+            <h2 class="text-xl font-bold text-slate-900">10. Quality Gates Funcionales (DoR / DoD)</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-purple-50 rounded-xl border border-purple-200 space-y-2">
+              <span class="font-bold text-purple-800 uppercase block">Definition of Ready (DoR)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Borrador funcional inspeccionado y auditado sin inconsistencias.</li>
+                <li>Definiciones cerradas (usuario exacto, fecha sintáctica, botones X individuales y exportación To-Be).</li>
+                <li>Reglas de negocio catalogadas en <code>01_glosario/reglas_negocio/sites_inventory.md</code>.</li>
+                <li>Evidencias visuales As-Is copiadas a <code>assets/</code>.</li>
+              </ul>
+            </div>
+
+            <div class="p-4 bg-emerald-50 rounded-xl border border-emerald-200 space-y-2">
+              <span class="font-bold text-emerald-800 uppercase block">Definition of Done (DoD)</span>
+              <ul class="space-y-1 text-slate-700 list-disc list-inside">
+                <li>Especificación funcional 100% aislada de código SQL o tablas de base de datos.</li>
+                <li>Diagrama de proceso en Mermaid nativo validado sintácticamente.</li>
+                <li>Escenarios BDD Gherkin completos (Happy path, delta, filtros, seguridad y exportación).</li>
+                <li>Visor interactivo HTML funcional generado con badge "Generado".</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: 'default',
+      securityLevel: 'loose',
+      flowchart: { useMaxWidth: false, htmlLabels: true }
+    });
+
+    const state = {
+      flow: { scale: 1, pointX: 0, pointY: 0, panning: false, startX: 0, startY: 0 }
+    };
+
+    function updateTransform(id) {
+      const content = document.getElementById(`${id}-content`);
+      if (content) {
+        content.style.transform = `translate(${state[id].pointX}px, ${state[id].pointY}px) scale(${state[id].scale})`;
+      }
+    }
+
+    function zoomDiagram(id, delta) {
+      state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+      updateTransform(id);
+    }
+
+    function resetDiagram(id) {
+      state[id].scale = 1;
+      state[id].pointX = 0;
+      state[id].pointY = 0;
+      updateTransform(id);
+    }
+
+    function setupPanZoom(id) {
+      const viewport = document.getElementById(`${id}-viewport`);
+      if (!viewport) return;
+
+      viewport.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.zoom-toolbar')) return;
+        state[id].panning = true;
+        state[id].startX = e.clientX - state[id].pointX;
+        state[id].startY = e.clientY - state[id].pointY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state[id].panning) return;
+        state[id].pointX = e.clientX - state[id].startX;
+        state[id].pointY = e.clientY - state[id].startY;
+        updateTransform(id);
+      });
+
+      window.addEventListener('mouseup', () => {
+        state[id].panning = false;
+      });
+
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.9 : 1.1;
+        state[id].scale = Math.min(Math.max(state[id].scale * delta, 0.4), 3.0);
+        updateTransform(id);
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanZoom('flow');
+    });
+  </script>
+</body>
+</html>
