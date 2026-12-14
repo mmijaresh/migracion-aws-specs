@@ -1,0 +1,32 @@
+name: Sincronizar main desde Bitbucket
+
+on:
+  schedule:
+    # Se ejecuta cada 6 horas (00:00, 06:00, 12:00 y 18:00 UTC)
+    - cron: '0 */6 * * *'
+  workflow_dispatch: # Permite ejecutarlo manualmente desde la pestaña Actions
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar rama main de GitHub
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Traer cambios de Bitbucket y actualizar GitHub
+        env:
+          BB_USER: ${{ secrets.BITBUCKET_USERNAME }}
+          BB_TOKEN: ${{ secrets.BITBUCKET_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote add bitbucket "https://${BB_USER}:${BB_TOKEN}@bitbucket.org/globalrdev/migracion-aws-specs.git"
+          git fetch bitbucket main
+          git merge bitbucket/main --no-edit -X theirs
+          git push origin main
