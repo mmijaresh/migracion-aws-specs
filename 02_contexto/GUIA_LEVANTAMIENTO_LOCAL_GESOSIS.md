@@ -1,7 +1,7 @@
 # Guía Práctica de Levantamiento Local — GESOSIS (Genesis 4.0.0 + Angular MFE + Liquibase)
 
 > **Propósito:** Guía operativa paso a paso para que cualquier desarrollador que ingrese al equipo de **GESOSIS** configure su máquina desde cero y levante localmente la base de datos **PostgreSQL 16**, las migraciones **Liquibase**, los **Microservicios Hexagonales (`ms-genesis-*`)**, los **MicroFrontends (`ng-gesosis-mf-*`)** y la **App Shell (`ng-gesosis-shell`)** usando puertos fijos sin colisiones.  
-> **Documentos rectores:** [PROPUESTA_BASE_DESARROLLO_GESOSIS.md](PROPUESTA_BASE_DESARROLLO_GESOSIS.md) · [stack-tecnologico.md](stack-tecnologico.md) · [target-springboot-aws-to-be.md](target-springboot-aws-to-be.md)
+> **Documentos rectores:** [GUIA_BASE_DESARROLLO_GESOSIS.md](GUIA_BASE_DESARROLLO_GESOSIS.md) · [stack-tecnologico.md](stack-tecnologico.md) · [target-springboot-aws-to-be.md](target-springboot-aws-to-be.md)
 
 ---
 
@@ -25,14 +25,14 @@ Todo el equipo utiliza exactamente estos repositorios, puertos y esquemas locale
 
 | Dominio | Repositorio Backend (`itp microservice`) | Puerto Local | Base PostgreSQL Local (`:5432`) *(equivalente Aurora 16.13)* | Esquema PostgreSQL |
 |---|---|---:|---|---|
-| **Red Fija** | `ms-genesis-fija` | **`8081`** | `gesosis_core` | `fija` |
-| **+Despliegue** | `ms-genesis-masdespliegue` | **`8082`** | `gesosis_core` | `despliegue` |
-| **Sites Inventory** | `ms-genesis-sitesinventory` | **`8083`** | `gesosis_soporte` | `sites_inventory` |
-| **PangeaCo** | `ms-genesis-pangea` | **`8084`** | `gesosis_soporte` | `hist_pangeaco` |
-| **Ticketera** | `ms-genesis-ticketera` | **`8085`** | `gesosis_soporte` | `ticketera` |
-| **Security / AuthZ** | `ms-genesis-security` | **`8086`** | `gesosis_seguridad` | `security` |
-| *Config Server (Opcional local)* | `ms-genesis-configserver` | **`8888`** | N/A | N/A |
-| **PostgreSQL 16 Local** | Contenedor Docker `gesosis-postgres` | **`5432`** | `gesosis_core`, `gesosis_soporte`, `gesosis_seguridad` | Todos los esquemas |
+| **Red Fija** | `ms-genesis-fija` | **`18081`** | `gesosis_rds1_core` | `fija` |
+| **+Despliegue** | `ms-genesis-masdespliegue` | **`18082`** | `gesosis_rds1_core` | `despliegue` |
+| **Sites Inventory** | `ms-genesis-sitesinventory` | **`18083`** | `gesosis_rds2_soporte` | `sites_inventory` |
+| **PangeaCo** | `ms-genesis-pangea` | **`18084`** | `gesosis_rds2_soporte` | `hist_pangeaco` |
+| **Ticketera** | `ms-genesis-ticketera` | **`18085`** | `gesosis_rds2_soporte` | `ticketera` |
+| **Security / AuthZ** | `ms-genesis-security` | **`18086`** | `gesosis_rds3_security` | `security` |
+| *Config Server (Opcional local)* | `ms-genesis-configserver` | **`18888`** | N/A | N/A |
+| **PostgreSQL 16 Local** | Contenedor Docker `gesosis-postgres` | **`5432`** | `gesosis_rds1_core`, `gesosis_rds2_soporte`, `gesosis_rds3_security` | Todos los esquemas |
 
 ---
 
@@ -83,7 +83,7 @@ Si trabajas directo desde PowerShell en Windows sin instalar SDKs locales, crea 
 docker run -it `
   --name genesis-dev `
   -p 4200:4200 -p 4201:4201 -p 4202:4202 -p 4203:4203 -p 4204:4204 -p 4205:4205 -p 4206:4206 `
-  -p 8081:8081 -p 8082:8082 -p 8083:8083 -p 8084:8084 -p 8085:8085 -p 8086:8086 `
+  -p 18081:18081 -p 18082:18082 -p 18083:18083 -p 18084:18084 -p 18085:18085 -p 18086:18086 `
   -v "${PWD}:/workspace" `
   -v "$env:USERPROFILE\.npmrc:/root/.npmrc:ro" `
   -v "$env:USERPROFILE\.m2:/root/.m2" `
@@ -173,26 +173,51 @@ Crea `~/projects/gesosis/infra-local/init-multiple-dbs.sql`:
 ```sql
 \set ON_ERROR_STOP on
 
-SELECT 'CREATE DATABASE gesosis_core ENCODING UTF8'
-WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gesosis_core')\gexec
+DO $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'role_pangeaco_ro') THEN
+        CREATE ROLE role_pangeaco_ro NOLOGIN;
+    END IF;
+    IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'pangeaco_ro') THEN
+        CREATE USER pangeaco_ro WITH PASSWORD 'Password123!' IN ROLE role_pangeaco_ro;
+    END IF;
+END
+$$;
 
-SELECT 'CREATE DATABASE gesosis_soporte ENCODING UTF8'
-WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gesosis_soporte')\gexec
+SELECT 'CREATE DATABASE gesosis_rds1_core ENCODING UTF8'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gesosis_rds1_core')\gexec
 
-SELECT 'CREATE DATABASE gesosis_seguridad ENCODING UTF8'
-WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gesosis_seguridad')\gexec
+SELECT 'CREATE DATABASE gesosis_rds2_soporte ENCODING UTF8'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gesosis_rds2_soporte')\gexec
 
-\connect gesosis_core
-CREATE SCHEMA IF NOT EXISTS fija;
-CREATE SCHEMA IF NOT EXISTS despliegue;
+SELECT 'CREATE DATABASE gesosis_rds3_security ENCODING UTF8'
+WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'gesosis_rds3_security')\gexec
 
-\connect gesosis_soporte
-CREATE SCHEMA IF NOT EXISTS sites_inventory;
-CREATE SCHEMA IF NOT EXISTS hist_pangeaco;
-CREATE SCHEMA IF NOT EXISTS ticketera;
+\connect gesosis_rds1_core
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE SCHEMA IF NOT EXISTS fija AUTHORIZATION postgres;
+CREATE SCHEMA IF NOT EXISTS despliegue AUTHORIZATION postgres;
 
-\connect gesosis_seguridad
-CREATE SCHEMA IF NOT EXISTS security;
+\connect gesosis_rds2_soporte
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE SCHEMA IF NOT EXISTS sites_inventory AUTHORIZATION postgres;
+CREATE SCHEMA IF NOT EXISTS hist_pangeaco AUTHORIZATION postgres;
+CREATE SCHEMA IF NOT EXISTS ticketera AUTHORIZATION postgres;
+
+GRANT CONNECT ON DATABASE gesosis_rds2_soporte TO role_pangeaco_ro;
+GRANT USAGE ON SCHEMA hist_pangeaco TO role_pangeaco_ro;
+GRANT SELECT ON ALL TABLES IN SCHEMA hist_pangeaco TO role_pangeaco_ro;
+GRANT SELECT ON ALL SEQUENCES IN SCHEMA hist_pangeaco TO role_pangeaco_ro;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA hist_pangeaco
+    GRANT SELECT ON TABLES TO role_pangeaco_ro;
+ALTER DEFAULT PRIVILEGES FOR ROLE postgres IN SCHEMA hist_pangeaco
+    GRANT SELECT ON SEQUENCES TO role_pangeaco_ro;
+ALTER ROLE pangeaco_ro IN DATABASE gesosis_rds2_soporte
+    SET search_path TO hist_pangeaco;
+
+\connect gesosis_rds3_security
+CREATE EXTENSION IF NOT EXISTS "pgcrypto";
+CREATE SCHEMA IF NOT EXISTS security AUTHORIZATION postgres;
 ```
 
 Crea `~/projects/gesosis/infra-local/docker-compose.yml`:
@@ -209,7 +234,7 @@ services:
       - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-localdevpass}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-Password123!}
       POSTGRES_DB: ${POSTGRES_DB:-postgres}
       TZ: America/Lima
     volumes:
@@ -242,26 +267,21 @@ Todo cambio de tablas, columnas, índices o catálogos vive en tu repositorio **
 * **Prohibido** incluir `CREATE USER`, `GRANT`, `DROP TABLE`, `TRUNCATE TABLE`, `ALTER TABLE DROP COLUMN`, `NOT NULL` sin `DEFAULT`, `DELETE/UPDATE` sin `WHERE` o `COMMIT;` explícito dentro del script (son bloqueados por el *Query Safety Validator* en [A12](lineamientos_coe/CoE%20Devops/A12_Agente%20IA%20-%20Validaci%C3%B3n%20de%20scripts.md)).
 * **No modificar `$VERSION`** dentro de `cfg/db.changelog-root.xml`.
 
-Para ejecutar las migraciones localmente contra `gesosis-postgres` usando la imagen oficial de Liquibase (reemplazando `${VERSION}` de `cfg/devops.properties`, ejemplo `1.0`):
+Para ejecutar las migraciones localmente contra `gesosis-postgres` usando la imagen oficial de Liquibase y resolviendo dinámicamente `$VERSION` desde `cfg/db.changelog-root.xml` + `cfg/devops.properties` (sin alterar el archivo versionado), utiliza el runner incluido en `infra-local/`:
 
 ```bash
-cd ~/projects/gesosis/db/db-gesosis-<dominio>-postgresql
+cd ~/projects/gesosis/infra-local
 
-docker run --rm --network host \
-  -v "${PWD}:/liquibase/changelog" \
-  liquibase/liquibase:latest \
-  --changelog-file=src/scripts/1.0/ \
-  --url="jdbc:postgresql://127.0.0.1:5432/<BASE_LOGICA>?currentSchema=<ESQUEMA>" \
-  --username=postgres \
-  --password=localdevpass \
-  update
+# Aplicar o validar migraciones (security | pangea | all)
+./run-liquibase.sh update all
+./run-liquibase.sh status all
 ```
 
 *(Nota: en Jenkins, el pipeline lee `cfg/db.changelog-root.xml` sustituyendo `$VERSION` por `version` de `cfg/devops.properties` y resolviendo credenciales `secret:LIQUIBASE-*`).*
 
 ---
 
-## 7. Paso 5: Configurar y Levantar un Microservicio Backend (`8081–8086`)
+## 7. Paso 5: Configurar y Levantar un Microservicio Backend (`18081–18086`)
 
 ### 7.1 `pom.xml` del microservicio
 
@@ -274,7 +294,7 @@ En `src/main/resources/application.yml` mantener parametrización limpia **sin `
 
 ```yaml
 server:
-  port: ${SERVER_PORT:8086} # Ajustar al puerto fijo del dominio (8081..8086)
+  port: ${SERVER_PORT:18086} # Ajustar al puerto fijo del dominio (18081..18086)
 
 spring:
   application:
@@ -282,7 +302,7 @@ spring:
   main:
     allow-bean-definition-overriding: true
   config:
-    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:8888/}
+    import: optional:configserver:${CONFIG_SERVER_URL:http://localhost:18888/}
   datasource:
     url: ${DB_URL:jdbc:h2:mem:app;MODE=PostgreSQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE}
     username: ${DB_USER:sa}
@@ -318,11 +338,15 @@ chmod +x mvnw && sed -i 's/\r$//' mvnw
 ./mvnw clean verify
 ./mvnw pmd:check
 
-# 2. Arrancar conectado al PostgreSQL 16 local (ejemplo: security en 8086)
-export SERVER_PORT=8086
-export DB_URL="jdbc:postgresql://127.0.0.1:5432/gesosis_seguridad?currentSchema=security"
+# 2. Asegurar Cognito / S3 / EventBridge / SQS locales activos en aws-emulator (:9297)
+~/projects/gesosis/infra-local/start-aws-emulator.sh
+~/projects/gesosis/infra-local/bootstrap-gesosis-aws.sh
+
+# 3. Arrancar conectado al PostgreSQL 16 local (perfil local activo por defecto; ejemplo: security en 18086)
+export SERVER_PORT=18086
+export DB_URL="jdbc:postgresql://127.0.0.1:5432/gesosis_rds3_security?currentSchema=security"
 export DB_USER="postgres"
-export DB_PASSWORD="localdevpass"
+export DB_PASSWORD="Password123!"
 
 ./mvnw spring-boot:run \
   -Dspring-boot.run.arguments="--spring.config.import=optional:configserver:"
@@ -336,7 +360,7 @@ curl -i \
   -H "UNICA-PID: 550e8400-e29b-41d4-a716-446655440001" \
   -H "UNICA-Application: gesosis-web" \
   -H "UNICA-User: dev-local" \
-  http://localhost:8086/<ruta_endpoint>
+  http://localhost:18086/<ruta_endpoint>
 ```
 
 ---
@@ -393,11 +417,11 @@ pnpm exec ng serve --port 4200
 
 ## 9. Uso Diario (Rutina Rápida tras Reiniciar tu PC)
 
-1. **Terminal 1 — Base de Datos:**
+1. **Terminal 1 — Base de Datos, Mock OpenAPI y Emulador AWS (`:5432`, `:8090`, `:9297`):**
    ```bash
-   cd ~/projects/gesosis/infra-local && docker compose up -d gesosis-postgres
+   cd ~/projects/gesosis/infra-local && docker compose up -d && ./start-aws-emulator.sh
    ```
-2. **Terminal 2 — Microservicio `security` (`:8086`) y tu dominio (`:8081..8085`):**
+2. **Terminal 2 — Microservicio `security` (`:18086`) y tu dominio (`:18081..18085`):**
    ```bash
    cd ~/projects/gesosis/backend/ms-genesis-<dominio>
    ./mvnw spring-boot:run -Dspring-boot.run.arguments="--spring.config.import=optional:configserver:"
@@ -421,5 +445,5 @@ pnpm exec ng serve --port 4200
 | `401 Unauthorized` en `pnpm install` | Falta token de `genesis-npm-dev` o `gesosis-npm-dev` en `~/.npmrc`. | Configurar `~/.npmrc` personal (Sección 4.1) sin tocar el `.npmrc` sin secretos del repo. |
 | `HTTP 503` durante `pnpm install` | Demasiadas conexiones paralelas a Artifactory. | Ejecutar `npm_config_network_concurrency=4 npm_config_fetch_retries=5 pnpm install`. |
 | `Unknown argument: host` o `ERR_EMPTY_RESPONSE` (en Docker) | `native-federation` no acepta `--host` por CLI y escucha en `127.0.0.1`. | Configurar `"host": "0.0.0.0"` en `angular.json` (`serve-original` / `serve`) y correr `pnpm exec ng serve --port <puerto>`. |
-| `WARN ConfigServerConfigDataLoader: Connection refused (localhost:8888)` | No hay Config Server local encendido y `spring.config.import` es `optional:`. | Es esperado e inofensivo en local; confirmar que aparezca `Started <Dominio>Application`. |
+| `WARN ConfigServerConfigDataLoader: Connection refused (localhost:18888)` | No hay Config Server local encendido y `spring.config.import` es `optional:`. | Es esperado e inofensivo en local; confirmar que aparezca `Started <Dominio>Application`. |
 | Falla de push en Git (`.githooks/pre-push`) | Tests fallidos, Checkstyle, SpotBugs > 0 o JaCoCo < 90%. | Correr `./mvnw clean verify` localmente hasta ver `BUILD SUCCESS` y cobertura $\ge 90\%$. |
