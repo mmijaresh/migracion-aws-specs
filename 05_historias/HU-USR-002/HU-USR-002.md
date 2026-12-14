@@ -4,8 +4,9 @@ title: Gestión Segura de Credenciales, Modal Cambio de Contraseña, Atajo DNI c
 epic: Mantenimiento de Maestros (HL-134)
 bounded_context: seguridad
 domain: usuarios
-status: DoR_Ready
-priority: High
+status: Obsoleto
+replaced_by: HU-USR-006
+priority: N/A
 technical_stack:
   frontend: Angular 17+
   backend: Spring Boot 3.x
