@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-PAN-010 — Especificación Técnica (SDD): Consulta y Descarga de Evidencias de Campo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { 50: '#f5f3ff', 100: '#ede9fe', 200: '#ddd6fe', 600: '#7c3aed', 700: '#6d28d9' } } } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 460px; background: #f8fafc; border:1px solid #e2e8f0; border-radius:1rem; overflow:hidden }
+    .zoom-controls { position:absolute; top:12px; right:12px; z-index:20; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:4px; border-radius:8px; border:1px solid #cbd5e1 }
+    .zoom-btn { width:32px; height:32px; display:flex; align-items:center; justify-content:center; font-weight:bold; background:white; border:1px solid #e2e8f0; border-radius:6px; cursor:pointer }
+    @media print { .no-print{display:none!important} .mermaid-container{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center space-x-3 min-w-0">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Especificación Técnica (SDD)</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-PAN-010: ms-pangeaco-query — Evidencias de Campo y AWS S3 Pre-signed URL</h1>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <a href="HU-PAN-010-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-blue-300 text-xs font-medium rounded-lg text-blue-700 bg-blue-50 hover:bg-blue-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">1. Alcance y Arquitectura</a>
+            <a href="#sec-5" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">5. Endpoints y Payloads JSON</a>
+            <a href="#sec-9" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">9. Modelo BD &amp; ERD</a>
+            <a href="#sec-10" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">10. Diagrama de Secuencia</a>
+            <a href="#sec-11" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">11. Quality Gates y CoE</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-800">Spring Boot 3.3 • Aurora PG 16 • AWS S3</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Pre-signed GET URL (TTL 300s) • IRSA</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-PAN-010 — SDD: Consulta y Descarga Segura de Evidencias de Campo</h1>
+          <p class="mt-2 text-slate-600 text-sm">Reutilización de endpoints canónicos de <code>ms-pangeaco-query</code> para listar evidencias de campo en modo solo lectura sobre Aurora Read Replica y emitir enlaces temporales prefirmados de Amazon S3 con verificación previa <code>HeadObject</code> (<code>MSG-PAN-004</code>).</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Seguridad S3</h2>
+          </div>
+          <div id="alcance" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><strong class="block text-slate-900 mb-1">AWS S3 Pre-signed URLs (FinOps + Seguridad)</strong>Bucket privado con Block Public Access y SSE-S3. IRSA exclusivo <code>s3:GetObject</code>/<code>s3:HeadObject</code>. TTL 300s con <code>Content-Disposition: attachment</code>.</div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><strong class="block text-slate-900 mb-1">Anti-IDOR y Estado Activo (<code>RN-GLO-002</code> / <code>RN-PAN-016</code>)</strong>Valida pertenencia EECC, vínculo <code>(evidenciaId, itemplan)</code> y estado no cancelado antes de listar o firmar URLs.</div>
+          </div>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints, Payloads y Ejemplos</h2>
+          </div>
+          <div id="endpoints" class="space-y-3">
+            <div class="p-3 bg-slate-900 text-slate-100 rounded-lg text-xs font-mono"><span class="px-2 py-0.5 bg-blue-600 rounded font-bold mr-2">GET</span>/api/v1/pangeaco/itemplans/{itemplan}/evidencias</div>
+            <div class="p-3 bg-slate-900 text-slate-100 rounded-lg text-xs font-mono"><span class="px-2 py-0.5 bg-blue-600 rounded font-bold mr-2">GET</span>/api/v1/pangeaco/itemplans/{itemplan}/evidencias/{evidenciaId}/descarga</div>
+            <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto"><code>{
+  "itemplan": "25-5592500052",
+  "items": [
+    {
+      "correlativo": 1,
+      "evidenciaId": 9102,
+      "nombreArchivo": "evidencia_campo_25-5592500052.pdf",
+      "contentType": "application/pdf",
+      "fechaRegistro": "2025-03-27T17:41:25Z",
+      "fechaActualizacion": "2025-03-28T18:57:59Z",
+      "usuarioRegistro": "IVONNE NOELINA",
+      "usuarioValidado": null,
+      "fechaValidado": null
+    }
+  ],
+  "metadata": { "totalEvidencias": 1, "noticeCode": null, "noticeMessage": null }
+}</code></pre>
+          </div>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    ITEMPLAN_MADRE ||--o{ ITEMPLAN : "agrupa_hijas"
+    ESTADO_PLAN ||--o{ ITEMPLAN : "estado_actual"
+    ITEMPLAN ||--o{ EVIDENCIA_ITEMPLAN : "custodia_evidencias"
+    ITEMPLAN {
+        varchar itemplan PK
+        varchar itemplan_madre FK
+        int id_empresa_colab FK
+        int id_estado_plan FK
+    }
+    EVIDENCIA_ITEMPLAN {
+        bigint id_evidencia PK
+        varchar itemplan FK
+        varchar nombre_archivo
+        varchar s3_object_key
+        varchar content_type
+        timestamptz fecha_registro
+        timestamptz fecha_actualizacion
+        varchar usuario_registro
+        varchar usuario_validado
+        timestamptz fecha_validado
+    }
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">10</span>
+              <h2 class="text-xl font-bold text-slate-900">10. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Secuencia E2E Nativa</span>
+          </div>
+          <div class="overflow-x-auto bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <pre class="mermaid text-xs">
+sequenceDiagram
+    autonumber
+    actor Usuario as Usuario (Gestor / EECC / Auditor)
+    participant UI as Angular 17+ (ModalEvidencias)
+    participant GW as AWS API Gateway
+    participant Svc as EvidenciaQueryService
+    participant DB as Aurora PG (Read Replica)
+    participant S3 as Amazon S3 (Privado SSE-S3)
+
+    Usuario->>UI: Clic en Evidencia (25-5592500052)
+    UI->>GW: GET /api/v1/pangeaco/itemplans/25-5592500052/evidencias
+    GW->>Svc: JWT validado (pangeaco:evidencias:read)
+    Svc->>DB: Valida Itemplan activo + EECC y consulta evidencia_itemplan
+    DB-->>Svc: Lista cronológica
+    Svc-->>UI: HTTP 200 OK (o MSG-PAN-014 si vacío)
+    UI-->>Usuario: Muestra tabla de 7 columnas
+
+    Usuario->>UI: Clic en Descargar Evidencia (evidenciaId=9102)
+    UI->>GW: GET /api/v1/pangeaco/itemplans/25-5592500052/evidencias/9102/descarga
+    GW->>Svc: Revalida EECC y vínculo (evidenciaId, itemplan)
+    Svc->>S3: HeadObject(bucket, s3ObjectKey)
+    alt No existe en S3
+        S3-->>Svc: NoSuchKeyException
+        Svc-->>UI: HTTP 404 Not Found (MSG-PAN-004)
+    else Disponible
+        S3-->>Svc: 200 OK
+        Svc->>S3: PresignGetObject (TTL 300s)
+        S3-->>Svc: Pre-signed URL
+        Svc-->>UI: HTTP 200 OK (downloadUrl + MSG-PAN-007)
+        UI->>S3: Descarga directa HTTPS TLS 1.3
+    end
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-11" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-3 text-xs">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">11</span>
+            <h2 class="text-xl font-bold text-slate-900">11. Quality Gates y Lineamientos CoE</h2>
+          </div>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700">
+            <li><strong>CoE Seguridad:</strong> IRSA exclusivo <code>s3:GetObject</code>/<code>s3:HeadObject</code>, Block Public Access, SSE-S3, sanitización de <code>Content-Disposition</code> y validación multitenant EECC.</li>
+            <li><strong>CoE FinOps:</strong> Descarga directa cliente ↔ S3 vía Pre-signed GET URL evita proxy de binarios en pods EKS.</li>
+            <li><strong>CoE Observabilidad:</strong> <code>X-Correlation-Id</code>, traza <code>{Servicio}: code--&gt; {code}:message-&gt;{message}</code> y readiness checks Aurora + S3.</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Técnico HU-PAN-010</footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => { setTimeout(() => { const svgElements = document.querySelectorAll('.mermaid-container svg'); svgElements.forEach((svg) => { const id = svg.id || 'svg-' + Math.random().toString(36).substr(2,9); svg.id = id; try { panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 }); } catch(e){console.warn(e);} }); }, 600); });
+    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
+    function zoomIn(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
+    function zoomOut(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
+    function resetZoom(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
+  </script>
+</body>
+</html>

@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-PAN-012 — Especificación Funcional: Pestañas de Ciclo de Vida y Bitácora de Situaciones</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: { colors: { brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 600: '#2563eb', 700: '#1d4ed8' } } } }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 520px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; }
+    .diagram-content { position: absolute; top:0; left:0; width:100%; height:100%; transform-origin: center center; transition: transform 0.08s ease-out; display:flex; align-items:center; justify-content:center; padding:1rem }
+    .zoom-toolbar { position:absolute; top:12px; right:12px; z-index:30; display:flex; gap:6px; background: rgba(255,255,255,0.95); padding:6px; border-radius:10px; border:1px solid #cbd5e1 }
+    .zoom-btn { width:34px; height:34px; display:flex; align-items:center; justify-content:center; font-weight:700; background:white; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer }
+    @media print { .no-print{display:none!important} .diagram-viewport{height:auto!important; overflow:visible!important} }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
+      <div class="flex items-center space-x-3 min-w-0">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-100 text-brand-700">Especificación Funcional</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-PAN-012: Pestañas de Ciclo de Vida y Bitácora de Situaciones</h1>
+      </div>
+      <div class="flex items-center space-x-2 shrink-0">
+        <a href="HU-PAN-012-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1 text-sm font-medium">
+            <a href="#sec-1" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">1. Declaración y Actores</a>
+            <a href="#sec-2" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">2. Matriz de Pestañas y Modales</a>
+            <a href="#sec-3" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">3. Reglas RN y Mensajes</a>
+            <a href="#sec-4" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">4. Flujo Operativo</a>
+            <a href="#sec-7" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">7. Criterios BDD (Gherkin)</a>
+            <a href="#sec-8" class="block px-3 py-2 text-slate-600 hover:text-brand-700 hover:bg-brand-50 rounded-lg transition">8. Evidencias Visuales As-Is</a>
+          </nav>
+          <div class="pt-4 border-t border-slate-100 text-xs text-slate-500 space-y-1">
+            <p><strong>Dominio:</strong> PangeaCo (Solo Lectura)</p>
+            <p><strong>Épica:</strong> HL-PAN-002</p>
+            <p><strong>Pestañas:</strong> 4 etapas del ciclo de vida</p>
+            <p><strong>Modales:</strong> Comprobantes y Bitácora</p>
+          </div>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-2 mb-3">
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Dominio: pangeaco</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Solo Lectura + Auditoría Documental</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">HU-PAN-012 — Consulta de Pestañas de Ciclo de Vida (Licencia, En Obra, Liquidado, Terminado) y Bitácora de Situaciones</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola modular de solo lectura integrada en la sección inferior <strong>"Gestionar Obra"</strong> de <code>HU-PAN-011</code>, que permite auditar expedientes y comprobantes municipales por estación, el historial de la <strong>Bitácora de Situaciones</strong> con descarga de evidencias desde almacenamiento cloud, el resumen de liquidación y el consolidado de partidas de cierre.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div id="declaration" class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Como:</h3><p>Gestor de Obras Pangea / Supervisor Técnico, Especialista de Licencias, Gestor de Empresa Colaboradora (EECC) o Auditor Técnico.</p></div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Quiero:</h3><p>Navegar libremente y en solo lectura por las 4 pestañas de ciclo de vida (<code>Licencia</code>, <code>En Obra</code>, <code>Liquidado</code>, <code>Terminado</code>), auditar comprobantes y la Bitácora de Situaciones y descargar sustentos documentales.</p></div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200"><h3 class="font-bold text-brand-700 mb-1">Para:</h3><p>Centralizar la trazabilidad documental, municipal y de campo de cada obra hija preservando la inmutabilidad del repositorio histórico.</p></div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Matriz de Pestañas y Modales</h2>
+          </div>
+          <div id="matriz-campos" class="space-y-4">
+            <div class="overflow-x-auto">
+              <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+                <thead class="bg-slate-100 text-slate-700">
+                  <tr><th class="px-3 py-2 text-left">Pestaña / Modal</th><th class="px-3 py-2 text-left">Estructura</th><th class="px-3 py-2 text-left">Comportamiento Funcional</th></tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr><td class="px-3 py-2 font-medium">Pestaña <code>Licencia</code></td><td class="px-3 py-2">Sub-pestañas por estación + Tabla</td><td class="px-3 py-2">Columnas <code>Nro</code>, <code>Entidad</code>, <code>Expediente</code> (con descarga), <code>Tipo</code>, <code>Distrito</code>, <code>Fec. Inicio</code>, <code>Fec. Fin</code> y <code>Acción</code> ("Abrir Comprobante"). Vacío: <code>MSG-PAN-016</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Sub-modal Comprobantes</td><td class="px-3 py-2">Modal solo lectura</td><td class="px-3 py-2"><code># Comprobante</code>, <code>Fecha Emisión</code>, <code>Monto</code> (S/.), <code>Valida Comp.</code>, <code>Preliq. Admin.</code> y descarga directa. Vacío: <code>MSG-PAN-018</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Pestaña <code>En Obra</code></td><td class="px-3 py-2">Tabla resumen + Acción</td><td class="px-3 py-2"><code>ACCIÓN</code> ("Bitácora de Situaciones"), <code>ITEMPLAN</code>, <code>PROYECTO</code>, <code>SUBPROYECTO</code>, <code>EMPRESA COLABORADORA</code>, <code>ESTADO</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Modal Bitácora de Situaciones</td><td class="px-3 py-2">Tabla cronológica 7 cols</td><td class="px-3 py-2"><code>NRO</code>, <code>ITEMPLAN</code>, <code>DESCRIPCIÓN</code>, <code>COMENTARIO</code>, <code>EVIDENCIA</code> ("Descargar Evidencia" / "Sin archivo"), <code>FECHA REGISTRO</code>, <code>USUARIO REGISTRO</code>. Vacío: <code>MSG-PAN-017</code>.</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Pestaña <code>Liquidado</code></td><td class="px-3 py-2">Tabla resumen + Reutilización</td><td class="px-3 py-2">Resumen de liquidación con acceso al modal de evidencias de campo de solo lectura (<code>HU-PAN-010</code>).</td></tr>
+                  <tr><td class="px-3 py-2 font-medium">Pestaña <code>Terminado</code></td><td class="px-3 py-2">Estaciones + Partidas + Total</td><td class="px-3 py-2">Consolidado de partidas ejecutadas y valorizadas por estación ancla + métrica <code>Costo Total Actual de la PO: S/. {monto}</code>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-xs text-amber-900">
+              <strong>🚫 Fuera de Alcance:</strong> "Agregar Entidad", "Guardar Expediente", "Eliminar Entidad", registro o validación manual de comprobantes, formulario "REGISTRAR BITÁCORA", "Liquidar la Obra", edición/recálculo de PO, "APROBAR PROPUESTA", "Adjuntar Expediente" y "OBSERVAR".
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <div id="rules" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-001 (Jerarquía Madre/Hija):</strong> Preserva trazabilidad documental de cada etapa del Itemplan Hijo hacia su Obra Madre.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-005 (Solo Lectura):</strong> Navegación de pestañas, modales y descargas 100% idempotentes sin alteraciones ni efectos secundarios.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-PAN-018 (Ciclo de Vida y Bitácora):</strong> Pestaña inicial según estado actual con navegación libre, modales de comprobantes y bitácora y exclusión total de mutaciones legacy.</div>
+              <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-brand-700">RN-GLO-002 (Segregación EECC):</strong> Usuarios EECC solo consultan y descargan sustentos de obras asignadas a su contrata.</div>
+            </div>
+            <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl space-y-1 text-blue-900">
+              <p><strong>MSG-PAN-016:</strong> <em>"La obra seleccionada no registra expedientes de licencias municipales en el repositorio histórico."</em></p>
+              <p><strong>MSG-PAN-017:</strong> <em>"La obra seleccionada no registra situaciones reportadas en su bitácora de campo."</em></p>
+              <p><strong>MSG-PAN-018:</strong> <em>"El expediente seleccionado no cuenta con comprobantes de pago de licencias registrados."</em></p>
+              <p><strong>MSG-PAN-004:</strong> <em>"El archivo de evidencia solicitado no se encuentra disponible temporalmente en el repositorio de almacenamiento cloud."</em></p>
+              <p><strong>MSG-ERR-001:</strong> <em>"No cuenta con los permisos necesarios para consultar el detalle de esta obra."</em></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">4</span>
+              <h2 class="text-xl font-bold text-slate-900">4. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-brand-600 bg-brand-50 px-2 py-0.5 rounded border border-brand-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Contenedor Gestionar Obra (HU-PAN-011)"]
+        start_node(["🟢 Inicio: Sección Gestionar Obra"])
+        select_tab{"¿Qué pestaña consulta?"}
+    end
+    subgraph S2 ["2. Auditoría Read-Only por Etapa"]
+        t_lic["Licencia: Expedientes por estación y Comprobantes (MSG-PAN-016 / MSG-PAN-018)"]
+        t_obra["En Obra: Modal Bitácora de Situaciones y descarga (MSG-PAN-017 / MSG-PAN-004)"]
+        t_liq["Liquidado: Resumen y acceso a Evidencias (HU-PAN-010)"]
+        t_term["Terminado: Consolidado de partidas y Costo Total PO"]
+        end_node(["🔴 Fin: Auditoría Completada"])
+    end
+    start_node --> select_tab
+    select_tab -- "Licencia" --> t_lic --> end_node
+    select_tab -- "En Obra" --> t_obra --> end_node
+    select_tab -- "Liquidado" --> t_liq --> end_node
+    select_tab -- "Terminado" --> t_term --> end_node
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">7</span>
+            <h2 class="text-xl font-bold text-slate-900">7. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <div id="gherkin"><pre class="bg-slate-900 text-slate-100 p-4 rounded-xl overflow-x-auto text-xs leading-relaxed"><code>@HU-PAN-012 @smoke @happy_path
+Scenario: Consulta de Bitácora de Situaciones y descarga segura de evidencia
+  Given el usuario está en "Gestionar Obra" (HU-PAN-011) del Itemplan "25-5592500056"
+  When abre la pestaña "En Obra", pulsa "Bitácora de Situaciones" y descarga el archivo del registro #1
+  Then visualiza las 7 columnas de solo lectura sin formulario de alta e inicia la descarga con "MSG-PAN-007"
+
+@HU-PAN-012 @happy_path @licencias_comprobantes
+Scenario: Expedientes por estación y sub-modal de Comprobantes de Pago
+  Given el Itemplan tiene expedientes y comprobantes en la estación "Fibra Óptica FO"
+  When el usuario selecciona "Licencia" y pulsa "Abrir Comprobante"
+  Then visualiza "# Comprobante", "Fecha Emisión", "Monto", "Valida Comp.", "Preliq. Admin." y descarga en solo lectura
+
+@HU-PAN-012 @negative @empty
+Scenario: Estados vacíos MSG-PAN-016 y MSG-PAN-017 en obra sin registros
+  Given una obra sin expedientes de licencia ni situaciones en campo
+  When el usuario consulta "Licencia" y "Bitácora de Situaciones"
+  Then visualiza respectivamente los avisos oficiales "MSG-PAN-016" y "MSG-PAN-017"
+
+@HU-PAN-012 @negative @storage
+Scenario: Sustento ausente en almacenamiento cloud retorna MSG-PAN-004
+  Given un archivo de bitácora o comprobante no está disponible en la nube
+  When el usuario intenta descargarlo
+  Then visualiza la advertencia oficial "MSG-PAN-004" sin cerrar el modal</code></pre></div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-brand-100 text-brand-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Evidencias Visuales As-Is</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <figure class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+              <img src="assets/detalle_consulta_individual_gestion_obra_pangeaco.png" alt="Pestañas de Ciclo de Vida Gestionar Obra As-Is" class="w-full object-contain">
+              <figcaption class="p-3 text-xs text-slate-600"><strong>Ref. 01:</strong> Sección inferior "Gestionar Obra" con pestañas Licencia, En Obra, Liquidado y Terminado (ItemPlan 25-5592500056).</figcaption>
+            </figure>
+            <figure class="border border-slate-200 rounded-xl overflow-hidden bg-slate-50">
+              <img src="assets/modal_evidencias_itemplan_gestion_obra_pangeaco.png" alt="Patrón Modal de Auditoría y Descarga As-Is" class="w-full object-contain">
+              <figcaption class="p-3 text-xs text-slate-600"><strong>Ref. 02:</strong> Patrón visual tabular con metadatos de registro y descarga segura reutilizado en Bitácora de Situaciones y Comprobantes.</figcaption>
+            </figure>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-PAN-012</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9; zoomDiagram(zoomFactor); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

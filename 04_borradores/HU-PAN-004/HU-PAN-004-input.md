@@ -15,7 +15,7 @@ applicable_business_rules:
   - RN-GLO-002
   - RN-GLO-005
   - RN-GLO-007
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 

@@ -13,7 +13,7 @@ applicable_business_rules:
   - RN-PAN-005
   - RN-PAN-016
   - RN-GLO-002
-status: Draft
+status: Validado_Funcional
 priority: High
 ---
 
