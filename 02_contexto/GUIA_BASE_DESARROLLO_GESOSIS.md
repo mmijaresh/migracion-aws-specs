@@ -205,6 +205,24 @@ Para evitar sorpresas o alucinaciones al crear proyectos, esta sección contrast
 * **UI System y Comunicación:** 100% `@tdp/st-design-components` (`CUSTOM_ELEMENTS_SCHEMA`, eventos `tdpOnInput`, tokens `--tdp-color-*`), prohibidas librerías UI externas. Comunicación MFE $\leftrightarrow$ MFE exclusivamente mediante **`VaEventBus`** (`@tdp/va-core`) o `CustomEvent` tipado; **prohibido** usar `localStorage`/`sessionStorage` como bus reactivo.
 * **Calidad Frontend:** `pnpm install --frozen-lockfile` (`npm install` prohibido) y `pnpm run validate` (`typecheck + lint + test + build:fast`), generando `coverage/lcov.info` y `coverage/sonar-reporter.xml` con **Vitest**.
 
+#### Estrategia Desacoplada de Autenticación en `ng-gesosis-shell` (`authMode`)
+
+Para permitir que todos los equipos desarrollen en local **sin depender de Escala 24x7**, mientras se deja listo el camino hacia **Amazon Cognito Managed Login (Authorization Code Flow + PKCE + federación SAML 2.0 / OIDC con Microsoft Entra ID)**, `ng-gesosis-shell` separa estrictamente la **obtención del token (Fase A)** de la **hidratación de sesión y autorización (Fase B)**:
+
+1. **Bandera de configuración externa (`public/config/auth.config.json` / `environment.*.ts`):**
+   * **`authMode: "local"` (Desarrollo local sin Entra ID):**
+     * Muestra la vista `/login` local (`LoginComponent`) y autentica contra `POST /security/v1/auth/login` en `ms-genesis-security`.
+     * En perfil `local`, `ms-genesis-security` emite y valida el JWT ligero localmente contra `gesosis_rds3_security`, manteniendo el mismo formato de claims y flujo de sesión sin requerir conectividad con Cognito ni Entra ID.
+   * **`authMode: "cognito-pkce"` (Ambientes AWS `dev` / `cert` / `prod`):**
+     * Deshabilita la captura local de credenciales y redirige al navegador hacia el **Managed Login de Cognito** (`/oauth2/authorize` con `response_type=code` y `code_challenge` PKCE), delegando a **Microsoft Entra ID** (o flujos nativos de recuperación/MFA para externos si aplica).
+     * Procesa el retorno en la ruta dedicada **`/auth/callback`** para canjear el `code` en `/oauth2/token` por `id_token`, `access_token` y `refresh_token`.
+2. **Contrato mínimo de configuración por ambiente (`public/config/auth.config.json`):**
+   * `authMode`: `"local"` | `"cognito-pkce"`.
+   * `cognito` (activo cuando `authMode === "cognito-pkce"`): `authority` (issuer del User Pool), `managedLoginDomain`, `clientId` (cliente público SPA sin `client_secret`), `redirectUri` (ej. `https://<cloudfront>/auth/callback` o `http://localhost:4200/auth/callback`), `postLogoutRedirectUri` y `scopes` (`"openid profile email"`).
+3. **Invariantes de Fase B (idénticos en ambos modos — cero impacto en MFEs y Backend):**
+   * Una vez obtenido el JWT por cualquiera de las dos estrategias, `AuthService` ejecuta exactamente el mismo flujo: invoca `GET /security/v1/me/session` (con `UnicaPidService` + `unicaAndJwtInterceptor`), evalúa Alta JIT (`roles.length === 0` $\rightarrow$ `/sin-permisos`), publica `GESOSIS:SESSION_READY` en `VaEventBus` y habilita `/welcome` y los 6 MFEs.
+   * Los 6 MFEs (`ng-gesosis-mf-*`) y los microservicios de negocio (`ms-genesis-*`) permanecen completamente agnósticos al `authMode` elegido.
+
 ### 5.4 Base de Datos Aurora PostgreSQL 16.13 y Migraciones Liquibase
 
 * **Motor y Entorno Local:** En AWS operan los **3 clusters Aurora PostgreSQL 16.13** (`core`, `soporte`, `seguridad`) con **RDS Proxy** en `soporte` y `seguridad`. En desarrollo local se trabaja contra **PostgreSQL 16** en Docker replicando los esquemas de negocio, dejando **H2 exclusivamente en `<scope>test</scope>`** para `@DataJpaTest`.
