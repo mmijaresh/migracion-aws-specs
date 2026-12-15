@@ -35,10 +35,32 @@ Para evitar alucinaciones, contaminación del contexto y desalineación con el b
 11. 🔄 **Existencia Obligatoria de Flujo de Proceso por Historia / Módulo:**
     - Toda Historia de Usuario o módulo funcional **DEBE** contar con su respectivo diagrama y especificación de flujo de proceso en `02_contexto/flujos/<dominio>/<flujo>.md`. Si no existe un flujo para el módulo o requerimiento ingresado, la IA **DEBE** crear o actualizar dicho flujo antes de formalizar la historia de usuario.
 12. 🏷️ **Ciclo de Vida de Estados y Quality Gate Funcional (`Validado_Funcional`):**
-    - Todo entregable generado por `generar-historia-usuario` **DEBE** nacer estrictamente con `status: Generated` en su Frontmatter YAML.
-    - Únicamente tras la validación exhaustiva del analista funcional y la ejecución de la habilidad `sincronizar-historias-funcionales`, se actualiza el estado a `status: Validado_Funcional` y se aprovisiona (o chanca) la copia aislada en `05_historias/_validadas_funcional/<codigo>/` para la revisión y aprobación posterior del equipo de Integratel.
+    - **El Borrador es la Fuente Única de Verdad (SSOT) del Estado Funcional:** Todo el ciclo de vida funcional se gobierna y origina estrictamente en el archivo borrador (`04_borradores/<codigo>/<codigo>-input.md`).
+    - Todo entregable generado por `generar-historia-usuario` **DEBE** nacer estrictamente con `status: Generated` en su Frontmatter YAML (tanto en `<codigo>.md`, `<codigo>-funcional.md` como en `<codigo>-tecnica.md`).
+    - Únicamente tras la validación exhaustiva del analista funcional sobre el borrador (`status: Validado_Funcional` en el input) y la ejecución de la habilidad `sincronizar-historias-funcionales` (mediante `scripts/promover_historia.py`), se actualiza el estado oficial de la historia en `05_historias/<codigo>/` a `status: Validado_Funcional` y se aprovisiona (o chanca) la copia aislada en `05_historias/_validadas_funcional/<codigo>/` para la revisión y aprobación posterior del equipo de Integratel.
 13. 🛡️ **Principio de Inmutabilidad Textual y Anclaje a Línea Base (Anti-Drift):**
     - Si la carpeta de una historia (`05_historias/<codigo>/`) ya existe en el disco al solicitar su generación o actualización, la IA **DEBE** tratar los archivos existentes como Línea Base Oficial. Queda terminantemente prohibido parafrasear, reescribir frases, reordenar tablas o alterar secciones no observadas. Se aplican exclusivamente ediciones quirúrgicas sobre los elementos modificados y se registra la bitácora de control de cambios.
+14. ⚛️ **Arquitectura Nuclear de Flujos (Flujo Maestro $\rightarrow$ Sub-Flujos Derivados Atomizados):**
+    - Cuando un proceso o módulo presente múltiples pestañas verticales (`nav-pills`), modales complejos con sub-pestañas o sub-procesos operativos diferenciados, **está prohibido aplanar o sobresimplificar la documentación en un solo archivo monolítico**.
+    - El archivo principal `02_contexto/flujos/<dominio>/<flujo>.md` actúa como el **Flujo Maestro (Master Orchestrator)** que define el alcance macro, la matriz RACI, el diagrama de navegación de alto nivel y el catálogo maestro de componentes.
+    - Cada pestaña, sub-pestaña o sub-proceso operativo DEBE desglosarse en un **Sub-Flujo Derivado** independiente ubicado en la subcarpeta del flujo `02_contexto/flujos/<dominio>/<flujo>/subflujo_XX_<nombre>.md`, enlazado directamente desde los nodos del diagrama Mermaid y las matrices del Maestro (`child_flows`). Esto garantiza una arquitectura 100% nuclear, granular y auditable.
+    - 💡 **Cláusula de No-Bloqueo de Insumos Funcionales (Flexibilidad de Captura de Requerimientos):** La arquitectura nuclear rige la digitalización y modelación de procesos en `02_contexto/flujos/`. Sin embargo, **NO es un prerrequisito bloqueante para la creación de borradores en `04_borradores/` ni para la ejecución de la habilidad `generar-historia-usuario`**. En la operativa real del proyecto, los requerimientos funcionales pueden levantarse directamente de forma pragmática desde el sistema actual mediante la plantilla oficial `03_plantillas/template-input-brief-avanzado.md` (con su captura de requerimientos, pantallas de sistema legacy y reglas aplicables). Un borrador levantado bajo esta plantilla oficial es completamente válido y suficiente para ser procesado por el agente generador, manteniendo su trazabilidad hacia el flujo de dominio correspondiente cuando este exista o creándolo/ampliándolo de forma incremental sin detener la entrega de valor funcional.
+15. 🔍 **Prohibición de Generación de Flujos sin Inspección Física Real y Prohibición de Etiquetas Genéricas (Poka-Yoke de Coherencia de Negocio):**
+    - Está estrictamente prohibido inventar o asumir componentes de interfaz, así como usar etiquetas genéricas o técnicas sin significado de negocio al redactar o refactorizar un documento de flujo de proceso (`02_contexto/flujos/`).
+    - 🚫 **Patrones Genéricos Estrictamente Prohibidos:**
+      - ❌ `"POST a ..."` / `"Petición AJAX POST"` $\rightarrow$ ✅ DEBE SER: `"Registrar Aprobación de Cotización de Red en Sisego"`
+      - ❌ `"Ejecutar Consulta SQL en ..."` $\rightarrow$ ✅ DEBE SER: `"Consultar Historial de Estados y Costos de Cotización en cotizacion y planobra"`
+      - ❌ `"Renderizar Vista ..."` $\rightarrow$ ✅ DEBE SER: `"Cargar Consola de Validación de Cotizaciones (v_consulta_cotizacion.php)"`
+      - ❌ `"¿Acción del Usuario?"` / `"Acción del Operador"` / `"¿Gestión Solicitada por el Usuario?"` $\rightarrow$ ✅ DEBE SER: `"¿Usuario aprueba presupuesto o solicita recotización?"`
+      - ❌ `"Abrir Formulario"`, `"Persistir Transacción"`, `"Procesar Solicitud"`, `"Parametrizar / Editar Registros"`, `"Cargar Formulario de Edición"`
+    - 🛡️ **Prohibición Absoluta de Scripts Reemplazadores de Mermaid:** Queda estrictamente prohibido ejecutar scripts Python o expresiones regulares (`re.sub`) que sobrescriban bloques completos ````mermaid ... ```` con plantillas prefabricadas. Todo diagrama existente es inmutable en su topología de nodos reales y solo puede ser modificado quirúrgicamente para corregir sintaxis.
+16. 🛑 **Prohibición Absoluta de Inyección de Código / Secciones Falsas o Plantillas Prefabricadas:**
+    - Queda **estrictamente prohibido** concatenar o inyectar secciones genéricas prefabricadas (tales como `### 8.1 Estructura de Campos Exportados (CSV / Excel)`, tablas dummy de `itemplan`, `zonal`, `monto_mo`, o diagramas prefabricados) en archivos de documentación o flujos de proceso sin haber verificado empíricamente en el código fuente físico (`controllers`, `views`, `js`) que dicha funcionalidad (ej. exportación CSV/XLSX, botones de descarga, campos específicos) **realmente existe en ese módulo**.
+    - Si un módulo (como Autenticación, Login, Configuración de Subproyecto, Parametrización, etc.) NO posee descarga ni exportación CSV/Excel en el código fuente real, **ESTÁ PROHIBIDO INCLUIR DICHA SECCIÓN**. Inyectar secciones o campos no respaldados por la inspección física del código fuente se clasifica como **Violación Crítica por Código Falso / Alucinación de Insumos**.
+17. 🏷️ **Obligatoriedad de Traducción Semántica de Catálogos (Cero Códigos Crudos en Documentación):**
+    - Queda estrictamente prohibido consignar identificadores numéricos de base de datos (`idEstadoPlan`, `idProyecto`, `idSubProyecto`, `idPerfil`, `idPermiso`, etc.) de forma cruda o aislada (ej. `idEstadoPlan IN (2, 3, 19, 20)`, `idProyecto = 21`, `subproyectos 693, 703, 707`).
+    - Toda documentación funcional, flujo de proceso (`02_contexto/flujos/`), historia de usuario (`05_historias/`) y borrador (`04_borradores/`) **DEBE TRADUCIR INMEDIATAMENTE** cada ID a su nombre formal y significado operativo de negocio, utilizando los catálogos SSOT disponibles en el repositorio (`01_glosario/insumos/<dominio>/` y `01_glosario/dominios/`).
+    - En el texto y tablas se debe reflejar la denominación legible de negocio acompañada opcionalmente del ID de referencia entre corchetes o paréntesis (ej. *"Diseño [2], En Obra [3], En Licencia [19], En Aprobación [20]"*, *"Cableado de Edificios / Crecimiento Vertical (Proyecto ID: 21)"*).
 14. 🌐 **Cero Rutas Absolutas en Archivos Versionados (Portabilidad Total Docs-as-Code):**
     - Queda terminantemente prohibido generar, inyectar o preservar cualquier tipo de ruta absoluta (ej. esquemas `file:///`, letras de unidad `C:/`, `D:/`, rutas de usuario `/Users/...`, `/home/...`, rutas de proyectos específicos `c:/GESOSIS/...`, `c:/projects/...` o cualquier path absoluto del sistema operativo) dentro de los archivos Markdown (`.md`), HTML (`.html`), YAML o CSV del repositorio.
     - Todos los enlaces, imágenes, evidencias y referencias inter-documentales DENTRO de los archivos deben ser 100% portables y estrictamente relativos a la ubicación del propio archivo:
@@ -76,17 +98,26 @@ migracion-aws-specs/
 │   │   ├── 📄 sites_inventory.md             # Términos del Dominio Sites Inventory (B&S, Desmontaje)
 │   │   ├── 📄 ticketera.md                   # Términos de Gestión de Tickets y Averías
 │   │   └── 📄 usuarios.md                    # Catálogo de Actores, Swimlanes, Roles RBAC y Scopes JWT
-│   └── 📁 reglas_negocio/                    # Catálogo Oficial de Reglas de Negocio (RN)
-│       ├── 📄 globales.md                    # Reglas transversales (RN-GLO-001..006)
-│       ├── 📄 fija.md                        # Reglas del Dominio Fija (RN-FIJ-001..020)
-│       ├── 📄 mas_despliegue.md              # Reglas de +Despliegue (RN-MAS-001..008)
-│       ├── 📄 pangeaco.md                    # Reglas PangeaCo (RN-PAN-001..005)
-│       └── 📄 sites_inventory.md             # Reglas Sites Inventory (RN-SIT-001..023)
+│   ├── 📁 reglas_negocio/                    # Catálogo Oficial de Reglas de Negocio (RN)
+│   │   ├── 📄 globales.md                    # Reglas transversales (RN-GLO-001..006)
+│   │   ├── 📄 fija.md                        # Reglas del Dominio Fija (RN-FIJ-001..020)
+│   │   ├── 📄 mas_despliegue.md              # Reglas de +Despliegue (RN-MAS-001..008)
+│   │   ├── 📄 pangeaco.md                    # Reglas PangeaCo (RN-PAN-001..005)
+│   │   └── 📄 sites_inventory.md             # Reglas Sites Inventory (RN-SIT-001..023)
+│   └── 📁 insumos/                           # Catálogos estructurales base por dominio (no adivinación)
+│       ├── 📁 fija/                          # Ej.: proyectos, subproyectos, gerencias, permisos, estados
+│       ├── 📁 mas_despliegue/                # Catálogos operativos del dominio +Despliegue
+│       ├── 📁 sites_inventory/               # Catálogos para desmontaje/reubicación/B&S
+│       └── 📁 usuarios/                      # Catálogos de perfiles, permisos y trazabilidad RBAC
 │
 ├── 📁 02_contexto/                           # FASE 2: Arquitectura Cloud Target, Flujos y Lineamientos
 │   ├── 📄 stack-tecnologico.md               # Matriz de tecnologías aprobadas (Java 21, Spring Boot 3, Aurora, MSK)
 │   ├── 📄 target-springboot-aws-to-be.md     # Convenciones del arquetipo Spring Boot en AWS
 │   ├── 📄 matriz_procesos_operaciones.csv    # Matriz operacional de 144 procesos y subtareas
+│   ├── 📁 matrices/                          # Trazabilidad secuencial de borradores HU-[DOM]-XXX por dominio
+│   │   ├── 📄 matriz_fija.csv                # Secuencia oficial de borradores Fija
+│   │   ├── 📄 matriz_mas_despliegue.csv      # Secuencia oficial de borradores +Despliegue
+│   │   └── 📄 matriz_sites_inventory.csv     # Secuencia oficial de borradores Sites Inventory
 │   ├── 📁 flujos/                            # Flujos de Procesos Digitalizados (17 diagramas nativos)
 │   │   ├── 📁 fija/                          # 10 flujos (PE, PI, Rutas, Sisegos, Emergencias, Mayorista, etc.)
 │   │   ├── 📁 mas_despliegue/                # Flujos de Obras y Procesos +Despliegue
@@ -125,7 +156,6 @@ migracion-aws-specs/
 └── 📁 06_docs/                               # FASE 6: Documentación del Framework y Reportes
     ├── 📄 ARQUITECTURA_SISTEMA_HISTORIAS_USUARIO.md # Arquitectura del Framework
     └── 🌐 presentacion-gerencial-framework-hu-lean.html # Dashboard Ejecutivo interactivo
-
 ```
 
 ## 🧭 Directiva de Resolución Semántica (Prioridad de Consulta)
@@ -136,10 +166,17 @@ Cuando la IA necesite resolver ambigüedades o cruces terminológicos, **debe** 
 2. `01_glosario/dominios/<dominio_historia>.md` — Reglas y vocabulario del Bounded Context de la historia.
 3. `01_glosario/reglas_negocio/<dominio_historia>.md` y `01_glosario/reglas_negocio/globales.md` — Reglas de negocio catalogadas (`RN-XXX`).
 4. `01_glosario/terminos-compartidos.md` — Conceptos compartidos multi-dominio (ej: `Itemplan`, `Partida`, `Jerarquía Madre/Hija`).
-5. `01_glosario/dominios/usuarios.md` — Roles RBAC y scopes que afectan permisos y autorizaciones.
-6. `01_glosario/terminos-generales.md` — Siglas y términos de infraestructura, SAP/RPA y operativos.
+5. `01_glosario/insumos/<dominio>/` — Catálogos estructurales base del dominio (proyectos, subproyectos, estados, etc.).
+6. `01_glosario/dominios/usuarios.md` — Roles RBAC y scopes que afectan permisos y autorizaciones.
+7. `01_glosario/terminos-generales.md` — Siglas y términos de infraestructura, SAP/RPA y operativos.
 
 Nota: La IA **no** debe mezclar terminología de dominios distintos dentro de la misma historia. Si existe una dependencia cross-domain, crea historias enlazadas y usa `shared_dependencies` en el frontmatter.
+
+Directiva operativa anti-adivinación (obligatoria):
+* Antes de crear/actualizar borradores, consultar `01_glosario/insumos/<dominio>/` como base estructural (catálogos de proyecto, subproyecto, gerencias, permisos, estados, etc.).
+* Validar correlativos y cobertura en `02_contexto/matrices/matriz_<dominio>.csv` antes de crear carpetas en `04_borradores/`.
+* Mantener consistencia **1:1** entre fila de matriz de dominio y carpeta física de borrador (`04_borradores/HU-[DOM]-XXX/`) para reducir inferencia y gasto de tokens.
+* Aplicar exclusión estricta de dominio en `02_contexto/`: usar solo `flujos/<dominio>/` y `matriz_<dominio>.csv`. Está prohibido mezclar rutas de otro dominio salvo dependencia compartida explícita en `shared_dependencies`.
 
 - 📌 **Directiva específica Más Despliegue:** Para historias del dominio Más Despliegue (`HU-MAS-XXX`), consultar obligatoriamente `02_contexto/flujos/mas_despliegue/obras_despliegue.md` (para ejecución/certificación de obras) o `02_contexto/flujos/mas_despliegue/mantenimiento_subproyectos_movil.md` (para administración y configuración de subproyectos) y `01_glosario/reglas_negocio/mas_despliegue.md` para heredar la máquina de estados, compuertas y reglas de negocio.
 - 📌 **Directiva específica Sites Inventory:** Para historias del dominio Sites Inventory (`HU-SIT-XXX`), consultar obligatoriamente `02_contexto/flujos/sites_inventory/` para asociar si la historia corresponde a Desmontaje NR, Reubicación R o alguna de las 8 fases de B&S, heredando sus reglas `RN-SIT-010` a `RN-SIT-023` y el glosario de `01_glosario/dominios/sites_inventory.md`.
@@ -151,6 +188,8 @@ Optimización de contexto y consumo de tokens:
   - Si el input frontmatter incluye `applicable_business_rules`, cargar únicamente esos identificadores desde `01_glosario/reglas_negocio/` más `globales.md` y el RN del dominio.
   - Si no hay `applicable_business_rules`, cargar `01_glosario/reglas_negocio/globales.md` y `01_glosario/reglas_negocio/<dominio>.md`.
   - Evitar cargar la totalidad de `01_glosario/` salvo que sea estrictamente necesario.
+* Mantener estándar de texto del repositorio: `.gitattributes` + `.editorconfig` + `.githooks/pre-commit` + CI (`.github/workflows/no-bom.yml` y `bitbucket-pipelines.yml`) para asegurar `LF`, `UTF-8` y evitar `BOM`.
+* Antes de cerrar cambios documentales, verificar que no se introduzcan `BOM` ni saltos de línea distintos a `LF`.
 
 ---
 
@@ -159,9 +198,12 @@ Optimización de contexto y consumo de tokens:
 Cuando se solicite procesar un nuevo requerimiento:
 
 1. **Paso 1 (Ingesta):** Lee el archivo borrador en `04_borradores/<codigo_historia>/<codigo_historia>-input.md` e inspecciona los archivos en `04_borradores/<codigo_historia>/assets/`.
+   - Antes de continuar, valida el dominio de la HU y restringe el contexto a ese dominio en `02_contexto/` (exclusión de dominio obligatoria).
 2. **Paso 2 (Cruce de Procesos y Semántica):** 
    - Consulta el flujo del proceso de negocio en `02_contexto/flujos/<dominio>/<flujo>.md` para heredar actores (swimlanes), transiciones y decisiones lógicas.
+   - Consulta `02_contexto/matrices/matriz_<dominio>.csv` para validar correlativo y cobertura del borrador.
    - Consulta `01_glosario/dominios/<dominio>.md` y `01_glosario/reglas_negocio/<dominio>.md` para validar las reglas de negocio (`RN-XXX`) y mensajes oficiales (`MSG-XXX`).
+   - Consulta `01_glosario/insumos/<dominio>/` para catálogos operativos del dominio y `01_glosario/dominios/usuarios.md` para RBAC.
 3. **Paso 3 (Alineación Técnica en `02_contexto/`):** Consulta `02_contexto/stack-tecnologico.md` y `02_contexto/target-springboot-aws-to-be.md` para inferir endpoints OpenAPI, DTOs camelCase, PostgreSQL DDL y eventos Kafka.
    - **Revisión de Sugerencias y Normas CoE:** Además de los documentos de arquetipo, la IA **DEBE** consultar, cuando corresponda según la naturaleza técnica del requerimiento, los archivos en `02_contexto/lineamientos_coe/` (por ejemplo: `Gobierno API.md` para contratos REST/OpenAPI; `CoE Seguridad.md` y `Lineamiento DevSecOps.md` para autenticación, autorización, manejo de secretos y políticas de CI/CD; `CoE Observabilidad.md` para métricas, logging y trazabilidad). Si durante la revisión se identifican puntos de atención, riesgos o recomendaciones relevantes, la IA **DEBE** incorporarlos explícitamente en la sección de consideraciones técnicas del entregable (SDD) o notificar al usuario señalando la recomendación y la fuente.
 4. **Paso 4 (Selección de Plantilla en `03_plantillas/`):** Utiliza `03_plantillas/plantilla-unificada-docs-as-code.md` para el entregable ejecutivo y las plantillas de visor HTML para la presentación interactiva.
@@ -181,7 +223,12 @@ Cuando se solicite procesar un nuevo requerimiento:
      * Textos de nodos con caracteres especiales, dos puntos o emojis deben ir **siempre entre comillas dobles**: `id["Texto: Detalle"]`, `decision{"¿Aprobado?"}`.
      * En subgrafos con etiquetas complejas: usar comillas dobles `subgraph G1 ["1. Integratel"]`.
 7. **Paso 7 (Quality Gate Funcional y Staging para Integratel):**
-   - Tras la validación funcional, el analista marca el borrador como `status: Validado_Funcional` y ejecuta `sincronizar-historias-funcionales`.
-   - La IA actualiza la historia en `05_historias/` a `Validado_Funcional` y aprovisiona (o chanca) la copia aislada en `05_historias/_validadas_funcional/<codigo>/` para revisión del equipo de Integratel.
-
-
+   - El estado nace y se certifica en el borrador como **SSOT**: el analista marca `status: Validado_Funcional` en `04_borradores/<codigo>/<codigo>-input.md` y ejecuta `sincronizar-historias-funcionales`.
+   - La IA promueve la historia ejecutando `python scripts/promover_historia.py <ID>`, el cual actualiza a `status: Validado_Funcional` tanto en los archivos oficiales de `05_historias/<codigo>/` como en la copia aislada de staging `05_historias/_validadas_funcional/<codigo>/` para revisión del equipo de Integratel.
+   - **Ejecución O(1) basada en el índice local derivado (excluido de Git):** usar `05_historias/relacion_historias_estado.csv` como acelerador de lectura y enrutamiento (sin escaneo de carpetas ni costo de tokens). Este CSV está explícitamente excluido del repositorio en `.gitignore`, opera 100% como un cache/índice local y refleja de forma derivada el estado que reside en los archivos físicos, sin constituir una capa de estados independiente, compartida ni paralela.
+   - **Criterio unificado de elegibilidad:** Procesar exclusivamente los IDs que cumplan la condición: `tiene_funcional == true` y `estado_borrador == 'Validado_Funcional'` (descartando como Bloqueado cualquier caso disconforme).
+   - **Scripts oficiales de sincronización:**
+     - `python scripts/promover_historia.py <ID>` (promoción atómica bidireccional y staging hacia `_validadas_funcional/`)
+     - `python scripts/sincronizar_relacion_historias.py` (actualiza el índice local derivado)
+   - **Idempotencia obligatoria:** si `no_modificar_funcional=true` en el CSV, la IA reporta **Omitido por Idempotencia** y no reescribe archivos funcionales.
+   - **Semántica de fechas del índice:** `fecha_last_updated_historia` proviene de `last_updated` del YAML de la historia generada (`-funcional.md` con fallback al unificado); `fecha_primera_deteccion_validada` y `fecha_ultima_revision` son timestamps operativos del índice.

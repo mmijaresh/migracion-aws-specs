@@ -1,0 +1,10 @@
+image: python:3.11
+
+pipelines:
+  pull-requests:
+    "**":
+      - step:
+          name: Normalizar/validar BOM
+          script:
+            - python --version
+            - python scripts/check_no_bom.py --all --fix

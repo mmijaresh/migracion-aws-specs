@@ -1,0 +1,18 @@
+# Forzar que todos los archivos de texto se normalicen a LF al hacer commit
+* text=auto eol=lf
+
+# Prioridad de estándar para documentación y código fuente
+# (LF + UTF-8 en working tree para herramientas y CI/CD)
+*.md   text eol=lf working-tree-encoding=UTF-8
+*.json text eol=lf working-tree-encoding=UTF-8
+*.py   text eol=lf working-tree-encoding=UTF-8
+*.html text eol=lf working-tree-encoding=UTF-8
+
+# Asegurar que archivos específicos de Windows mantengan su formato si es necesario
+*.bat eol=crlf
+*.cmd eol=crlf
+
+# Evitar que archivos binarios se corrompan por conversiones de texto
+*.jpg binary
+*.png binary
+*.pdf binary

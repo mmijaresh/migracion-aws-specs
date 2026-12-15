@@ -26,6 +26,24 @@ scratch/
 tmp/
 *.tmp
 *.log
+00_codigo_fuente/
+
+# Scripts auxiliares locales (no versionar)
+scripts/local/
+scripts/_local/
+scripts/**/*.local.py
+*.local.py
+
+# Entornos y artefactos Python locales (no versionar)
+.venv/
+venv/
+env/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
 
 # Personalizaciones y reglas locales del workspace
 .agents/
@@ -37,3 +55,17 @@ insumos/
 02_contexto/fija/permisos_perfiles/*.json
 
 
+
+# Reporte de auditoría de flujos local
+02_contexto/flujos/reporte_auditoria_flujos.md
+
+# Habilidades privadas locales y catálogo RAG personal
+.gemini/skills/indexar-rag-planobra/
+.agents/skills/indexar-rag-planobra/
+02_contexto/fija/catalogo_rutas_indexadas_rag.json
+02_contexto/fija/catalogo_rutas_indexadas_rag.md
+00_codigo_fuente
+/scripts/
+
+# Índice local derivado de correlación de historias
+05_historias/relacion_historias_estado.csv
