@@ -1,28 +1,48 @@
 ---
 flow_id: "FL-FIJ-RT-GETBANDEJAVALIDCOTIZACION"
-name: "Bandeja de Validación de Cotizaciones Sisegos"
+name: "Flujo Oficial de Bandeja Validación Cotización Sisegos (CONFIRMAR COTIZACIÓN)"
 domain: "fija"
 subdomain: "despliegue_fija"
-application: "Plan Obra 2.0 / HubLean"
-version: "1.0.0"
-status: "IN_REVIEW"
+bounded_context: "cotizacion"
+application: "HubLean / Plan Obra 2.0"
+version: "2.0.0"
+status: "APROBADO"
 permission_db_id: 187
 permission_parent_id: 230
 module_id: 2
 route: "/getBandejaValidCotizacion"
+route_alias: "/getBandejaValidaCotizacion"
 legacy_controller: "cf_cotizacion/C_bandeja_validacion_cotizacion"
 legacy_view: "vf_cotizacion/v_bandeja_validacion_cotizacion"
 legacy_model: "mf_cotizacion/m_bandeja_validacion_cotizacion"
 parent_epic: "HL-133"
-child_stories:
-  - "HU-FIJ-037"
-participants:
-  - "GESTOR DE OBRA Perfil Gestor de Cotizaciones / TDP [92]"
-  - "JEFE DE OBRA EECC Perfil Analista de Cotizaciones [91]"
-  - "VALIDADOR PQT Perfil Jefatura Regional [51]"
-  - "GESTOR VR Perfil Analista Sisegos [78]"
-  - "HUBLEAN CORE / ORQUESTADOR"
-  - "API SMART SISEGO WEB"
+upstream_flow: "bandeja_cotizacion_pin_sisego.md"
+related_flows:
+  - "bandeja_cotizacion_pin_sisego.md"
+  - "sisegos.md"
+rbac:
+  authorized_profiles:
+    - id: 131
+      name: "TERRITORIO_INGENIERIA_SISEGOS_GESTOR"
+      role: "Gestor de Integratel (TDP - Sisegos B2B / Operador Principal)"
+    - id: 145
+      name: "TERRITORIO_INGENIERIA_GESTOR"
+      role: "Gestor Territorial (TDP)"
+    - id: 126
+      name: "TERRITORIO_INGENIERIA_SOPORTE"
+      role: "Soporte de Ingeniería (TDP)"
+    - id: 132
+      name: "TERRITORIO_INGENIERIA_JEFE"
+      role: "Jefatura de Ingeniería (TDP)"
+    - id: 151
+      name: "TERRITORIO_PEX_HFC_OPERACIONES"
+      role: "Operaciones PEX / HFC (TDP)"
+    - id: 106
+      name: "DESPLIEGUE_SOPORTE"
+      role: "Soporte de Despliegue (TDP)"
+    - id: 149
+      name: "TI_SOPORTE"
+      role: "Soporte TI / Auditoría (TDP)"
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
@@ -30,11 +50,9 @@ applicable_business_rules:
   - "RN-FIJ-002"
   - "RN-FIJ-013"
   - "RN-FIJ-015"
-  - "RN-FIJ-016"
-  - "RN-FIJ-017"
   - "RN-FIJ-018"
   - "RN-FIJ-019"
-  - "RN-FIJ-020"
+  - "RN-FIJ-026"
 target_architecture:
   frontend: "Angular 18+ (LTS)"
   backend: "Genesis / Spring Boot 3 (Java 21+)"
@@ -42,253 +60,390 @@ jira_metadata:
   parent_epic: "HL-133"
   epic_key: "HL-133"
   epic_name: "Despliegue Fija - Cotizacion"
-  priority: "Major"
-  labels: ["fija", "cotizacion"]
+  priority: "High"
+  labels: ["fija", "cotizacion", "validacion", "sisego"]
   child_stories:
     - "HU-FIJ-037"
 legacy_trace:
   route: "/getBandejaValidCotizacion"
+  route_alias: "/getBandejaValidaCotizacion"
   controller: "C_bandeja_validacion_cotizacion"
   method: "index"
   permission_db_id: 187
-  tables_read: ["planobra", "cotizacion_sisego"]
+  permission_parent_id: 230
+  permission_name: "Bandeja Validación Cotización Sisegos"
+  tables_read: ["planobra", "cotizacion_sisego", "cotizacion_analisis"]
   views: ["v_bandeja_validacion_cotizacion"]
+last_updated: "2026-12-17"
 ---
 
-# Bandeja de Validación de Cotizaciones Sisegos (`/getBandejaValidCotizacion`)
+# Bandeja Validación Cotización Sisegos — `CONFIRMAR COTIZACIÓN` (`/getBandejaValidCotizacion` | `/getBandejaValidaCotizacion`)
 
 > **Identificador del Flujo:** `FL-FIJ-RT-GETBANDEJAVALIDCOTIZACION`  
-> **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio:** `despliegue_fija`  
-> **Sistema Orquestador:** `Plan Obra 2.0` / `HubLean`  
-> **Controlador Backend:** `controllers/cf_cotizacion/C_bandeja_validacion_cotizacion.php`  
-> **Permiso ID:** `187` (Padre: `226`, Módulo: `2`) | **Ruta:** `/getBandejaValidCotizacion`  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-037`  
-> **Reglas Asociadas:** `RN-GLO-001`, `RN-GLO-002`, `RN-FIJ-001`, `RN-FIJ-002`, `RN-FIJ-013`, `RN-FIJ-015`, `RN-FIJ-016`, `RN-FIJ-017`, `RN-FIJ-018`, `RN-FIJ-019`, `RN-FIJ-020`  
-> **Estado:** `IN_REVIEW (En Proceso de Homologación y Validación SSOT)`  
+> **Título Literal en Pantalla:** `CONFIRMAR COTIZACIÓN`  
+> **Dominio de Negocio:** `fija` (Red Fija) | **Subdominio / Bounded Context:** `despliegue_fija` / `cotizacion`  
+> **Sistema Orquestador:** `HubLean` / `Plan Obra 2.0`  
+> **Controlador Backend Legacy:** `controllers/cf_cotizacion/C_bandeja_validacion_cotizacion.php`  
+> **Permiso Oficial RBAC:** `ID 187` — **Bandeja Validación Cotización Sisegos** (Padre: `230` — *Cotización*, Módulo: `2` — Red Fija, [fija_catalogo_permisos_y_perfiles.md](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md))  
+> **Ruta Oficial:** `/getBandejaValidCotizacion` *(referenciada también como `/getBandejaValidaCotizacion`)*  
+> **Flujo Upstream (Registro EECC):** [bandeja_cotizacion_pin_sisego.md](bandeja_cotizacion_pin_sisego.md) (`Bandeja Cotización Individual (Sisegos)`, `/getBandejaCotizacionIndividual`)  
+> **Plataforma Externa Integrada:** **Web Smart** (`sisego web`)  
+> **Épica Madre:** `HL-133` | **Historia Relacionada:** `HU-FIJ-037`  
+> **Reglas de Negocio Vinculadas:** [RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md), [RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md), [RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-002](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-013](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-015](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-018](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-019](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-026](../../../../../01_glosario/reglas_negocio/fija.md)  
+> **Estado de Homologación:** `APROBADO` (Especificación funcional extraída de pruebas reales de producción con nombres literales exactos de la interfaz)
 
 ---
 
-## 1. Objetivo, Alcance y Gobernanza RACI
+## 1. Actor Exclusivo, Gobernanza RBAC y Regla de Integración
 
-### 1.1 Objetivo del Proceso y Bounded Context
-El módulo **Bandeja de Validación de Cotizaciones Sisegos** (`/getBandejaValidCotizacion`) norma la auditoría técnica y el dictamen formal (aprobación o rechazo) de las propuestas económicas formuladas por las empresas colaboradoras (EECC) para requerimientos comerciales Sisego en estado de confirmación (`estado = 4 PDT CONFIRMACION`).
+### 1.1 Actor / Responsable Exclusivo del Módulo (Segregación SoD)
 
-Permite al Gestor de Obra TDP y Validador PQT auditar los costos declarados de materiales, mano de obra y diseño, verificar el sustento técnico y planos KML, y emitir el dictamen vinculante:
-- **Aprobación de Cotización:** Actualiza el estado a `1 PDT APROBACION`, registra las bitácoras transaccionales y transmite de forma síncrona la trama presupuestal completa hacia el servicio web `cotizarEstudio` de la API SMART Sisego.
-- **Rechazo de Cotización:** Devuelve la cotización al contratista en estado `0 PDT COTIZACION` con las observaciones técnicas registradas, reiniciando el ciclo de costeo.
+* **Rol Responsable Exclusivo:** **Gestor de Integratel (TDP)**. Es el único operador facultado para revisar, auditar los datos técnicos y documentos adjuntos, confirmar/aprobar el envío a **Web Smart** o rechazar con observación obligatoria las cotizaciones individuales enviadas por las Empresas Colaboradoras (EECC).
+* **Exclusión Estricta de Contratistas (`SOD-FIJ-001`):** Las **Empresas Colaboradoras (EECC)** **no operan esta bandeja** ni tienen acceso al módulo, evitando conflictos de interés o auto-confirmaciones de cotizaciones propias.
 
-### 1.2 Límites y Fronteras Operativas
-- **Inicio del Flujo:** Autenticación en plataforma con Permiso DB 187 y filtrado de expedientes en estado 4 (`PDT CONFIRMACION`).
-- **Fin del Flujo:** Despacho síncrono del presupuesto aprobado hacia Sisego Web con registro en `log_sigoplus` (`COTIZACION INDIVIDUAL VALIDA`), o devolución documentada a la EECC en `log_cotizacion_ind`.
+### 1.2 Matriz de Gobernanza RBAC y Perfiles Autorizados (SSOT)
 
-### 1.3 Gobernanza y Matriz RACI
-| Rol / Actor | R (Responsible) | A (Accountable) | C (Consulted) | I (Informed) | Responsabilidad en el Proceso |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| **Gestor de Obra TDP / Validador PQT [ID: 92, 51]** | **X** | **X** | | | Audita metrados, valida costos unitarios y emite el dictamen formal de aprobación o rechazo. |
-| **Jefe de Obra EECC [ID: 91]** | **X** | | **X** | | Formula la cotización económica y subsana observaciones en caso de rechazo técnico. |
-| **Sistema PlanObra / Core Fija** | | | | **X** | Valida permisos RBAC (Permiso DB 187), procesa la transacción atómica y asienta las bitácoras de trazabilidad. |
-| **API SMART Sisego Web** | | | | **X** | Servicio externo receptor de los importes presupuestales aprobados para continuar el flujo comercial. |
+Conforme al catálogo oficial [fija_catalogo_permisos_y_perfiles.md](../../../../../01_glosario/insumos/fija/fija_catalogo_permisos_y_perfiles.md), el acceso a la **Bandeja Validación Cotización Sisegos** exige el **Permiso DB `187`** (Padre `230`), asignado exclusivamente a **7 perfiles activos de Integratel (TDP)** (cero perfiles EECC):
 
-### 1.4 Mapeo de Roles y Permisos RBAC
-- **Permiso Específico:** `ID: 187` (`/getBandejaValidCotizacion`).
-- **Permiso Agrupador Padre:** `ID: 226` (Gestión de Cotizaciones - Nuevo Modelo).
-- **Módulo Funcional:** `ID: 2` (Plan de Obra / Red Fija).
+| ID Perfil | Nombre Oficial del Perfil Técnico (SSOT) | Familia Funcional | Scope JWT Target | Responsabilidad en la Bandeja `CONFIRMAR COTIZACIÓN` |
+| :---: | :--- | :--- | :---: | :--- |
+| `131` | **`TERRITORIO_INGENIERIA_SISEGOS_GESTOR`** | Territorio e Ingeniería PEX | `fija:cotizacion_sisego:validate` | **Operador Principal:** Audita detalle, descarga `.zip`, confirma envío a Web Smart o rechaza con observación. |
+| `145` | **`TERRITORIO_INGENIERIA_GESTOR`** | Territorio e Ingeniería PEX | `fija:cotizacion_sisego:validate` | Revisa cotizaciones zonales en `PDT CONFIRMACIÓN` y emite dictamen vinculante. |
+| `126` | **`TERRITORIO_INGENIERIA_SOPORTE`** | Territorio e Ingeniería PEX | `fija:cotizacion_sisego:validate` | Soporte técnico en revisión de parámetros, adjuntos y seguimiento de envío a Web Smart. |
+| `132` | **`TERRITORIO_INGENIERIA_JEFE`** | Territorio e Ingeniería PEX | `fija:cotizacion_sisego:validate` | Supervisión ejecutiva y confirmación/rechazo de cotizaciones críticas o de alto monto. |
+| `151` | **`TERRITORIO_PEX_HFC_OPERACIONES`** | Territorio e Ingeniería PEX | `fija:cotizacion_sisego:validate` | Validación técnica de propuestas de Planta Externa / HFC asociadas a Sisegos. |
+| `106` | **`DESPLIEGUE_SOPORTE`** | Soporte Operativo y Despliegue | `fija:cotizacion_sisego:validate` | Soporte transversal del flujo de validación y auditoría de tramas hacia Web Smart. |
+| `149` | **`TI_SOPORTE`** | Soporte, Auditoría y SoD | `fija:admin:soporte` | Auditoría técnica integral y atención de incidencias de comunicación con Web Smart. |
 
----
+### 1.3 Matriz de Gobernanza RACI
 
-## 2. Precondiciones y Catálogos de Dominio
-
-### 2.1 Precondiciones Operativas
-1. Operador autenticado en la plataforma con Permiso DB 187 habilitado.
-2. Existencia de expedientes de cotización en estado pendiente de confirmación (`pc.estado = 4`).
-3. Disponibilidad del servicio web externo `cotizarEstudio` de la API SMART Sisego.
-
-### 2.2 Catálogo de Tipología y Evidencias KML
-- Catálogo de tipologías de diseño (Estudio de campo, red de dispersión, acometida).
-- Expedientes técnicos con planimetría, archivos KML y memorias descriptivas cargadas por la contrata.
-
-### 2.3 Matriz de Transición de Estados
-| Estado Origen | Evento / Acción | Estado Destino | `flg_validacion` | Impacto Transaccional y Sistemas Externos |
-| :--- | :--- | :--- | :---: | :--- |
-| `PDT CONFIRMACION (4)` | Aprobar Cotización | `PDT APROBACION (1)` | `1` | Actualiza estado a 1, inserta logs 5 y 1, despacha trama presupuestal a API SMART (`cotizarEstudio`) y asienta log en `log_sigoplus`. |
-| `PDT CONFIRMACION (4)` | Rechazar Cotización | `PDT COTIZACION (0)` | `2` | Resetea estado a 0 (Devuelto a EECC), limpia fecha de envío, inserta log 6 en `log_cotizacion_ind` y notifica a contratista. |
+| Actividad en el Módulo | Gestor Integratel (TDP) | Empresa Colaboradora (EECC) | HubLean Core | Plataforma Web Smart |
+| :--- | :---: | :---: | :---: | :---: |
+| **1. Carga inicial y consulta de cartera `PDT CONFIRMACIÓN`** | **A / R** | *(Sin acceso SoD)* | **R** (Carga automática) | I |
+| **2. Inspección de `DETALLE COTIZACIÓN` y descarga `.zip`** | **A / R** | *(Sin acceso SoD)* | **R** (Empaqueta `.zip`) | I |
+| **3. Confirmar / Aprobar envío a Web Smart** | **A / R** | I | **R** (Transiciona a `PDT APROBACIÓN` y envía trama) | **R** (Recibe trama) |
+| **4. Rechazar con Observación Obligatoria (Rollback)** | **A / R** | I (Recibe en `PDT COTIZACIÓN`) | **R** (Rollback a `PDT COTIZACIÓN` + guarda observación) | I |
 
 ---
 
-## 3. Operativa Secuencial por Pestañas / Modalidades
+## 2. Objetivo, Carga Inicial y Regla de Integración (Web Smart vs. Rollback)
 
-### 3.1 Modalidad 1: Consulta y Filtrado de Cotizaciones Pendientes de Validación
-El usuario accede a `/getBandejaValidCotizacion` para gestionar los expedientes en espera de dictamen:
-- Filtros por **Subproyecto**, **Empresa Colaboradora (EECC)**, **Jefatura Zonal** y **Situación Operativa**.
-- Despliegue de grilla interactiva `#data-table` con 12 columnas que exponen: código de cluster, código Sisego, costos de mano de obra y materiales, nodo/central, tipo de diseño y fecha de envío.
-- Herramientas de ordenación, búsqueda instantánea y paginación reactiva.
+### 2.1 Objetivo Operativo
+Validar de manera técnica, económica y documental la cotización individual registrada por la EECC (datos del formulario, costos `MAT`/`MO`/`TOTAL` y adjuntos `PERFIL`, `SISEGO COTIZADO`, `RUTAS (KMZ)`) antes de su transmisión formal hacia la plataforma externa **Web Smart** (`sisego web`).
 
-### 3.2 Modalidad 2: Auditoría Integral y Descarga de Documentación Técnica
-Previo a emitir un dictamen, el validador inspecciona los componentes del expediente:
-- **Ficha Técnica Comercial (`#modalDatosSisegos`):** Visualización de datos de cliente, dirección, trazado y vendedor.
-- **Descarga de Evidencias ZIP:** Descarga del paquete comprimido conteniendo el archivo KML de ruta y el informe de factibilidad técnica.
+### 2.2 Comportamiento de Carga Inicial Predeterminada
+De forma predeterminada, **al ingresar al módulo el sistema carga automáticamente la grilla con los registros en estado `PDT CONFIRMACIÓN`**, sin necesidad de que el Gestor TDP accione previamente el botón `CONSULTAR`.
 
-### 3.3 Modalidad 3: Dictamen de Validación y Transmisión a Sisego Web
-El validador ejecuta la resolución formal del expediente:
-- **Aprobación de Cotización (`#modalAlertaConfirmacion`):** Confirmación de importes, actualización atómica en base de datos (`flg_validacion = 1`, `estado = 1`), inserción de logs de auditoría y despacho síncrono del payload a la API SMART (`cotizarEstudio`).
-- **Rechazo de Cotización (`#modalAlertaRechazar`):** Captura obligatoria de observaciones técnicas, reseteo del expediente a `estado = 0` y devolución inmediata a la contratista para recotización.
+### 2.3 Resultados Posibles de la Validación y Matriz de Transiciones
+
+1. **Confirmar / Aprobar (Envío a Web Smart):**
+   * Transmite la cotización hacia la plataforma externa **Web Smart** (`sisego web`).
+   * Actualiza el registro en la **Bandeja Cotización Individual** ([bandeja_cotizacion_pin_sisego.md](bandeja_cotizacion_pin_sisego.md)) con:
+     * `BAND. CONFIRMACIÓN` = **`Aprobado en Bandeja de Confirmación`** (con usuario y fecha).
+     * Actualización de `FECHA ENVIO COTIZACIÓN` y `USUARIO ENVIO COTIZACIÓN`.
+     * Estado operativo **`PDT APROBACIÓN`** (saliendo de la cola de `PDT CONFIRMACIÓN`).
+2. **Rechazar (Rollback a `PDT COTIZACIÓN`):**
+   * **No trunca ni cancela definitivamente el flujo de la obra.**
+   * Opera como un **rollback controlado** que devuelve el Sisego al estado **`PDT COTIZACIÓN`** en la **Bandeja Cotización Individual** para que la EECC lo cotice nuevamente.
+   * Persiste la **`Observación`** obligatoria ingresada por el Gestor TDP, dejándola visible (junto con usuario y fecha) en la columna `ACCIÓN` de la Bandeja Cotización Individual y marcando `BAND. CONFIRMACIÓN` como **`Rechazado en Bandeja de Confirmación`**.
+
+| Estado Origen | Acción del Gestor TDP | Estado Destino | Impacto en Bandeja Cotización Individual | Integración Externa |
+| :--- | :--- | :--- | :--- | :--- |
+| **`PDT CONFIRMACIÓN`** | Confirmar / Aprobar (`"Aceptar"`) | **`PDT APROBACIÓN`** | `BAND. CONFIRMACIÓN` = `Aprobado en Bandeja de Confirmación`; actualiza `FECHA ENVIO COTIZACIÓN` y `USUARIO ENVIO COTIZACIÓN`. | Envía trama de cotización a **Web Smart** (`sisego web`). |
+| **`PDT CONFIRMACIÓN`** | Rechazar con `Observación` (`"Aceptar"`) | **`PDT COTIZACIÓN`** *(Rollback)* | `BAND. CONFIRMACIÓN` = `Rechazado en Bandeja de Confirmación`; vuelve a habilitar el ícono de lápiz y muestra usuario, fecha y observación en `ACCIÓN`. | Sin envío a Web Smart (permanece en ciclo interno para recotización EECC). |
 
 ---
 
-## 4. Diagramas del Proceso (Mermaid Nativo)
+## 3. Filtros Superiores y Estructura de la Grilla Principal (`CONFIRMAR COTIZACIÓN`)
 
-### 4.1 Diagrama de Navegación y Decisión Operativa
+### 3.1 Filtros Superiores de Búsqueda
+
+| N° | Nombre Literal del Filtro | Tipo de Control UI | Valores / Catálogo | Comportamiento Funcional |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **`SUB PROYECTO`** | Menú desplegable (`select`) | `EMPRESAS`, `NEGOCIO`, `MAYORISTA` | Filtra los registros pendientes de confirmación por subproyecto comercial. |
+| **2** | **`EECC`** | Menú desplegable con buscador (`select2`) | Empresas Colaboradoras activas de Planta Fija (ej. `AP WIRELESS`, `ATC`, `ATP`, `CAMPERU`, `DOMINION`, etc.). | Filtra las cotizaciones según la contrata que las formuló. |
+| **3** | **`JEFATURA`** | Menú desplegable con buscador (`select2`) | Jefaturas territoriales (ej. `TARAPOTO`, `TRUJILLO`, `TUMBES`, `CHIMBOTE`, `AREQUIPA`, etc.). | Filtra las cotizaciones según demarcación territorial. |
+| **-** | **`CONSULTAR`** | Botón de acción principal | Disparador de búsqueda. | Re-ejecuta la consulta aplicando los filtros seleccionados y actualiza la grilla principal. |
+
+### 3.2 Controles Utilitarios de la Grilla Principal
+
+* **Buscador Rápido Interno (`"Buscar registros..."`):** Campo de filtrado dinámico en tiempo real por ItemPlan, subproyecto, código u otro campo visible.
+* **Selector de Paginación Configurable:** Inicializado por defecto en **`15 Registros`**, ampliable a **`30`**, **`45`** o **`Todo`**.
+* **Botones Utilitarios de Cabecera:** **Imprimir**, **Pantalla Completa (Full Screen)** y **Exportación/Descarga** en formatos **`Excel (.xlsx)`** y **`CSV (.csv)`**.
+
+### 3.3 Columnas Exactas de la Tabla Principal (12 Columnas)
+
+| N° | Nombre Literal de Columna | Tipo / Control UI | Ejemplos Reales | Descripción Funcional y Comportamiento |
+| :---: | :--- | :--- | :--- | :--- |
+| **1** | **`ACCIÓN`** | 4 botones operativos (2 filas × 2) | Ver Detalle, Descargar `.zip`, Confirmar, Rechazar | (1) **Ver Detalle** (ícono documento/lupa): abre modal solo lectura `"DETALLE COTIZACIÓN"`. (2) **Descargar Documentos** (ícono descarga): descarga `.zip` con los adjuntos de la EECC. (3) **Confirmar / Aprobar** (ícono check): abre modal de envío a Web Smart. (4) **Rechazar** (ícono X): abre modal de rollback a `PDT COTIZACIÓN` con observación obligatoria. |
+| **2** | **`CÓDIGO`** | Alfanumérico | `CL-441180` | Código `CL` identificador de la solicitud de cotización. |
+| **3** | **`SUBPROYECTO`** | Texto | `EMPRESAS`, `NEGOCIO`, `MAYORISTA` | Subproyecto comercial asociado. |
+| **4** | **`SISEGO`** | Alfanumérico | `2024-12-383707` | Código identificador del proyecto/estudio Sisego. |
+| **5** | **`EECC`** | Texto | `DOMINION` | Razón social de la Empresa Colaboradora que formuló la cotización. |
+| **6** | **`MDF`** | Código técnico | Código de central / nodo | Código de la central telefónica o nodo MDF asociado. |
+| **7** | **`JEFATURA`** | Texto | `AREQUIPA` | Jefatura territorial asignada al expediente. |
+| **8** | **`COSTO MAT`** | Numérico / Moneda | Importe cotizado | Importe económico de materiales registrado por la EECC. |
+| **9** | **`COSTO MO`** | Numérico / Moneda | Importe cotizado | Importe económico de mano de obra registrado por la EECC. |
+| **10** | **`TOTAL`** | Numérico / Moneda | Sumatoria total | Monto total consolidado de la cotización. |
+| **11** | **`FECHA CREACIÓN`** | Fecha y hora | `2025-11-17 16:27:49` | Fecha y hora de creación/registro en PlanObra. |
+| **12** | **`ESTADO`** | Estado | `PDT CONFIRMACIÓN` | Estado operativo actual del registro (predominantemente `PDT CONFIRMACIÓN`). |
+
+---
+
+## 4. Acciones Operativas y Modales de la Columna `ACCIÓN`
+
+### 4.1 Acción A — Modal `"DETALLE COTIZACIÓN"` (Solo Lectura — 3 Secciones / 29 Campos)
+
+Al accionar el botón **Ver Detalle** (ícono de documento/lupa), se despliega una ventana modal informativa estrictamente de solo lectura titulada **`DETALLE COTIZACIÓN`**, organizada en **3 secciones exactas**:
+
+#### Sección 1: `CENTRAL OTRO OPERADOR` (2 Campos)
+1. `NODO OTRO OPERADOR?`
+2. `NODO OTRO OPERADOR`
+
+#### Sección 2: `DATOS SISEGO` (10 Campos)
+1. `OPERADOR`
+2. `TIPO SISEGO`
+3. `TIPO ENLACE`
+4. `ACCESO CLIENTE`
+5. `TENDIDO EXTERNO`
+6. `DURACION`
+7. `NOMBRE ESTUDIO`
+8. `TIPO CLIENTE`
+9. `CLASIFICACION`
+10. `NOMBRE EBC`
+
+#### Sección 3: `DATOS FORMULARIO COTIZACIÓN` (17 Campos)
+1. `NODO PRINCIPAL`
+2. `NODO ASOCIADO`
+3. `FACILIDADES DE RED`
+4. `CANT. CTO`
+5. `NOMBRE ESTACION`
+6. `TIPO ESTACION`
+7. `METROS TENDIDO AÉREO`
+8. `METRO TENDIDO SUBTERRANEO`
+9. `METRO CANALIZACION`
+10. `CANT. CAMARAS NUEVAS`
+11. `CANT. POSTES NUEVOS`
+12. `CANT. POSTES APOYO`
+13. `CANT. APERTURA CAMARA`
+14. `REQ. SEIA`
+15. `REQUIERE APROB. MML, MTC`
+16. `REQUIERE APROB. INC`
+17. `COMENTARIO`
+
+* **Control de Cierre:** Botón inferior **`"Cerrar"`**, que cierra el modal y retorna a la grilla sin alterar filtros ni paginación.
+
+### 4.2 Acción B — Descarga de Documentos Adjuntos (`.zip`)
+
+Al accionar el botón **Descargar Documentos** (ícono de descarga), el sistema empaqueta y descarga en un archivo comprimido **`.zip`** todos los documentos obligatorios cargados por la EECC en la cotización individual:
+* `PERFIL`
+* `SISEGO COTIZADO`
+* `RUTAS (KMZ)`
+
+### 4.3 Acción C — Flujo de Aprobación / Confirmación (Envío a Web Smart)
+
+Al pulsar el botón **Confirmar / Aprobar** (ícono de check), se despliega el modal de alerta de confirmación:
+* **Título Literal:** `"¿Está seguro de realizar esta acción?"`
+* **Mensaje Literal:** `"Al aceptar se enviará la cotización a sisego web."`
+* **Controles:** Botón confirmatorio **`"Aceptar"`** y botón de descarte **`"Cerrar"`**.
+* **Comportamiento al Confirmar (`"Aceptar"`):**
+  1. Transmite la cotización hacia la plataforma externa **Web Smart** (`sisego web`).
+  2. Registra el estado **`PDT APROBACIÓN`**, actualiza `BAND. CONFIRMACIÓN` a **`Aprobado en Bandeja de Confirmación`** y estampa `FECHA ENVIO COTIZACIÓN` y `USUARIO ENVIO COTIZACIÓN`.
+  3. Muestra el mensaje de confirmación correspondiente y remueve el registro de la cola pendiente de `CONFIRMAR COTIZACIÓN`.
+  4. Ante fallo de comunicación con Web Smart, revierte la transacción local (Two-Phase Commit / rollback) preservando el estado `PDT CONFIRMACIÓN` sin inconsistencia entre sistemas.
+
+### 4.4 Acción D — Flujo de Rechazo (Rollback a `PDT COTIZACIÓN` con Observación Obligatoria)
+
+Al pulsar el botón **Rechazar** (ícono `X`), se despliega el modal de rechazo:
+* **Título Literal:** `"¿Está seguro de realizar esta acción?"`
+* **Mensaje Literal:** `"Al aceptar volverá al estado PDT COTIZACIÓN, si está seguro, ingrese la observación y acepte."`
+* **Campo Obligatorio:** **`Observación`** (área de texto editable para sustentar el motivo del rechazo). Si está vacío, bloquea el envío.
+* **Controles:** Botón confirmatorio **`"Aceptar"`** y botón de descarte **`"Cerrar"`**.
+* **Comportamiento al Confirmar (`"Aceptar"`):**
+  1. Valida que **`Observación`** contenga texto no vacío.
+  2. Ejecuta **rollback controlado** devolviendo el Sisego al estado **`PDT COTIZACIÓN`** (sin truncar ni cancelar la obra).
+  3. Registra `BAND. CONFIRMACIÓN` = **`Rechazado en Bandeja de Confirmación`** junto con el usuario Gestor TDP, la marca temporal y la `Observación` ingresada, quedando inmediatamente disponible en la **Bandeja Cotización Individual** para que la EECC vuelva a cotizarlo.
+
+---
+
+## 5. Diagramas del Proceso (Mermaid Nativo)
+
+### 5.1 Diagrama de Flujo Operativo de Validación y Confirmación
+
 ```mermaid
 flowchart TD
-    Inicio(["🟢 Inicio: Acceso a Bandeja de Validación de Cotizaciones"]) --> Autenticar["Verificar Autenticación y Perfil de Validación Sisego"]
-    Autenticar --> Consultar["Consultar Expedientes en Estado Pendiente de Confirmación (estado = 4)"]
-    Consultar --> Grilla["Desplegar Grilla con 12 Columnas y Controles Operativos"]
-    
-    Grilla --> Evaluacion{"¿Decisión Técnica del Validador TDP?"}
-    
-    Evaluacion -- "Aprobar Cotización" --> ModalAprobar["Abrir Modal de Confirmación (#modalAlertaConfirmacion)"]
-    ModalAprobar --> ConfirmarAprobacion["Confirmar Aprobación de Costos MO, MAT y Diseño"]
-    ConfirmarAprobacion --> TransaccionBD["Actualizar Estado a Pendiente Aprobación en Base de Datos"]
-    TransaccionBD --> DespachoSisego["Enviar Trama Presupuestal a API SMART Sisego (cotizarEstudio)"]
-    
-    DespachoSisego --> EvalAPI{"¿Respuesta Favorable de API SMART Sisego?"}
-    EvalAPI -- "Sí" --> LogExito["Registrar Log de Éxito en log_sigoplus y Refrescar Grilla"]
-    LogExito --> FinAprobacion(["🔴 Fin: Cotización Aprobada y Transmitida"])
-    
-    EvalAPI -- "No" --> LogAlerta["Registrar Incidencia en log_sigoplus y Notificar Alerta al Operador"]
-    LogAlerta --> FinAlerta(["🔴 Fin: Alerta de Comunicación Registrada"])
-    
-    Evaluacion -- "Rechazar Cotización" --> ModalRechazar["Abrir Modal de Rechazo (#modalAlertaRechazar)"]
-    ModalRechazar --> IngresarMotivo["Ingresar Observación Técnica Detallada de Rechazo"]
-    IngresarMotivo --> PersistirRechazo["Resetear Estado a Pendiente Cotización y Devolver a EECC"]
-    PersistirRechazo --> FinRechazo(["🔴 Fin: Cotización Devuelta a Contratista"])
+    subgraph S1 ["1. Acceso Exclusivo Gestor TDP y Carga Automática (/getBandejaValidCotizacion)"]
+        Start(["🟢 Inicio: Gestor TDP accede a CONFIRMAR COTIZACIÓN"]) --> Auth{"¿Sesión activa y Permiso DB 187 (Solo TDP)?"}
+        Auth -- "No / Perfil EECC" --> Deny["🔴 Bloqueo SoD (SOD-FIJ-001): MSG-FIJ-792"]
+        Auth -- "Sí" --> AutoLoad["Carga automática predeterminada de registros en estado PDT CONFIRMACIÓN"]
+        AutoLoad --> Grid["Desplegar Grilla de 12 Columnas ('15 Registros' por defecto + Buscar registros + Imprimir/Full Screen/Excel/CSV)"]
+        Grid --> OptFilter{"¿Refinar búsqueda?"}
+        OptFilter -- "Sí" --> Filters["Aplicar filtros: SUB PROYECTO (EMPRESAS/NEGOCIO/MAYORISTA), EECC, JEFATURA -> CONSULTAR"]
+        Filters --> Grid
+        OptFilter -- "No" --> ChooseAct{"¿Acción seleccionada en columna ACCIÓN?"}
+    end
+
+    subgraph S2 ["2. Auditoría Técnica y Documental"]
+        ChooseAct -- "Ver Detalle" --> ModalDet["Abrir modal solo lectura DETALLE COTIZACIÓN (3 secciones: CENTRAL OTRO OPERADOR, DATOS SISEGO, DATOS FORMULARIO COTIZACIÓN) -> Cerrar"]
+        ModalDet --> Grid
+        ChooseAct -- "Descargar Documentos" --> ZipDown["Empaquetar y descargar .zip (PERFIL, SISEGO COTIZADO, RUTAS KMZ)"]
+        ZipDown --> Grid
+    end
+
+    subgraph S3 ["3. Dictamen Vinculante: Confirmación vs. Rollback"]
+        ChooseAct -- "Confirmar / Aprobar" --> ModalOk["Modal: '¿Está seguro de realizar esta acción?' / 'Al aceptar se enviará la cotización a sisego web.'"]
+        ModalOk -- "Cerrar" --> Grid
+        ModalOk -- "Aceptar" --> SendWS{"¿Envío exitoso a Web Smart (sisego web)?"}
+        SendWS -- "Error API" --> RollbackWS["Rollback local: mantiene PDT CONFIRMACIÓN + MSG-FIJ-795"]
+        RollbackWS --> Grid
+        SendWS -- "Éxito" --> StateAprob["Actualizar a PDT APROBACIÓN + Aprobado en Bandeja de Confirmación + FECHA ENVIO COTIZACIÓN"]
+        StateAprob --> FinOk(["🟢 Fin: Cotización remitida a Web Smart"])
+
+        ChooseAct -- "Rechazar" --> ModalRej["Modal: 'Al aceptar volverá al estado PDT COTIZACIÓN, si está seguro, ingrese la observación y acepte.'"]
+        ModalRej -- "Cerrar" --> Grid
+        ModalRej -- "Aceptar" --> CheckObs{"¿Campo Observación completo?"}
+        CheckObs -- "Vacío" --> ErrObs["Bloquear envío y mostrar MSG-FIJ-794"]
+        ErrObs --> ModalRej
+        CheckObs -- "Válido" --> DoRollback["Rollback a PDT COTIZACIÓN + Rechazado en Bandeja de Confirmación (usuario, fecha, observación)"]
+        DoRollback --> FinRej(["🔴 Fin: Retornado a Bandeja Cotización Individual para recotización EECC"])
+    end
 ```
 
-### 4.2 Diagrama de Secuencia de Validación y Transmisión
+### 5.2 Diagrama de Secuencia E2E
+
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Validador as Validador PQT / Gestor TDP
-    participant UI as Consola Web (/getBandejaValidCotizacion)
-    participant Backend as Servidor Backend HubLean
-    participant DB as Repositorio Base de Datos
-    participant API as API SMART Sisego Web (cotizarEstudio)
+    actor Gestor as Gestor Integratel (TDP)
+    participant UI as Consola CONFIRMAR COTIZACIÓN (/getBandejaValidCotizacion)
+    participant Core as HubLean Core Backend
+    participant DB as Base de Datos (PlanObra / Cotización)
+    participant Storage as Repositorio Documental (S3)
+    participant WS as Plataforma Externa Web Smart (sisego web)
 
-    Validador->>UI: Accede a la consola de validación de cotizaciones
-    UI->>Backend: Cargar expedientes pendientes (filtrarValidCotizacion)
-    Backend->>DB: Consultar registros con pc.estado = 4
-    DB-->>Backend: Retornar lista de cotizaciones por confirmar
-    Backend-->>UI: Renderizar grilla interactiva #data-table
-    
-    alt Aprobación y Despacho a Sisego Web
-        Validador->>UI: Selecciona cotización y pulsa "Aprobar Cotización"
-        UI->>Backend: Enviar validación y aprobación presupuestal (costos MO, MAT, diseño)
-        Backend->>DB: Actualizar cotizacion_validar (flg_validacion = 1) y planobra_cluster (estado = 1)
-        Backend->>DB: Registrar auditoría en log_cotizacion_ind (estados 5 y 1)
-        Backend->>API: Despachar expediente aprobado vía interfaz síncrona cotizarEstudio
-        API-->>Backend: Confirmar recepción exitosa del presupuesto en Sisego Web
-        Backend->>DB: Registrar trazabilidad de éxito en log_sigoplus (COTIZACION INDIVIDUAL VALIDA)
-        Backend-->>UI: Retornar confirmación de aprobación exitosa
-        UI-->>Validador: Notificar éxito operacional y refrescar bandeja de expedientes
-    else Rechazo y Devolución a EECC
-        Validador->>UI: Selecciona cotización y pulsa "Rechazar Cotización"
-        UI->>Backend: Registrar dictamen de rechazo con observaciones normativas
-        Backend->>DB: Actualizar cotizacion_validar (flg_validacion = 2) y revertir planobra_cluster (estado = 0)
-        Backend->>DB: Registrar causal de devolución en log_cotizacion_ind (estado 6)
-        Backend-->>UI: Retornar confirmación de rechazo y reapertura
-        UI-->>Validador: Notificar devolución a EECC para ajuste de costos y refrescar grilla
+    Note over Gestor,DB: 1. Acceso y Carga Inicial Predeterminada
+    Gestor->>UI: Accede a CONFIRMAR COTIZACIÓN (Permiso DB 187)
+    UI->>Core: Valida sesión JWT y bloqueo SoD (solo TDP) + consulta inicial automática
+    Core->>DB: SELECT registros en estado PDT CONFIRMACIÓN
+    DB-->>Core: Dataset inicial paginado (15 registros por defecto)
+    Core-->>UI: Renderiza grilla de 12 columnas con 4 acciones por fila
+
+    opt 2. Auditoría de Detalle y Descarga de Evidencias
+        Gestor->>UI: Clic en Ver Detalle
+        UI->>Core: GET detalle cotización (3 secciones / 29 campos)
+        Core-->>UI: Muestra modal solo lectura DETALLE COTIZACIÓN
+        Gestor->>UI: Clic en Descargar Documentos
+        UI->>Core: GET paquete ZIP adjuntos
+        Core->>Storage: Recupera PERFIL, SISEGO COTIZADO y RUTAS (KMZ)
+        Storage-->>Core: Streams binarios
+        Core-->>UI: Descarga archivo comprimido .zip
+    end
+
+    alt 3A. Confirmar / Aprobar (Envío a Web Smart)
+        Gestor->>UI: Clic en Confirmar -> Modal "¿Está seguro de realizar esta acción?" -> Pulsa "Aceptar"
+        UI->>Core: POST confirmar cotización
+        Core->>WS: Remite trama de cotización hacia sisego web (Web Smart)
+        alt Web Smart confirma recepción
+            WS-->>Core: 200 OK
+            Core->>DB: UPDATE estado = PDT APROBACIÓN, BAND. CONFIRMACIÓN = Aprobado en Bandeja de Confirmación, FECHA/USUARIO ENVIO
+            Core-->>UI: Confirmación exitosa (MSG-FIJ-796) y remoción de fila
+        else Error de comunicación con Web Smart
+            WS-->>Core: Timeout / 5xx
+            Core->>DB: ROLLBACK (preserva PDT CONFIRMACIÓN)
+            Core-->>UI: Alerta de error (MSG-FIJ-795)
+        end
+    else 3B. Rechazar (Rollback a PDT COTIZACIÓN)
+        Gestor->>UI: Clic en Rechazar -> Ingresa Observación obligatoria -> Pulsa "Aceptar"
+        UI->>Core: POST rechazar cotización (observacion)
+        Core->>DB: UPDATE estado = PDT COTIZACIÓN, BAND. CONFIRMACIÓN = Rechazado en Bandeja de Confirmación + log (usuario, fecha, observación)
+        DB-->>Core: Confirmación transaccional
+        Core-->>UI: Confirmación de rollback (MSG-FIJ-797) y retorno del registro a Bandeja Cotización Individual
     end
 ```
 
 ---
 
-## 5. Catálogo de Insumos y Componentes de Interfaz
+## 6. Reglas de Negocio Vinculadas y Matriz de Mensajes (SSOT)
 
-### 5.1 Grilla Principal de Cotizaciones y Selectores de Filtrado
-- `#selectSubProyecto`: Filtro por subproyecto de Red Fija.
-- `#selectEECC`: Selector de empresa colaboradora.
-- `#cmbJefatura`: Selector de jefatura territorial.
-- `#data-table`: Grilla interactiva de 12 columnas (Cluster, Sisego, Costo MO, Costo MAT, Costo Diseño, Costo Total, Nodo, EECC, Acciones).
+### 6.1 Reglas de Negocio Aplicables
 
-### 5.2 Diálogos Modales y Disparadores UI
-- `#modalAlertaConfirmacion`: Modal de confirmación de aprobación y despacho presupuestal.
-- `#modalAlertaRechazar`: Modal de captura de observaciones normativas para rechazo.
-- `#modalDatosSisegos`: Ficha de detalle comercial y trazado de red Sisego.
-- `Visor Geográfico:` No Aplica (Consola transaccional/presupuestal sin visor geográfico en esta vista).
+* **[RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md) (Control RBAC e Inmutabilidad de Auditoría):** El acceso exige Permiso DB `187` (Padre `230`). Los 29 campos del modal `DETALLE COTIZACIÓN` son de estricta solo lectura y cada dictamen asienta usuario y marca temporal inmutable.
+* **[RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md) (Segregación de Funciones SoD — `SOD-FIJ-001`):** Módulo exclusivo para **Gestores de Integratel (TDP)** (7 perfiles SSOT). Las Empresas Colaboradoras (EECC) tienen prohibición total de acceso y operación.
+* **[RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md) (Carga Predeterminada y Transiciones de Estado):** La grilla carga automáticamente registros en `PDT CONFIRMACIÓN`. Solo admite confirmación (paso a `PDT APROBACIÓN`) o rechazo como rollback (retorno a `PDT COTIZACIÓN`).
+* **[RN-FIJ-002](../../../../../01_glosario/reglas_negocio/fija.md) (Compuerta Obligatoria de Validación Interna):** Ninguna cotización individual EECC llega a Web Smart sin la confirmación explícita del Gestor TDP en esta bandeja.
+* **[RN-FIJ-013](../../../../../01_glosario/reglas_negocio/fija.md) (Transmisión Síncrona a Web Smart):** Al pulsar `"Aceptar"` en el modal de confirmación, el sistema remite la trama presupuestal y técnica hacia **Web Smart** (`sisego web`).
+* **[RN-FIJ-015](../../../../../01_glosario/reglas_negocio/fija.md) (Auditoría Documental Empaquetada en `.zip`):** Los 3 adjuntos obligatorios cargados por la EECC (`PERFIL`, `SISEGO COTIZADO`, `RUTAS (KMZ)`) deben poder descargarse de forma íntegra en un único archivo `.zip`.
+* **[RN-FIJ-018](../../../../../01_glosario/reglas_negocio/fija.md) (Atomicidad / Reversión ante Fallo de Web Smart):** Si la transmisión a Web Smart falla o expira, la transacción local ejecuta rollback inmediato manteniendo el registro en `PDT CONFIRMACIÓN` para evitar desincronización.
+* **[RN-FIJ-019](../../../../../01_glosario/reglas_negocio/fija.md) (Consistencia de Importes Económicos):** La grilla presenta de forma consistente `COSTO MAT`, `COSTO MO` y `TOTAL` tal como fueron consolidados en la cotización individual.
+* **[RN-FIJ-026](../../../../../01_glosario/reglas_negocio/fija.md) (Observación Obligatoria en Rollback por Rechazo):** El rechazo no puede confirmarse con el campo `Observación` vacío; la justificación ingresada se traslada a la columna `ACCIÓN` de la Bandeja Cotización Individual para corrección de la EECC.
 
-### 5.3 Controladores, Vistas y Modelos Backend
-- **Controlador Legacy:** `cf_cotizacion/C_bandeja_validacion_cotizacion.php`
-- **Vista Legacy:** `vf_cotizacion/v_bandeja_validacion_cotizacion.php`
-- **Modelo SQL Legacy:** `mf_cotizacion/m_bandeja_validacion_cotizacion.php`
-- **Operaciones:**
-  - `index()`: Valida permiso DB 187, recupera catálogos maestros y renderiza la vista principal.
-  - `filtrarValidCotizacion()`: Recupera cotizaciones en estado 4 y arma la grilla `#data-table`.
-  - `validarEnviarCotizacion()`: Ejecuta la aprobación local en base de datos y despacha la trama a la API SMART Sisego.
-  - `rechazarCotizacion()`: Procesa la devolución del expediente al contratista con registro de observaciones.
+### 6.2 Matriz SSOT de Mensajes y Excepciones Operativas
 
----
-
-## 6. Matriz de Excepciones y Respuestas de Control
-
-| Causa / Disparador del Error | Código Formal SSOT | Condición de Control / Excepción | Área Responsable (Catálogo SSOT) | Comportamiento del Sistema | Mensaje de Negocio Literal en Pantalla |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| Caducidad de la sesión activa del usuario | `MSG-FIJ-791` | `Sesión de usuario expirada` | Seguridad y Accesos | Redirige al login bloqueando operaciones transaccionales | "Su sesión ha expirado. Recargue la página y vuelva a iniciar sesión." |
-| Perfil sin permiso de validación asignado | `MSG-FIJ-792` | `Perfil sin autorización para validación Sisego` | Seguridad y Accesos | Deniega la carga de la vista y emite alerta de seguridad | "Acceso denegado: Se requiere Permiso DB 187 para validar cotizaciones Sisego." |
-| Búsqueda sin registros coincidentes en estado 4 | `MSG-FIJ-793` | `DATA_NOT_FOUND` | Gestión de Operaciones | Limpia la grilla desplegando mensaje informativo | "No se encontraron cotizaciones pendientes de validación con los filtros aplicados." |
-| Invocación de validación con parámetros nulos | `MSG-FIJ-794` | `VAL_MISSING_PARAMS` | Validación Funcional | Bloquea la acción y exige seleccionar cotización válida | "Debe proporcionar el código de cotización y tipología de diseño para proceder." |
-| API SMART no responde o reporta fallo de timeout | `MSG-FIJ-795` | `API_SMART_TIMEOUT` | Integraciones Externas | Asienta incidente en log Sigoplus emitiendo advertencia | "La cotización fue validada en base de datos pero no se pudo comunicar con Sisego Web." |
-| Transacción local y despacho externo exitoso | `MSG-FIJ-796` | `Validación comercial confirmada` | Gestión de Operaciones | Actualiza a estado 1, asienta logs y refresca grilla | "La cotización ha sido validada y enviada exitosamente a Sisego Web." |
-| Devolución a estado 0 y registro de observaciones | `MSG-FIJ-797` | `REJECT_SUCCESS` | Gestión de Operaciones | Resetea estado a 0 devolviendo expediente a la EECC | "La cotización fue rechazada correctamente y devuelta a la empresa colaboradora." |
+| Causa / Disparador | Código Formal SSOT | Condición de Control | Comportamiento del Sistema | Mensaje Literal en Pantalla |
+| :--- | :--- | :--- | :--- | :--- |
+| Caducidad de sesión activa | `MSG-FIJ-791` | Sesión expirada | Redirige al login bloqueando dictámenes. | `"Su sesión ha caducado. Ingrese nuevamente para continuar."` |
+| Perfil EECC o sin Permiso DB `187` | `MSG-FIJ-792` | `SOD-FIJ-001` | Bloquea vista y endpoints con HTTP `403`. | `"Acceso denegado: Solo los Gestores de Integratel (TDP) con Permiso DB 187 pueden operar la Bandeja Validación Cotización Sisegos."` |
+| Búsqueda sin coincidencias | `MSG-FIJ-793` | `DATA_NOT_FOUND` | Limpia grilla mostrando aviso informativo. | `"No se encontraron cotizaciones pendientes de confirmación para los criterios seleccionados."` |
+| Intento de rechazo sin `Observación` | `MSG-FIJ-794` | `VAL_REQUIRED_OBS` | Bloquea confirmación en modal y resalta campo `Observación`. | `"Debe ingresar una observación obligatoria para rechazar y devolver la cotización a PDT COTIZACIÓN."` |
+| Error de comunicación con Web Smart | `MSG-FIJ-795` | `WEBSMART_ERROR` | Ejecuta rollback local manteniendo `PDT CONFIRMACIÓN`. | `"Error al enviar la cotización a sisego web (Web Smart). La operación no se completó."` |
+| Confirmación y envío exitoso a Web Smart | `MSG-FIJ-796` | `CONFIRM_SUCCESS` | Transiciona a `PDT APROBACIÓN` y remueve fila de la cola. | `"Cotización confirmada y enviada exitosamente a sisego web."` |
+| Rollback exitoso por rechazo | `MSG-FIJ-797` | `ROLLBACK_SUCCESS` | Devuelve Sisego a `PDT COTIZACIÓN` en Bandeja Cotización Individual y remueve fila. | `"Cotización rechazada: el registro retornó al estado PDT COTIZACIÓN con la observación registrada."` |
 
 ---
 
-## 7. Reglas de Negocio Vinculadas (SSOT)
+## 7. Desglose Operacional y Desacoplamiento (Base para Historias de Usuario INVEST)
 
-- **RN-GLO-001 (Control de Acceso RBAC por Módulo):** El acceso a la consola exige autenticación activa y asignación del Permiso DB 187 bajo el permiso padre 226.
-- **RN-GLO-002 (Trazabilidad y Auditoría Transaccional):** Toda aprobación o rechazo debe registrar usuario, marca temporal y estados origen/destino en bitácoras.
-- **RN-FIJ-001 (Invariante de Estados de Itemplan):** Las cotizaciones se rigen por la máquina de estados oficial, admitiendo validación únicamente en estado `PDT CONFIRMACION (4)`.
-- **RN-FIJ-002 (Control de Presupuesto y Partidas):** Los costos aprobados deben corresponder estrictamente a los precios unitarios normativos y baremos aprobados.
-- **RN-FIJ-013 (Sincronización Bidireccional con SMART Sisego):** La aprobación gatilla mandatoriamente la invocación síncrona al servicio comercial `cotizarEstudio`.
-- **RN-FIJ-015 (Validación de Evidencias Técnicas):** Ninguna cotización puede aprobarse sin la previa verificación de sus archivos KML y sustentos de diseño.
-- **RN-FIJ-016 (Auditoría de Reasignaciones Territoriales):** Las validaciones respetan la demarcación geográfica de jefaturas y centrales asignadas.
-- **RN-FIJ-017 (Inmutabilidad de Expedientes Validados):** Una vez aprobada y despachada a Sisego Web, la cotización no admite modificaciones en sus montos base.
-- **RN-FIJ-018 (Consistencia de Cálculo Presupuestal):** El costo total debe ser equivalente exacto a la suma de materiales + mano de obra + costo de diseño.
-- **RN-FIJ-019 (Auditoría de Doble Asiento en Bitácora):** La aprobación asienta concurrentemente los estados lógicos 5 y 1 en la tabla `log_cotizacion_ind`.
-- **RN-FIJ-020 (Notificación Inmediata de Devolución):** El rechazo reinicia el estado a 0 y emite una alerta operativa a la contrata asignada para su subsanación.
+### 7.1 Catálogo de Capacidades Operativas Nucleares
+
+#### Capacidad 1: Consulta con Carga Inicial Predeterminada, Filtrado Multicriterio y Exportación en `CONFIRMAR COTIZACIÓN`
+* **Propósito Operativo:** Permitir exclusivamente al Gestor TDP acceder a `CONFIRMAR COTIZACIÓN` (`/getBandejaValidCotizacion` | `/getBandejaValidaCotizacion`), visualizar de forma automática los registros en `PDT CONFIRMACIÓN` sin pulsar `CONSULTAR`, aplicar los 3 filtros (`SUB PROYECTO` con `EMPRESAS`/`NEGOCIO`/`MAYORISTA`, `EECC` y `JEFATURA`) mediante el botón `CONSULTAR`, y operar la grilla de 12 columnas con buscador `"Buscar registros..."`, paginador (`15 Registros`, `30`, `45`, `Todo`), Imprimir, Pantalla Completa y exportación `Excel (.xlsx)` / `CSV (.csv)`.
+
+#### Capacidad 2: Auditoría Técnica en Modal `"DETALLE COTIZACIÓN"` (3 Secciones / 29 Campos) y Descarga de Evidencias `.zip`
+* **Propósito Operativo:** Permitir al Gestor TDP inspeccionar desde la columna `ACCIÓN` el modal de solo lectura `"DETALLE COTIZACIÓN"` estructurado en 3 secciones exactas (`CENTRAL OTRO OPERADOR`, `DATOS SISEGO`, `DATOS FORMULARIO COTIZACIÓN`) con botón `"Cerrar"`, y descargar en un paquete `.zip` los 3 archivos adjuntos cargados por la EECC (`PERFIL`, `SISEGO COTIZADO`, `RUTAS (KMZ)`).
+
+#### Capacidad 3: Dictamen Transaccional de Confirmación (Envío a Web Smart) y Rechazo como Rollback a `PDT COTIZACIÓN`
+* **Propósito Operativo:** Permitir al Gestor TDP ejecutar desde la columna `ACCIÓN`: (a) la confirmación mediante el modal `"¿Está seguro de realizar esta acción?"` / `"Al aceptar se enviará la cotización a sisego web."` (`Aceptar` / `Cerrar`) transmitiendo a Web Smart y actualizando a `PDT APROBACIÓN` (`Aprobado en Bandeja de Confirmación` + `FECHA ENVIO COTIZACIÓN`), o (b) el rechazo mediante el modal `"Al aceptar volverá al estado PDT COTIZACIÓN, si está seguro, ingrese la observación y acepte."` con campo obligatorio `Observación`, ejecutando rollback a `PDT COTIZACIÓN` en la Bandeja Cotización Individual.
+
+### 7.2 Criterios de Aceptación de Referencia (Gherkin BDD)
+
+```gherkin
+# language: es
+Característica: Validación y Confirmación de Cotizaciones Sisegos (CONFIRMAR COTIZACIÓN)
+
+  Escenario: Carga inicial automática de registros PDT CONFIRMACIÓN y bloqueo SoD a EECC
+    Dado que un Gestor de Integratel (TDP) con Permiso DB 187 accede a "CONFIRMAR COTIZACIÓN"
+    Cuando finaliza la carga inicial de la pantalla sin presionar "CONSULTAR"
+    Entonces el sistema despliega automáticamente la grilla de 12 columnas con los registros en estado "PDT CONFIRMACIÓN" paginados en "15 Registros" por defecto
+    Y presenta en la columna "ACCIÓN" los 4 botones operativos (Ver Detalle, Descargar Documentos, Confirmar y Rechazar).
+
+  Escenario: Inspección del modal DETALLE COTIZACIÓN (3 secciones) y descarga de adjuntos en ZIP
+    Dado que el Gestor TDP visualiza la cotización "CL-441180" en la grilla
+    Cuando hace clic en "Ver Detalle"
+    Entonces se despliega el modal de solo lectura "DETALLE COTIZACIÓN" con las secciones "CENTRAL OTRO OPERADOR" (2 campos), "DATOS SISEGO" (10 campos) y "DATOS FORMULARIO COTIZACIÓN" (17 campos) y el botón "Cerrar"
+    Cuando hace clic en "Descargar Documentos"
+    Entonces el sistema descarga un archivo ".zip" conteniendo "PERFIL", "SISEGO COTIZADO" y "RUTAS (KMZ)".
+
+  Escenario: Confirmación exitosa de cotización y envío hacia Web Smart
+    Dado que el Gestor TDP hace clic en el botón "Confirmar / Aprobar" de la cotización "CL-441180"
+    Cuando visualiza el modal "¿Está seguro de realizar esta acción?" con el texto "Al aceptar se enviará la cotización a sisego web." y pulsa "Aceptar"
+    Entonces el backend remite la cotización a Web Smart
+    Y actualiza el estado a "PDT APROBACIÓN", "BAND. CONFIRMACIÓN" a "Aprobado en Bandeja de Confirmación" y la "FECHA ENVIO COTIZACIÓN"
+    Y muestra "MSG-FIJ-796" removiendo el registro de la cola de confirmación.
+
+  Escenario: Rechazo con observación obligatoria y rollback al estado PDT COTIZACIÓN
+    Dado que el Gestor TDP hace clic en el botón "Rechazar" de la cotización "CL-441180"
+    Cuando visualiza el modal con el texto "Al aceptar volverá al estado PDT COTIZACIÓN, si está seguro, ingrese la observación y acepte."
+    Y deja el campo "Observación" vacío y pulsa "Aceptar"
+    Entonces el sistema bloquea el envío y muestra "MSG-FIJ-794"
+    Cuando ingresa una observación sustentatoria y pulsa "Aceptar"
+    Entonces el registro realiza rollback al estado "PDT COTIZACIÓN" y regresa a la "Bandeja Cotización Individual" con la observación visible para la EECC.
+```
 
 ---
 
-## 8. Desglose Operacional y Desacoplamiento (Base para Jira)
+## 8. Control de Cambios y Versiones
 
-Para la implementación y desacoplamiento en microhistorias de usuario independientes y negociables según el estándar INVEST, el presente flujo se descompone en 1 historia atómica:
-
-### 8.1 Catálogo de Capacidades Operativas del Módulo
-
-#### Capacidad 1: Revisión, Aprobación y Rechazo de Cotizaciones Sisegos [HU-FIJ-037]
-* **Propósito Operativo:** Proveer una consola interactiva para auditar cotizaciones en espera de confirmación (`estado = 4`), inspeccionar fichas técnicas y dictaminar su aprobación con despacho de trama presupuestal a Sisego Web o su rechazo con devolución documentada a la EECC.
-* **Criterios de Entrada:** Usuario autenticado con rol de Validador PQT / Gestor de Obra y Permiso DB 187. Criterios de filtrado opcionales por subproyecto y EECC.
-* **Lógica de Decisión:** Consulta `planobra_cluster` y `cotizacion_validar` filtrando por `estado = 4`. En aprobación, valida consistencia de importes, actualiza `flg_validacion = 1`, `estado = 1`, asienta logs de auditoría e invoca síncronamente `cotizarEstudio` de la API SMART. En rechazo, captura observaciones, actualiza `flg_validacion = 2`, resetea `estado = 0` y notifica a la contratista.
-* **Resultado y Efecto:** Transición de estado a pendiente de aprobación con sincronización en Sisego Web o retorno a fase de cotización para subsanación.
-* 📌 *Traza Legacy:* Reemplaza `cf_cotizacion/C_bandeja_validacion_cotizacion/index`, `filtrarValidCotizacion`, `validarEnviarCotizacion`, `rechazarCotizacion` y la vista `v_bandeja_validacion_cotizacion.php`.
-
-### 8.2 Impacto en Procesos Consumidores (Downstream Referencial)
-1. **Sistema Comercial Sisego Web / API SMART:** Recibe los costos valorizados aprobados para viabilizar la venta ante el cliente comercial.
-2. **Bandeja de Aprobación de Cotizaciones:** Recibe los expedientes en `estado = 1` para la aprobación financiera y emisión de solicitud de OC.
-3. **Bandeja de Cotización de la EECC:** Recibe las solicitudes rechazadas en `estado = 0` para ajuste y reingreso de presupuesto.
-
-### 8.3 Criterios de Aceptación para Historias de Usuario (INVEST)
-
-* **Escenario 1: Aprobación Conforme y Despacho a Sisego Web (Happy Path)**
-  * **Dado que** el Validador PQT accede con Permiso DB 187 a `/getBandejaValidCotizacion`,
-  * **Cuando** selecciona una cotización en estado 4 y pulsa "Aprobar Cotización" confirmando los montos,
-  * **Entonces** el sistema actualiza el estado a 1 en base de datos, envía la trama síncrona a la API SMART, registra el log en `log_sigoplus`, emite `MSG-FIJ-796` y remueve el expediente de la bandeja de confirmación.
-
-* **Escenario 2: Rechazo Técnico y Devolución a la Empresa Colaboradora**
-  * **Dado que** el validador identifica inconsistencias en los metrados declarados por la EECC,
-  * **Cuando** abre el modal de rechazo, ingresa las observaciones normativas y confirma la acción,
-  * **Entonces** el sistema resetea el estado a 0, asienta el log de auditoría en `log_cotizacion_ind`, emite `MSG-FIJ-797` y devuelve el expediente a la contrata.
-
-* **Escenario 3: Alerta por Falla de Comunicación con API Sisego Web**
-  * **Dado que** el sistema intenta enviar la trama presupuestal a la API SMART pero el servicio externo reporta error de servidor o timeout,
-  * **Cuando** se captura la respuesta fallida,
-  * **Entonces** el sistema registra el incidente en `log_sigoplus`, notifica al usuario la alerta `MSG-FIJ-795` y preserva la consistencia de los datos en base de datos.
+| Versión | Fecha | Autor / Rol | Descripción de Modificaciones |
+| :---: | :---: | :--- | :--- |
+| `1.0.0` | 2026-09-25 | Equipo de Arquitectura CoE | Creación inicial del flujo `FL-FIJ-RT-GETBANDEJAVALIDCOTIZACION`. |
+| `2.0.0` | 2026-12-17 | Antigravity AI (Analista Docs-as-Code) | Reestructuración integral basada en pruebas reales de producción: acceso exclusivo del Gestor TDP (7 perfiles SSOT del Permiso DB `187`, bloqueo `SOD-FIJ-001` a EECC), carga inicial predeterminada en `PDT CONFIRMACIÓN`, 3 filtros literales, grilla de 12 columnas con 4 botones en `ACCIÓN`, modal `DETALLE COTIZACIÓN` de 3 secciones (29 campos), descarga `.zip`, modal de confirmación hacia Web Smart (`sisego web`) y modal de rechazo como rollback a `PDT COTIZACIÓN` con `Observación` obligatoria. |
