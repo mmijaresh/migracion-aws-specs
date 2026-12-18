@@ -15,6 +15,11 @@ legacy_controller: "cf_cotizacion/C_consulta_cotizacion_individual"
 legacy_view: "vf_cotizacion/v_consulta_cotizacion_individual"
 legacy_model: "mf_ejecucion/M_cotizaciones"
 parent_epic: "HL-133"
+child_stories:
+  - "HU-FIJ-044"
+  - "HU-FIJ-309"
+  - "HU-FIJ-310"
+  - "HU-FIJ-311"
 related_flows:
   - "bandeja_cotizacion_pin_sisego.md"
   - "cotizacion-bandeja_validacion_cotizacion_sisegos.md"
@@ -71,10 +76,10 @@ jira_metadata:
   priority: "High"
   labels: ["fija", "cotizacion", "consulta", "sisego"]
   child_stories:
-    - "HU-FIJ-044-01"
-    - "HU-FIJ-044-02"
-    - "HU-FIJ-044-03"
-    - "HU-FIJ-044-04"
+    - "HU-FIJ-044"
+    - "HU-FIJ-309"
+    - "HU-FIJ-310"
+    - "HU-FIJ-311"
 legacy_trace:
   route: "/getConsultaCotizacionInd"
   controller: "C_consulta_cotizacion_individual"
@@ -98,7 +103,7 @@ last_updated: "2026-12-17"
 > **Ruta Oficial:** `/getConsultaCotizacionInd`  
 > **Flujos Relacionados del Ciclo:** [bandeja_cotizacion_pin_sisego.md](bandeja_cotizacion_pin_sisego.md) (`COTIZACIÓN INDIVIDUAL`) | [cotizacion-bandeja_validacion_cotizacion_sisegos.md](cotizacion-bandeja_validacion_cotizacion_sisegos.md) (`CONFIRMAR COTIZACIÓN`)  
 > **Naturaleza TO-BE:** Bandeja **estrictamente de consulta y trazabilidad histórica (Solo Lectura)** *(se elimina el ícono AS-IS de lápiz para actualizar EECC)*  
-> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-044-01`, `HU-FIJ-044-02`, `HU-FIJ-044-03`, `HU-FIJ-044-04`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-044`, `HU-FIJ-309`, `HU-FIJ-310`, `HU-FIJ-311`  
 > **Reglas de Negocio Vinculadas:** [RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md), [RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md), [RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-013](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-015](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-017](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-019](../../../../../01_glosario/reglas_negocio/fija.md)  
 > **Estado de Homologación:** `APROBADO` (Especificación funcional extraída de pruebas reales y depuraciones TO-BE)
 
@@ -359,16 +364,16 @@ sequenceDiagram
 
 ### 6.1 Catálogo de Capacidades Operativas Nucleares
 
-#### Capacidad 1: Consulta Histórica Multicriterio (10 Filtros), Grilla de 25 Columnas y Exportación en `CONSULTA SISEGO` [`HU-FIJ-044-01`]
+#### Capacidad 1: Consulta Histórica Multicriterio (10 Filtros), Grilla de 25 Columnas y Exportación en `CONSULTA SISEGO` [`HU-FIJ-044`]
 * **Propósito Operativo:** Permitir a Gestores TDP y EECC (con aislamiento por contrata) consultar el historial integral de cotizaciones mediante los 10 filtros literales (`SISEGO`, `CÓDIGO COTIZACIÓN`, `SUB PROYECTO`, `SITUACIÓN` [`PDT COTIZACIÓN`, `PDT APROBACIÓN`, `APROBADOS`, `PDT CONFIRMACIÓN`], `EECC`, `JEFATURA`, `STATUS BANDEJA CONFIRMACIÓN` [`VALIDADO`, `RECHAZADO`], `ITEMPLAN`, `Fecha Inicio` y `Fecha Fin` `dd/mm/aaaa`) y el botón `Consultar`, desplegando la grilla de 25 columnas con corrección TO-BE `"METROS TENDIDO AÉREO"` / `"METROS TENDIDO SUBTERRÁNEO"`, eliminación definitiva del ícono de lápiz de edición de EECC, buscador `"Buscar registros..."`, paginador (`15`, `30`, `45`, `Todo`), Imprimir, Pantalla Completa y exportación `Excel`/`CSV`.
 
-#### Capacidad 2: Inspección de Ficha Técnica Ampliada en Modal `"DETALLE COTIZACIÓN"` (4 Secciones / 33 Campos) [`HU-FIJ-044-02`]
+#### Capacidad 2: Inspección de Ficha Técnica Ampliada en Modal `"DETALLE COTIZACIÓN"` (4 Secciones / 33 Campos) [`HU-FIJ-309`]
 * **Propósito Operativo:** Permitir abrir desde `ACCIÓN` el modal de solo lectura `"DETALLE COTIZACIÓN"` con las 4 secciones (`CENTRAL OTRO OPERADOR`, `DATOS SISEGO`, `DATOS FORMULARIO COTIZACIÓN` y `Datos Extra`: `Distancia Marcada`, `Usa vías metropolitanas`, `Enviado a la bandeja de la contrata`, `Detalles Tipo red de diseño`) y botón `"Cerrar"`.
 
-#### Capacidad 3: Auditoría Cronológica de Movimientos en Modal `"LOG COTIZACIÓN"` (7 Columnas) [`HU-FIJ-044-03`]
+#### Capacidad 3: Auditoría Cronológica de Movimientos en Modal `"LOG COTIZACIÓN"` (7 Columnas) [`HU-FIJ-310`]
 * **Propósito Operativo:** Permitir auditar en modal de solo lectura la línea de tiempo completa de estados y actores (`CÓDIGO`, `ESTADO`, `USUARIO`, `FECHA`, `USUARIO EECC`, `FECHA ANTERIOR`, `COMENTARIO`) desde la solicitud de `SISEGO WEB` hasta la confirmación del gestor y generación de `ITEMPLAN`, con botón `"Cerrar"`.
 
-#### Capacidad 4: Descarga de Documentos Adjuntos (`.zip`) y Vista de Pre-Diseño en Mapa (`OPTIMAL ROUTE`) [`HU-FIJ-044-04`]
+#### Capacidad 4: Descarga de Documentos Adjuntos (`.zip`) y Vista de Pre-Diseño en Mapa (`OPTIMAL ROUTE`) [`HU-FIJ-311`]
 * **Propósito Operativo:** Permitir descargar en `.zip` los documentos de la cotización (`PERFIL`, `SISEGO COTIZADO`, `KMZ`) y acceder referencialmente al simulador de pre-diseño `OPTIMAL ROUTE` (`DATOS DEL PRE-DISEÑO` en Google Maps con sus 12 campos y 4 capas geográficas).
 
 ### 6.2 Criterios de Aceptación de Referencia (Gherkin BDD)
@@ -398,6 +403,15 @@ Característica: Consulta Histórica y Trazabilidad en CONSULTA SISEGO (/getCons
     Cuando pulsa el ícono de mapa ("Simulador de Cotización")
     Entonces se despliega la vista "DATOS DEL PRE-DISEÑO" con sus campos técnicos y las 4 capas geográficas.
 ```
+
+### 6.3 Trazabilidad de Historias de Usuario Borrador (Sincronización `04_borradores/`)
+
+| ID Historia | Capacidad Operativa Cubierta | Rol Principal | Estado | Borrador Relativo |
+| :---: | :--- | :--- | :---: | :--- |
+| **`HU-FIJ-044`** | Consulta Histórica Multicriterio (10 Filtros), Grilla de 25 Columnas Corregida (Sin Lápiz EECC) y Exportación | Gestor TDP / EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `Draft` | [HU-FIJ-044-input.md](../../../../../04_borradores/HU-FIJ-044/HU-FIJ-044-input.md) |
+| **`HU-FIJ-309`** | Inspección de Ficha Técnica Ampliada en Modal `DETALLE COTIZACIÓN` (4 Secciones / 33 Campos con `Datos Extra`) | Gestor TDP / EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `Draft` | [HU-FIJ-309-input.md](../../../../../04_borradores/HU-FIJ-309/HU-FIJ-309-input.md) |
+| **`HU-FIJ-310`** | Auditoría Cronológica de Movimientos en Modal `LOG COTIZACIÓN` (7 Columnas) | Gestor TDP / EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `Draft` | [HU-FIJ-310-input.md](../../../../../04_borradores/HU-FIJ-310/HU-FIJ-310-input.md) |
+| **`HU-FIJ-311`** | Descarga de Documentos Adjuntos `.zip` y Vista de Pre-Diseño en Mapa `OPTIMAL ROUTE` | Gestor TDP / EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `Draft` | [HU-FIJ-311-input.md](../../../../../04_borradores/HU-FIJ-311/HU-FIJ-311-input.md) |
 
 ---
 

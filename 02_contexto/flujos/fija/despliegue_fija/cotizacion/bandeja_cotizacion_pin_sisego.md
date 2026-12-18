@@ -15,6 +15,9 @@ legacy_controller: "cf_cotizacion/C_bandeja_cotizacion_individual"
 legacy_view: "vf_cotizacion/v_bandeja_cotizacion_individual"
 legacy_model: "mf_cotizacion/m_bandeja_cotizacion_individual"
 parent_epic: "HL-133"
+child_stories:
+  - "HU-FIJ-033"
+  - "HU-FIJ-034"
 downstream_flow: "cotizacion-bandeja_validacion_cotizacion_sisegos.md"
 related_flows:
   - "cotizacion-bandeja_validacion_cotizacion_sisegos.md"
@@ -459,6 +462,13 @@ Característica: Gestión y Registro en Bandeja Cotización Individual (Sisegos)
     Entonces "BAND. CONFIRMACIÓN" muestra "Rechazado en Bandeja de Confirmación"
     Y la columna "ACCIÓN" exhibe el usuario, fecha y observación registrada por el Gestor TDP.
 ```
+
+### 7.3 Trazabilidad de Historias de Usuario Borrador (Sincronización `04_borradores/`)
+
+| ID Historia | Capacidad Operativa Cubierta | Rol Principal | Estado | Borrador Relativo |
+| :---: | :--- | :--- | :---: | :--- |
+| **`HU-FIJ-033`** | Consulta, Filtrado Multicriterio y Seguimiento Post-Envío en Bandeja Cotización Individual (Sisegos) | EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) / Gestor TDP | `Draft` | [HU-FIJ-033-input.md](../../../../../04_borradores/HU-FIJ-033/HU-FIJ-033-input.md) |
+| **`HU-FIJ-034`** | Registro y Envío de Cotización Individual de Sisegos con Cálculos Automáticos y Adjuntos | EECC (`TERRITORIO_INGENIERIA_CONTRATAS`) | `Draft` | [HU-FIJ-034-input.md](../../../../../04_borradores/HU-FIJ-034/HU-FIJ-034-input.md) |
 
 ---
 

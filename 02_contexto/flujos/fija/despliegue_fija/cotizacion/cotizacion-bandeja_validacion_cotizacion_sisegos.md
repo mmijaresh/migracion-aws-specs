@@ -16,6 +16,10 @@ legacy_controller: "cf_cotizacion/C_bandeja_validacion_cotizacion"
 legacy_view: "vf_cotizacion/v_bandeja_validacion_cotizacion"
 legacy_model: "mf_cotizacion/m_bandeja_validacion_cotizacion"
 parent_epic: "HL-133"
+child_stories:
+  - "HU-FIJ-037"
+  - "HU-FIJ-297"
+  - "HU-FIJ-298"
 upstream_flow: "bandeja_cotizacion_pin_sisego.md"
 related_flows:
   - "bandeja_cotizacion_pin_sisego.md"
@@ -64,6 +68,8 @@ jira_metadata:
   labels: ["fija", "cotizacion", "validacion", "sisego"]
   child_stories:
     - "HU-FIJ-037"
+    - "HU-FIJ-297"
+    - "HU-FIJ-298"
 legacy_trace:
   route: "/getBandejaValidCotizacion"
   route_alias: "/getBandejaValidaCotizacion"
@@ -88,7 +94,7 @@ last_updated: "2026-12-17"
 > **Ruta Oficial:** `/getBandejaValidCotizacion` *(referenciada también como `/getBandejaValidaCotizacion`)*  
 > **Flujo Upstream (Registro EECC):** [bandeja_cotizacion_pin_sisego.md](bandeja_cotizacion_pin_sisego.md) (`Bandeja Cotización Individual (Sisegos)`, `/getBandejaCotizacionIndividual`)  
 > **Plataforma Externa Integrada:** **Web Smart** (`sisego web`)  
-> **Épica Madre:** `HL-133` | **Historia Relacionada:** `HU-FIJ-037`  
+> **Épica Madre:** `HL-133` | **Historias Hijas:** `HU-FIJ-037`, `HU-FIJ-297`, `HU-FIJ-298`  
 > **Reglas de Negocio Vinculadas:** [RN-GLO-001](../../../../../01_glosario/reglas_negocio/globales.md), [RN-GLO-002](../../../../../01_glosario/reglas_negocio/globales.md), [RN-FIJ-001](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-002](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-013](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-015](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-018](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-019](../../../../../01_glosario/reglas_negocio/fija.md), [RN-FIJ-026](../../../../../01_glosario/reglas_negocio/fija.md)  
 > **Estado de Homologación:** `APROBADO` (Especificación funcional extraída de pruebas reales de producción con nombres literales exactos de la interfaz)
 
@@ -395,13 +401,13 @@ sequenceDiagram
 
 ### 7.1 Catálogo de Capacidades Operativas Nucleares
 
-#### Capacidad 1: Consulta con Carga Inicial Predeterminada, Filtrado Multicriterio y Exportación en `CONFIRMAR COTIZACIÓN`
+#### Capacidad 1: Consulta con Carga Inicial Predeterminada, Filtrado Multicriterio y Exportación en `CONFIRMAR COTIZACIÓN` [`HU-FIJ-037`]
 * **Propósito Operativo:** Permitir exclusivamente al Gestor TDP acceder a `CONFIRMAR COTIZACIÓN` (`/getBandejaValidCotizacion` | `/getBandejaValidaCotizacion`), visualizar de forma automática los registros en `PDT CONFIRMACIÓN` sin pulsar `CONSULTAR`, aplicar los 3 filtros (`SUB PROYECTO` con `EMPRESAS`/`NEGOCIO`/`MAYORISTA`, `EECC` y `JEFATURA`) mediante el botón `CONSULTAR`, y operar la grilla de 12 columnas con buscador `"Buscar registros..."`, paginador (`15 Registros`, `30`, `45`, `Todo`), Imprimir, Pantalla Completa y exportación `Excel (.xlsx)` / `CSV (.csv)`.
 
-#### Capacidad 2: Auditoría Técnica en Modal `"DETALLE COTIZACIÓN"` (3 Secciones / 29 Campos) y Descarga de Evidencias `.zip`
+#### Capacidad 2: Auditoría Técnica en Modal `"DETALLE COTIZACIÓN"` (3 Secciones / 29 Campos) y Descarga de Evidencias `.zip` [`HU-FIJ-297`]
 * **Propósito Operativo:** Permitir al Gestor TDP inspeccionar desde la columna `ACCIÓN` el modal de solo lectura `"DETALLE COTIZACIÓN"` estructurado en 3 secciones exactas (`CENTRAL OTRO OPERADOR`, `DATOS SISEGO`, `DATOS FORMULARIO COTIZACIÓN`) con botón `"Cerrar"`, y descargar en un paquete `.zip` los 3 archivos adjuntos cargados por la EECC (`PERFIL`, `SISEGO COTIZADO`, `RUTAS (KMZ)`).
 
-#### Capacidad 3: Dictamen Transaccional de Confirmación (Envío a Web Smart) y Rechazo como Rollback a `PDT COTIZACIÓN`
+#### Capacidad 3: Dictamen Transaccional de Confirmación (Envío a Web Smart) y Rechazo como Rollback a `PDT COTIZACIÓN` [`HU-FIJ-298`]
 * **Propósito Operativo:** Permitir al Gestor TDP ejecutar desde la columna `ACCIÓN`: (a) la confirmación mediante el modal `"¿Está seguro de realizar esta acción?"` / `"Al aceptar se enviará la cotización a sisego web."` (`Aceptar` / `Cerrar`) transmitiendo a Web Smart y actualizando a `PDT APROBACIÓN` (`Aprobado en Bandeja de Confirmación` + `FECHA ENVIO COTIZACIÓN`), o (b) el rechazo mediante el modal `"Al aceptar volverá al estado PDT COTIZACIÓN, si está seguro, ingrese la observación y acepte."` con campo obligatorio `Observación`, ejecutando rollback a `PDT COTIZACIÓN` en la Bandeja Cotización Individual.
 
 ### 7.2 Criterios de Aceptación de Referencia (Gherkin BDD)
@@ -438,6 +444,14 @@ Característica: Validación y Confirmación de Cotizaciones Sisegos (CONFIRMAR 
     Cuando ingresa una observación sustentatoria y pulsa "Aceptar"
     Entonces el registro realiza rollback al estado "PDT COTIZACIÓN" y regresa a la "Bandeja Cotización Individual" con la observación visible para la EECC.
 ```
+
+### 7.3 Trazabilidad de Historias de Usuario Borrador (Sincronización `04_borradores/`)
+
+| ID Historia | Capacidad Operativa Cubierta | Rol Principal | Estado | Borrador Relativo |
+| :---: | :--- | :--- | :---: | :--- |
+| **`HU-FIJ-037`** | Consulta con Carga Inicial Predeterminada, Filtrado Multicriterio y Exportación en `CONFIRMAR COTIZACIÓN` | Gestor de Integratel (TDP — Exclusivo) | `Draft` | [HU-FIJ-037-input.md](../../../../../04_borradores/HU-FIJ-037/HU-FIJ-037-input.md) |
+| **`HU-FIJ-297`** | Auditoría Técnica en Modal `DETALLE COTIZACIÓN` (3 Secciones / 29 Campos) y Descarga de Evidencias `.zip` | Gestor de Integratel (TDP — Exclusivo) | `Draft` | [HU-FIJ-297-input.md](../../../../../04_borradores/HU-FIJ-297/HU-FIJ-297-input.md) |
+| **`HU-FIJ-298`** | Dictamen de Confirmación hacia Web Smart y Rechazo como Rollback a `PDT COTIZACIÓN` | Gestor de Integratel (TDP — Exclusivo) | `Draft` | [HU-FIJ-298-input.md](../../../../../04_borradores/HU-FIJ-298/HU-FIJ-298-input.md) |
 
 ---
 
