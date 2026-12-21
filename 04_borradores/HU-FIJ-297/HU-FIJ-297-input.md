@@ -70,6 +70,12 @@ priority: "High"
   * La confirmación hacia Web Smart o rechazo con rollback a `PDT COTIZACIÓN` (cubierta en `HU-FIJ-298`).
   * La edición o reemplazo de campos técnicos o archivos adjuntos desde esta bandeja. (✅ Entregado)
 
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Modal `DETALLE COTIZACIÓN` | [Detalle cotización.png](assets/Detalle%20cotizaci%C3%B3n.png) | Corrobora la estructura exacta en 3 paneles seccionales (`CENTRAL OTRO OPERADOR` con 2 campos, `DATOS SISEGO` con 10 campos y `DATOS FORMULARIO COTIZACIÓN` con 17 campos — 29 atributos de solo lectura), los literales reales (`TIPO DISEÑO`, `NODO RESPALDO`, `NOMBRE ESTACIÓN / CÓDIGO UNICO`, `METRO TENDIDO AÉREO`, `REQUIERE SEIA`, `REQUIERE APROB. MML MTC`, `REQUIERE APROB. INC.`, `COMENTARIO`), la tolerancia a atributos vacíos (`NODO OTRO OPERADOR`, `OPERADOR`, `COMENTARIO`) y el disparador `btnVerDetalle` en la columna `ACCIÓN`. |
+
 ---
 
 ## 3. Comportamiento de Pantalla y Matriz de Campos
@@ -80,12 +86,12 @@ priority: "High"
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `btnVerDetalle` | Botón de Fila (Col. `ACCIÓN`) | Sí | Ícono documento/lupa en fila de la grilla (`onClick`). | Invoca consulta del expediente por `CÓDIGO` y abre `mdlDetalleCotizacion`. | ✅ Entregado |
-| `btnDescargarZip` | Botón de Fila (Col. `ACCIÓN`) | Sí | Ícono descarga en fila de la grilla (`onClick`). | Solicita empaquetado `.zip` de `PERFIL`, `SISEGO COTIZADO` y `RUTAS (KMZ)` mostrando `spnDescargaZip`; dispara descarga directa o notifica `MSG-FIJ-855`. | ✅ Entregado |
-| `mdlDetalleCotizacion` | Ventana Modal Solo Lectura | Sí | Título literal **`DETALLE COTIZACIÓN`**. Organizado en 3 paneles seccionales. | Bloquea backdrop mientras se consulta; al cerrar conserva intactos filtros y página activa de `HU-FIJ-037`. | ✅ Entregado |
-| `pnlCentralOtroOperador` | Panel Seccional (Sección 1) | Sí | Encabezado **`CENTRAL OTRO OPERADOR`** (2 campos solo lectura). | Contiene: `lblNodoOtroOperadorFlag` (`NODO OTRO OPERADOR?`) y `lblNodoOtroOperador` (`NODO OTRO OPERADOR`). | ✅ Entregado |
-| `pnlDatosSisego` | Panel Seccional (Sección 2) | Sí | Encabezado **`DATOS SISEGO`** (10 campos solo lectura). | Contiene: `lblOperador` (`OPERADOR`), `lblTipoSisego` (`TIPO SISEGO`), `lblTipoEnlace` (`TIPO ENLACE`), `lblAccesoCliente` (`ACCESO CLIENTE`), `lblTendidoExterno` (`TENDIDO EXTERNO`), `lblDuracion` (`DURACION`), `lblNombreEstudio` (`NOMBRE ESTUDIO`), `lblTipoCliente` (`TIPO CLIENTE`), `lblClasificacion` (`CLASIFICACION`) y `lblNombreEbc` (`NOMBRE EBC`). | ✅ Entregado |
-| `pnlDatosFormularioCotizacion` | Panel Seccional (Sección 3) | Sí | Encabezado **`DATOS FORMULARIO COTIZACIÓN`** (17 campos solo lectura). | Contiene: `lblNodoPrincipal` (`NODO PRINCIPAL`), `lblNodoAsociado` (`NODO ASOCIADO`), `lblFacilidadesRed` (`FACILIDADES DE RED`), `lblCantCto` (`CANT. CTO`), `lblNombreEstacion` (`NOMBRE ESTACION`), `lblTipoEstacion` (`TIPO ESTACION`), `lblMetrosTendidoAereo` (`METROS TENDIDO AÉREO`), `lblMetroTendidoSubterraneo` (`METRO TENDIDO SUBTERRANEO`), `lblMetroCanalizacion` (`METRO CANALIZACION`), `lblCantCamarasNuevas` (`CANT. CAMARAS NUEVAS`), `lblCantPostesNuevos` (`CANT. POSTES NUEVOS`), `lblCantPostesApoyo` (`CANT. POSTES APOYO`), `lblCantAperturaCamara` (`CANT. APERTURA CAMARA`), `lblReqSeia` (`REQ. SEIA`), `lblRequiereAprobMmlMtc` (`REQUIERE APROB. MML, MTC`), `lblRequiereAprobInc` (`REQUIERE APROB. INC`) y `lblComentario` (`COMENTARIO`). | ✅ Entregado |
+| `btnVerDetalle` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción de consulta de detalle en fila de la grilla (`onClick`). | Invoca consulta del expediente por `CÓDIGO` y abre `mdlDetalleCotizacion`. | ✅ Entregado |
+| `btnDescargarZip` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción de descarga documental en fila de la grilla (`onClick`). | Solicita empaquetado `.zip` de `PERFIL`, `SISEGO COTIZADO` y `RUTAS (KMZ)` mostrando `spnDescargaZip`; dispara descarga directa o notifica `MSG-FIJ-855`. | ✅ Entregado |
+| `mdlDetalleCotizacion` | Ventana Modal Solo Lectura | Sí | Título literal **`DETALLE COTIZACIÓN`**. Organizado en 3 paneles seccionales con desplazamiento vertical. | Bloquea backdrop mientras se consulta; al cerrar conserva intactos filtros y página activa de `HU-FIJ-037`. | ✅ Entregado |
+| `pnlCentralOtroOperador` | Panel Seccional (Sección 1) | Sí | Encabezado **`CENTRAL OTRO OPERADOR`** (2 campos solo lectura en 2 columnas). | Contiene: `lblNodoOtroOperadorFlag` (`NODO OTRO OPERADOR?`, ej. `NO`) y `lblNodoOtroOperador` (`NODO OTRO OPERADOR`, vacío cuando no aplica). | ✅ Entregado |
+| `pnlDatosSisego` | Panel Seccional (Sección 2) | Sí | Encabezado **`DATOS SISEGO`** (10 campos solo lectura en grilla de 3 columnas). | Contiene: `lblOperador` (`OPERADOR`, opcional/vacío), `lblTipoDiseno` (`TIPO DISEÑO`, ej. `CREACIÓN NAP`), `lblTipoEnlace` (`TIPO ENLACE`, ej. `TDP - CLIENTE`), `lblAccesoCliente` (`ACCESO CLIENTE`, ej. `AEREO`), `lblTendidoExterno` (`TENDIDO EXTERNO`, ej. `MIXTO`), `lblDuracion` (`DURACIÓN`, ej. `75`), `lblNombreEstudio` (`NOMBRE ESTUDIO`, ej. `ESTUDIO FO PRINCIPAL`), `lblTipoCliente` (`TIPO CLIENTE`, ej. `EDIFICIO MONOCLIENTE`), `lblClasificacion` (`CLASIFICACIÓN`, ej. `ESTUDIO ESPECIAL GRIS`) y `lblNombreEbc` (`NOMBRE EBC`, ej. `VALLECITO_AREQUIPA`). | ✅ Entregado |
+| `pnlDatosFormularioCotizacion` | Panel Seccional (Sección 3) | Sí | Encabezado **`DATOS FORMULARIO COTIZACIÓN`** (17 campos solo lectura en grilla de 2 columnas). | Contiene: `lblNodoPrincipal` (`NODO PRINCIPAL`, ej. `ARAR-AREQUIPA PRX`), `lblNodoRespaldo` (`NODO RESPALDO`, ej. `ARAR-AREQUIPA PRX`), `lblFacilidadesRed` (`FACILIDADES DE RED`, ej. `AR00259`), `lblCantCto` (`CANT. CTO`, ej. `1`), `lblNombreEstacionCodigoUnico` (`NOMBRE ESTACIÓN / CÓDIGO UNICO`, ej. `VALLECITO - AR00259`; en To-Be normalizar tilde a `CÓDIGO ÚNICO`), `lblTipoEstacion` (`TIPO ESTACIÓN`, ej. `EBC`), `lblMetroTendidoAereo` (`METRO TENDIDO AÉREO`, ej. `700`), `lblMetroTendidoSubterraneo` (`METRO TENDIDO SUBTERRANEO`, ej. `500`), `lblMetroCanalizacion` (`METRO CANALIZACIÓN`, ej. `0`), `lblCantCamarasNuevas` (`CANT. CÁMARAS NUEVAS`, ej. `0`), `lblCantPostesNuevos` (`CANT. POSTES NUEVOS`, ej. `3`), `lblCantPostesApoyo` (`CANT. POSTES APOYO`, ej. `0`), `lblCantAperturaCamara` (`CANT. APERTURA CÁMARA`, ej. `5`), `lblRequiereSeia` (`REQUIERE SEIA`, ej. `SI`), `lblRequiereAprobMmlMtc` (`REQUIERE APROB. MML MTC`, ej. `SI`), `lblRequiereAprobInc` (`REQUIERE APROB. INC.`, ej. `NO`) y `lblComentario` (`COMENTARIO`; en As-Is aparece con punto adicional `COMENTARIO.:`, normalizar a `COMENTARIO` en To-Be). | ✅ Entregado |
 | `btnCerrarDetalle` | Botón de Cierre | Sí | Rotulado **`"Cerrar"`** (`onClick`). | Cierra `mdlDetalleCotizacion` y retorna a la grilla sin emitir peticiones de escritura ni alterar filtros. | ✅ Entregado |
 | `spnDescargaZip` | Spinner de Carga | No | Indicador de empaquetado/descarga del `.zip` o carga de detalle. | Previene clics duplicados mientras se genera el archivo comprimido. | ✅ Entregado |
 | `tstNotificacionAlerta` | Notificación Toast | No | Informa falta de adjuntos disponibles o errores de acceso. | Despliega `MSG-FIJ-791`, `MSG-FIJ-792` o `MSG-FIJ-855`. | ✅ Entregado |
@@ -114,14 +120,14 @@ priority: "High"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; la evidencia visual As-Is de referencia queda vinculada de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de campos.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
 * **`mdlDetalleCotizacion` (`pnlCentralOtroOperador`, `pnlDatosSisego`, `pnlDatosFormularioCotizacion`, `btnCerrarDetalle`):**
   * *Función Operativa:* Despliega en una única ventana modal de solo lectura las 3 secciones estructuradas con los 29 parámetros técnicos y de formulario necesarios para auditar la cotización.
   * *Evento / Acción Disparadora:* `onClick` en `btnVerDetalle` abre el modal y consulta los datos por código `CL`; `onClick` en `btnCerrarDetalle` (o tecla `Escape`) lo cierra limpiamente.
-  * *Validación y Reglas Asociadas:* Ningún campo admite edición; tolera atributos opcionales vacíos (ej. `NOMBRE EBC` o `COMENTARIO`) mostrándolos vacíos o con guion informativo.
+  * *Validación y Reglas Asociadas:* Ningún campo admite edición; tolera atributos opcionales vacíos (ej. `NODO OTRO OPERADOR`, `OPERADOR`, `NOMBRE EBC` o `COMENTARIO`) mostrándolos vacíos o con guion informativo. En To-Be normalizar las etiquetas menores de As-Is (`NOMBRE ESTACIÓN / CÓDIGO UNICO` -> `NOMBRE ESTACIÓN / CÓDIGO ÚNICO` y `COMENTARIO.:` -> `COMENTARIO`).
   * *Feedback Visual al Usuario:* Encabezados claros por sección (`CENTRAL OTRO OPERADOR`, `DATOS SISEGO`, `DATOS FORMULARIO COTIZACIÓN`), scroll interno vertical en pantallas compactas y retorno limpio a la grilla.
 * **`btnDescargarZip` (Descarga de Documentos Adjuntos `.zip`):**
   * *Función Operativa:* Descarga en formato `.zip` los archivos `PERFIL`, `SISEGO COTIZADO` y `RUTAS (KMZ)` almacenados en el repositorio documental para la cotización seleccionada.
@@ -131,7 +137,7 @@ priority: "High"
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
-* **Estructura y Layout:** Diálogo modal (`MatDialog`) con 3 tarjetas/secciones apiladas verticalmente en grilla responsiva de 2 o 3 columnas por fila y botón de cierre `"Cerrar"` al pie.
+* **Estructura y Layout:** Diálogo modal (`MatDialog`) con 3 tarjetas/secciones apiladas verticalmente (`CENTRAL OTRO OPERADOR` en 2 columnas, `DATOS SISEGO` en 3 columnas y `DATOS FORMULARIO COTIZACIÓN` en 2 columnas) con desplazamiento vertical interno y botón de cierre `"Cerrar"` al pie.
 * **Manejo de Estado Reactivo:** Señales Angular Signals para controlar carga del detalle (`spnDescargaZip`) y renderizado seguro de campos nulos sin recargar el estado de la tabla padre (`HU-FIJ-037`).
 * **Flujo de Interacción:** El Gestor TDP pulsa `btnVerDetalle` para revisar los 29 campos en `mdlDetalleCotizacion`, pulsa `"Cerrar"`, y pulsa `btnDescargarZip` para descargar localmente el paquete `.zip` y auditar los 3 sustentos técnicos antes de pasar al dictamen (`HU-FIJ-298`).
 
@@ -180,7 +186,7 @@ Escenario: Cierre del modal DETALLE COTIZACIÓN preservando filtros y paginació
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`lbl`, `btn`, `mdl`, `pnl`, `spn`, `tst`).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

@@ -230,9 +230,10 @@ Al accionar el botón de aprobación en la columna `ACCIONES`, el sistema despli
     - Al desmarcar dicha combinatoria, los 4 campos superiores **vuelven a quedar vacíos**.
 * **Regla de Negocio OPEX Mayorista:** El Gestor TDP puede digitar manualmente los 4 campos o seleccionarlos desde **`LISTA DE COMBINATORIAS`** para asociarlos directamente al `ITEMPLAN` y confirmar mediante el botón **`Aceptar`**.
 
-> [!NOTE]
-> **Alcance de Validación de Pruebas en Devolución, Rechazo y Confirmación Final:**  
-> Durante las pruebas funcionales registradas de esta bandeja no se llegó a accionar el botón final **`Aceptar`** ni a abrir los modales de **`Devolver`** y **`Rechazar`**. Por consiguiente, el comportamiento de devolución (rollback a `/reCoti` con motivo obligatorio), rechazo (con motivo obligatorio), mensajes de confirmación posteriores y la generación de solicitud de creación de OC exclusivamente por `MONTO MO` se mantienen heredados de [Validar Cotización Red](cotizacion-validar_cotizacion_red.md) (`/valCoti`) hasta contar con nueva validación de ejecución en ambiente de pruebas.
+> [!IMPORTANT]
+> **Brecha AS-IS Corroborada vs. Requerimiento Mandatorio TO-BE en Devolución y Rechazo:**  
+> En el AS-IS de `/getValidarCotizacionPex` (corroborado en pruebas reales), tanto **`Devolver`** (`"Esta seguro de Devolver la Cotizacion?"`, con etiqueta de botón errónea `"Si, rechazar!"`) como **`Rechazar`** (`"Esta seguro de Cancelar la Cotizacion?"`, botón `"Si, rechazar!"`) despliegan únicamente un diálogo de confirmación simple **sin campo de comentario**.  
+> **Definición TO-BE:** Ambos flujos deben tener **el mismo comportamiento que `Validar Cotización Red` (`/valCoti`)**, incorporando obligatoriamente un **campo de comentario/motivo** tanto en la devolución (`Motivo de devolución`, botón **`Sí, devolver!`**) como en el rechazo (`Motivo de rechazo`, botón **`Sí, rechazar!`**) persistido en `Historial de acciones`.
 
 ---
 
@@ -240,6 +241,7 @@ Al accionar el botón de aprobación en la columna `ACCIONES`, el sistema despli
 
 | Brecha / Aspecto AS-IS | Requerimiento Obligatorio TO-BE |
 | :--- | :--- |
+| **Modales de Devolución y Rechazo sin comentario** (`"Esta seguro de Devolver/Cancelar la Cotizacion?"`, ambos con botón `"Si, rechazar!"`) | Homologar obligatoriamente con `Validar Cotización Red` (`/valCoti`): incorporar **campo de comentario/motivo obligatorio** (`Motivo de devolución` con botón **`Sí, devolver!`** y `Motivo de rechazo` con botón **`Sí, rechazar!`**), bloqueando confirmación vacía (`MSG-FIJ-845`) y registrando el motivo en `Historial de acciones`. |
 | **Columnas 1 y 15 sin encabezado** | Incorporar explícitamente el encabezado **`EVIDENCIA`** en la Columna 1 y el encabezado **`ACCIONES`** en la Columna 15 de la grilla principal (en alineación directa con `Validar Cotización Red`). |
 | **Mensajes finales de confirmación y éxito** | Estandarizar los mensajes posteriores tras aprobar (asociando `PEP 2`/`GRAFO` o combinatoria `OPEX`), devolver o rechazar para que muestren explícitamente el **código de `ITEMPLAN`** procesado y la **acción ejecutada**. |
 | **Trazabilidad unificada entre bandejas** | Garantizar que **`FECHA ENVIO`** y **`USUARIO ENVIO`** exhibidos en esta bandeja coincidan exactamente con `Historial de acciones` y con los módulos de consulta (`Consulta Cotización Red`). |
@@ -337,7 +339,7 @@ sequenceDiagram
 * **[RN-FIJ-002](../../../../../01_glosario/reglas_negocio/fija.md) (Asociación Presupuestal Directa sin Validación Automática por Subproyecto):** A diferencia de `/valCoti`, en `VALIDAR COTIZACIÓN MAYORISTA` no se valida automáticamente presupuesto a nivel de subproyecto; la imputación se realiza directamente en el modal `APROBAR COTIZACIÓN` (`PEP 2`/`GRAFO` para CAPEX o `LÍNEA OPEX`/`CECO`/`CUENTA`/`ÁREA FUNCIONAL` para OPEX).
 * **[RN-FIJ-015](../../../../../01_glosario/reglas_negocio/fija.md) (Auditoría de Evidencia y Estandarización de Columnas TO-BE):** Expone la evidencia adjunta en la Columna 1 (`EVIDENCIA` TO-BE) y las acciones en la Columna 15 (`ACCIONES` TO-BE).
 * **[RN-FIJ-016](../../../../../01_glosario/reglas_negocio/fija.md) (Autocompletado Bidireccional en `LISTA DE COMBINATORIAS` OPEX):** Marcar una combinatoria activa en `ACCIÓN` (verificación) puebla automáticamente `LÍNEA OPEX`, `CECO`, `CUENTA` y `ÁREA FUNCIONAL`; desmarcarla limpia los 4 campos.
-* **[RN-FIJ-017](../../../../../01_glosario/reglas_negocio/fija.md) (Herencia Operativa de Devolución y Rechazo desde `/valCoti`):** Devolución opera como rollback hacia `/reCoti` con motivo obligatorio y Rechazo retira el expediente con motivo obligatorio.
+* **[RN-FIJ-017](../../../../../01_glosario/reglas_negocio/fija.md) (Homologación TO-BE de Devolución y Rechazo con Comentario Obligatorio):** Corrige la brecha AS-IS (diálogos simples sin campo de texto y botón erróneo `Si, rechazar!` en devolución) exigiendo en TO-BE comentario/motivo obligatorio tanto en Devolución (rollback hacia `/reCoti`, botón `Sí, devolver!`) como en Rechazo (botón `Sí, rechazar!`), igual que en `/valCoti`.
 * **[RN-FIJ-018](../../../../../01_glosario/reglas_negocio/fija.md) (Integridad Económica):** `MONTO TOTAL` equivale exactamente a `MONTO MO` + `MONTO MAT`.
 * **[RN-FIJ-019](../../../../../01_glosario/reglas_negocio/fija.md) (Regla Transversal de Solicitud OC Heredada):** Al aprobar la cotización, cualquier generación de solicitud de creación de Orden de Compra considera exclusivamente `MONTO MO` (el componente `MAT` nunca se contabiliza en solicitudes de OC).
 * **[RN-FIJ-020](../../../../../01_glosario/reglas_negocio/fija.md) (Estandarización de Confirmaciones TO-BE):** Todo mensaje final tras aprobar, devolver o rechazar debe incluir explícitamente el código `ITEMPLAN` procesado y la acción ejecutada.

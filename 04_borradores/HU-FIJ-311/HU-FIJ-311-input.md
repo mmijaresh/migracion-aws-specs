@@ -41,7 +41,7 @@ priority: "Medium"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Despliegue Fija — Cotización — Consultar Cotización Sisegos (`CONSULTA SISEGO`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (8 perfiles SSOT del módulo) y Empresa Colaboradora (EECC) (`TERRITORIO_INGENIERIA_CONTRATAS`) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Accionar desde la columna `ACCIÓN` de `CONSULTA SISEGO`: (1) la descarga en un paquete comprimido **`.zip`** de los archivos adjuntos cargados en la cotización (`PERFIL`, `SISEGO COTIZADO`, `RUTAS (KMZ)`), y (2) la apertura de la vista cartográfica en Google Maps del simulador **`OPTIMAL ROUTE`** (`DATOS DEL PRE-DISEÑO`) con sus 12 campos informativos y su selector de 4 capas geográficas (`SITIOS ARQUEOLÓGICOS`, `VÍAS METROPOLITANAS`, `DISTRITOS RESTRICTIVOS`, `ÁREAS NATURALES`) (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Accionar desde la columna `ACCIÓN` de `CONSULTA SISEGO`: (1) la descarga en un paquete comprimido **`.zip`** de los archivos adjuntos cargados en la cotización (`PERFIL`, `SISEGO COTIZADO`, `RUTAS (KMZ)` — disponible en registros ya cotizados), y (2) la apertura de la vista cartográfica en Google Maps del simulador **`OPTIMAL ROUTE`** (`DATOS DEL PRE-DISEÑO`) con sus 8 campos superiores + botón `Buscar`, sus 4 indicadores de facilidad (`CÓDIGO FACILIDAD`, `TIPO`, `HILOS DISPONIBLES`, `UBICACIÓN DE CTO`), selector `Mapa`/`Satélite` y panel `CAPAS` con 4 capas geográficas (`SITIOS ARQUEOLÓGICOS`, `VIAS METROPOLITANAS`, `DISTRITOS RESTRICTIVOS`, `AREAS NATURALES`) (✅ Entregado)
 * **Valor / Beneficio (Para):** Recuperar de forma íntegra los sustentos documentales históricos de cualquier cotización Sisego y contar con acceso referencial a la vista de pre-diseño geográfico cuando se requiera auditar facilidades o restricciones territoriales (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -65,6 +65,13 @@ priority: "Medium"
   * La consulta principal (`HU-FIJ-044`), `DETALLE COTIZACIÓN` (`HU-FIJ-309`) y `LOG COTIZACIÓN` (`HU-FIJ-310`).
   * La edición de rutas, capas geográficas o reemplazo de adjuntos. (✅ Entregado)
 
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Controles de Descarga `.zip` y Simulador en `ACCIÓN` | [Boton maleta y globo.png](assets/Boton%20maleta%20y%20globo.png) | Corrobora los disparadores `btnDescargarAdjuntos` (descarga `.zip`) y `btnSimuladorOptimalRoute` (simulador cartográfico) dentro de los 4 botones de solo lectura de la columna `ACCIÓN` en registros cotizados/aprobados. |
+| Vista Cartográfica `OPTIMAL ROUTE` — `DATOS DEL PRE-DISEÑO` | [Pre-Diseño.png](assets/Pre-Dise%C3%B1o.png) | Corrobora el título `OPTIMAL ROUTE`, sección `DATOS DEL PRE-DISEÑO` con 8 campos superiores (`ITEMPLAN:` `26-9393066012`, `PROYECTO` `SISEGOS`, `CODIGO CL:` `CL-387494`, `CLASIFICACIÓN` `ESTUDIO ESPECIAL GRIS`, `TIPO CLIENTE` `EDIFICIO MONOCLIENTE`, `SUBPROYECTO` `EMPRESAS`, `COORDENADA X:` `-76.97314206821`, `COORDENADA Y:` `-12.085095271936`), botón `Buscar`, fila inferior de 4 indicadores (`CÓDIGO FACILIDAD: MO`, `TIPO: MDF`, `HILOS DISPONIBLES: null`, `UBICACIÓN DE CTO: null`), panel `CAPAS` con 4 casillas (`SITIOS ARQUEOLÓGICOS`, `VIAS METROPOLITANAS`, `DISTRITOS RESTRICTIVOS`, `AREAS NATURALES`) y mapa Google Maps con selector `Mapa`/`Satélite` y pantalla completa. |
+
 ---
 
 ## 3. Comportamiento de Pantalla y Matriz de Campos
@@ -73,11 +80,12 @@ priority: "Medium"
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `btnDescargarAdjuntos` | Botón de Fila (Col. `ACCIÓN`) | Sí | Botón de descarga (`onClick`). | Solicita empaquetado `.zip` de `PERFIL`, `SISEGO COTIZADO` y `RUTAS (KMZ)`; ante ausencia notifica `MSG-FIJ-855`. | ✅ Entregado |
-| `btnSimuladorOptimalRoute` | Botón de Fila (Col. `ACCIÓN`) | No | Botón de mapa — *"Simulador de Cotización"* (`onClick`). | Abre la vista cartográfica `pnlOptimalRouteMapa` (`DATOS DEL PRE-DISEÑO` — `OPTIMAL ROUTE`). *(Nota operativa: uso poco frecuente; evaluar vigencia/prioridad TO-BE).* | ✅ Entregado |
-| `pnlDatosPreDiseno` | Panel Informativo (12 Campos) | No | Cabecera **`DATOS DEL PRE-DISEÑO`** en modo solo lectura. | Muestra: `ITEMPLAN`, `PROYECTO`, `CÓDIGO CL`, `CLASIFICACIÓN`, `TIPO CLIENTE`, `SUBPROYECTO`, `COORDENADA X`, `COORDENADA Y`, `CÓDIGO FACILIDAD`, `TIPO MDF`, `HILOS DISPONIBLES`, `UBICACIÓN DE CTO`. | ✅ Entregado |
-| `chkCapaSitiosArqueologicos` / `chkCapaViasMetropolitanas` / `chkCapaDistritosRestrictivos` / `chkCapaAreasNaturales` | 4 Casillas Selector de Capas | No | Activan/desactivan superposiciones geográficas en el mapa (`onChange`). | Capas literales exactas: **`SITIOS ARQUEOLÓGICOS`**, **`VÍAS METROPOLITANAS`**, **`DISTRITOS RESTRICTIVOS`**, **`ÁREAS NATURALES`**. | ✅ Entregado |
-| `pnlOptimalRouteMapa` | Visor Cartográfico (Google Maps) | No | Renderiza ubicación georreferenciada (`COORDENADA X`, `COORDENADA Y`) y capas activadas. | Solo lectura; cierre/retorno limpio hacia `CONSULTA SISEGO`. | ✅ Entregado |
+| `btnDescargarAdjuntos` | Botón de Fila (Col. `ACCIÓN`) | Condicional | Acción de descarga documental en `.zip` (`onClick`). Visible únicamente en registros ya cotizados (oculto en `PDT COTIZACIÓN`). | Solicita empaquetado `.zip` de `PERFIL`, `SISEGO COTIZADO` y `RUTAS (KMZ)`; ante ausencia excepcional notifica `MSG-FIJ-855`. | ✅ Entregado |
+| `btnSimuladorOptimalRoute` | Botón de Fila (Col. `ACCIÓN`) | No | Acción *"Simulador de Cotización"* (`onClick`). | Abre la vista cartográfica `pnlOptimalRouteMapa` (`OPTIMAL ROUTE` — `DATOS DEL PRE-DISEÑO`). *(Nota operativa: uso poco frecuente; evaluar vigencia/prioridad TO-BE).* | ✅ Entregado |
+| `pnlDatosPreDiseno` | Panel Informativo (8 Campos + 4 Indicadores) | No | Cabecera **`DATOS DEL PRE-DISEÑO`** en modo solo lectura/consulta. | 8 campos superiores: `ITEMPLAN:`, `PROYECTO`, `CODIGO CL:`, `CLASIFICACIÓN`, `TIPO CLIENTE`, `SUBPROYECTO`, `COORDENADA X:`, `COORDENADA Y:`; fila inferior de 4 indicadores: `CÓDIGO FACILIDAD:`, **`TIPO:`** (ej. `MDF`), `HILOS DISPONIBLES:` (tolera `null`), `UBICACIÓN DE CTO:` (tolera `null`). | ✅ Entregado |
+| `btnBuscarPreDiseno` | Botón de Consulta en Pre-Diseño | No | Rotulado **`Buscar`** debajo de los 8 campos superiores (`onClick`). | Refresca la localización/datos del pre-diseño sobre el mapa según los parámetros cargados. | ✅ Entregado |
+| `chkCapaSitiosArqueologicos` / `chkCapaViasMetropolitanas` / `chkCapaDistritosRestrictivos` / `chkCapaAreasNaturales` | 4 Casillas en Panel `CAPAS` | No | Activan/desactivan superposiciones geográficas en el mapa (`onChange`). | Capas literales As-Is (To-Be con tildes): **`SITIOS ARQUEOLÓGICOS`**, **`VIAS METROPOLITANAS`** (`VÍAS METROPOLITANAS`), **`DISTRITOS RESTRICTIVOS`**, **`AREAS NATURALES`** (`ÁREAS NATURALES`). | ✅ Entregado |
+| `pnlOptimalRouteMapa` | Visor Cartográfico (Google Maps) | No | Renderiza ubicación georreferenciada (`COORDENADA X`, `COORDENADA Y`), selector `Mapa`/`Satélite`, pantalla completa y capas activadas. | Solo lectura; cierre/retorno limpio hacia `CONSULTA SISEGO`. | ✅ Entregado |
 | `spnDescargaZip` / `tstNotificacionAlerta` | Spinner y Toast | No | Feedback durante descarga `.zip` o carga de mapa y avisos `MSG-FIJ-855` / `MSG-FIJ-856`. | Mantiene la grilla operativa. | ✅ Entregado |
 
 ---
@@ -104,7 +112,7 @@ priority: "Medium"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; las evidencias visuales As-Is de referencia quedan vinculadas de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de controles y mapa.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
@@ -121,7 +129,7 @@ priority: "Medium"
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
-* **Estructura y Layout:** Descarga directa en segundo plano para `.zip` y vista/modal auxiliar responsiva para `DATOS DEL PRE-DISEÑO` (`OPTIMAL ROUTE`) con panel lateral de 12 atributos + 4 checkboxes de capas y visor cartográfico.
+* **Estructura y Layout:** Descarga directa en segundo plano para `.zip` y vista auxiliar responsiva para `OPTIMAL ROUTE` (`DATOS DEL PRE-DISEÑO`) con panel superior de 8 campos + botón `Buscar` + barra de 4 indicadores de facilidad, panel `CAPAS` con 4 checkboxes y visor cartográfico (`Mapa`/`Satélite`).
 * **Manejo de Estado Reactivo:** Angular Signals para el estado de descarga y visibilidad de cada capa geográfica.
 * **Flujo de Interacción:** Desde `CONSULTA SISEGO`, el usuario descarga el `.zip` con un clic o abre `OPTIMAL ROUTE` para inspeccionar el pre-diseño y activar/desactivar capas geográficas, retornando luego a la bandeja.
 
@@ -168,7 +176,7 @@ Escenario: Cierre de la vista OPTIMAL ROUTE preservando filtros y paginación en
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`lbl`, `btn`, `chk`, `mdl`, `pnl`, `spn`, `tst`).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

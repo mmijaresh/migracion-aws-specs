@@ -77,6 +77,15 @@ priority: "Critical"
   * La lectura de `DETALLE COTIZACIÓN` y descarga `.zip` (cubierta en `HU-FIJ-297`).
   * La recepción asíncrona del dictamen final proveniente de Web Smart (`Aprobado` / `Rechazado`). (✅ Entregado)
 
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Diálogo de Validación — Aprobación | [Mensaje validación - aprobación.png](assets/Mensaje%20validaci%C3%B3n%20-%20aprobaci%C3%B3n.png) | Corrobora el diálogo `mdlConfirmarEnvioWebSmart` con título `"¿Está seguro de realizar esta acción?"`, mensaje `"Al aceptar se enviará la cotización a sisego web."` y botones `"Aceptar"` y `"Cerrar"`. |
+| Diálogo de Éxito — Aprobación | [Mensaje de confirmación - aprobación.png](assets/Mensaje%20de%20confirmaci%C3%B3n%20-%20aprobaci%C3%B3n.png) | Corrobora el modal de resultado exitoso `mdlResultadoDictamen` tras aprobar: título As-Is `"Se aprobó correctamente"`, subtítulo `"correcto"`, botón `"OK"` y recarga automática de la grilla removiendo la fila confirmada. |
+| Diálogo de Validación — Rechazo | [Mensaje validación - rechazo.png](assets/Mensaje%20validaci%C3%B3n%20-%20rechazo.png) | Corrobora el diálogo `mdlRechazarCotizacion` con título `"¿Está seguro de realizar esta acción?"`, mensaje literal As-Is `"Al aceptar volverá al estado PDTE COTIZACIÓN, si está seguro, ingrese la observación y acepte."`, campo editable `Observación` (ej. `pruebas dev`) y botones `"Aceptar"` y `"Cerrar"`. |
+| Diálogo de Éxito — Rechazo | [Mensaje de confirmación - rechazo.png](assets/Mensaje%20de%20confirmaci%C3%B3n%20-%20rechazo.png) | Corrobora el modal de resultado exitoso `mdlResultadoDictamen` tras rechazar: título As-Is `"Se rechazó correctamente"`, subtítulo `"correcto"`, botón `"OK"` y recarga automática de la grilla retirando la fila devuelta. |
+
 ---
 
 ## 3. Comportamiento de Pantalla y Matriz de Campos
@@ -85,16 +94,18 @@ priority: "Critical"
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `btnConfirmarAprobar` | Botón de Fila (Col. `ACCIÓN`) | Sí | Ícono de verificación para confirmar cotización (`onClick`). | Abre `mdlConfirmarEnvioWebSmart` pasando el `CÓDIGO` seleccionado. | ✅ Entregado |
+| `btnConfirmarAprobar` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción de confirmación/aprobación en fila de la grilla (`onClick`). | Abre `mdlConfirmarEnvioWebSmart` pasando el `CÓDIGO` seleccionado. | ✅ Entregado |
 | `mdlConfirmarEnvioWebSmart` | Modal de Confirmación | Sí | Diálogo de confirmación de envío hacia Web Smart. | Muestra título literal **`"¿Está seguro de realizar esta acción?"`** y mensaje literal **`"Al aceptar se enviará la cotización a sisego web."`**. | ✅ Entregado |
-| `btnAceptarConfirmacion` | Botón de Confirmación | Sí | Rotulado **`"Aceptar"`** (`onClick`). | Deshabilita botones mostrando `spnProcesandoDictamen`, ejecuta transmisión a Web Smart y, ante éxito, muestra `MSG-FIJ-796`, cierra el modal y retira la fila de la grilla. | ✅ Entregado |
+| `btnAceptarConfirmacion` | Botón de Confirmación | Sí | Rotulado **`"Aceptar"`** (`onClick`). | Deshabilita botones mostrando `spnProcesandoDictamen`, ejecuta transmisión a Web Smart y, ante éxito, cierra el diálogo de confirmación, abre `mdlResultadoDictamen` (`MSG-FIJ-796`, en As-Is `"Se aprobó correctamente"` / `"correcto"`) y recarga la grilla retirando la fila procesada. | ✅ Entregado |
 | `btnCerrarConfirmacion` | Botón de Descarte | Sí | Rotulado **`"Cerrar"`** (`onClick`). | Cierra `mdlConfirmarEnvioWebSmart` sin transmitir a Web Smart ni cambiar el estado `PDT CONFIRMACIÓN`. | ✅ Entregado |
-| `btnRechazar` | Botón de Fila (Col. `ACCIÓN`) | Sí | Ícono `X` para rechazar y devolver a `PDT COTIZACIÓN` (`onClick`). | Abre `mdlRechazarCotizacion` inicializando `frmRechazoCotizacion`. | ✅ Entregado |
-| `mdlRechazarCotizacion` | Modal de Rechazo | Sí | Diálogo de rollback a `PDT COTIZACIÓN` con captura obligatoria de sustento. | Muestra título literal **`"¿Está seguro de realizar esta acción?"`** y mensaje literal **`"Al aceptar volverá al estado PDT COTIZACIÓN, si está seguro, ingrese la observación y acepte."`**. | ✅ Entregado |
+| `btnRechazar` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción de rechazo/rollback en fila de la grilla (`onClick`). | Abre `mdlRechazarCotizacion` inicializando `frmRechazoCotizacion`. | ✅ Entregado |
+| `mdlRechazarCotizacion` | Modal de Rechazo | Sí | Diálogo de rollback a `PDT COTIZACIÓN` con captura obligatoria de sustento. | Muestra título literal **`"¿Está seguro de realizar esta acción?"`** y mensaje literal As-Is **`"Al aceptar volverá al estado PDTE COTIZACIÓN, si está seguro, ingrese la observación y acepte."`** *(en To-Be normalizar `PDTE COTIZACIÓN` a `PDT COTIZACIÓN`)*. | ✅ Entregado |
 | `frmRechazoCotizacion` | Formulario Reactivo | Sí | Agrupa `txtObservacionRechazo` y valida obligatoriedad antes del envío (`onSubmit`). | Impide envío si la observación está vacía o compuesta únicamente por espacios. | ✅ Entregado |
-| `txtObservacionRechazo` | Área de Texto (`textarea`) | Sí | Campo literal **`Observación`** (`onInput` / `onBlur`). | Obligatorio (`Validators.required`, trim no vacío). Al dejarlo vacío e intentar aceptar despliega alerta `MSG-FIJ-794`. | ✅ Entregado |
-| `btnAceptarRechazo` | Botón de Confirmación | Sí | Rotulado **`"Aceptar"`** (`onClick`). | Valida `txtObservacionRechazo`, muestra `spnProcesandoDictamen`, ejecuta rollback a `PDT COTIZACIÓN`, muestra `MSG-FIJ-797`, cierra el modal y retira la fila de la cola. | ✅ Entregado |
+| `txtObservacionRechazo` | Área de Texto (`textarea`) | Sí | Campo literal **`Observación`** (`onInput` / `onBlur`, ej. `pruebas dev`). | Obligatorio (`Validators.required`, trim no vacío). Al dejarlo vacío e intentar aceptar despliega alerta `MSG-FIJ-794`. | ✅ Entregado |
+| `btnAceptarRechazo` | Botón de Confirmación | Sí | Rotulado **`"Aceptar"`** (`onClick`). | Valida `txtObservacionRechazo`, muestra `spnProcesandoDictamen`, ejecuta rollback a `PDT COTIZACIÓN`, cierra el diálogo de rechazo, abre `mdlResultadoDictamen` (`MSG-FIJ-797`, en As-Is `"Se rechazó correctamente"` / `"correcto"`) y recarga la grilla retirando la fila de la cola. | ✅ Entregado |
 | `btnCerrarRechazo` | Botón de Descarte | Sí | Rotulado **`"Cerrar"`** (`onClick`). | Descarta lo digitado en `txtObservacionRechazo` y cierra `mdlRechazarCotizacion` sin alterar el estado del expediente. | ✅ Entregado |
+| `mdlResultadoDictamen` | Modal de Resultado Exitoso | Sí | Diálogo posterior al dictamen (aprobación o rechazo). | En As-Is muestra título `"Se aprobó correctamente"` o `"Se rechazó correctamente"` con subtítulo `"correcto"`; en To-Be estandariza el texto descriptivo (`MSG-FIJ-796` / `MSG-FIJ-797`) con el código `CL` afectado. | ✅ Entregado |
+| `btnOkResultadoDictamen` | Botón de Cierre de Resultado | Sí | Rotulado **`"OK"`** (`onClick`). | Cierra `mdlResultadoDictamen` devolviendo el foco a la grilla ya actualizada. | ✅ Entregado |
 | `spnProcesandoDictamen` | Spinner de Carga | No | Indicador de procesamiento durante la confirmación (Web Smart) o rollback. | Bloquea dobles envíos mientras el servidor completa la transacción. | ✅ Entregado |
 | `tstNotificacionAlerta` | Notificación Toast | No | Muestra confirmación o bloqueo de negocio/integración. | Despliega `MSG-FIJ-791`, `MSG-FIJ-792`, `MSG-FIJ-794`, `MSG-FIJ-795`, `MSG-FIJ-796` o `MSG-FIJ-797`. | ✅ Entregado |
 
@@ -116,9 +127,9 @@ priority: "Critical"
 
 ## 5. Mensajería Oficial del Sistema (SSOT Desduplicada)
 
-* **Mensajes de Éxito:**
-  * `MSG-FIJ-796`: `"Cotización confirmada y enviada exitosamente a sisego web."`
-  * `MSG-FIJ-797`: `"Cotización rechazada: el registro retornó al estado PDT COTIZACIÓN con la observación registrada."`
+* **Mensajes de Éxito (Modal `mdlResultadoDictamen` con botón `"OK"`):**
+  * `MSG-FIJ-796`: `"Cotización confirmada y enviada exitosamente a sisego web."` *(Referencia As-Is corroborada: título `"Se aprobó correctamente"` / subtítulo `"correcto"`; en To-Be estandarizar con `MSG-FIJ-796` y código `CL`).*
+  * `MSG-FIJ-797`: `"Cotización rechazada: el registro retornó al estado PDT COTIZACIÓN con la observación registrada."` *(Referencia As-Is corroborada: título `"Se rechazó correctamente"` / subtítulo `"correcto"`; en To-Be estandarizar con `MSG-FIJ-797` y código `CL`).*
 * **Mensajes de Validación y Bloqueo:**
   * `MSG-FIJ-791`: `"Su sesión ha caducado. Ingrese nuevamente para continuar."`
   * `MSG-FIJ-792`: `"Acceso denegado: Solo los Gestores de Integratel (TDP) pueden operar la Bandeja Validación Cotización Sisegos."`
@@ -126,13 +137,13 @@ priority: "Critical"
   * `MSG-FIJ-795`: `"Error al enviar la cotización a sisego web (Web Smart). La operación no se completó."`
 * **Textos Literales de Diálogos de Confirmación:**
   * Confirmación Web Smart: `"¿Está seguro de realizar esta acción?"` / `"Al aceptar se enviará la cotización a sisego web."`
-  * Rechazo (Rollback): `"¿Está seguro de realizar esta acción?"` / `"Al aceptar volverá al estado PDT COTIZACIÓN, si está seguro, ingrese la observación y acepte."`
+  * Rechazo (Rollback): `"¿Está seguro de realizar esta acción?"` / As-Is: `"Al aceptar volverá al estado PDTE COTIZACIÓN, si está seguro, ingrese la observación y acepte."` *(To-Be normalizado: `PDT COTIZACIÓN`)*.
 
 ---
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; las evidencias visuales As-Is de referencia quedan vinculadas de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de textos y flujos.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
@@ -140,12 +151,16 @@ priority: "Critical"
   * *Función Operativa:* Solicita confirmación explícita al Gestor TDP antes de enviar la cotización hacia **Web Smart** (`sisego web`).
   * *Evento / Acción Disparadora:* `onClick` en `btnConfirmarAprobar` abre el modal; `onClick` en `btnAceptarConfirmacion` dispara el envío transaccional y actualización de estado; `onClick` en `btnCerrarConfirmacion` cancela.
   * *Validación y Reglas Asociadas:* Garantiza atomicidad con Web Smart (`RN-FIJ-018`) evitando que el registro pase a `PDT APROBACIÓN` si el envío externo falla.
-  * *Feedback Visual al Usuario:* Spinner `spnProcesandoDictamen`, notificación `MSG-FIJ-796` (éxito) o `MSG-FIJ-795` (error con rollback), y remoción automática de la fila tras el éxito.
+  * *Feedback Visual al Usuario:* Spinner `spnProcesandoDictamen`, diálogo de resultado exitoso `mdlResultadoDictamen` (`MSG-FIJ-796` con botón `"OK"`, reemplazando el texto genérico As-Is `"Se aprobó correctamente"` / `"correcto"`) o notificación `MSG-FIJ-795` (error con rollback), y recarga automática de la grilla removiendo la fila tras el éxito.
 * **`mdlRechazarCotizacion` (`frmRechazoCotizacion`, `txtObservacionRechazo`, `btnAceptarRechazo`, `btnCerrarRechazo`):**
   * *Función Operativa:* Captura obligatoriamente la observación sustentatoria del Gestor TDP para ejecutar el rollback controlado del Sisego hacia `PDT COTIZACIÓN`.
   * *Evento / Acción Disparadora:* `onClick` en `btnRechazar` abre el modal; `onInput` valida contenido no vacío en `txtObservacionRechazo`; `onClick` en `btnAceptarRechazo` ejecuta el rollback; `onClick` en `btnCerrarRechazo` descarta.
   * *Validación y Reglas Asociadas:* Bloquea envío con observación vacía (`MSG-FIJ-794`); garantiza que el registro no se cancele, sino que retorne a `PDT COTIZACIÓN` en `COTIZACIÓN INDIVIDUAL` (`RN-FIJ-026`).
-  * *Feedback Visual al Usuario:* Alerta de validación inline si `txtObservacionRechazo` está vacío, notificación `MSG-FIJ-797` al completarse y retiro inmediato de la fila de `CONFIRMAR COTIZACIÓN`.
+  * *Feedback Visual al Usuario:* Alerta de validación inline si `txtObservacionRechazo` está vacío, diálogo de resultado exitoso `mdlResultadoDictamen` (`MSG-FIJ-797` con botón `"OK"`, reemplazando el texto genérico As-Is `"Se rechazó correctamente"` / `"correcto"`) y recarga inmediata de la grilla retirando la fila de `CONFIRMAR COTIZACIÓN`.
+* **`mdlResultadoDictamen` (`btnOkResultadoDictamen`):**
+  * *Función Operativa:* Confirma formalmente al Gestor TDP que el dictamen (aprobación hacia Web Smart o rechazo/rollback) fue persistido con éxito.
+  * *Evento / Acción Disparadora:* Se abre automáticamente tras respuesta HTTP `200` de confirmación o rechazo; `onClick` en `btnOkResultadoDictamen` (`"OK"`) cierra el diálogo y mantiene visible la grilla actualizada.
+  * *Validación y Reglas Asociadas:* Preserva los criterios de filtro y paginación activos en la consola To-Be sin reiniciar el selector de registros (mejora sobre el reinicio de etiqueta observado en As-Is).
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
@@ -165,7 +180,7 @@ Escenario: Confirmación exitosa de cotización y envío síncrono hacia Web Sma
   Cuando pulsa "btnConfirmarAprobar", visualiza "¿Está seguro de realizar esta acción?" y "Al aceptar se enviará la cotización a sisego web." y pulsa "btnAceptarConfirmacion" ("Aceptar")
   Entonces el backend transmite la cotización a Web Smart ("sisego web") exitosamente
   Y actualiza el estado a "PDT APROBACIÓN", marca "BAND. CONFIRMACIÓN" como "Aprobado en Bandeja de Confirmación" y actualiza "FECHA ENVIO COTIZACIÓN" y "USUARIO ENVIO COTIZACIÓN"
-  Y despliega "MSG-FIJ-796" removiendo la fila de la grilla de "CONFIRMAR COTIZACIÓN".
+  Y despliega el diálogo de resultado exitoso "mdlResultadoDictamen" con "MSG-FIJ-796" y botón "OK", removiendo la fila de la grilla de "CONFIRMAR COTIZACIÓN".
 
 @HU-FIJ-298 @happy_path @rollback
 Escenario: Rechazo exitoso con observación obligatoria y rollback a PDT COTIZACIÓN
@@ -174,7 +189,7 @@ Escenario: Rechazo exitoso con observación obligatoria y rollback a PDT COTIZAC
   Y registra una observación válida en "txtObservacionRechazo" y pulsa "btnAceptarRechazo" ("Aceptar")
   Entonces el sistema ejecuta rollback devolviendo la cotización a estado "PDT COTIZACIÓN" sin cancelar la obra
   Y actualiza "BAND. CONFIRMACIÓN" a "Rechazado en Bandeja de Confirmación" dejando visible usuario, fecha y observación para la EECC en "COTIZACIÓN INDIVIDUAL"
-  Y muestra "MSG-FIJ-797" retirando la fila de la cola de confirmación.
+  Y muestra el diálogo de resultado exitoso "mdlResultadoDictamen" con "MSG-FIJ-797" y botón "OK", retirando la fila de la cola de confirmación.
 
 @HU-FIJ-298 @negative @validation
 Escenario: Bloqueo de rechazo cuando el campo Observación se encuentra vacío
@@ -208,7 +223,7 @@ Escenario: Cierre de los modales de confirmación o rechazo preservando estado P
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`txt`, `lbl`, `btn`, `mdl`, `spn`, `frm`, `tst`).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

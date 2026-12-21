@@ -42,7 +42,7 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Despliegue Fija — Cotización — Validar Cotización Red (`VALIDAR COTIZACION`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (`DESPLIEGUE_APAGADOS_GESTOR`, `DESPLIEGUE_REDES_GESTOR`, `TERRITORIO_INGENIERIA_SISEGOS_GESTOR`, `TERRITORIO_INGENIERIA_VERTICAL_GESTOR`, `TERRITORIO_INGENIERIA_GESTOR`, `TERRITORIO_INGENIERIA_SOPORTE`, `TERRITORIO_INGENIERIA_JEFE`, `TERRITORIO_PEX_GESTOR`, `TERRITORIO_PEX_CERTIFICADOR`, `TERRITORIO_PEX_HFC_OPERACIONES`, `OYM_CENTROLIMA_GESTOR`, `OYM_NORORIENTE_GESTOR`, `OYM_JEFE`, `PLANACCESOS_TRANSPORTE_GESTOR`, `DESPLIEGUE_SOPORTE`, `TI_SOPORTE`, `SEGOPE_SOD_ANALISTA`) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Acceder de forma exclusiva como Gestor TDP a `VALIDAR COTIZACION`, filtrar las cotizaciones enviadas por las Empresas Colaboradoras mediante los 4 filtros literales (`ItemPlan`, `EECC`, `Proyecto` y `SubProyecto` dependiente) accionando `BUSCAR`, visualizar la grilla de 14 columnas incorporando explícitamente los encabezados TO-BE **`EVIDENCIA`** (Columna 1) y **`ACCIONES`** (Columna 14) junto con `USUARIO ENVIO` y `FECHA ENVIO` exactos de la EECC, y operar el buscador `"Buscar registros..."`, paginador (`15 Registros`, `30`, `45`, `Todo`), pie `Showing X to Y of Z entries` / `Ningún dato disponible en esta tabla`, impresión, pantalla completa y exportación en `Excel (.xlsx)` y `CSV (.csv)` (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Acceder de forma exclusiva como Gestor TDP a `VALIDAR COTIZACION` (con carga inicial automática de cotizaciones pendientes), filtrar las cotizaciones enviadas por las Empresas Colaboradoras mediante los 4 filtros literales (`ItemPlan`, `EECC`, `Proyecto` y `SubProyecto` dependiente) accionando `Buscar`, visualizar la grilla de 14 columnas incorporando explícitamente los encabezados TO-BE **`EVIDENCIA`** (Columna 1) y **`ACCIONES`** (Columna 14) junto con `USUARIO ENVIO` y `FECHA ENVIO` exactos de la EECC, y operar el buscador `"Buscar registros..."`, paginador (`15 Registros`, `30`, `45`, `Todo`), pie `Showing X to Y of Z entries` / `Ningún dato disponible en esta tabla`, impresión, pantalla completa y exportación en `Excel (.xlsx)` y `CSV (.csv)` (✅ Entregado)
 * **Valor / Beneficio (Para):** Centralizar, priorizar y auditar con segregación estricta de funciones (bloqueando todo acceso EECC) las cotizaciones de Red Fija pendientes de dictamen técnico-presupuestal, asegurando trazabilidad exacta del usuario y fecha de envío (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -60,13 +60,19 @@ priority: "High"
 
 ## 2. Contexto Operativo y Alcance
 
-* **Contexto de Negocio:** Una vez que la EECC envía formalmente una cotización desde `REGISTRAR COTIZACIÓN` (`HU-FIJ-302`), el expediente desaparece de la bandeja de registro para TDP e ingresa automáticamente a `VALIDAR COTIZACION` para su revisión por el Gestor de Integratel. En el AS-IS las columnas 1 y 14 carecen de encabezado; en el modelo TO-BE se nombran explícitamente **`EVIDENCIA`** y **`ACCIONES`**. Asimismo, `USUARIO ENVIO` (ej. `BMESA3`) y `FECHA ENVIO` (`DD/MM/YYYY`) exhiben la autoría exacta de la EECC y deben mantenerse 100% coherentes con el historial y con `Consulta Cotización Red`. (✅ Entregado)
-* **Paso previo en la operación:** La EECC envió la cotización en Etapa 4 desde `REGISTRAR COTIZACIÓN` (`HU-FIJ-302`). (✅ Entregado)
-* **Paso posterior en la operación:** Desde las 14 columnas de la grilla, el Gestor TDP revisa la evidencia adjunta (`HU-FIJ-304`) y ejecuta uno de los 3 dictámenes excluyentes en `ACCIONES`: Aprobar con control CAPEX/OPEX y Solicitud OC (`HU-FIJ-305`), Devolver como rollback (`HU-FIJ-306`) o Rechazar (`HU-FIJ-307`). (✅ Entregado)
+* **Contexto de Negocio:** Una vez que la EECC envía formalmente una cotización desde `REGISTRAR COTIZACION` (`HU-FIJ-302`), el expediente sale de la bandeja de registro e ingresa automáticamente a `VALIDAR COTIZACION` (mostrándose en la carga inicial sin requerir pulsar `Buscar`) para su revisión por el Gestor de Integratel. En el AS-IS las columnas 1 y 14 carecen de encabezado; en el modelo TO-BE se nombran explícitamente **`EVIDENCIA`** y **`ACCIONES`**. Asimismo, `USUARIO ENVIO.` (ej. `cgutierrez3`, `BMESA3`) y `FECHA ENVIO.` (`DD/MM/YYYY`) exhiben la autoría exacta de la EECC y deben mantenerse 100% coherentes con el historial y con `Consulta Cotización Red`. (✅ Entregado)
+* **Paso previo en la operación:** La EECC envió la cotización en Etapa 4 desde `REGISTRAR COTIZACION` (`HU-FIJ-302`). (✅ Entregado)
+* **Paso posterior en la operación:** Desde las 14 columnas de la grilla, el Gestor TDP descarga/revisa la evidencia adjunta (`HU-FIJ-304`) y ejecuta uno de los 3 dictámenes excluyentes en `ACCIONES`: Aprobar con control CAPEX/OPEX y Solicitud OC (`HU-FIJ-305`), Devolver como rollback (`HU-FIJ-306`) o Rechazar (`HU-FIJ-307`). (✅ Entregado)
 * **Premisas de Estado:** Solo ingresan obras en `Pre Registro` con cotización enviada a validación (proyectos generales de Red Fija; los proyectos `MAYORISTA` se enrutan a `VALIDAR COTIZACIÓN MAYORISTA`). (✅ Entregado)
 * 🚫 **Fuera de Alcance:**
   * La descarga/apertura de la evidencia de la Columna 1 (`HU-FIJ-304`).
   * Los dictámenes de Aprobación CAPEX/OPEX + OC (`HU-FIJ-305`), Devolución (`HU-FIJ-306`) y Rechazo (`HU-FIJ-307`). (✅ Entregado)
+
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Filtros y Grilla Principal | [Filtros y grilla principal.png](assets/Filtros%20y%20grilla%20principal.png) | Corrobora título `VALIDAR COTIZACION`, los 4 filtros (`ItemPlan`, `EECC`, `Proyecto`, `SubProyecto`), botón `Buscar`, carga inicial predeterminada de registros pendientes, buscador `"Buscar registros..."`, `15 Registros`, 3 utilitarios (Imprimir, Pantalla Completa, Descarga) y las 14 columnas exactas (confirmando ausencia de encabezados en Col. 1 y Col. 14 en As-Is, punto final en `FECHA ENVIO.` y `USUARIO ENVIO.`, formato monetario con `,` y 2 decimales `.` ej. `1,006.87` + `56.40` = `1,063.27`, usuario EECC ej. `cgutierrez3` y 3 acciones por fila). |
 
 ---
 
@@ -81,15 +87,15 @@ priority: "High"
 | `cboEecc` | Selector Desplegable | No | Filtro literal `EECC`, placeholder `Seleccionar EECC` (`onChange`). | Lista Empresas Colaboradoras remitentes (`DOMINION`, `TECHTRONIC`, `LARI`, `COMFICA`, etc.). | ✅ Entregado |
 | `cboProyecto` | Selector Desplegable | No | Filtro literal `Proyecto`, placeholder `Seleccionar Proyecto` (`onChange`). | Filtra por proyecto macro y dispara la carga dependiente de `cboSubProyecto`. | ✅ Entregado |
 | `cboSubProyecto` | Selector Dependiente | No | Filtro literal `SubProyecto`, placeholder `Seleccionar SubProyecto` (`onChange`). | **Dependiente de `cboProyecto`:** lista dinámicamente los subproyectos del proyecto seleccionado. | ✅ Entregado |
-| `btnBuscar` | Botón de Acción Principal | Sí | Rotulado `"BUSCAR"` con ícono de lupa (`onClick`). | Muestra `spnCargaGrilla` y refresca `tblValidarCotizacionRed`. | ✅ Entregado |
+| `btnBuscar` | Botón de Acción Principal | Sí | Rotulado **`"Buscar"`** (`onClick`). | Muestra `spnCargaGrilla` y refresca `tblValidarCotizacionRed`. | ✅ Entregado |
 | `txtBuscarRegistros` | Cuadro de Texto / Buscador | No | Placeholder `"Buscar registros..."` (`onInput`). | Filtrado dinámico en vivo (debounce 300 ms) sobre las columnas visibles. | ✅ Entregado |
 | `cboPaginacion` | Selector de Paginación | Sí | Configura filas por página (`onChange`). | Inicializado en **`15 Registros`**, ampliable a **`30`**, **`45`** o **`Todo`**. | ✅ Entregado |
 | `btnImprimir` / `btnPantallaCompleta` / `btnExportExcel` / `btnExportCsv` | Botones Utilitarios | No | Imprimir pantalla, Full Screen y exportación `Excel (.xlsx)` / `CSV (.csv)` (`onClick`). | Operan sobre el conjunto filtrado activo excluyendo botones de acción. | ✅ Entregado |
-| `tblValidarCotizacionRed` | Grilla DataTable (14 Col.) | Sí | Despliega exactamente las **14 columnas** con pie `Showing X to Y of Z entries` y aviso vacío `Ningún dato disponible en esta tabla`. | Orden exacto con normalización TO-BE: `EVIDENCIA` (Col. 1), `ITEM PLAN`, `MONTO MO`, `MONTO MAT`, `MONTO TOTAL`, `PROYECTO`, `SUB PROYECTO`, `EECC`, `JEFATURA`, `REGION`, `ESTADO PLAN`, `FECHA ENVIO`, `USUARIO ENVIO`, `ACCIONES` (Col. 14). | ✅ Entregado |
-| `btnVerEvidencia` | Botón de Fila (Col. `EVIDENCIA`) | Sí | Abre/descarga el archivo de evidencia remitido por la EECC (`onClick` → `HU-FIJ-304`). | Columna 1 renombrada explícitamente como `EVIDENCIA` en TO-BE. | ✅ Entregado |
-| `lblItemplan` / `lblMontoMo` / `lblMontoMat` / `lblMontoTotal` | Celdas Solo Lectura | Sí | `ITEM PLAN`, `MONTO MO`, `MONTO MAT`, `MONTO TOTAL` (`MO + MAT`). | Formateo monetario a 2 decimales. | ✅ Entregado |
-| `lblProyecto` / `lblSubProyecto` / `lblEecc` / `lblJefatura` / `lblRegion` / `lblEstadoPlan` | Celdas Solo Lectura | Sí | Metadatos (`PLAN MONETIZACION 2023`, `CUENTA AJENA`, `EMERGENCIAS LIMA`, `Pre Registro`, etc.). | Solo lectura. | ✅ Entregado |
-| `lblFechaEnvio` / `lblUsuarioEnvio` | Celdas de Trazabilidad | Sí | `FECHA ENVIO` (`DD/MM/YYYY`, ej. `18/12/2026`) y `USUARIO ENVIO` (usuario EECC, ej. `BMESA3`). | Consistencia SSOT exacta con `Historial de acciones` y `Consulta Cotización Red`. | ✅ Entregado |
+| `tblValidarCotizacionRed` | Grilla DataTable (14 Col.) | Sí | Despliega en carga inicial automática exactamente las **14 columnas** con pie `Showing X to Y of Z entries` y aviso vacío `Ningún dato disponible en esta tabla`. | Orden exacto con normalización TO-BE (en As-Is Col. 1 y Col. 14 sin encabezado y punto final en `FECHA ENVIO.` y `USUARIO ENVIO.`): `EVIDENCIA` (Col. 1), `ITEM PLAN`, `MONTO MO`, `MONTO MAT`, `MONTO TOTAL`, `PROYECTO`, `SUB PROYECTO`, `EECC`, `JEFATURA`, `REGION`, `ESTADO PLAN`, `FECHA ENVIO`, `USUARIO ENVIO`, `ACCIONES` (Col. 14). | ✅ Entregado |
+| `btnVerEvidencia` | Botón de Fila (Col. `EVIDENCIA`) | Sí | Descarga/abre el archivo de evidencia remitido por la EECC (`onClick` → `HU-FIJ-304`). | Columna 1 renombrada explícitamente como `EVIDENCIA` en TO-BE. | ✅ Entregado |
+| `lblItemplan` / `lblMontoMo` / `lblMontoMat` / `lblMontoTotal` | Celdas Solo Lectura | Sí | `ITEM PLAN` (ej. `25-1112420249`), `MONTO MO`, `MONTO MAT`, `MONTO TOTAL` (`MO + MAT`). | Formateo monetario con separador de miles `,` y 2 decimales `.` (ej. `1,006.87` + `56.40` = `1,063.27`). | ✅ Entregado |
+| `lblProyecto` / `lblSubProyecto` / `lblEecc` / `lblJefatura` / `lblRegion` / `lblEstadoPlan` | Celdas Solo Lectura | Sí | Metadatos (`PLAN MONETIZACION 2025`, `MONETIZACION - PRECOMPACTACION`, `MONETIZACION - COMPACTACION`, `DOMINION`, `LIMA`, `Pre Registro`, etc.). | Solo lectura. | ✅ Entregado |
+| `lblFechaEnvio` / `lblUsuarioEnvio` | Celdas de Trazabilidad | Sí | As-Is `FECHA ENVIO.` (`DD/MM/YYYY`, ej. `06/01/2026`, `05/01/2026`) y `USUARIO ENVIO.` (usuario EECC, ej. `cgutierrez3`, `BMESA3`). | Normalizar encabezados sin punto en To-Be; consistencia SSOT exacta con `Historial de acciones` y `Consulta Cotización Red`. | ✅ Entregado |
 | `btnDevolverCotizacion` / `btnAceptarCotizacion` / `btnRechazarCotizacion` | 3 Botones de Fila (Col. `ACCIONES`) | Sí | Disparan respectivamente Devolver (`HU-FIJ-306`), Aceptar (`HU-FIJ-305`) y Rechazar (`HU-FIJ-307`) (`onClick`). | Columna 14 renombrada explícitamente como `ACCIONES` en TO-BE. | ✅ Entregado |
 | `spnCargaGrilla` / `tstNotificacionAlerta` | Spinner y Toast | No | Feedback de carga y alertas de sesión/acceso (`MSG-FIJ-841`, `MSG-FIJ-842`). | Activo durante consultas. | ✅ Entregado |
 
@@ -118,7 +124,7 @@ priority: "High"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; la evidencia visual As-Is de referencia queda vinculada de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de columnas y filtros.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
@@ -135,9 +141,9 @@ priority: "High"
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
-* **Estructura y Layout:** Consola titulada `VALIDAR COTIZACION` con tarjeta superior de 4 filtros en cascada + `BUSCAR` y grilla responsiva de 14 columnas con scroll horizontal controlado.
-* **Manejo de Estado Reactivo:** `FormGroup` con carga reactiva de `cboSubProyecto`, Angular Signals para paginación/búsqueda local y directiva `*hasPermission`.
-* **Flujo de Interacción:** El Gestor TDP filtra por proyecto/subproyecto o EECC, pulsa `BUSCAR`, audita `USUARIO ENVIO` / `FECHA ENVIO` y montos, abre la evidencia (`HU-FIJ-304`) y ejecuta el dictamen en `ACCIONES` (`HU-FIJ-305`, `HU-FIJ-306` o `HU-FIJ-307`).
+* **Estructura y Layout:** Consola titulada `VALIDAR COTIZACION` con tarjeta superior de 4 filtros en cascada + `Buscar` y grilla responsiva de 14 columnas con carga inicial automática y scroll horizontal controlado.
+* **Manejo de Estado Reactivo:** `FormGroup` con carga reactiva de `cboSubProyecto`, Angular Signals para carga inicial, paginación y búsqueda local, y directiva `*hasPermission`.
+* **Flujo de Interacción:** Al abrir la vista, el Gestor TDP ve los pendientes en carga inicial; puede filtrar por proyecto/subproyecto o EECC, pulsar `Buscar`, auditar `USUARIO ENVIO` / `FECHA ENVIO` y montos, descargar la evidencia (`HU-FIJ-304`) y ejecutar el dictamen en `ACCIONES` (`HU-FIJ-305`, `HU-FIJ-306` o `HU-FIJ-307`).
 
 ---
 
@@ -150,7 +156,7 @@ Escenario: Consulta con cascada Proyecto -> SubProyecto y grilla de 14 columnas 
   Dado que un Gestor de Integratel (TDP) con scope "fija:validar_cotizacion_red:write" accede a "VALIDAR COTIZACION"
   Cuando selecciona un proyecto en "cboProyecto"
   Entonces "cboSubProyecto" lista dinámicamente únicamente los subproyectos asociados a ese proyecto
-  Cuando pulsa "btnBuscar" ("BUSCAR")
+  Cuando pulsa "btnBuscar" ("Buscar")
   Entonces "tblValidarCotizacionRed" despliega 14 columnas incluyendo "EVIDENCIA" (Columna 1) y "ACCIONES" (Columna 14) paginadas en "15 Registros"
   Y muestra "USUARIO ENVIO" (EECC) y "FECHA ENVIO" exactos junto con los botones de impresión, Full Screen, Excel y CSV.
 
@@ -182,7 +188,7 @@ Escenario: Limpieza del buscador rápido interno restaurando los registros pendi
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`txt`, `lbl`, `btn`, `cbo`, `tbl`, `pnl`, `spn`, etc.).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

@@ -225,17 +225,16 @@ El filtro y la columna **`SITUACIÓN`** reflejan exactamente **6 estados operati
 
 ## 4. Acciones Operativas por Fila (Columna `ACCIONES`)
 
-### 4.1 Acción A — Apertura de Evidencia / Archivo de Cotización (Botón de Archivo/Documento)
+### 4.1 Acción A — Descarga de Evidencias de Cotización en `.zip` (Botón de Archivo/Documento)
 
 * **Regla de Visibilidad por Estado:**
   * **Visible:** En los estados en los que la EECC ya cargó un archivo de sustento/cotización: **`COTIZADO`**, **`PDT. VALIDAR`**, **`APROBADO`**, **`DEVUELTO`** y **`CANCELAR COTIZACION`**.
   * **Oculto:** **No aparece en `PDT. COTIZAR`** dado que la EECC aún no ha registrado ni adjuntado evidencia de cotización.
-* **Comportamiento Funcional:** Al accionar el botón, el sistema abre o descarga el archivo adjunto de cotización/sustento cargado por la EECC (por ejemplo, detalle de partidas o evidencia en formato imagen/PDF).
+* **Comportamiento Funcional (Producción y TO-BE):** Al accionar el botón, el sistema empaqueta y **descarga en un archivo comprimido `.zip`** los archivos de evidencia/sustento subidos por la contrata/EECC para el `ItemPlan`.
 
-> [!WARNING]
-> **Incidencia Registrada en Ambiente de Pruebas (Dev — HTTP `404`):**  
-> Durante las pruebas funcionales en el entorno de desarrollo sobre registros en estado **`COTIZADO`**, al intentar abrir el archivo adjunto bajo la ruta legacy `/uploads/cotizacion/[ITEMPLAN]/[ARCHIVO]` el servidor devolvió **`404 PAGINA NO ENCONTRADA!`**.  
-> **Requerimiento Técnico TO-BE:** Verificar la consistencia de persistencia y migración de adjuntos hacia el repositorio documental oficial en la nube (Amazon S3 con entrega mediante URL prefirmada o streaming controlado), validando la existencia física del binario antes de entregarlo y emitiendo una notificación funcional controlada (`MSG-FIJ-078`) en lugar de una página `404` sin manejo en caso de archivo ausente.
+> [!NOTE]
+> **Aclaración sobre el HTTP `404` en Ambiente de Desarrollo (`dev`):**  
+> El error `404` observado durante pruebas en ambiente de desarrollo ocurrió únicamente porque dicho entorno no guarda ni replica los archivos físicos cargados en producción. En **Producción y TO-BE**, el botón descarga en **`.zip`** los archivos subidos por la EECC desde el repositorio documental (Amazon S3 en TO-BE), y ante cualquier ausencia excepcional de archivo el backend emite la notificación controlada `MSG-FIJ-078` sin exponer una página `404` sin manejo.
 
 ### 4.2 Acción B — Modal `"Historial de acciones"` (Botón de Documento/Log — 4 Columnas Exactas)
 
@@ -248,8 +247,8 @@ El filtro y la columna **`SITUACIÓN`** reflejan exactamente **6 estados operati
 | :---: | :--- | :--- | :--- |
 | **1** | **`FECHA`** | Fecha y hora (`dd/mm/aaaa hh:mm:ss`) | Marca temporal exacta en que se ejecutó el movimiento. |
 | **2** | **`USUARIO`** | Texto (Nombre completo) | Nombre completo del usuario que ejecutó la acción (sea Gestor TDP o usuario de la EECC). |
-| **3** | **`ACCIÓN`** | Catálogo de eventos | Tipo de movimiento registrado: `ENVIO DE COTIZACION`, `ACTUALIZACION DE MONTO`, `DEVOLUCION DE COTIZACION`, `APROBACIÓN DE COTIZACIÓN`, `RECHAZO DE COTIZACION`. |
-| **4** | **`COMENTARIO`** | Texto descriptivo | Detalle o sustento del movimiento (ej. `"Se cambio de cotizacion a EECC"`, `"Se envio la cotizacion para revision"`, `"Actualización de monto MO/MAT y duración"`, o el motivo de devolución/rechazo ingresado por el Gestor TDP). |
+| **3** | **`ACCION`** *(To-Be: `ACCIÓN`)* | Catálogo de eventos | Tipo de movimiento registrado: `ACTUALIZACION DE MONTO`, `ENVIO A EECC`, `ENVIO DE COTIZACION`, `DEVOLUCION DE COTIZACION`, `APROBACION DE COTIZACION`, `RECHAZO DE COTIZACION`. |
+| **4** | **`COMENTARIO`** | Texto descriptivo | Detalle o sustento del movimiento (ej. `"Aprobado"`, `"Se envio la cotizacion para revision."`, `"Se cambio la cotizacion a EECC."`, `"Actualizacion de monto MO/MAT y duracion."`, o el motivo de devolución/rechazo ingresado por el Gestor TDP). |
 
 ---
 
@@ -401,8 +400,8 @@ sequenceDiagram
 #### Capacidad 1: Consulta con Carga Inicial Predeterminada, 7 Filtros (Cascada `PROYECTO` → `SUBPROYECTO`), Grilla de 15 Columnas, Corrección `USUARIO COTIZACION` y Exportación [`HU-FIJ-039`]
 * **Propósito Operativo:** Permitir a EECC (acotada a su contrata) y Gestores TDP acceder a `BANDEJA CONSULTA COTIZACION DE RED` con carga automática inicial por rango de fechas (`FECHA INICIO`, `FECHA FIN`), aplicar los 7 filtros literales (`SITUACIÓN` [6 opciones exactas], `ITEMPLAN`, `EMPRESA COLABORADORA`, `PROYECTO`, `SUBPROYECTO` dependiente, `FECHA INICIO`, `FECHA FIN`) mediante el botón `CONSULTAR`, visualizar las 15 columnas exactas garantizando en TO-BE que `USUARIO COTIZACION` y `FECHA COTIZACION` muestren exclusivamente al usuario EECC que envió la cotización (incluso tras devoluciones), utilizar el buscador `"Buscar registros..."`, paginador (`15 Registros`, `30`, `45`, `Todo`), pie `Showing X to Y of Z entries`, Imprimir, Pantalla Completa y exportar en `Excel (.xlsx)` y `CSV (.csv)`.
 
-#### Capacidad 2: Apertura de Evidencia Adjunta por Estado (con Remediación 404/S3) y Modal `"Historial de acciones"` (4 Columnas) [`HU-FIJ-299`]
-* **Propósito Operativo:** Permitir abrir desde `ACCIONES` el archivo de evidencia cargado por la EECC únicamente en estados a partir de `COTIZADO` (`COTIZADO`, `PDT. VALIDAR`, `APROBADO`, `DEVUELTO`, `CANCELAR COTIZACION`) asegurando disponibilidad en repositorio documental sin errores `404` no controlados, y abrir en todos los estados (incluido `PDT. COTIZAR`) el modal `"Historial de acciones"` con sus 4 columnas exactas (`FECHA`, `USUARIO`, `ACCIÓN`, `COMENTARIO`) ordenadas del movimiento más reciente al más antiguo y control de cierre `X`.
+#### Capacidad 2: Descarga de Evidencias en `.zip` por Estado y Modal `"Historial de acciones"` (4 Columnas) [`HU-FIJ-299`]
+* **Propósito Operativo:** Permitir descargar desde `ACCIONES` en un archivo comprimido **`.zip`** las evidencias subidas por la EECC únicamente en estados a partir de `COTIZADO` (`COTIZADO`, `PDT. VALIDAR`, `APROBADO`, `DEVUELTO`, `CANCELAR COTIZACION`) con control de disponibilidad en S3, y abrir en todos los estados (incluido `PDT. COTIZAR`) el modal `"Historial de acciones"` con sus 4 columnas exactas (`FECHA`, `USUARIO`, `ACCION` / `ACCIÓN`, `COMENTARIO`) ordenadas del movimiento más reciente al más antiguo y control de cierre `X`.
 
 ### 8.2 Criterios de Aceptación de Referencia (Gherkin BDD)
 

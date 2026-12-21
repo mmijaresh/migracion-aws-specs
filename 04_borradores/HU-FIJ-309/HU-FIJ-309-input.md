@@ -63,6 +63,12 @@ priority: "Medium"
 * 🚫 **Fuera de Alcance:**
   * La consulta general de la grilla (`HU-FIJ-044`), el modal `LOG COTIZACIÓN` (`HU-FIJ-310`) y la descarga `.zip` / simulador `OPTIMAL ROUTE` (`HU-FIJ-311`). (✅ Entregado)
 
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Modal `DETALLE COTIZACIÓN` | [Detalle cotización.png](assets/Detalle%20cotizaci%C3%B3n.png) | Corrobora título `DETALLE COTIZACIÓN` y las 3 primeras secciones con sus literales exactos (`CENTRAL OTRO OPERADOR` [2], `DATOS SISEGO` [10, confirmando `TIPO DISEÑO`, `DURACIÓN`, `CLASIFICACIÓN`] y `DATOS FORMULARIO COTIZACIÓN` [17, confirmando `NODO RESPALDO`, `NOMBRE ESTACIÓN / CÓDIGO UNICO`, `TIPO ESTACIÓN`, `METRO TENDIDO AÉREO`, `METRO CANALIZACIÓN`, `CANT. CÁMARAS NUEVAS`, `CANT. APERTURA CÁMARA`, `REQUIERE SEIA`, `REQUIERE APROB. MML MTC`, `REQUIERE APROB. INC.`, `COMENTARIO.:`]), tolerancia a atributos vacíos en estado `PDT COTIZACIÓN` y necesidad de desplazamiento vertical interno para acceder a la 4ª sección `Datos Extra` y al botón `"Cerrar"`. |
+
 ---
 
 ## 3. Comportamiento de Pantalla y Matriz de Campos
@@ -71,11 +77,11 @@ priority: "Medium"
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `btnVerDetalleCotizacion` | Botón de Fila (Col. `ACCIÓN`) | Sí | Botón de tablero/documento (`onClick`). | Consulta los 33 campos por `CÓDIGO` y abre `mdlDetalleCotizacionAmpliado`. | ✅ Entregado |
-| `mdlDetalleCotizacionAmpliado` | Ventana Modal Solo Lectura | Sí | Título literal **`DETALLE COTIZACIÓN`** con 4 secciones estructuradas. | Solo lectura; al cerrar preserva filtros y página de `HU-FIJ-044`. | ✅ Entregado |
-| `pnlCentralOtroOperador` | Panel Seccional (1 de 4) | Sí | **`CENTRAL OTRO OPERADOR`** (2 campos). | `lblNodoOtroOperadorFlag` (`NODO OTRO OPERADOR?`), `lblNodoOtroOperador` (`NODO OTRO OPERADOR`). | ✅ Entregado |
-| `pnlDatosSisego` | Panel Seccional (2 de 4) | Sí | **`DATOS SISEGO`** (10 campos). | `OPERADOR`, `TIPO SISEGO`, `TIPO ENLACE`, `ACCESO CLIENTE`, `TENDIDO EXTERNO`, `DURACION`, `NOMBRE ESTUDIO`, `TIPO CLIENTE`, `CLASIFICACION`, `NOMBRE EBC`. | ✅ Entregado |
-| `pnlDatosFormularioCotizacion` | Panel Seccional (3 de 4) | Sí | **`DATOS FORMULARIO COTIZACIÓN`** (17 campos). | `NODO PRINCIPAL`, `NODO ASOCIADO`, `FACILIDADES DE RED`, `CANT. CTO`, `NOMBRE ESTACION`, `TIPO ESTACION`, `METROS TENDIDO AÉREO`, `METRO TENDIDO SUBTERRANEO`, `METRO CANALIZACION`, `CANT. CAMARAS NUEVAS`, `CANT. POSTES NUEVOS`, `CANT. POSTES APOYO`, `CANT. APERTURA CAMARA`, `REQ. SEIA`, `REQUIERE APROB. MML, MTC`, `REQUIERE APROB. INC`, `COMENTARIO`. | ✅ Entregado |
+| `btnVerDetalleCotizacion` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción de consulta de detalle en fila de la grilla (`onClick`). | Consulta los 33 campos por `CÓDIGO` y abre `mdlDetalleCotizacionAmpliado`. | ✅ Entregado |
+| `mdlDetalleCotizacionAmpliado` | Ventana Modal Solo Lectura | Sí | Título literal **`DETALLE COTIZACIÓN`** con 4 secciones estructuradas y desplazamiento vertical interno. | Solo lectura; al cerrar preserva filtros y página de `HU-FIJ-044`. | ✅ Entregado |
+| `pnlCentralOtroOperador` | Panel Seccional (1 de 4) | Sí | **`CENTRAL OTRO OPERADOR`** (2 campos en 2 columnas). | `lblNodoOtroOperadorFlag` (`NODO OTRO OPERADOR?`, ej. `NO`), `lblNodoOtroOperador` (`NODO OTRO OPERADOR`). | ✅ Entregado |
+| `pnlDatosSisego` | Panel Seccional (2 de 4) | Sí | **`DATOS SISEGO`** (10 campos en 3 columnas). | `OPERADOR`, `TIPO DISEÑO`, `TIPO ENLACE` (`TDP - CLIENTE`), `ACCESO CLIENTE` (`AEREO`), `TENDIDO EXTERNO` (`MIXTO`), `DURACIÓN`, `NOMBRE ESTUDIO` (`ESTUDIO FO PRINCIPAL`), `TIPO CLIENTE` (`EDIFICIO MONOCLIENTE`), `CLASIFICACIÓN` (`ESTUDIO ESPECIAL GRIS`), `NOMBRE EBC`. | ✅ Entregado |
+| `pnlDatosFormularioCotizacion` | Panel Seccional (3 de 4) | Sí | **`DATOS FORMULARIO COTIZACIÓN`** (17 campos en 2 columnas). | `NODO PRINCIPAL` (`CANT-CANTA`), `NODO RESPALDO`, `FACILIDADES DE RED` (`CANT`), `CANT. CTO`, `NOMBRE ESTACIÓN / CÓDIGO UNICO` (`NO ENCONTRADO`; To-Be: `CÓDIGO ÚNICO`), `TIPO ESTACIÓN` (`MDF`), `METRO TENDIDO AÉREO`, `METRO TENDIDO SUBTERRANEO`, `METRO CANALIZACIÓN`, `CANT. CÁMARAS NUEVAS`, `CANT. POSTES NUEVOS`, `CANT. POSTES APOYO`, `CANT. APERTURA CÁMARA`, `REQUIERE SEIA`, `REQUIERE APROB. MML MTC`, `REQUIERE APROB. INC.`, `COMENTARIO` (As-Is `COMENTARIO.:`). | ✅ Entregado |
 | `pnlDatosExtra` | Panel Seccional (4 de 4 — Diferencial) | Sí | **`Datos Extra`** (4 campos adicionales exclusivos de consulta histórica). | `lblDistanciaMarcada` (`Distancia Marcada`), `lblUsaViasMetropolitanas` (`Usa vías metropolitanas`), `lblEnviadoBandejaContrata` (`Enviado a la bandeja de la contrata`), `lblDetallesTipoRedDiseno` (`Detalles Tipo red de diseño`). | ✅ Entregado |
 | `btnCerrarDetalle` | Botón de Cierre | Sí | Rotulado **`"Cerrar"`** (`onClick`). | Cierra `mdlDetalleCotizacionAmpliado` sin alterar la tabla padre. | ✅ Entregado |
 | `spnCargaDetalle` / `tstNotificacionAlerta` | Spinner y Toast | No | Feedback de carga y aviso ante error de lectura (`MSG-FIJ-856`). | Tolera atributos opcionales vacíos sin fallos de renderizado. | ✅ Entregado |
@@ -102,7 +108,7 @@ priority: "Medium"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; la evidencia visual As-Is de referencia queda vinculada de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de campos.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
@@ -160,7 +166,7 @@ Escenario: Cierre del modal DETALLE COTIZACIÓN mediante Cerrar preservando la b
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`lbl`, `btn`, `mdl`, `pnl`, `spn`, `tst`).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

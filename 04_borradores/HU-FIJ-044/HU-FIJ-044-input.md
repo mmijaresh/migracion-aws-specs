@@ -63,10 +63,18 @@ priority: "High"
 * **Contexto de Negocio:** `CONSULTA SISEGO` actúa como repositorio histórico de solo lectura sobre todo el ciclo de cotización de Sisegos (pendientes, confirmadas, rechazadas o aprobadas con generación de `ITEMPLAN`). En TO-BE se incorporan dos depuraciones obligatorias: (1) **eliminación definitiva del ícono de lápiz AS-IS para actualizar EECC**, preservando la consola 100% de solo lectura, y (2) corrección ortográfica de las cabeceras `"METREO TENDIDO AÉREO"` / `"METREO TENDIDO SUBTERRANEO"` hacia **`"METROS TENDIDO AÉREO"`** y **`"METROS TENDIDO SUBTERRÁNEO"`**. (✅ Entregado)
 * **Paso previo en la operación:** Un Sisego ingresa desde Sisego Web / Web Smart y recorre `COTIZACIÓN INDIVIDUAL` (`HU-FIJ-033` / `HU-FIJ-034`) y `CONFIRMAR COTIZACIÓN` (`HU-FIJ-037` / `HU-FIJ-298`). (✅ Entregado)
 * **Paso posterior en la operación:** Desde las acciones solo lectura de la columna `ACCIÓN` de cada fila, el usuario puede abrir `DETALLE COTIZACIÓN` con su 4ª sección `Datos Extra` (`HU-FIJ-309`), abrir `LOG COTIZACIÓN` de 7 columnas (`HU-FIJ-310`), o descargar los adjuntos `.zip` y consultar el simulador `OPTIMAL ROUTE` (`HU-FIJ-311`). (✅ Entregado)
-* **Premisas de Estado:** `ITEMPLAN` permanece vacío mientras no alcance `APROBADO` en Web Smart; rango temporal válido (`Fecha Inicio <= Fecha Fin`). (✅ Entregado)
+* **Premisas de Estado:** Al ingresar, la grilla inicia vacía (`No data available in table` / `Showing 0 to 0 of 0 entries`) hasta ejecutar `Consultar`. `ITEMPLAN` permanece vacío mientras no alcance `APROBADO` en Web Smart; rango temporal válido (`Fecha Inicio <= Fecha Fin`). (✅ Entregado)
 * 🚫 **Fuera de Alcance:**
   * Edición o reasignación de Empresa Colaboradora (EECC) — **eliminada definitivamente en TO-BE**.
   * El modal `DETALLE COTIZACIÓN` (`HU-FIJ-309`), el modal `LOG COTIZACIÓN` (`HU-FIJ-310`) y la descarga `.zip` / simulador `OPTIMAL ROUTE` (`HU-FIJ-311`). (✅ Entregado)
+
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Panel de 10 Filtros y Estado Inicial | [Filtros.png](assets/Filtros.png) | Corrobora título `CONSULTA SISEGO`, los 10 filtros en 3 filas (`SISEGO`, `CÓDIGO COTIZACIÓN`, `SUB PROYECTO`, `SITUACIÓN`, `EECC`, `JEFATURA`, `STATUS BANDEJA CONFIRMACIÓN`, `ITEMPLAN`, `Fecha Inicio`, `Fecha Fin`), botón `Consultar`, buscador `"Buscar registros..."`, `15 Registros`, 3 utilitarios y estado inicial vacío (`No data available in table` / `Showing 0 to 0 of 0 entries`). |
+| Grilla Principal (Columnas 1 a 12) | [Grilla.png](assets/Grilla.png) | Corrobora las columnas `ACCIÓN` a `ESTADO` sobre registros `PDT COTIZACIÓN` (`CL-487462`, `CL-486953`) con `ITEMPLAN` vacío, coordenadas `LON`/`LAT`, presencia del botón de edición EECC en As-Is (a eliminar en To-Be) y ocultamiento de descarga `.zip` en estado `PDT COTIZACIÓN`. |
+| Grilla Principal (Columnas 13 a 25) | [Campos derecha.png](assets/Campos%20derecha.png) | Corrobora las columnas finales As-Is exactas: `TIPO REQ.`, `EECC`, `METREO TENDIDO AEREO`, `METREO TENDIDO SUBTERRANEO` (a corregir a `METROS` en To-Be), `COSTO MAT.`, `COSTO MO`, `COSTO DISEÑO`, `COSTO EXP. SEIA`, `COSTO ADICIONAL RURAL`, `COSTO TOTAL`, `PAQUETIZADO`, `USUARIO ENVIO COTIZACIÓN` y `FECHA ENVIO COTIZACIÓN`. |
 
 ---
 
@@ -90,8 +98,8 @@ priority: "High"
 | `txtBuscarRegistros` | Cuadro de Texto / Buscador | No | Placeholder `"Buscar registros..."` (`onInput`). | Filtrado dinámico en vivo (debounce 300 ms) sobre las 25 columnas visibles. | ✅ Entregado |
 | `cboPaginacion` | Selector de Paginación | Sí | Configura filas visibles (`onChange`). | Por defecto **`15 Registros`**, ampliable a **`30`**, **`45`** o **`Todo`**. | ✅ Entregado |
 | `btnImprimir` / `btnPantallaCompleta` / `btnExportExcel` / `btnExportCsv` | Botones Utilitarios | No | Imprimir, Full Screen y exportación `Excel (.xlsx)` / `CSV (.csv)` (`onClick`). | Notifica `MSG-FIJ-856` ante fallo de exportación. | ✅ Entregado |
-| `tblConsultaSisego` | Grilla DataTable (25 Col.) | Sí | Despliega las **25 columnas** exactas con corrección `"METROS"` y **sin lápiz de edición EECC**. | Orden exacto TO-BE: `ACCIÓN`, `CÓDIGO`, `ITEMPLAN`, `SISEGO`, `CLIENTE`, `DESCRIPCIÓN`, `FECHA REGISTRO`, `LON`, `LAT`, `DEPARTAMENTO`, `SEGMENTO`, `ESTADO`, `TIPO REQ.`, `EECC`, **`METROS TENDIDO AÉREO`**, **`METROS TENDIDO SUBTERRÁNEO`**, `COSTO MATERIALES`, `COSTO MO`, `COSTO DISEÑO`, `COSTO EXPEDIENTE EIA / CIRA`, `COSTO ADICIONAL RURAL`, `COSTO TOTAL`, `PAQUETIZADO`, `USUARIO ENVÍO COTIZACIÓN`, `FECHA ENVÍO COTIZACIÓN`. | ✅ Entregado |
-| `btnDescargarAdjuntos` / `btnSimuladorOptimalRoute` / `btnVerDetalleCotizacion` / `btnVerLogCotizacion` | 4 Botones Solo Lectura (Col. `ACCIÓN`) | Sí | Únicas 4 acciones válidas en TO-BE (`onClick`). | Delegan a `HU-FIJ-311` (Descarga `.zip` y `OPTIMAL ROUTE`), `HU-FIJ-309` (`DETALLE COTIZACIÓN`) y `HU-FIJ-310` (`LOG COTIZACIÓN`). **No existe botón de editar EECC.** | ✅ Entregado |
+| `tblConsultaSisego` | Grilla DataTable (25 Col.) | Sí | Inicia vacía (`No data available in table`) hasta accionar `Consultar`; despliega las **25 columnas** con corrección `"METROS"` y **sin edición EECC**. | Orden exacto TO-BE (literales As-Is en paréntesis cuando difieren): `ACCIÓN`, `CÓDIGO`, `ITEMPLAN`, `SISEGO`, `CLIENTE`, `DESCRIPCIÓN`, `FECHA REGISTRO`, `LON`, `LAT`, `DEPARTAMENTO`, `SEGMENTO`, `ESTADO`, `TIPO REQ.`, `EECC`, **`METROS TENDIDO AÉREO`** (`METREO TENDIDO AEREO`), **`METROS TENDIDO SUBTERRÁNEO`** (`METREO TENDIDO SUBTERRANEO`), `COSTO MAT.` (`COSTO MATERIALES`), `COSTO MO`, `COSTO DISEÑO`, **`COSTO EXP. SEIA`** (`COSTO EXPEDIENTE EIA / CIRA`), `COSTO ADICIONAL RURAL`, `COSTO TOTAL`, `PAQUETIZADO`, `USUARIO ENVÍO COTIZACIÓN` (`USUARIO ENVIO COTIZACIÓN`), `FECHA ENVÍO COTIZACIÓN` (`FECHA ENVIO COTIZACIÓN`). | ✅ Entregado |
+| `btnDescargarAdjuntos` / `btnSimuladorOptimalRoute` / `btnVerDetalleCotizacion` / `btnVerLogCotizacion` | 4 Botones Solo Lectura (Col. `ACCIÓN`) | Sí | Únicas 4 acciones válidas en TO-BE (`onClick`). | `btnDescargarAdjuntos` se muestra solo en registros ya cotizados/con adjuntos (oculto en `PDT COTIZACIÓN`); `btnSimuladorOptimalRoute` (`HU-FIJ-311`), `btnVerDetalleCotizacion` (`HU-FIJ-309`) y `btnVerLogCotizacion` (`HU-FIJ-310`) están disponibles en las filas consultadas. **No existe botón de editar EECC en TO-BE.** | ✅ Entregado |
 | `spnCargaConsulta` / `tstNotificacionAlerta` | Spinner y Toast | No | Feedback de consulta y alertas (`MSG-FIJ-851` a `MSG-FIJ-854`, `MSG-FIJ-856`). | Control de estado reactivo. | ✅ Entregado |
 
 ---
@@ -104,7 +112,7 @@ priority: "High"
 | `RN-GLO-002` | Depuración TO-BE — Eliminación de Edición de EECC | Elimina definitivamente el ícono AS-IS de lápiz y bloquea cualquier endpoint de actualización de EECC desde `CONSULTA SISEGO`. | Seguridad / TO-BE |
 | `RN-FIJ-001` | Consistencia de `ITEMPLAN` según `ESTADO` | `ITEMPLAN` permanece vacío en `PDT COTIZACIÓN`, `PDT CONFIRMACIÓN` y `PDT APROBACIÓN`, poblándose al alcanzar `APROBADO`. | Integridad |
 | `RN-FIJ-017` | Aislamiento ABAC por Empresa Colaboradora | En sesión EECC filtra mandatoriamente por `custom:eecc_id` y fija `cboEecc` en solo lectura. | Seguridad / ABAC |
-| `RN-FIJ-019` | Desglose Económico y Homologación `"METROS"` (TO-BE) | Exhibe los 6 rubros económicos (`COSTO MATERIALES`, `COSTO MO`, `COSTO DISEÑO`, `COSTO EXPEDIENTE EIA / CIRA`, `COSTO ADICIONAL RURAL`, `COSTO TOTAL`) y corrige las etiquetas `"METREO"` a `"METROS TENDIDO AÉREO"` / `"METROS TENDIDO SUBTERRÁNEO"`. | Integridad / TO-BE |
+| `RN-FIJ-019` | Desglose Económico y Homologación `"METROS"` (TO-BE) | Exhibe los 6 rubros económicos (`COSTO MAT.`, `COSTO MO`, `COSTO DISEÑO`, `COSTO EXP. SEIA`, `COSTO ADICIONAL RURAL`, `COSTO TOTAL`) y corrige las etiquetas As-Is `"METREO TENDIDO AEREO"` / `"METREO TENDIDO SUBTERRANEO"` a `"METROS TENDIDO AÉREO"` / `"METROS TENDIDO SUBTERRÁNEO"`. | Integridad / TO-BE |
 
 ---
 
@@ -122,7 +130,7 @@ priority: "High"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; las evidencias visuales As-Is de referencia quedan vinculadas de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de filtros y columnas.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
@@ -187,7 +195,7 @@ Escenario: Limpieza del buscador rápido interno restaurando el conjunto histór
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`txt`, `lbl`, `btn`, `cbo`, `tbl`, `dtp`, etc.).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

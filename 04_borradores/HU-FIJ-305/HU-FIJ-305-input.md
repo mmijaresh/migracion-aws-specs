@@ -44,7 +44,7 @@ priority: "Critical"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Despliegue Fija — Cotización — Validar Cotización Red (`VALIDAR COTIZACION`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (16 perfiles operativos TDP SSOT del módulo) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Accionar el botón de aprobación (`btnAceptarCotizacion`) en la columna `ACCIONES`, confirmar el diálogo irreversible `"¿Está seguro de aprobar la Cotización?"` / `"Recuerde que una vez aceptada la cotización no se podrá revertir"` (`Sí, aceptar!` / `Cancel`), ejecutar la validación presupuestal automática para la fase actual (CAPEX vía `PEP` + saldo + estaciones + `MO/MAT`, u OPEX vía `CECO`, `cuenta`, `área funcional`, `línea OPEX`, `fase`, `estación` y `MO/MAT`), bloquear la aprobación ante PEP ausente (`"No se encuentra una pep configurada, verifique!"`) o sin saldo (`MSG-FIJ-846`), y en caso conforme generar automáticamente la **solicitud de creación de Orden de Compra (OC) tomando exclusivamente `MONTO MO`** (excluyendo `MAT`), mostrando la confirmación estandarizada TO-BE con el código `ITEM PLAN` y retirando inmediatamente el registro de la grilla (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Accionar el botón de aprobación (`btnAceptarCotizacion`) en la columna `ACCIONES`, confirmar el diálogo irreversible (`"Está seguro de Aprobar la Cotizacion?"` / `"Recuerde que una vez aceptada la cotizacion no podra revertir!"`, botones `Si, aceptar!` / `Cancel`), ejecutar la validación presupuestal automática para la fase actual (CAPEX vía `PEP` + saldo + estaciones + `MO/MAT`, u OPEX vía `CECO`, `cuenta`, `área funcional`, `línea OPEX`, `fase`, `estación` y `MO/MAT`), bloquear la aprobación ante PEP ausente (`"No se encontró una pep configurada, verificar."`), cuenta OPEX sin saldo (`"Cuenta OPEX sin MONTO DISPONIBLE"`) o saldo insuficiente (`MSG-FIJ-846`), y en caso conforme generar automáticamente la **solicitud de creación de Orden de Compra (OC) (`CREACION OC`, estado `PENDIENTE`) tomando exclusivamente `MONTO MO`** (excluyendo `MAT`), mostrando la confirmación estandarizada TO-BE con el código `ITEM PLAN` y retirando inmediatamente el registro de la grilla (✅ Entregado)
 * **Valor / Beneficio (Para):** Asegurar control presupuestal estricto CAPEX/OPEX antes de comprometer gasto y garantizar que toda solicitud de creación de Orden de Compra se emita exclusivamente por Mano de Obra (`MONTO MO`) conforme a la normativa financiera transversal de Red Fija (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -63,13 +63,23 @@ priority: "Critical"
 
 * **Contexto de Negocio:** Aprobar una cotización en `VALIDAR COTIZACION` es una decisión irreversible que valida la disponibilidad financiera del subproyecto en la fase actual contra las bandejas administrativas de presupuesto (CAPEX: asociación `proyecto`, `subproyecto`, `fase actual`, `PEP`, `estaciones`, `tipo MO/MAT` y saldo disponible; OPEX: `proyecto`, `subproyecto`, `CECO`, `cuenta`, `área funcional`, `línea OPEX`, `fase`, `estación` y `tipo MO/MAT`). Una vez superado este control, se dispara automáticamente la **solicitud de creación de OC únicamente por `MONTO MO`** (ej. si `MO = 200` y `MAT = 3,000`, la solicitud OC se emite por `200`; `MAT` nunca se contabiliza en creación, anulación, certificación ni edición de OC). (✅ Entregado)
 * **Paso previo en la operación:** El Gestor TDP localizó el expediente (`HU-FIJ-042`) y revisó el archivo de evidencia adjunto (`HU-FIJ-304`). (✅ Entregado)
-* **Paso posterior en la operación:** El ItemPlan **desaparece inmediatamente de la grilla** de `VALIDAR COTIZACION`, queda en estado `APROBADO` en `Consulta Cotización Red` (`HU-FIJ-039`) con trazabilidad en `Historial de acciones`, y la Solicitud de Creación de OC por `MONTO MO` ingresa al flujo de compras SAP. (✅ Entregado)
+* **Paso posterior en la operación:** El ItemPlan **desaparece inmediatamente de la grilla** de `VALIDAR COTIZACION`, queda en estado `APROBADO` en `Consulta Cotización Red` (`HU-FIJ-039`) con trazabilidad en `Historial de acciones`, y la Solicitud de Creación de OC por `MONTO MO` (`TIPO SOLICITUD = CREACION OC`, `ESTADO = PENDIENTE`, con `PEP 1` asignada en CAPEX, verificable en `GESTION DE OBRA` → `LOG SOLICITUD OC`) ingresa al flujo de compras SAP. (✅ Entregado)
 * **Premisas de Estado:**
   * `MONTO MO > 0.00` (`MSG-FIJ-843`) y ausencia de solicitud de creación de OC previa (`MSG-FIJ-844`).
-  * Configuración presupuestal vigente y saldo disponible en CAPEX (`PEP`) u OPEX (`línea OPEX`) para la fase actual. (✅ Entregado)
+  * Configuración presupuestal vigente y saldo disponible en CAPEX (`PEP`) u OPEX (`Cuenta OPEX` / `línea OPEX`) para la fase actual. (✅ Entregado)
 * 🚫 **Fuera de Alcance:**
   * Los flujos de Devolución (`HU-FIJ-306`) y Rechazo (`HU-FIJ-307`).
   * La validación manual directa de `PEP 2`/`GRAFO` o combinatorias `OPEX` específica del proyecto `MAYORISTA` (pertenece a `VALIDAR COTIZACIÓN MAYORISTA`). (✅ Entregado)
+
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Diálogo de Validación Irreversible | [Mensaje de validación.png](assets/Mensaje%20de%20validaci%C3%B3n.png) | Corrobora los literales As-Is: título `"Está seguro de Aprobar la Cotizacion?"`, subtítulo `"Recuerde que una vez aceptada la cotizacion no podra revertir!"` y botones `"Si, aceptar!"` / `"Cancel"`. |
+| Bloqueo Presupuestal CAPEX (Sin PEP) | [Mensaje de error capex.png](assets/Mensaje%20de%20error%20capex.png) | Corrobora los literales As-Is: título `"No se pudo aprobar la cotizacion!"`, mensaje `"No se encontró una pep configurada, verificar."` y botón `"OK"`, manteniendo el registro en grilla. |
+| Bloqueo Presupuestal OPEX (Sin Saldo) | [Mensaje de error opex.png](assets/Mensaje%20de%20error%20opex.png) | Corrobora los literales As-Is para OPEX: título `"No se pudo aprobar la cotizacion!"`, mensaje `"Cuenta OPEX sin MONTO DISPONIBLE"` y botón `"OK"` (ej. sobre `26-9995679546` con `MO = 55.20`, `MAT = 13,895.59`). |
+| Confirmación de Aprobación Exitosa | [Mensaje de confirmación.png](assets/Mensaje%20de%20confirmaci%C3%B3n.png) | Corrobora el diálogo de éxito As-Is: título `"Operación éxitosa."`, subtítulo `"Se actualizo correctamente!"` y botón `"OK"` (a corregir ortográficamente y enriquecer en To-Be con `ITEM PLAN` y confirmación de solicitud OC). |
+| Verificación Real de Solicitud OC en `GESTION DE OBRA` | [Generación de solicitud - Gestión de obra.png](assets/Generaci%C3%B3n%20de%20solicitud%20-%20Gesti%C3%B3n%20de%20obra.png) | Corrobora en `LOG SOLICITUD OC` sobre `26-9995679546` la generación de `COD SOLICITUD = 2026-12-02141`, `TIPO SOLICITUD = CREACION OC`, `ESTADO = PENDIENTE`, `COSTO = 55.2` (exclusivamente `MONTO MO`, excluyendo `13,895.59` de `MAT`), `TIPO = CAPEX` y `PEP 1 = P-0055-26-2011-00006`. |
 
 ---
 
@@ -79,12 +89,12 @@ priority: "Critical"
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `btnAceptarCotizacion` | Botón de Fila (Col. `ACCIONES`) | Sí | Botón de verificación para aprobar cotización (`onClick`). | Abre `dlgConfirmarAprobacion` para el `ITEM PLAN` seleccionado. | ✅ Entregado |
-| `dlgConfirmarAprobacion` | Diálogo de Advertencia | Sí | Advierte irreversibilidad antes de validar presupuesto y emitir OC. | Título literal: **`¿Está seguro de aprobar la Cotización?`**. Subtítulo literal: **`Recuerde que una vez aceptada la cotización no se podrá revertir`**. | ✅ Entregado |
-| `btnConfirmarAceptar` | Botón de Confirmación | Sí | Rotulado **`Sí, aceptar!`** (`onClick`). | Muestra `spnProcesandoAprobacion`, dispara validación CAPEX/OPEX y, si es conforme, emite solicitud OC por `MONTO MO` abriendo `dlgOperacionExitosa`; si falla presupuesto abre `dlgErrorPresupuesto`. | ✅ Entregado |
+| `btnAceptarCotizacion` | Botón de Fila (Col. `ACCIONES`) | Sí | Acción de aprobación en fila de la grilla (`onClick`). | Abre `dlgConfirmarAprobacion` para el `ITEM PLAN` seleccionado. | ✅ Entregado |
+| `dlgConfirmarAprobacion` | Diálogo de Advertencia | Sí | Advierte irreversibilidad antes de validar presupuesto y emitir OC. | Título literal As-Is: **`Está seguro de Aprobar la Cotizacion?`** *(To-Be: `¿Está seguro de aprobar la Cotización?`)*. Subtítulo literal As-Is: **`Recuerde que una vez aceptada la cotizacion no podra revertir!`** *(To-Be con tildes)*. | ✅ Entregado |
+| `btnConfirmarAceptar` | Botón de Confirmación | Sí | Rotulado As-Is **`Si, aceptar!`** *(To-Be: `Sí, aceptar!`)* (`onClick`). | Muestra `spnProcesandoAprobacion`, dispara validación CAPEX/OPEX y, si es conforme, emite solicitud `CREACION OC` por `MONTO MO` abriendo `dlgOperacionExitosa`; si falla presupuesto abre `dlgErrorPresupuesto`. | ✅ Entregado |
 | `btnCancelarAprobacion` | Botón de Cancelación | Sí | Rotulado **`Cancel`** (`onClick`). | Cierra `dlgConfirmarAprobacion` sin validar presupuesto ni aprobar el expediente. | ✅ Entregado |
-| `dlgErrorPresupuesto` | Diálogo de Advertencia Presupuestal | Condicional | Informa bloqueo por falta de PEP o saldo insuficiente (`MSG-FIJ-847` / `MSG-FIJ-846`). | Sin PEP configurada: Título **`No se pudo aprobar la cotización!`**, mensaje **`No se encuentra una pep configurada, verifique!`**, botón `btnOkErrorPresupuesto` (**`OK`**). Sin saldo: `"No tiene presupuesto, verificar."`. Mantiene la fila en la grilla. | ✅ Entregado |
-| `dlgOperacionExitosa` | Diálogo de Éxito | Sí | Ícono de verificación; confirma aprobación y solicitud OC (`MSG-FIJ-848`). | Título **`Operación Exitosa`**, mensaje AS-IS **`Se actualizó correctamente!`** — **TO-BE:** muestra explícitamente el código **`ITEM PLAN`**, la aprobación y la generación de la solicitud de creación de OC por `MONTO MO`, con botón `btnOkExito` (**`OK`**). | ✅ Entregado |
+| `dlgErrorPresupuesto` | Diálogo de Advertencia Presupuestal | Condicional | Informa bloqueo por falta de PEP o saldo insuficiente CAPEX/OPEX (`MSG-FIJ-847` / `MSG-FIJ-846`). | Título literal As-Is: **`No se pudo aprobar la cotizacion!`**. Mensajes corroborados: CAPEX sin PEP -> **`No se encontró una pep configurada, verificar.`** (`MSG-FIJ-847`); OPEX sin saldo -> **`Cuenta OPEX sin MONTO DISPONIBLE`** (`MSG-FIJ-846`); CAPEX sin saldo -> **`No tiene presupuesto, verificar.`** (`MSG-FIJ-846`). Botón `btnOkErrorPresupuesto` (**`OK`**). Mantiene la fila en la grilla. | ✅ Entregado |
+| `dlgOperacionExitosa` | Diálogo de Éxito | Sí | Confirma aprobación y generación de solicitud `CREACION OC` (`MSG-FIJ-848`). | As-Is: título **`Operación éxitosa.`**, mensaje **`Se actualizo correctamente!`**. **TO-BE:** corregir ortografía (`Operación Exitosa`) y mostrar explícitamente el código **`ITEM PLAN`**, la aprobación y la generación de la solicitud `CREACION OC` por `MONTO MO`, con botón `btnOkExito` (**`OK`**). | ✅ Entregado |
 | `spnProcesandoAprobacion` / `tstNotificacionAlerta` | Spinner y Toast | No | Feedback durante la validación CAPEX/OPEX y alertas `MSG-FIJ-843`/`MSG-FIJ-844`. | Impide envíos duplicados. | ✅ Entregado |
 
 ---
@@ -96,7 +106,7 @@ priority: "Critical"
 | `RN-GLO-001` | Control RBAC Exclusivo TDP | Solo Gestores TDP con `fija:validar_cotizacion_red:write` pueden aprobar cotizaciones. | Seguridad / Bloqueante |
 | `RN-GLO-002` | Auditoría e Integridad de Trazabilidad | Registra `APROBACIÓN DE COTIZACIÓN` en `Historial de acciones` preservando exactos `USUARIO ENVIO` y `FECHA ENVIO` de la EECC. | Auditoría |
 | `RN-FIJ-001` | Salida Inmediata de Grilla al Aprobar | Confirmada la aprobación, el ItemPlan desaparece inmediatamente de `VALIDAR COTIZACION` y figura como `APROBADO` en `Consulta Cotización Red`. | Transición |
-| `RN-FIJ-002` | Validación Presupuestal CAPEX / OPEX en Fase Actual | **CAPEX:** valida `proyecto`, `subproyecto`, `fase actual`, `PEP`, `estaciones` habilitadas, `tipo` (`MO`/`MAT`) y saldo disponible (`MSG-FIJ-847` si no existe PEP; `MSG-FIJ-846` si no tiene saldo). **OPEX:** valida `proyecto`, `subproyecto`, `CECO`, `cuenta`, `área funcional`, `línea OPEX`, `fase`, `estación` y `tipo` (`MO`/`MAT`) con disponibilidad vigente. | Bloqueante / Financiero |
+| `RN-FIJ-002` | Validación Presupuestal CAPEX / OPEX en Fase Actual | **CAPEX:** valida `proyecto`, `subproyecto`, `fase actual`, `PEP`, `estaciones` habilitadas, `tipo` (`MO`/`MAT`) y saldo disponible (`MSG-FIJ-847`: `"No se encontró una pep configurada, verificar."` si no existe PEP; `MSG-FIJ-846` si no tiene saldo). **OPEX:** valida `proyecto`, `subproyecto`, `CECO`, `cuenta`, `área funcional`, `línea OPEX`, `fase`, `estación` y `tipo` (`MO`/`MAT`) con monto disponible (`MSG-FIJ-846`: `"Cuenta OPEX sin MONTO DISPONIBLE"`). | Bloqueante / Financiero |
 | `RN-VAL-02` | Generación Automática de Solicitud de Creación de OC Exclusivamente por `MONTO MO` | Emite automáticamente la Solicitud de Creación de OC tomando **exclusivamente `MONTO MO`** (ej. `100`/`200`/`300` en MO sin considerar `2,000`/`3,000`/`4,000` en MAT). El componente **`MAT` nunca se contabiliza** en creación, anulación, certificación ni edición de OC. Exige `MONTO MO > 0` (`MSG-FIJ-843`) y no duplicidad (`MSG-FIJ-844`). | Transaccional / Financiero |
 
 ---
@@ -104,23 +114,23 @@ priority: "Critical"
 ## 5. Mensajería Oficial del Sistema (SSOT Desduplicada)
 
 * **Mensaje de Éxito:** `MSG-FIJ-848`  
-  *Texto AS-IS:* `"Operación Exitosa — Se actualizó correctamente!"`  
-  *Estandarización TO-BE:* Incluye explícitamente el código `ITEM PLAN` aprobado y la confirmación de generación de la solicitud de creación de OC por `MONTO MO`.
+  *Texto AS-IS corroborado:* `"Operación éxitosa. — Se actualizo correctamente!"`  
+  *Estandarización TO-BE:* Corregir ortografía (`"Operación Exitosa"`) e incluir explícitamente el código `ITEM PLAN` aprobado y la confirmación de generación de la solicitud `CREACION OC` por `MONTO MO`.
 * **Mensajes de Validación y Bloqueo Presupuestal:**
   * `MSG-FIJ-841`: `"Su sesión ha expirado, ingrese nuevamente!!"`
   * `MSG-FIJ-842`: `"Acceso denegado: Se requiere autorización exclusiva para Gestores de Integratel (TDP) en Validar Cotización Red."`
   * `MSG-FIJ-843`: `"El monto de la Mano de Obra no puede Ser 0."`
   * `MSG-FIJ-844`: `"El ItemPlan ya cuenta con una solicitud de creación de OC."`
-  * `MSG-FIJ-846`: `"No tiene presupuesto, verificar."`
-  * `MSG-FIJ-847`: `"No se pudo aprobar la cotización! — No se encuentra una pep configurada, verifique!"`
+  * `MSG-FIJ-846`: `"No se pudo aprobar la cotizacion! — Cuenta OPEX sin MONTO DISPONIBLE"` (OPEX) / `"No tiene presupuesto, verificar."` (CAPEX sin saldo).
+  * `MSG-FIJ-847`: `"No se pudo aprobar la cotizacion! — No se encontró una pep configurada, verificar."`
 * **Texto de Diálogo de Confirmación:**
-  * `"¿Está seguro de aprobar la Cotización?"` / `"Recuerde que una vez aceptada la cotización no se podrá revertir"`
+  * AS-IS corroborado: `"Está seguro de Aprobar la Cotizacion?"` / `"Recuerde que una vez aceptada la cotizacion no podra revertir!"` *(To-Be normalizado ortográficamente)*.
 
 ---
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; las evidencias visuales As-Is de referencia quedan vinculadas de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de mensajes y generación de solicitud OC.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
@@ -158,11 +168,11 @@ Escenario: Bloqueo de aprobación cuando MONTO MO es cero o ya existe una solici
   Y si el ItemPlan ya cuenta con solicitud de creación previa, muestra "MSG-FIJ-844".
 
 @HU-FIJ-305 @negative @business_rule
-Escenario: Bloqueo presupuestal ante ausencia de PEP configurada o saldo insuficiente en fase actual
+Escenario: Bloqueo presupuestal CAPEX (sin PEP configurada) u OPEX (cuenta sin monto disponible) en fase actual
   Dado que un ItemPlan CAPEX pertenece a un subproyecto sin PEP configurada para la fase actual
   Cuando el Gestor TDP confirma "Sí, aceptar!" en "dlgConfirmarAprobacion"
-  Entonces el sistema bloquea la aprobación y muestra "dlgErrorPresupuesto" con título "No se pudo aprobar la cotización!" y mensaje "No se encuentra una pep configurada, verifique!" ("MSG-FIJ-847")
-  Y si la PEP existe pero carece de saldo disponible muestra "MSG-FIJ-846" manteniendo el registro en la grilla.
+  Entonces el sistema bloquea la aprobación y muestra "dlgErrorPresupuesto" con título "No se pudo aprobar la cotizacion!" y mensaje "No se encontró una pep configurada, verificar." ("MSG-FIJ-847")
+  Y si corresponde a un subproyecto OPEX cuya cuenta carece de saldo disponible muestra "Cuenta OPEX sin MONTO DISPONIBLE" ("MSG-FIJ-846") manteniendo el registro en la grilla.
 
 @HU-FIJ-305 @alternative @cancel
 Escenario: Cancelación del diálogo irreversible de aprobación sin validar presupuesto ni emitir OC
@@ -181,7 +191,7 @@ Escenario: Cancelación del diálogo irreversible de aprobación sin validar pre
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`btn`, `dlg`, `spn`, `tst`).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

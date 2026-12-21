@@ -65,15 +65,22 @@ priority: "High"
 * **Paso posterior en la operación:**
   * Desde un registro en **`PDT COTIZACIÓN`**, la EECC pulsa el botón de edición (`btnEditarCotizacion`) en la columna `ACCIÓN` para abrir el Formulario de Cotización Individual (`HU-FIJ-034`).
   * Una vez enviada la cotización (`PDT CONFIRMACIÓN`), el Gestor TDP la atiende en la *Bandeja Validación Cotización Sisegos*: si la confirma, `BAND. CONFIRMACIÓN` pasa a **`Aprobado en Bandeja de Confirmación`**, se actualiza `FECHA ENVIO COTIZACIÓN` y `USUARIO ENVIO COTIZACIÓN`, y el Sisego transiciona a **`PDT APROBACIÓN`** a la espera de respuesta de Web Smart (`Aprobado` con generación de `ItemPlan` o `Rechazado`). Si el Gestor TDP la rechaza, `BAND. CONFIRMACIÓN` muestra **`Rechazado en Bandeja de Confirmación`** y la columna `ACCIÓN` expone el usuario, fecha y observación del rechazo. (✅ Entregado)
-* **Premisas de Estado:**
-  * **`PDT COTIZACIÓN`:** Muestra el botón de lápiz (`btnEditarCotizacion`) en la columna `ACCIÓN`.
+* **Premisas de Estado y Comportamiento de Carga Inicial (Corroborado en Evidencias):**
+  * **Carga inicial sin tabla (`Filtros.png`):** Al ingresar al módulo solo se muestran los 5 filtros superiores y el botón `CONSULTAR`; la grilla de 19 columnas y su barra utilitaria se renderizan únicamente tras accionar `CONSULTAR`.
+  * **`PDT COTIZACIÓN` (`PDT COTIZACIÓN.png`):** Muestra el botón de lápiz (`btnEditarCotizacion`) en la columna `ACCIÓN`, `COSTO MAT` y `COSTO MO` inicializados en `0`, `BANDEJA = BANDEJA EECC`, y las columnas `BAND. CONFIRMACIÓN`, `FECHA ENVIO COTIZACIÓN` y `USUARIO ENVIO COTIZACIÓN` vacías.
   * **`PDT CONFIRMACIÓN`:** Desaparece el botón de lápiz; las columnas `BAND. CONFIRMACIÓN`, `FECHA ENVIO COTIZACIÓN` y `USUARIO ENVIO COTIZACIÓN` permanecen vacías mientras el Gestor TDP no atienda el expediente.
   * **`Rechazado en Bandeja de Confirmación`:** La columna `ACCIÓN` exhibe de forma visible el usuario, fecha y observación registrados por el Gestor TDP.
-  * **`PDT APROBACIÓN`:** Muestra `Aprobado en Bandeja de Confirmación` en `BAND. CONFIRMACIÓN` junto con `FECHA ENVIO COTIZACIÓN` y `USUARIO ENVIO COTIZACIÓN` actualizados. (✅ Entregado)
+  * **`PDT APROBACIÓN` (`PDT APROBACIÓN.png`):** Sin botón de lápiz en `ACCIÓN`; muestra `COSTO MAT` y `COSTO MO` valorizados (ej. `4800`/`5063`), `BANDEJA` en `BANDEJA EECC` o **`BANDEJA ROBOT`**, `FECHA ENVIO COTIZACIÓN` poblada, `USUARIO ENVIO COTIZACIÓN` con el usuario operador (ej. `KATY`, `LUIS FERNANDO`) o **`ROBOT COTIZACION`**, y `ESTADO` mostrado en celda como `PDT APROBACION` (sin tilde). La columna `BAND. CONFIRMACIÓN` exhibe `Aprobado en Bandeja de Confirmación` cuando pasó por la bandeja de validación, o puede figurar vacía en registros procesados por `BANDEJA ROBOT` / históricos. (✅ Entregado)
 * 🚫 **Fuera de Alcance:**
   * El diligenciamiento de los 24 campos, reglas de cálculo automático `INC(PMA)`, carga de 3 archivos adjuntos y confirmación de envío del Formulario de Cotización Individual (cubierto de forma nuclear en `HU-FIJ-034`).
   * La confirmación o rechazo interno ejecutado por el Gestor TDP (pertenece a la *Bandeja Validación Cotización Sisegos*).
   * La consulta histórica de Sisegos de Planta Interna (PIN) de solo lectura (`HU-FIJ-295` / `HU-FIJ-296`). (✅ Entregado)
+
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+* **Pantalla Inicial de Filtros (`COTIZACIÓN INDIVIDUAL`):** [`assets/Filtros.png`](assets/Filtros.png) — Evidencia real confirmando el título `COTIZACIÓN INDIVIDUAL`, los 5 filtros superiores (`SUB PROYECTO`, `SITUACIÓN`, `EECC`, `JEFATURA`, `STATUS BANDEJA CONFIRMACIÓN`), el botón `CONSULTAR` y la ausencia de precarga automática de la grilla antes de consultar.
+* **Grilla Filtrada en `PDT COTIZACIÓN`:** [`assets/PDT COTIZACIÓN.png`](assets/PDT%20COTIZACI%C3%93N.png) — Evidencia real confirmando `"Buscar registros..."`, `"15 Filas"`, los 3 botones utilitarios (Imprimir, Pantalla Completa, Descarga), botón de lápiz en `ACCIÓN`, íconos de lupa bajo `CODIGO` (`CL-480672`) y `SISEGO` (`2025-05-359071`), `COSTO MAT = 0`, `COSTO MO = 0`, `BANDEJA = BANDEJA EECC` y columnas de confirmación/envío vacías.
+* **Grilla Filtrada en `PDT APROBACIÓN`:** [`assets/PDT APROBACIÓN.png`](assets/PDT%20APROBACI%C3%93N.png) — Evidencia real confirmando las 19 columnas completas (`ACCIÓN` vacía hasta `PAQUETIZADO = NO`), montos cotizados enteros, clasificaciones reales (`Estudio Especial Gris`, `NAP Express`), bandejas `BANDEJA EECC` y `BANDEJA ROBOT`, usuarios (`KATY`, `LUIS FERNANDO`, `ROBOT COTIZACION`), `BAND. CONFIRMACIÓN` vacía en casos de robot/históricos y celda `ESTADO = PDT APROBACION`.
 
 ---
 
@@ -102,20 +109,20 @@ priority: "High"
 | `icnConsultarCodigo` | Ícono de Consulta (Col. `CODIGO`) | No | Ícono de lupa junto a `CODIGO` (ej. `CL-480672`) (`onClick`). | Permite inspección rápida informativa del código `CL` de la solicitud. | ✅ Entregado |
 | `icnConsultarSisego` | Ícono de Consulta (Col. `SISEGO`) | No | Ícono de lupa junto a `SISEGO` (ej. `2025-05-359071`) (`onClick`). | Permite inspección rápida informativa del identificador Sisego. | ✅ Entregado |
 | `lblSubproyecto` | Celda Solo Lectura | Sí | Columna `SUBPROYECTO`: `EMPRESAS`, `NEGOCIO` o `MAYORISTA`. | Valor inmutable de solo lectura. | ✅ Entregado |
-| `lblEecc` | Celda Solo Lectura | Sí | Columna `EECC`: razón social de la contrata asignada (`COBRA`, `COMFICA`, `DOMINION`, `LARI`). | Valor inmutable de solo lectura. | ✅ Entregado |
-| `lblMdf` | Celda Solo Lectura | Sí | Columna `MDF`: central o nodo MDF asociado (`MOU1`, `CUCU`, `ARMA`, `HNHU`). | Valor inmutable de solo lectura. | ✅ Entregado |
-| `lblDistrito` | Celda Solo Lectura | Sí | Columna `DISTRITO`: distrito geográfico (`SANTIAGO DE SURCO`, `CUSCO`, `WANCHAQ`, `ISLAY`). | Valor inmutable de solo lectura. | ✅ Entregado |
-| `lblJefatura` | Celda Solo Lectura | Sí | Columna `JEFATURA`: jefatura territorial (`LIMA`, `CUSCO`, `AREQUIPA`, `HUANUCO`, `HUARAZ`, `PUNO`). | Valor inmutable de solo lectura. | ✅ Entregado |
+| `lblEecc` | Celda Solo Lectura | Sí | Columna `EECC`: razón social de la contrata asignada (`COBRA`, `COMFICA`, `DOMINION`, `EZENTIS`, `LARI`, `LITEYCA`). | Valor inmutable de solo lectura. | ✅ Entregado |
+| `lblMdf` | Celda Solo Lectura | Sí | Columna `MDF`: central o nodo MDF asociado (`MOU1`, `CUCU`, `PUJU`, `CRU0`, `JUHC`, `MA`). | Valor inmutable de solo lectura. | ✅ Entregado |
+| `lblDistrito` | Celda Solo Lectura | Sí | Columna `DISTRITO`: distrito geográfico (`SANTIAGO DE SURCO`, `CUSCO`, `WANCHAQ`, `JULIACA`, `CHORRILLOS`, `CHILCA`, `JESUS MARIA`). | Valor inmutable de solo lectura. | ✅ Entregado |
+| `lblJefatura` | Celda Solo Lectura | Sí | Columna `JEFATURA`: jefatura territorial (`LIMA`, `CUSCO`, `PUNO`, `HUANCAYO`, `AREQUIPA`, `HUANUCO`, `HUARAZ`). | Valor inmutable de solo lectura. | ✅ Entregado |
 | `lblTipoSisego` | Celda Solo Lectura | Sí | Columna `TIPO SISEGO`: `PRINCIPAL` o `RESPALDO`. | Valor inmutable de solo lectura. | ✅ Entregado |
-| `lblCostoMat` | Celda Numérica | No | Columna `COSTO MAT`: importe de materiales cotizado. | Formateado a 2 decimales; vacío o `0.00` en `PDT COTIZACIÓN`. | ✅ Entregado |
-| `lblCostoMo` | Celda Numérica | No | Columna `COSTO MO`: importe de mano de obra cotizado. | Formateado a 2 decimales; vacío o `0.00` en `PDT COTIZACIÓN`. | ✅ Entregado |
-| `lblClasificacion` | Celda Solo Lectura | No | Columna `CLASIFICACIÓN`: ej. `Estudio Especial Gris`, `Traslado Interno`, `Estudio de Campo`. | Valor informativo de solo lectura. | ✅ Entregado |
-| `lblFechaCreacion` | Celda Fecha/Hora | Sí | Columna `FECHA CREACION.`: fecha y hora de creación (ej. `2025-05-07 00:27:21`). | Formato `YYYY-MM-DD HH:MM:SS`. | ✅ Entregado |
-| `lblBandeja` | Celda Solo Lectura | Sí | Columna `BANDEJA`: bandeja operativa actual (ej. `BANDEJA EECC`). | Valor informativo de solo lectura. | ✅ Entregado |
-| `bdgBandConfirmacion` | Badge de Estado | No | Columna `BAND. CONFIRMACIÓN`: `Aprobado en Bandeja de Confirmación` o `Rechazado en Bandeja de Confirmación`. | Permanece vacío mientras el Gestor TDP no atienda el registro en `PDT CONFIRMACIÓN`. | ✅ Entregado |
-| `lblFechaEnvioCotizacion` | Celda Fecha/Hora | No | Columna `FECHA ENVIO COTIZACIÓN`: fecha/hora de envío confirmado hacia Web Smart. | Vacío en `PDT CONFIRMACIÓN`; se puebla tras aprobación del Gestor TDP en bandeja de validación. | ✅ Entregado |
-| `lblUsuarioEnvioCotizacion` | Celda Solo Lectura | No | Columna `USUARIO ENVIO COTIZACIÓN`: usuario responsable del envío hacia Web Smart. | Vacío en `PDT CONFIRMACIÓN`; se puebla tras confirmación del Gestor TDP. | ✅ Entregado |
-| `bdgEstado` | Badge de Estado | Sí | Columna `ESTADO`: `PDT COTIZACIÓN`, `PDT CONFIRMACIÓN`, `PDT APROBACIÓN`. | Refleja el estado vigente del ciclo de cotización. | ✅ Entregado |
+| `lblCostoMat` | Celda Numérica | No | Columna `COSTO MAT`: importe de materiales cotizado. | Muestra `0` en `PDT COTIZACIÓN` y valor numérico entero/monetario al cotizarse (ej. `4800`, `115`, `1897`, `4008`). | ✅ Entregado |
+| `lblCostoMo` | Celda Numérica | No | Columna `COSTO MO`: importe de mano de obra cotizado. | Muestra `0` en `PDT COTIZACIÓN` y valor numérico entero/monetario al cotizarse (ej. `5063`, `2140`, `6837`, `6586`). | ✅ Entregado |
+| `lblClasificacion` | Celda Solo Lectura | No | Columna `CLASIFICACIÓN`: ej. `Estudio Especial Gris`, `Traslado Interno`, `Estudio de Campo`, `NAP Express` (con tipologías operativas según estudio). | Valor informativo de solo lectura. | ✅ Entregado |
+| `lblFechaCreacion` | Celda Fecha/Hora | Sí | Columna `FECHA CREACION.`: fecha y hora de creación (ej. `2025-05-07 00:27:21`). | Formato `YYYY-MM-DD HH:MM:SS` (TO-BE: normalizar cabecera a `FECHA CREACIÓN`). | ✅ Entregado |
+| `lblBandeja` | Celda Solo Lectura | Sí | Columna `BANDEJA`: bandeja operativa actual (`BANDEJA EECC` o `BANDEJA ROBOT`). | Valor informativo de solo lectura; refleja `BANDEJA ROBOT` cuando la cotización fue procesada por el robot. | ✅ Entregado |
+| `bdgBandConfirmacion` | Badge de Estado | No | Columna `BAND. CONFIRMACIÓN`: `Aprobado en Bandeja de Confirmación` o `Rechazado en Bandeja de Confirmación`. | Permanece vacío mientras el Gestor TDP no atienda el registro en `PDT CONFIRMACIÓN` y también puede figurar vacío en cotizaciones de `BANDEJA ROBOT` / registros históricos en `PDT APROBACION`. | ✅ Entregado |
+| `lblFechaEnvioCotizacion` | Celda Fecha/Hora | No | Columna `FECHA ENVIO COTIZACIÓN`: fecha/hora de envío hacia Web Smart (ej. `2020-12-01 18:07:50`). | Vacío en `PDT COTIZACIÓN` y `PDT CONFIRMACIÓN`; se puebla al confirmarse o al procesarse por `ROBOT COTIZACION`. | ✅ Entregado |
+| `lblUsuarioEnvioCotizacion` | Celda Solo Lectura | No | Columna `USUARIO ENVIO COTIZACIÓN`: usuario operador (ej. `KATY`, `LUIS FERNANDO`) o proceso automático `ROBOT COTIZACION`. | Vacío en `PDT COTIZACIÓN` y `PDT CONFIRMACIÓN`; se puebla tras confirmación del Gestor TDP o envío automático del robot. | ✅ Entregado |
+| `bdgEstado` | Badge de Estado | Sí | Columna `ESTADO`: `PDT COTIZACIÓN`, `PDT CONFIRMACIÓN`, `PDT APROBACION` (en celda AS-IS figura sin tilde; TO-BE: homologar ortografía con el filtro `PDT APROBACIÓN`). | Refleja el estado vigente del ciclo de cotización. | ✅ Entregado |
 | `lblPaquetizado` | Celda Indicador | Sí | Columna `PAQUETIZADO`: indicador `SI` / `NO`. | Indica si el Sisego es paquetizado o no. | ✅ Entregado |
 | `spnCargaConsulta` | Spinner de Carga | No | Indicador de progreso mientras se consulta al backend. | Activo durante la ejecución de `btnConsultar`. | ✅ Entregado |
 | `tstNotificacionAlerta` | Notificación Toast | No | Muestra alertas de sesión, acceso o consulta sin resultados. | Despliega `MSG-FIJ-761`, `MSG-FIJ-762` o `MSG-FIJ-763`. | ✅ Entregado |

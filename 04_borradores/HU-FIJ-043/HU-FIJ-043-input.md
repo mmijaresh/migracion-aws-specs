@@ -45,7 +45,7 @@ priority: "High"
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
 * **Módulo Funcional:** Despliegue Fija — Cotización — Validar Cotización Mayorista (`VALIDAR COTIZACIÓN MAYORISTA`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (`MAYORISTA_GESTOR`, `TERRITORIO_INGENIERIA_GESTOR`, `TERRITORIO_INGENIERIA_SOPORTE`, `TERRITORIO_INGENIERIA_JEFE`, `TERRITORIO_PEX_HFC_OPERACIONES`, `DESPLIEGUE_SOPORTE`, `TI_SOPORTE`) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Acceder de forma exclusiva como Gestor TDP a `VALIDAR COTIZACIÓN MAYORISTA`, cargar directamente la grilla de 15 columnas **sin panel superior de filtros** listando todas las obras pendientes del proyecto **`MAYORISTA`** (tanto CAPEX como OPEX, incorporando la columna `DURACIÓN` y los encabezados TO-BE **`EVIDENCIA`** y **`ACCIONES`**), operar el buscador `"Buscar registros..."`, selector `"15 Filas"`, impresión, pantalla completa y descarga, auditar la evidencia adjunta y ejecutar las acciones heredadas de devolución (rollback a `REGISTRAR COTIZACIÓN`) y rechazo con mensajes estandarizados incluyendo el código `ITEMPLAN` (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Acceder de forma exclusiva como Gestor TDP a `VALIDAR COTIZACIÓN MAYORISTA`, cargar directamente la grilla de 15 columnas **sin panel superior de filtros** listando todas las obras pendientes del proyecto **`MAYORISTA`** (subproyectos `HL MAYORISTA CAPEX` y `HL MAYORISTA OPEX`, incorporando la columna `DURACION` / `DURACIÓN` y los encabezados TO-BE **`EVIDENCIA`** y **`ACCIONES`**), operar el buscador `"Buscar registros..."`, selector **`15 Registros`**, impresión, pantalla completa y descarga, descargar en `.zip` las evidencias adjuntas y ejecutar las acciones heredadas de devolución (rollback a `REGISTRAR COTIZACION`) y rechazo con mensajes estandarizados incluyendo el código `ITEM PLAN` (✅ Entregado)
 * **Valor / Beneficio (Para):** Centralizar de forma dedicada y expedita todas las cotizaciones de obras del proyecto `MAYORISTA` con segregación exclusiva TDP, manteniendo coherencia de interfaz y trazabilidad unificada de `FECHA ENVIO` y `USUARIO ENVIO` respecto a `Validar Cotización Red` y `Consulta Cotización Red` (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -57,13 +57,13 @@ priority: "High"
   * **Scopes Requeridos:** `fija:validar_cotizacion_mayorista:write` (o `fija:admin:soporte`).
   * **Claims / Atributos Evaluados (ABAC):** `custom:segmento == "FIJA"` y `custom:tipo_actor == "TDP"`.
 * **Comportamiento en Frontend (Angular 18+):** Ruta protegida por `PermissionGuard` y `*hasPermission="['fija:validar_cotizacion_mayorista:write', 'fija:admin:soporte']"`. Al montar la vista carga directamente `tblValidarCotizacionMayorista` sin renderizar panel superior de filtros ni botón `BUSCAR`.
-* **Comportamiento en Backend (Spring Boot 3):** Endpoints `GET /api/v1/fija/cotizaciones-mayorista/validacion`, `GET /api/v1/fija/cotizaciones-mayorista/validacion/{itemplan}/evidencia`, `POST .../devolver` y `POST .../rechazar` protegidos con `@PreAuthorize` validando `custom:tipo_actor == 'TDP'` y enrutamiento exclusivo `PROYECTO == "MAYORISTA"`. Retorna HTTP `401` (`MSG-FIJ-841`) y HTTP `403` (`MSG-FIJ-842`).
+* **Comportamiento en Backend (Spring Boot 3):** Endpoints `GET /api/v1/fija/cotizaciones-mayorista/validacion`, `GET /api/v1/fija/cotizaciones-mayorista/validacion/{itemplan}/evidencia-zip`, `POST .../devolver` y `POST .../rechazar` protegidos con `@PreAuthorize` validando `custom:tipo_actor == 'TDP'` y enrutamiento exclusivo `PROYECTO == "MAYORISTA"`. Retorna HTTP `401` (`MSG-FIJ-841`) y HTTP `403` (`MSG-FIJ-842`).
 
 ---
 
 ## 2. Contexto Operativo y Alcance
 
-* **Contexto de Negocio:** Todas las obras pertenecientes al proyecto **`MAYORISTA`** (subproyectos CAPEX y OPEX) remitidas desde `REGISTRAR COTIZACIÓN` (`HU-FIJ-302`) viajan automáticamente a **`VALIDAR COTIZACIÓN MAYORISTA`** en lugar de `Validar Cotización Red`. Comparte la estructura y acciones heredadas de devolución y rechazo de `Validar Cotización Red` (`HU-FIJ-306` / `HU-FIJ-307`), diferenciándose en la **ausencia de panel superior de filtros**, la presencia de la columna **`DURACIÓN`** (15 columnas) y el comportamiento del botón de aprobación (`HU-FIJ-308`). *(Nota de alcance de pruebas: en las pruebas registradas no se abrieron los modales de devolución/rechazo, por lo que mantienen el comportamiento base heredado de `Validar Cotización Red` con estandarización TO-BE de mensajes incluyendo `ITEMPLAN`).* (✅ Entregado)
+* **Contexto de Negocio:** Todas las obras pertenecientes al proyecto **`MAYORISTA`** (subproyectos `HL MAYORISTA CAPEX` y `HL MAYORISTA OPEX`) remitidas desde `REGISTRAR COTIZACION` (`HU-FIJ-302`) viajan automáticamente a **`VALIDAR COTIZACIÓN MAYORISTA`** en lugar de `Validar Cotización Red`. Se diferencia de `/valCoti` por la **ausencia de panel superior de filtros**, la presencia de la columna **`DURACION`** (15 columnas) y el comportamiento del botón de aprobación (`HU-FIJ-308`). **Brecha AS-IS vs. Requerimiento Mandatorio TO-BE en Devolución y Rechazo:** en el AS-IS de `/getValidarCotizacionPex` (corroborado en `Devolver.png` y `Rechazar.png`), ambas acciones muestran únicamente un diálogo de confirmación simple sin campo de comentario (`"Esta seguro de Devolver la Cotizacion?"` con botón erróneo `"Si, rechazar!"` y `"Esta seguro de Cancelar la Cotizacion?"` con `"Si, rechazar!"`). En el **TO-BE**, ambos flujos **deben homologarse obligatoriamente con `Validar Cotización Red` (`HU-FIJ-306` y `HU-FIJ-307`)**, exigiendo registrar un **comentario/motivo obligatorio** tanto en la devolución (`Motivo de devolución`, botón **`Sí, devolver!`**) como en el rechazo (`Motivo de rechazo`, botón **`Sí, rechazar!`**), quedando asentados en `Historial de acciones` y con mensajes finales estandarizados incluyendo el código `ITEM PLAN`. (✅ Entregado)
 * **Paso previo en la operación:** La EECC envió formalmente desde `REGISTRAR COTIZACIÓN` (`HU-FIJ-302`) una cotización perteneciente a un subproyecto de `PROYECTO = MAYORISTA`. (✅ Entregado)
 * **Paso posterior en la operación:** Desde la columna `ACCIONES`, el Gestor TDP puede devolver el expediente a `REGISTRAR COTIZACIÓN` (rollback), rechazarlo (retiro definitivo y registro en `Consulta Cotización Red`), o abrir el modal `APROBAR COTIZACIÓN` para asociar directamente los datos presupuestales CAPEX u OPEX (`HU-FIJ-308`). (✅ Entregado)
 * **Premisas de Estado:**
@@ -72,6 +72,14 @@ priority: "High"
 * 🚫 **Fuera de Alcance:**
   * El flujo del modal `APROBAR COTIZACIÓN` en sus modos CAPEX (`PEP 2`/`GRAFO` + `LISTA DE PEPS`) y OPEX (`LÍNEA OPEX`/`CECO`/`CUENTA`/`ÁREA FUNCIONAL` + `LISTA DE COMBINATORIAS` con autocompletado), cubierto de forma nuclear en `HU-FIJ-308`.
   * Obras de proyectos distintos a `MAYORISTA` (gestionadas en `Validar Cotización Red` — `HU-FIJ-042`). (✅ Entregado)
+
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Grilla Principal Directa (`MAYORISTA`) | [Grilla principal.png](assets/Grilla%20principal.png) | Corrobora título `VALIDAR COTIZACIÓN MAYORISTA`, ausencia total de panel superior de filtros, buscador `"Buscar registros..."`, selector `15 Registros`, 3 utilitarios (Imprimir, Pantalla Completa, Descarga), las 15 columnas exactas (confirmando ausencia de encabezado en Col. 1 y Col. 15 en As-Is, literales `ITEM PLAN`, `DURACION`, `SUB PROYECTO`, `FECHA ENVIO.`, `USUARIO ENVIO.`), exclusividad de `PROYECTO = MAYORISTA` con subproyectos `HL MAYORISTA CAPEX` y `HL MAYORISTA OPEX`, formato monetario con `,` y 2 decimales `.` (ej. `20,089.00` + `11,195.00` = `31,284.00`) y 3 acciones operativas por fila. |
+| Modal Devolución As-Is (Brecha sin Comentario) | [Devolver.png](assets/Devolver.png) | Evidencia que en As-Is el botón Devolver abre solo un diálogo simple `"Esta seguro de Devolver la Cotizacion?"` / `"Recuerde que luego tendra que esperar una nueva cotizacion!"` con botones `"Si, rechazar!"` (etiqueta errónea) y `"Cancel"`, **sin campo de comentario** — motivando la homologación TO-BE con `Validar Cotización Red` (`Motivo de devolución` obligatorio y botón `"Sí, devolver!"`). |
+| Modal Rechazo As-Is (Brecha sin Comentario) | [Rechazar.png](assets/Rechazar.png) | Evidencia que en As-Is el botón Rechazar abre solo un diálogo simple `"Esta seguro de Cancelar la Cotizacion?"` / `"Recuerde que luego tendra que esperar una nueva cotizacion!"` con botones `"Si, rechazar!"` y `"Cancel"`, **sin campo de comentario** — motivando la homologación TO-BE con `Validar Cotización Red` (`Motivo de rechazo` obligatorio). |
 
 ---
 
@@ -82,15 +90,15 @@ priority: "High"
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
 | `txtBuscarRegistros` | Cuadro de Texto / Buscador | No | Placeholder `"Buscar registros..."` (`onInput`). Único control de búsqueda al no existir panel superior de filtros. | Filtrado dinámico en vivo (debounce 300 ms) sobre las 15 columnas visibles. | ✅ Entregado |
-| `cboPaginacion` | Selector de Paginación | Sí | Configura filas visibles por página (`onChange`). | Inicializado por defecto en **`15 Filas`**. | ✅ Entregado |
+| `cboPaginacion` | Selector de Paginación | Sí | Configura filas visibles por página (`onChange`). | Inicializado por defecto en **`15 Registros`** (ampliable a `30`, `45` o `Todo`). | ✅ Entregado |
 | `btnImprimir` / `btnPantallaCompleta` / `btnExportar` | Botones Utilitarios | No | Imprimir, Pantalla Completa y Descarga / Exportación (`onClick`). | Operan sobre los registros `MAYORISTA` filtrados en la grilla. | ✅ Entregado |
-| `tblValidarCotizacionMayorista` | Grilla DataTable (15 Col.) | Sí | Carga directa sin panel de filtros listando exclusivamente `PROYECTO = MAYORISTA` (CAPEX y OPEX). | Orden exacto con normalización TO-BE: `EVIDENCIA` (Col. 1), `ITEMPLAN`, `MONTO MO`, `MONTO MAT`, `MONTO TOTAL`, `DURACIÓN`, `PROYECTO`, `SUBPROYECTO`, `EECC`, `JEFATURA`, `REGION`, `ESTADO PLAN`, `FECHA ENVIO`, `USUARIO ENVIO`, `ACCIONES` (Col. 15). Muestra `"Ningún dato disponible en esta tabla"` cuando está vacía. | ✅ Entregado |
-| `btnVerEvidencia` | Botón de Fila (Col. `EVIDENCIA`) | Sí | Abre/descarga el archivo de evidencia cargado por la EECC (`onClick`). | Columna 1 renombrada explícitamente como `EVIDENCIA` en TO-BE. | ✅ Entregado |
-| `lblItemplan` / `lblMontoMo` / `lblMontoMat` / `lblMontoTotal` / `lblDuracion` | Celdas Solo Lectura | Sí | `ITEMPLAN`, `MONTO MO`, `MONTO MAT`, `MONTO TOTAL` (`MO + MAT`) y `DURACIÓN` (observada como `0.00`). | Valores numéricos formateados a 2 decimales. | ✅ Entregado |
-| `lblProyecto` / `lblSubproyecto` / `lblEecc` / `lblJefatura` / `lblRegion` / `lblEstadoPlan` | Celdas Solo Lectura | Sí | `PROYECTO` (siempre `MAYORISTA`), `SUBPROYECTO` (diferencia CAPEX vs. OPEX), `EECC` (`LARI`, `TECHTRONIC`, `COMFICA`), `JEFATURA` (`LIMA`, `PUNO`, `HUARAZ`, `HUANUCO`), `REGION` (`NOR ORIENTE`, `LIMA`, `SUR`), `ESTADO PLAN` (`Pre Registro`). | Valores solo lectura. | ✅ Entregado |
-| `lblFechaEnvio` / `lblUsuarioEnvio` | Celdas Trazabilidad | Sí | `FECHA ENVIO` (`DD/MM/YYYY`) y `USUARIO ENVIO` (usuario EECC). | Trazabilidad unificada con `Historial de acciones` y `Consulta Cotización Red`. | ✅ Entregado |
-| `btnDevolverCotizacion` / `btnAprobarCotizacion` / `btnRechazarCotizacion` | 3 Botones de Fila (Col. `ACCIONES`) | Sí | Columna 15 renombrada `ACCIONES` en TO-BE (`onClick`). | `btnDevolverCotizacion` (heredado `/valCoti`, motivo obligatorio `MSG-FIJ-845`, rollback a `/reCoti`), `btnAprobarCotizacion` (abre modal `APROBAR COTIZACIÓN` → `HU-FIJ-308`), `btnRechazarCotizacion` (heredado `/valCoti`, motivo obligatorio `MSG-FIJ-845`). | ✅ Entregado |
-| `mdlMotivoDevolucionRechazo` / `txtMotivo` / `dlgConfirmacionExito` | Modales Heredados | Condicional | Captura motivo obligatorio en devolución/rechazo y muestra éxito estandarizado TO-BE (`MSG-FIJ-847`) incluyendo código `ITEMPLAN`. | Bloquea confirmación si `txtMotivo` está vacío (`MSG-FIJ-845`). | ✅ Entregado |
+| `tblValidarCotizacionMayorista` | Grilla DataTable (15 Col.) | Sí | Carga directa sin panel de filtros listando exclusivamente `PROYECTO = MAYORISTA` (CAPEX y OPEX). | Orden exacto con normalización TO-BE (en As-Is Col. 1 y Col. 15 sin encabezado; literales `ITEM PLAN`, `DURACION`, `SUB PROYECTO`, `FECHA ENVIO.`, `USUARIO ENVIO.`): `EVIDENCIA` (Col. 1), `ITEM PLAN`, `MONTO MO`, `MONTO MAT`, `MONTO TOTAL`, `DURACIÓN`, `PROYECTO`, `SUB PROYECTO`, `EECC`, `JEFATURA`, `REGION`, `ESTADO PLAN`, `FECHA ENVIO`, `USUARIO ENVIO`, `ACCIONES` (Col. 15). Muestra `"Ningún dato disponible en esta tabla"` cuando está vacía. | ✅ Entregado |
+| `btnVerEvidencia` | Botón de Fila (Col. `EVIDENCIA`) | Sí | Descarga en `.zip` los archivos de evidencia subidos por la EECC (`onClick`). | Columna 1 renombrada explícitamente como `EVIDENCIA` en TO-BE. | ✅ Entregado |
+| `lblItemplan` / `lblMontoMo` / `lblMontoMat` / `lblMontoTotal` / `lblDuracion` | Celdas Solo Lectura | Sí | `ITEM PLAN` (ej. `26-1232225098`), `MONTO MO`, `MONTO MAT`, `MONTO TOTAL` (`MO + MAT`) y `DURACION` (observada como `0.00`). | Formato numérico con separador de miles `,` y 2 decimales `.` (ej. `20,089.00` + `11,195.00` = `31,284.00`). | ✅ Entregado |
+| `lblProyecto` / `lblSubproyecto` / `lblEecc` / `lblJefatura` / `lblRegion` / `lblEstadoPlan` | Celdas Solo Lectura | Sí | `PROYECTO` (siempre `MAYORISTA`), `SUB PROYECTO` (`HL MAYORISTA CAPEX` / `HL MAYORISTA OPEX`), `EECC` (`LARI`, `TECHTRONIC`, `COMFICA`), `JEFATURA` (`CHIMBOTE`, `TARAPOTO`, `PUCALLPA`, `HUANCAYO`, `LIMA`, `PIURA`, `AYACUCHO`, `PUNO`), `REGION` (`NOR CENTRO`, `NOR ORIENTE`, `LIMA`, `SUR`), `ESTADO PLAN` (`Pre Registro`). | Valores solo lectura. | ✅ Entregado |
+| `lblFechaEnvio` / `lblUsuarioEnvio` | Celdas Trazabilidad | Sí | As-Is `FECHA ENVIO.` (`DD/MM/YYYY`, ej. `04/11/2026`, `04/08/2026`) y `USUARIO ENVIO.` (usuario EECC, ej. `grodriguez`, `CGUTIERREZ4`, `cminaya`). | Normalizar encabezados sin punto en To-Be; trazabilidad unificada con `Historial de acciones` y `Consulta Cotización Red`. | ✅ Entregado |
+| `btnDevolverCotizacion` / `btnAprobarCotizacion` / `btnRechazarCotizacion` | 3 Botones de Fila (Col. `ACCIONES`) | Sí | Columna 15 renombrada `ACCIONES` en TO-BE (`onClick`). | `btnDevolverCotizacion` (TO-BE homologado con `/valCoti`: exige comentario obligatorio en `Motivo de devolución`, botón `Sí, devolver!`, rollback a `/reCoti`), `btnAprobarCotizacion` (abre modal `APROBAR COTIZACIÓN` → `HU-FIJ-308`), `btnRechazarCotizacion` (TO-BE homologado con `/valCoti`: exige comentario obligatorio en `Motivo de rechazo`, botón `Sí, rechazar!`). | ✅ Entregado |
+| `mdlMotivoDevolucionRechazo` / `txtMotivo` / `btnConfirmarDevolver` / `btnConfirmarRechazar` / `dlgConfirmacionExito` | Modales TO-BE Homologados con `/valCoti` | Condicional | **Corrección TO-BE sobre brecha AS-IS:** reemplaza los diálogos simples sin comentario de AS-IS (`Devolver.png`, `Rechazar.png`) por modales con `textarea` obligatorio (`txtMotivo`: `"Motivo de devolución"` / `"Motivo de rechazo"`), botones corregidos **`Sí, devolver!`** / **`Sí, rechazar!`** y **`Cancel`**, y éxito estandarizado (`MSG-FIJ-847`) con código `ITEM PLAN`. | Bloquea confirmación si `txtMotivo` está vacío (`MSG-FIJ-845`); registra el comentario en `Historial de acciones` (`Consulta Cotización Red`). | ✅ Entregado |
 | `spnCargaGrilla` / `tstNotificacionAlerta` | Spinner y Toast | No | Feedback de carga directa y alertas de sesión/acceso (`MSG-FIJ-841`, `MSG-FIJ-842`). | Activo durante carga y dictámenes. | ✅ Entregado |
 
 ---
@@ -103,7 +111,7 @@ priority: "High"
 | `RN-GLO-002` | Trazabilidad Unificada de `FECHA ENVIO` y `USUARIO ENVIO` | Garantiza coincidencia exacta de `FECHA ENVIO` y `USUARIO ENVIO` con `Historial de acciones` y módulos de consulta. | Auditoría |
 | `RN-FIJ-001` | Ingreso Automático Exclusivo de `MAYORISTA` sin Panel de Filtros | Todas las obras con `PROYECTO = MAYORISTA` (CAPEX y OPEX) cargan directamente en la grilla sin panel superior de filtros ni botón `BUSCAR`. | Negocio |
 | `RN-FIJ-015` | Encabezados TO-BE `EVIDENCIA` y `ACCIONES` | Incorpora los títulos literales `EVIDENCIA` (Col. 1) y `ACCIONES` (Col. 15) alineados con `Validar Cotización Red`. | Usabilidad / TO-BE |
-| `RN-FIJ-017` | Herencia de Devolución (Rollback) y Rechazo desde `Validar Cotización Red` | Exige motivo obligatorio (`MSG-FIJ-845`) para devolver a `REGISTRAR COTIZACIÓN` o rechazar definitivamente. | Transición |
+| `RN-FIJ-017` | Homologación TO-BE de Devolución y Rechazo con Comentario Obligatorio (Igual a `/valCoti`) | Corrige la brecha AS-IS (donde ambos modales carecían de caja de texto y Devolver rotulaba el botón como `Si, rechazar!`): en TO-BE exige registrar comentario obligatorio (`MSG-FIJ-845`) tanto al devolver (`Motivo de devolución`, botón `Sí, devolver!`, rollback a `/reCoti`) como al rechazar (`Motivo de rechazo`, botón `Sí, rechazar!`), persistiendo el motivo en `Historial de acciones`. | Transición / TO-BE |
 | `RN-FIJ-018` | Integridad Económica | `MONTO TOTAL` equivale exactamente a `MONTO MO` + `MONTO MAT`. | Integridad |
 | `RN-FIJ-020` | Confirmaciones Estandarizadas con Código `ITEMPLAN` (TO-BE) | Todo mensaje final de devolución o rechazo indica explícitamente el `ITEMPLAN` procesado y la acción ejecutada (`MSG-FIJ-847`). | Usabilidad / TO-BE |
 
@@ -123,12 +131,12 @@ priority: "High"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; la evidencia visual As-Is de referencia queda vinculada de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de columnas y estructura sin filtros.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
 * **`tblValidarCotizacionMayorista` (Grilla Directa de 15 Columnas sin Panel Superior de Filtros):**
-  * *Función Operativa:* Despliega directamente todos los expedientes pendientes de `PROYECTO = MAYORISTA` (CAPEX y OPEX), incorporando `DURACIÓN`, encabezados TO-BE `EVIDENCIA` y `ACCIONES`, buscador `"Buscar registros..."` (`txtBuscarRegistros`), paginador `"15 Filas"` (`cboPaginacion`), impresión, pantalla completa y descarga.
+  * *Función Operativa:* Despliega directamente todos los expedientes pendientes de `PROYECTO = MAYORISTA` (`HL MAYORISTA CAPEX` y `HL MAYORISTA OPEX`), incorporando `DURACIÓN`, encabezados TO-BE `EVIDENCIA` y `ACCIONES`, buscador `"Buscar registros..."` (`txtBuscarRegistros`), paginador **`15 Registros`** (`cboPaginacion`), impresión, pantalla completa y descarga.
   * *Evento / Acción Disparadora:* `onInit` dispara la carga directa sin botón `BUSCAR`; `onInput` en `txtBuscarRegistros` filtra en tiempo real; `onClick` en `btnVerEvidencia`, `btnDevolverCotizacion`, `btnAprobarCotizacion` (`HU-FIJ-308`) y `btnRechazarCotizacion`.
   * *Validación y Reglas Asociadas:* Bloqueo absoluto a EECC (`MSG-FIJ-842`); motivo obligatorio en devolución y rechazo (`MSG-FIJ-845`).
   * *Feedback Visual al Usuario:* Estado vacío `"Ningún dato disponible en esta tabla"` (`MSG-FIJ-843`), confirmación estandarizada TO-BE con `ITEMPLAN` (`MSG-FIJ-847`) y retiro reactivo de filas devueltas o rechazadas.
@@ -149,14 +157,15 @@ priority: "High"
 Escenario: Carga directa de grilla de 15 columnas sin panel de filtros listando exclusivamente obras MAYORISTA
   Dado que un Gestor de Integratel (TDP) con scope "fija:validar_cotizacion_mayorista:write" ingresa a "VALIDAR COTIZACIÓN MAYORISTA"
   Entonces la vista carga directamente "tblValidarCotizacionMayorista" sin mostrar panel superior de filtros ni botón "BUSCAR"
-  Y presenta exactamente 15 columnas incluyendo "DURACIÓN" (Columna 6) y los encabezados TO-BE "EVIDENCIA" (Columna 1) y "ACCIONES" (Columna 15) paginadas en "15 Filas"
-  Y todas las filas corresponden a "PROYECTO" igual a "MAYORISTA" (CAPEX y OPEX) con "FECHA ENVIO" y "USUARIO ENVIO" consistentes con el historial.
+  Y presenta exactamente 15 columnas incluyendo "DURACIÓN" (Columna 6) y los encabezados TO-BE "EVIDENCIA" (Columna 1) y "ACCIONES" (Columna 15) paginadas en "15 Registros"
+  Y todas las filas corresponden a "PROYECTO" igual a "MAYORISTA" ("HL MAYORISTA CAPEX" y "HL MAYORISTA OPEX") con "FECHA ENVIO" y "USUARIO ENVIO" consistentes con el historial.
 
 @HU-FIJ-043 @negative @validation
-Escenario: Bloqueo de devolución o rechazo cuando el motivo obligatorio se deja vacío
-  Dado que el Gestor TDP acciona "btnDevolverCotizacion" o "btnRechazarCotizacion"
-  Cuando deja vacío el campo de motivo ("txtMotivo") e intenta confirmar
+Escenario: Homologación TO-BE de comentario obligatorio tanto en devolución como en rechazo
+  Dado que el Gestor TDP acciona "btnDevolverCotizacion" ("Motivo de devolución") o "btnRechazarCotizacion" ("Motivo de rechazo")
+  Cuando deja vacío el campo de comentario obligatorio ("txtMotivo") y pulsa "Sí, devolver!" o "Sí, rechazar!"
   Entonces el sistema bloquea la operación y muestra "MSG-FIJ-845": "Debe ingresar un motivo."
+  Y al ingresar un comentario válido y confirmar, persiste el sustento en "Historial de acciones" y muestra "MSG-FIJ-847" con el código "ITEM PLAN".
 
 @HU-FIJ-043 @negative @business_rule
 Escenario: Bloqueo absoluto de acceso para perfiles de Empresa Colaboradora (EECC)
@@ -181,7 +190,7 @@ Escenario: Cancelación de devolución/rechazo o limpieza del buscador preservan
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`txt`, `lbl`, `btn`, `cbo`, `tbl`, `mdl`, `dlg`, etc.).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

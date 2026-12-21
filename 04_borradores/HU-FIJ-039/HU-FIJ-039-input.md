@@ -64,7 +64,7 @@ priority: "High"
 
 ## 2. Contexto Operativo y Alcance
 
-* **Contexto de Negocio:** Las cotizaciones de red de Planta Fija transitan entre los módulos *Registro Cotización Red* y *Validar Cotización Red* atravesando 6 situaciones exactas: `PDT. COTIZAR`, `COTIZADO`, `PDT. VALIDAR`, `APROBADO`, `DEVUELTO` (rollback) y `CANCELAR COTIZACION` (rechazo). En el sistema actual (AS-IS) existe un defecto crítico donde la columna `USUARIO COTIZACION` muestra erróneamente al Gestor TDP que derivó o devolvió el ItemPlan (ej. `ZANACLETO`) en lugar del usuario EECC que efectivamente envió la cotización (ej. `BRIGITTE ANELY SOTO MEZA`). Esta historia formaliza la consola de consulta TO-BE con carga inicial automática, filtros en cascada y corrección definitiva de la atribución de autoría EECC. (✅ Entregado)
+* **Contexto de Negocio:** Las cotizaciones de red de Planta Fija transitan entre los módulos *Registro Cotización Red* y *Validar Cotización Red* atravesando 6 situaciones exactas: `PDT. COTIZAR`, `COTIZADO`, `PDT. VALIDAR`, `APROBADO`, `DEVUELTO` (rollback) y `CANCELAR COTIZACION` (rechazo). En el sistema actual (AS-IS) existe un defecto crítico corroborado en pantalla real: los registros en `PDT. VALIDAR` llegan con `USUARIO COTIZACION` y `FECHA COTIZACION` vacíos, y al pasar por gestión/aprobación la columna `USUARIO COTIZACION` muestra erróneamente al usuario Gestor TDP (ej. `ZANACLETO`, `JSANTACRUZ`, `CPURISACA`, `VTAMAY`, `MHEREDIA`) en lugar del usuario EECC que efectivamente envió la cotización (ej. `BRIGITTE ANELY SOTO MEZA`). Esta historia formaliza la consola de consulta TO-BE con carga inicial automática, filtros en cascada y corrección definitiva de la atribución de autoría EECC al momento del envío a validación. (✅ Entregado)
 * **Paso previo en la operación:** Un Gestor TDP deriva un ItemPlan en *Registro Cotización Red* (`PDT. COTIZAR`), la EECC registra montos/partidas y evidencia (`COTIZADO`) y la envía a validación (`PDT. VALIDAR`), donde el Gestor TDP la aprueba (`APROBADO`), devuelve (`DEVUELTO`) o rechaza (`CANCELAR COTIZACION`). (✅ Entregado)
 * **Paso posterior en la operación:** Desde cualquier fila de la grilla de 15 columnas, el operador puede abrir la evidencia adjunta (a partir de `COTIZADO`) o el modal `"Historial de acciones"` (en todos los estados), cubiertos en `HU-FIJ-299`. (✅ Entregado)
 * **Premisas de Estado y Ciclo de 6 Situaciones:**
@@ -74,8 +74,15 @@ priority: "High"
   * **`PDT. VALIDAR`:** La EECC envió formalmente la cotización a *Validar Cotización Red*; dispara y actualiza **`USUARIO COTIZACION`** (exclusivamente usuario EECC) y **`FECHA COTIZACION`** (manteniéndose coherente tras eventuales reenvíos luego de `DEVUELTO`).
   * **`APROBADO` / `DEVUELTO` (rollback) / `CANCELAR COTIZACION` (rechazo):** Reflejan el dictamen del Gestor TDP manteniendo el registro solo lectura. (✅ Entregado)
 * 🚫 **Fuera de Alcance:**
-  * La apertura del archivo de evidencia con remediación de error `404` y la tabla de 4 columnas del modal `"Historial de acciones"` (cubiertas de forma nuclear en `HU-FIJ-299`).
+  * La descarga en archivo `.zip` de las evidencias subidas por la EECC y la tabla de 4 columnas del modal `"Historial de acciones"` (cubiertas de forma nuclear en `HU-FIJ-299`).
   * Acciones de cotizar, enviar, aprobar, devolver o rechazar (corresponden a *Registro Cotización Red* y *Validar Cotización Red*). (✅ Entregado)
+
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Filtros y Grilla Principal | [Filtros y grilla principal.png](assets/Filtros%20y%20grilla%20principal.png) | Corrobora título `BANDEJA CONSULTA COTIZACION DE RED`, los 7 filtros en 2 filas (`SITUACION` / `Seleccionar Tipo`, `ITEMPLAN` / `Itemplan`, `EMPRESA COLABORADORA` / `TODAS`, `Proyecto` / `Seleccionar Proyecto`, `SubProyecto` / `Seleccionar SubProyecto`, `FECHA INICIO` ej. `01/01/2026`, `FECHA FIN` ej. `21/12/2026`), botón `CONSULTAR`, buscador `"Buscar registros..."`, paginador `15 Registros`, 3 utilitarios (Imprimir, Pantalla Completa, Descarga) y las columnas `ACCIONES` a `ESTADO PLAN` con montos formateados con separador de miles `,` y 2 decimales `.` (ej. `55.20` + `13,895.59` = `13,950.79`). |
+| Columnas Finales y Brecha `USUARIO COTIZACION` | [Campos.png](assets/Campos.png) | Corrobora el extremo final de las 15 columnas (`MONTO MO` hasta `FECHA COTIZACION`, incluyendo `FECHA CREACION` en formato `dd/mm/aaaa`) y evidencia la incidencia As-Is: registros en `PDT. VALIDAR` aparecen con `USUARIO COTIZACION` y `FECHA COTIZACION` vacíos, mientras registros en `APROBADO` exhiben usuarios Gestores TDP (`ZANACLETO`, `JSANTACRUZ`, `CPURISACA`, `VTAMAY`, `MHEREDIA`), confirmando la regla correctiva To-Be. |
 
 ---
 
@@ -86,13 +93,13 @@ priority: "High"
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
 | `frmFiltrosConsultaCotizacionRed` | Formulario Reactivo | Sí | Agrupa los 7 filtros superiores literales y valida el rango de fechas (`onSubmit`). | Dispara carga inicial automática al montar la vista usando `dtpFechaInicio` y `dtpFechaFin` precargados. | ✅ Entregado |
-| `cboSituacion` | Selector con Buscador | No | Filtro literal `SITUACIÓN`, placeholder `Seleccionar Tipo` (`onChange`). | **6 opciones exactas:** `PDT. COTIZAR`, `COTIZADO`, `PDT. VALIDAR`, `APROBADO`, `DEVUELTO`, `CANCELAR COTIZACION`. | ✅ Entregado |
-| `txtItemplan` | Cuadro de Texto | No | Filtro literal `ITEMPLAN`, placeholder `ITEMPLAN` (`onInput`). | Búsqueda puntual por código identificador del ItemPlan. | ✅ Entregado |
-| `cboEmpresaColaboradora` | Selector con Buscador | No | Filtro literal `EMPRESA COLABORADORA`, placeholder `TODAS` (`onChange`). | Lista EECC de Planta Fija. En sesión EECC se fija y bloquea a su propia empresa (`RN-FIJ-018`). | ✅ Entregado |
-| `cboProyecto` | Selector con Buscador | No | Filtro literal `PROYECTO`, placeholder `Seleccionar Proyecto` (`onChange`). | Lista proyectos de Planta Fija y dispara carga asíncrona en cascada sobre `cboSubProyecto` (`RN-FIJ-020`). | ✅ Entregado |
-| `cboSubProyecto` | Selector Dependiente | No | Filtro literal `SUBPROYECTO`, placeholder `Seleccionar SubProyecto` (`onChange`). | Filtra dinámicamente los subproyectos correspondientes al `cboProyecto` elegido. Emite `MSG-FIJ-070` si falla la carga. | ✅ Entregado |
+| `cboSituacion` | Selector con Buscador | No | Filtro literal As-Is `SITUACION` (To-Be: `SITUACIÓN`), placeholder `Seleccionar Tipo` (`onChange`). | **6 opciones exactas:** `PDT. COTIZAR`, `COTIZADO`, `PDT. VALIDAR`, `APROBADO`, `DEVUELTO`, `CANCELAR COTIZACION`. | ✅ Entregado |
+| `txtItemplan` | Cuadro de Texto | No | Filtro literal `ITEMPLAN`, placeholder `Itemplan` (`onInput`). | Búsqueda puntual por código identificador del ItemPlan (ej. `26-9999699704`). | ✅ Entregado |
+| `cboEmpresaColaboradora` | Selector con Buscador | No | Filtro literal `EMPRESA COLABORADORA`, placeholder `TODAS` (`onChange`). | Lista EECC de Planta Fija (ej. `COBRA`, `COMFICA`, `LARI`, `TECHTRONIC`, `DOMINION`). En sesión EECC se fija y bloquea a su propia empresa (`RN-FIJ-018`). | ✅ Entregado |
+| `cboProyecto` | Selector con Buscador | No | Filtro literal As-Is `Proyecto` (To-Be: `PROYECTO`), placeholder `Seleccionar Proyecto` (`onChange`). | Lista proyectos de Planta Fija y dispara carga asíncrona en cascada sobre `cboSubProyecto` (`RN-FIJ-020`). | ✅ Entregado |
+| `cboSubProyecto` | Selector Dependiente | No | Filtro literal As-Is `SubProyecto` (To-Be: `SUBPROYECTO`), placeholder `Seleccionar SubProyecto` (`onChange`). | Filtra dinámicamente los subproyectos correspondientes al `cboProyecto` elegido. Emite `MSG-FIJ-070` si falla la carga. | ✅ Entregado |
 | `dtpFechaInicio` | Selector de Fecha | Sí | Filtro literal `FECHA INICIO`, formato `dd/mm/aaaa` (`onChange`). | Precargado por defecto (ej. `01/01/2026`). Bloquea fechas futuras (`MSG-FIJ-065`) y valida `<= dtpFechaFin` (`MSG-FIJ-066`). | ✅ Entregado |
-| `dtpFechaFin` | Selector de Fecha | Sí | Filtro literal `FECHA FIN`, formato `dd/mm/aaaa` (`onChange`). | Precargado por defecto con la fecha actual de consulta. Bloquea fechas futuras (`MSG-FIJ-065`) y valida `>= dtpFechaInicio` (`MSG-FIJ-066`). | ✅ Entregado |
+| `dtpFechaFin` | Selector de Fecha | Sí | Filtro literal `FECHA FIN`, formato `dd/mm/aaaa` (`onChange`). | Precargado por defecto con la fecha actual de consulta (ej. `21/12/2026`). Bloquea fechas futuras (`MSG-FIJ-065`) y valida `>= dtpFechaInicio` (`MSG-FIJ-066`). | ✅ Entregado |
 | `btnConsultar` | Botón de Acción Principal | Sí | Rotulado `"CONSULTAR"` (`onClick`). | Valida coherencia de fechas, muestra `spnCargaConsulta` y refresca `tblConsultaCotizacionRed`. | ✅ Entregado |
 | `txtBuscarRegistros` | Cuadro de Texto / Buscador | No | Placeholder `"Buscar registros..."` (`onInput`). | Filtrado dinámico en tiempo real (debounce 300 ms) sobre las columnas visibles de la tabla. | ✅ Entregado |
 | `cboPaginacion` | Selector de Paginación | Sí | Configura filas por página (`onChange`). | Por defecto **`15 Registros`**, ampliable a **`30`**, **`45`** o **`Todo`**. | ✅ Entregado |
@@ -100,15 +107,15 @@ priority: "High"
 | `btnPantallaCompleta` | Botón Utilitario | No | Alterna vista expandida Full Screen (`onClick`). | Expande el contenedor de las 15 columnas. | ✅ Entregado |
 | `btnExportExcel` | Botón Utilitario | No | Exporta la tabla filtrada en formato `Excel (.xlsx)` (`onClick`). | Descarga planilla `.xlsx` con los registros filtrados activos. | ✅ Entregado |
 | `btnExportCsv` | Botón Utilitario | No | Exporta la tabla filtrada en formato `CSV (.csv)` (`onClick`). | Descarga archivo `.csv` UTF-8 con los registros filtrados activos. | ✅ Entregado |
-| `tblConsultaCotizacionRed` | Grilla DataTable (15 Col.) | Sí | Despliega las 15 columnas exactas con ordenamiento, pie `Showing X to Y of Z entries` y paginación numérica. | Columnas en orden exacto: `ACCIONES`, `SITUACIÓN`, `ITEMPLAN`, `MONTO MO`, `MONTO MAT`, `MONTO TOTAL`, `PROYECTO`, `SUBPROYECTO`, `EECC`, `JEFATURA`, `REGION`, `ESTADO PLAN`, `FECHA CREACIÓN`, `USUARIO COTIZACION`, `FECHA COTIZACION`. | ✅ Entregado |
-| `btnVerEvidencia` | Botón de Fila (Col. `ACCIONES`) | Condicional | Botón de evidencia/archivo de cotización (`onClick`). | Visible únicamente en `COTIZADO`, `PDT. VALIDAR`, `APROBADO`, `DEVUELTO` y `CANCELAR COTIZACION`; **oculto en `PDT. COTIZAR`**. Delega apertura controlada a `HU-FIJ-299`. | ✅ Entregado |
-| `btnVerHistorial` | Botón de Fila (Col. `ACCIONES`) | Sí | Botón de historial/log (`onClick`). | Visible en **todos los estados** (incluido `PDT. COTIZAR`). Abre modal `"Historial de acciones"` (`HU-FIJ-299`). | ✅ Entregado |
-| `bdgSituacion` | Badge de Estado | Sí | Columna `SITUACIÓN` (`PDT. COTIZAR`, `COTIZADO`, `PDT. VALIDAR`, `APROBADO`, `DEVUELTO`, `CANCELAR COTIZACION`). | Diferencia claramente `COTIZADO` de `PDT. VALIDAR`. | ✅ Entregado |
-| `lblMontoMo` / `lblMontoMat` / `lblMontoTotal` | Celdas Moneda | Sí | Columnas `MONTO MO`, `MONTO MAT` y `MONTO TOTAL`. | `MONTO TOTAL` = `MONTO MO` + `MONTO MAT` (`RN-FIJ-019`); en `PDT. COTIZAR` pueden mostrar `0.00` o monto flash/referencial heredado. | ✅ Entregado |
-| `lblEstadoPlan` | Celda Estado | Sí | Columna `ESTADO PLAN`: ej. `PRE REGISTRO`, `CANCELADO`, `CERTIFICADO`, `EN OBRA`, `TERMINADO`. | Estado operativo general del ItemPlan, independiente de `SITUACIÓN`. | ✅ Entregado |
-| `lblFechaCreacion` | Celda Fecha | Sí | Columna `FECHA CREACIÓN`: formato `dd/mm/aaaa`. | Valor solo lectura. | ✅ Entregado |
-| `lblUsuarioCotizacion` | Celda Solo Lectura (Corrección TO-BE) | No | Columna `USUARIO COTIZACION`. | **Regla TO-BE (`RN-FIJ-018`):** muestra **exclusivamente al usuario de la EECC** que envió formalmente la cotización a validación (coherente tras reenvíos luego de `DEVUELTO`); nunca muestra al Gestor TDP que derivó o devolvió. Vacío en `PDT. COTIZAR`. | ✅ Entregado |
-| `lblFechaCotizacion` | Celda Fecha | No | Columna `FECHA COTIZACION`: formato `dd/mm/aaaa`. | Registrada exactamente al ejecutar el envío formal de la EECC hacia validación. Vacío en `PDT. COTIZAR`. | ✅ Entregado |
+| `tblConsultaCotizacionRed` | Grilla DataTable (15 Col.) | Sí | Despliega las 15 columnas exactas con ordenamiento, pie `Showing X to Y of Z entries` y paginación numérica. | Columnas en orden exacto (literales As-Is sin tilde en `SITUACION`, `FECHA CREACION`, `USUARIO COTIZACION`, `FECHA COTIZACION`; normalizar tildes en To-Be): `ACCIONES`, `SITUACION`, `ITEMPLAN`, `MONTO MO`, `MONTO MAT`, `MONTO TOTAL`, `PROYECTO`, `SUBPROYECTO`, `EECC`, `JEFATURA`, `REGION`, `ESTADO PLAN`, `FECHA CREACION`, `USUARIO COTIZACION`, `FECHA COTIZACION`. | ✅ Entregado |
+| `btnVerHistorial` | Botón de Fila (Col. `ACCIONES`) | Sí | Primera acción de fila: consulta de historial/log (`onClick`). | Visible en **todos los estados** (incluido `PDT. COTIZAR`). Abre modal `"Historial de acciones"` (`HU-FIJ-299`). | ✅ Entregado |
+| `btnVerEvidencia` | Botón de Fila (Col. `ACCIONES`) | Condicional | Segunda acción de fila: descarga en `.zip` de evidencias de cotización (`onClick`). | Visible únicamente en `COTIZADO`, `PDT. VALIDAR`, `APROBADO`, `DEVUELTO` y `CANCELAR COTIZACION`; **oculto en `PDT. COTIZAR`**. Delega la descarga controlada en `.zip` a `HU-FIJ-299`. | ✅ Entregado |
+| `bdgSituacion` | Badge de Estado | Sí | Columna `SITUACION` (`PDT. COTIZAR`, `COTIZADO`, `PDT. VALIDAR`, `APROBADO`, `DEVUELTO`, `CANCELAR COTIZACION`). | Diferencia claramente `COTIZADO` de `PDT. VALIDAR`. | ✅ Entregado |
+| `lblMontoMo` / `lblMontoMat` / `lblMontoTotal` | Celdas Moneda | Sí | Columnas `MONTO MO`, `MONTO MAT` y `MONTO TOTAL`. | Formato numérico con separador de miles `,` y 2 decimales `.` (ej. `55.20` + `13,895.59` = `13,950.79`). `MONTO TOTAL` = `MONTO MO` + `MONTO MAT` (`RN-FIJ-019`); en `PDT. COTIZAR` pueden mostrar `0.00` o monto flash/referencial heredado. | ✅ Entregado |
+| `lblEstadoPlan` | Celda Estado | Sí | Columna `ESTADO PLAN`: ej. `PRE REGISTRO`, `CANCELADO`, `CERTIFICADO`, `EN OBRA`, `TERMINADO`. | Estado operativo general del ItemPlan, independiente de `SITUACION`. | ✅ Entregado |
+| `lblFechaCreacion` | Celda Fecha | Sí | Columna `FECHA CREACION`: formato `dd/mm/aaaa` (ej. `30/01/2026`, `18/12/2026`). | Valor solo lectura. | ✅ Entregado |
+| `lblUsuarioCotizacion` | Celda Solo Lectura (Corrección TO-BE) | No | Columna `USUARIO COTIZACION`. | **Regla TO-BE (`RN-FIJ-018`):** se pobla exactamente al enviar formalmente la EECC a validación (`PDT. VALIDAR`) mostrando **exclusivamente al usuario de la EECC** (coherente en `PDT. VALIDAR`, `APROBADO`, `DEVUELTO` y `CANCELAR COTIZACION` y tras reenvíos); corrige el defecto As-Is donde queda vacío en `PDT. VALIDAR` y muestra al Gestor TDP en `APROBADO`. Vacío en `PDT. COTIZAR` y `COTIZADO`. | ✅ Entregado |
+| `lblFechaCotizacion` | Celda Fecha | No | Columna `FECHA COTIZACION`: formato `dd/mm/aaaa` (ej. `27/07/2026`). | Registrada exactamente al ejecutar el envío formal de la EECC hacia validación (`PDT. VALIDAR`). Vacío en `PDT. COTIZAR` y `COTIZADO`. | ✅ Entregado |
 | `lblPieRegistros` | Etiqueta Pie de Grilla | Sí | Muestra contador `Showing X to Y of Z entries` y paginación numérica. | Recalcula dinámicamente al filtrar o cambiar `cboPaginacion`. | ✅ Entregado |
 | `spnCargaConsulta` | Spinner de Carga | No | Indicador durante la carga inicial y consultas filtradas. | Activo mientras responde el backend. | ✅ Entregado |
 | `tstNotificacionAlerta` | Notificación Toast | No | Muestra validaciones de fechas, error de cascada o ausencia de datos. | Despliega `MSG-FIJ-065`, `MSG-FIJ-066`, `MSG-FIJ-068`, `MSG-FIJ-070`, `MSG-FIJ-077`. | ✅ Entregado |
@@ -146,7 +153,7 @@ priority: "High"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; las evidencias visuales As-Is de referencia quedan vinculadas de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de columnas y comportamientos.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
@@ -221,7 +228,7 @@ Escenario: Limpieza del buscador rápido interno restaurando el conjunto filtrad
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`txt`, `lbl`, `btn`, `cbo`, `tbl`, `dtp`, etc.).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

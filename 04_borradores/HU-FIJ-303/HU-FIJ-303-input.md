@@ -38,10 +38,10 @@ priority: "Medium"
 * **Código / ID de Historia:** `HU-FIJ-303` (✅ Entregado)
 * **Título de la Historia:** Auditoría Cronológica en Modal Historial de Acciones (4 Columnas) de Registrar Cotización (✅ Entregado)
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
-* **Módulo Funcional:** Despliegue Fija — Cotización — Registro Cotización Red (`REGISTRAR COTIZACIÓN`) (✅ Entregado)
+* **Módulo Funcional:** Despliegue Fija — Cotización — Registro Cotización Red (`REGISTRAR COTIZACION`) (✅ Entregado)
 * **Rol de Usuario (Como):** Gestor de Integratel (TDP) (14 perfiles SSOT del módulo) y Empresa Colaboradora (EECC) (`TERRITORIO_INGENIERIA_CONTRATAS`) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Abrir desde el botón de ojo de la columna `HISTORIAL` de `REGISTRAR COTIZACIÓN` el modal de solo lectura titulado **`Historial de acciones`** con control de cierre `X` y sus **4 columnas exactas** (`FECHA` en formato `dd/mm/aaaa hh:mm:ss AM/PM`, `USUARIO`, `ACCIÓN` y `COMENTARIO`), homologado con `Consulta Cotización Red` e incorporando el nuevo evento TO-BE **`COTIZADO`** al guardar la cotización (✅ Entregado)
-* **Valor / Beneficio (Para):** Auditar directamente desde la consola de registro la secuencia completa de derivaciones (`ENVIO A EECC`), actualizaciones (`ACTUALIZACIÓN DE MONTO`), guardados (`COTIZADO` en TO-BE), envíos (`ENVIO DE COTIZACION`) y motivos de devolución registrados sobre el ItemPlan (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Abrir desde la acción de historial de la columna `HISTORIAL` de `REGISTRAR COTIZACION` el modal de solo lectura titulado **`Historial de acciones`** con control de cierre `X` y sus **4 columnas exactas** (`FECHA` en formato 24h `dd/mm/aaaa hh:mm:ss`, `USUARIO`, `ACCION` / `ACCIÓN` y `COMENTARIO`), homologado con `Consulta Cotización Red` e incorporando el nuevo evento TO-BE **`COTIZADO`** al guardar la cotización (✅ Entregado)
+* **Valor / Beneficio (Para):** Auditar directamente desde la consola de registro la secuencia de derivaciones (`ENVIO A EECC`), actualizaciones (`ACTUALIZACION DE MONTO`), guardados (`COTIZADO` en TO-BE) y motivos de devolución mientras el ItemPlan permanece en `/reCoti` (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
 
@@ -58,13 +58,19 @@ priority: "Medium"
 
 ## 2. Contexto Operativo y Alcance
 
-* **Contexto de Negocio:** Durante el ciclo de 4 etapas de `REGISTRAR COTIZACIÓN`, ambos perfiles necesitan verificar cuándo fue derivado el ItemPlan a la contrata (`ENVIO A EECC`), si existieron actualizaciones o devoluciones previas y cuándo se envió a revisión (`ENVIO DE COTIZACION`). Este modal comparte la misma estructura de 4 columnas que `Consulta Cotización Red` y refleja además el evento TO-BE **`COTIZADO`** generado al pulsar `Guardar` en `HU-FIJ-300`. (✅ Entregado)
-* **Paso previo en la operación:** El usuario visualiza el ItemPlan dentro de la grilla de 16 columnas de `REGISTRAR COTIZACIÓN` (`HU-FIJ-040`). (✅ Entregado)
+* **Contexto de Negocio:** Mientras un ItemPlan permanece visible en `REGISTRAR COTIZACION` (`SIN EVIDENCIA`, `CON EVIDENCIA`, `DEVUELTO` o `APROBADO`), ambos perfiles necesitan verificar cuándo fue derivado a la contrata (`ENVIO A EECC`), si existieron actualizaciones de monto (`ACTUALIZACION DE MONTO`) o devoluciones previas. La evidencia real de pantalla corrobora que en el AS-IS, sobre filas ya en `CON EVIDENCIA`, el modal solo exhibe `ENVIO A EECC` y `ACTUALIZACION DE MONTO` (sin asentar el guardado de cotización), por lo que en **TO-BE** se incorpora el evento **`COTIZADO`** generado al pulsar `Guardar` en `HU-FIJ-300`. *(Nota de alcance post-envío: una vez que el ItemPlan se cotiza y se envía a validación en `HU-FIJ-302`, desaparece de `/reCoti`, por lo que el evento `ENVIO DE COTIZACION` y la auditoría posterior se consultan exclusivamente desde `Consulta Cotización Red`, `HU-FIJ-299`).* (✅ Entregado)
+* **Paso previo en la operación:** El usuario visualiza el ItemPlan dentro de la grilla de 16 columnas de `REGISTRAR COTIZACION` (`HU-FIJ-040`). (✅ Entregado)
 * **Paso posterior en la operación:** Tras revisar la bitácora, el operador cierra `mdlHistorialAcciones` mediante `X` y retorna a la grilla sin alterar filtros, paginación ni el estado del ItemPlan. (✅ Entregado)
-* **Premisas de Estado:** Disponible en las 4 etapas del módulo para todo usuario autorizado sobre el ItemPlan. (✅ Entregado)
+* **Premisas de Estado:** Disponible en todas las filas vigentes dentro de `/reCoti` (`SIN EVIDENCIA`, `CON EVIDENCIA`, `DEVUELTO`, `APROBADO`) para todo usuario autorizado sobre el ItemPlan. (✅ Entregado)
 * 🚫 **Fuera de Alcance:**
   * La consulta general de la grilla de 16 columnas (`HU-FIJ-040`).
-  * Las mutaciones de registro (`HU-FIJ-300`), derivación (`HU-FIJ-301`) o envío a validación (`HU-FIJ-302`). (✅ Entregado)
+  * Las mutaciones de registro (`HU-FIJ-300`), derivación (`HU-FIJ-301`) o envío a validación (`HU-FIJ-302`), así como la consulta del historial posterior al envío (realizada en `Consulta Cotización Red`, `HU-FIJ-299`). (✅ Entregado)
+
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Modal `Historial de acciones` en `/reCoti` | [Historial de acciones.png](assets/Historial%20de%20acciones.png) | Corrobora el título exacto `Historial de acciones`, control de cierre `X`, las 4 columnas literales As-Is (`FECHA`, `USUARIO`, `ACCION`, `COMENTARIO`), el formato de fecha 24h `dd/mm/aaaa hh:mm:ss` (`17/11/2026 13:50:37`, sin `AM/PM`), los valores reales (`ENVIO A EECC` / `Se cambio la cotizacion a EECC.`, `ACTUALIZACION DE MONTO` / `Actualizacion de monto MO/MAT y duracion.`), la ausencia As-Is del evento de guardado aun en filas `CON EVIDENCIA` y la presencia de estados `CON EVIDENCIA`, `DEVUELTO` y `APROBADO` en la grilla de fondo. |
 
 ---
 
@@ -74,14 +80,14 @@ priority: "Medium"
 
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
-| `btnVerHistorial` | Botón de Ojo (Col. `HISTORIAL`) | Sí | Disponible en todas las filas y etapas (`onClick`). | Solicita la bitácora del ItemPlan y abre `mdlHistorialAcciones`. | ✅ Entregado |
+| `btnVerHistorial` | Botón de Fila (Col. `HISTORIAL`) | Sí | Acción de consulta de historial disponible en todas las filas vigentes (`onClick`). | Solicita la bitácora del ItemPlan y abre `mdlHistorialAcciones`. | ✅ Entregado |
 | `mdlHistorialAcciones` | Ventana Modal Solo Lectura | Sí | Título literal **`Historial de acciones`**. | Bloquea backdrop mientras se consulta; al cerrar conserva los filtros activos de `HU-FIJ-040`. | ✅ Entregado |
 | `btnCerrarHistorial` | Botón de Cierre | Sí | Control literal **`X`** (`onClick`). | Cierra `mdlHistorialAcciones` sin persistir cambios. | ✅ Entregado |
-| `tblHistorialAcciones` | Grilla Interna (4 Col.) | Sí | Despliega los movimientos cronológicos del ItemPlan. | Exactamente **4 columnas** en orden: `FECHA`, `USUARIO`, `ACCIÓN`, `COMENTARIO`. | ✅ Entregado |
-| `lblHistFecha` | Celda Fecha/Hora | Sí | Columna `FECHA`: formato `dd/mm/aaaa hh:mm:ss AM/PM`. | Ordenamiento cronológico descendente (evento más reciente primero). | ✅ Entregado |
-| `lblHistUsuario` | Celda Solo Lectura | Sí | Columna `USUARIO`: nombre completo del actor (Gestor TDP o EECC). | Solo lectura; refleja exactamente al autor de cada acción. | ✅ Entregado |
-| `lblHistAccion` | Celda Solo Lectura | Sí | Columna `ACCIÓN`: `ENVIO A EECC`, `ACTUALIZACIÓN DE MONTO`, `COTIZADO` (TO-BE), `ENVIO DE COTIZACION`, devoluciones previas. | Solo lectura. | ✅ Entregado |
-| `lblHistComentario` | Celda Texto Descriptivo | No | Columna `COMENTARIO`: `"Se cambio de cotizacion a EECC"`, `"Actualizacion de monto MO/MAT y duracion"`, `"Se envio la cotizacion para revision"`, motivos de devolución. | Solo lectura con soporte multilínea. | ✅ Entregado |
+| `tblHistorialAcciones` | Grilla Interna (4 Col.) | Sí | Despliega los movimientos cronológicos del ItemPlan. | Exactamente **4 columnas** en orden: `FECHA`, `USUARIO`, `ACCION` *(To-Be: `ACCIÓN`)*, `COMENTARIO`. | ✅ Entregado |
+| `lblHistFecha` | Celda Fecha/Hora | Sí | Columna `FECHA`: formato 24h `dd/mm/aaaa hh:mm:ss` (ej. `17/11/2026 13:50:37`). | Ordenamiento cronológico descendente (evento más reciente primero). | ✅ Entregado |
+| `lblHistUsuario` | Celda Solo Lectura | Sí | Columna `USUARIO`: nombre completo del actor (ej. `JOSE GARAYCOCHEA GARAYCOCHEA`). | Solo lectura; refleja exactamente al autor de cada acción. | ✅ Entregado |
+| `lblHistAccion` | Celda Solo Lectura | Sí | Columna As-Is `ACCION` (To-Be: `ACCIÓN`): `ENVIO A EECC`, `ACTUALIZACION DE MONTO`, `COTIZADO` (TO-BE), `DEVOLUCION DE COTIZACION`, `APROBACION DE COTIZACION`. | Solo lectura. | ✅ Entregado |
+| `lblHistComentario` | Celda Texto Descriptivo | No | Columna `COMENTARIO`: `"Se cambio la cotizacion a EECC."`, `"Actualizacion de monto MO/MAT y duracion."`, motivos de devolución. | Solo lectura con soporte multilínea. | ✅ Entregado |
 | `spnCargaHistorial` / `tstNotificacionAlerta` | Spinner y Toast | No | Feedback de carga y aviso ante error de consulta (`MSG-FIJ-076`). | Mantiene operativa la grilla principal si falla la petición. | ✅ Entregado |
 
 ---
@@ -91,7 +97,7 @@ priority: "Medium"
 | Código Regla | Nombre de la Regla | Condición Lógica / Validación Algorítmica | Tipo de Control |
 |---|---|---|:---:|
 | `RN-GLO-001` | Control RBAC y Aislamiento EECC | Exige token válido con scope del módulo; para usuarios EECC verifica `custom:eecc_id` sobre el ItemPlan consultado. | Seguridad / ABAC |
-| `RN-GLO-002` | Bitácora Inmutable Homologada (Incluye `COTIZADO` TO-BE) | Expone de forma inmutable y solo lectura todos los eventos del ciclo (incluyendo `ENVIO A EECC`, `COTIZADO` al guardar en Etapa 3 y `ENVIO DE COTIZACION` al enviar en Etapa 4), coincidiendo con `Consulta Cotización Red`. | Auditoría / TO-BE |
+| `RN-GLO-002` | Bitácora Inmutable Homologada (Incluye `COTIZADO` TO-BE) | Expone de forma inmutable y solo lectura todos los eventos del ciclo mientras el ItemPlan permanece en `/reCoti` (incluyendo `ACTUALIZACION DE MONTO`, `ENVIO A EECC`, `COTIZADO` al guardar en Etapa 3 y devoluciones previas), homologada con `Consulta Cotización Red` (`HU-FIJ-299`, donde se auditan también los movimientos posteriores al envío tras salir la obra de `/reCoti`). | Auditoría / TO-BE |
 
 ---
 
@@ -106,21 +112,21 @@ priority: "Medium"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; la evidencia visual As-Is de referencia queda vinculada de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de columnas y eventos.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
 * **`mdlHistorialAcciones` y `tblHistorialAcciones` (`btnVerHistorial`, `btnCerrarHistorial`):**
-  * *Función Operativa:* Despliega en un diálogo modal de solo lectura las 4 columnas exactas (`FECHA`, `USUARIO`, `ACCIÓN`, `COMENTARIO`) homologadas con `Consulta Cotización Red`.
-  * *Evento / Acción Disparadora:* `onClick` en `btnVerHistorial` (ícono de ojo en la columna `HISTORIAL`) abre el modal; `onClick` en `btnCerrarHistorial` (`X`) lo cierra.
+  * *Función Operativa:* Despliega en un diálogo modal de solo lectura las 4 columnas exactas (`FECHA`, `USUARIO`, `ACCION` / `ACCIÓN`, `COMENTARIO`) homologadas con `Consulta Cotización Red`.
+  * *Evento / Acción Disparadora:* `onClick` en `btnVerHistorial` (columna `HISTORIAL`) abre el modal; `onClick` en `btnCerrarHistorial` (`X`) lo cierra.
   * *Validación y Reglas Asociadas:* Valida pertenencia `custom:eecc_id` en sesiones EECC; muestra `MSG-FIJ-076` ante fallo de red sin cerrar la consola principal.
   * *Feedback Visual al Usuario:* Spinner `spnCargaHistorial` y tabla limpia de 4 columnas con el movimiento más reciente en la primera fila.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
-* **Estructura y Layout:** Diálogo modal reutilizable (`MatDialog`) compartido con `HU-FIJ-299` para garantizar uniformidad exacta entre `REGISTRAR COTIZACIÓN` y `BANDEJA CONSULTA COTIZACION DE RED`.
+* **Estructura y Layout:** Diálogo modal reutilizable (`MatDialog`) compartido con `HU-FIJ-299` para garantizar uniformidad exacta entre `REGISTRAR COTIZACION` y `BANDEJA CONSULTA COTIZACION DE RED`.
 * **Manejo de Estado Reactivo:** Señales Angular Signals para estado de carga y listado inmutable de eventos sin afectar los filtros activos de `HU-FIJ-040`.
-* **Flujo de Interacción:** El operador pulsa el botón de ojo en cualquier fila, audita `FECHA`, `USUARIO`, `ACCIÓN` y `COMENTARIO` (verificando eventos `ENVIO A EECC`, `COTIZADO` y `ENVIO DE COTIZACION`), y cierra el modal con `X`.
+* **Flujo de Interacción:** El operador acciona `btnVerHistorial` en cualquier fila vigente de `/reCoti`, audita `FECHA` (24h `dd/mm/aaaa hh:mm:ss`), `USUARIO`, `ACCION` / `ACCIÓN` y `COMENTARIO` (verificando eventos `ACTUALIZACION DE MONTO`, `ENVIO A EECC`, `COTIZADO` y devoluciones previas), y cierra el modal con `X`.
 
 ---
 
@@ -130,11 +136,11 @@ priority: "Medium"
 # language: es
 @HU-FIJ-303 @smoke @happy_path
 Escenario: Visualización exitosa del modal Historial de acciones con sus 4 columnas homologadas
-  Dado que un Gestor TDP o usuario EECC visualiza un ItemPlan en "REGISTRAR COTIZACIÓN"
-  Cuando pulsa el botón de ojo ("btnVerHistorial") en la columna "HISTORIAL"
+  Dado que un Gestor TDP o usuario EECC visualiza un ItemPlan vigente en "REGISTRAR COTIZACION"
+  Cuando pulsa "btnVerHistorial" en la columna "HISTORIAL"
   Entonces se abre "mdlHistorialAcciones" titulado "Historial de acciones" con botón de cierre "X"
   Y despliega "tblHistorialAcciones" con las 4 columnas exactas ("FECHA", "USUARIO", "ACCIÓN", "COMENTARIO")
-  Y muestra los eventos "ENVIO A EECC", "COTIZADO" (TO-BE) y "ENVIO DE COTIZACION" en formato "dd/mm/aaaa hh:mm:ss AM/PM".
+  Y muestra los eventos vigentes ("ACTUALIZACION DE MONTO", "ENVIO A EECC" y "COTIZADO" en TO-BE) ordenados descendentemente en formato 24h "dd/mm/aaaa hh:mm:ss".
 
 @HU-FIJ-303 @negative @validation
 Escenario: Notificación controlada ante error de comunicación al recuperar el historial
@@ -165,7 +171,7 @@ Escenario: Cierre del modal Historial de acciones preservando la grilla de regis
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`lbl`, `btn`, `tbl`, `mdl`, `spn`, `tst`).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

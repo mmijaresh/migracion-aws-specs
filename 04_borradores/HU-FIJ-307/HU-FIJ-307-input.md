@@ -67,6 +67,13 @@ priority: "High"
 * 🚫 **Fuera de Alcance:**
   * La aprobación con control CAPEX/OPEX y Solicitud OC (`HU-FIJ-305`) y la devolución como rollback (`HU-FIJ-306`). (✅ Entregado)
 
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Modal `Motivo de rechazo` | [Motivo de rechazo.png](assets/Motivo%20de%20rechazo.png) | Corrobora los literales As-Is: título `"Motivo de rechazo"`, subtítulo `"Ingrese el motivo del rechazo para continuar."`, área de texto editable (`pruebas dev`) y botones `"Si, rechazar!"` / `"Cancel"` sobre `25-1365196657`. |
+| Confirmación y Retiro de Fila | [Mensaje de confirmación.png](assets/Mensaje%20de%20confirmaci%C3%B3n.png) | Corrobora el diálogo de éxito As-Is (`"Operación éxitosa."` / `"Se actualizo correctamente!"` / botón `"OK"`) y el retiro inmediato de la fila `25-1365196657` de la grilla de fondo tras el rechazo. |
+
 ---
 
 ## 3. Comportamiento de Pantalla y Matriz de Campos
@@ -76,12 +83,12 @@ priority: "High"
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
 | `btnRechazarCotizacion` | Botón de Fila (Col. `ACCIONES`) | Sí | Botón de rechazo en la fila (`onClick`). | Abre `mdlMotivoRechazo` inicializando `frmMotivoRechazo`. | ✅ Entregado |
-| `mdlMotivoRechazo` | Modal de Rechazo | Sí | Captura obligatoria de la justificación de rechazo. | Título literal: **`Motivo de rechazo`**. Subtítulo literal: **`Ingrese el motivo del rechazo para continuar`**. | ✅ Entregado |
+| `mdlMotivoRechazo` | Modal de Rechazo | Sí | Captura obligatoria de la justificación de rechazo. | Título literal: **`Motivo de rechazo`**. Subtítulo literal: **`Ingrese el motivo del rechazo para continuar.`**. | ✅ Entregado |
 | `frmMotivoRechazo` | Formulario Reactivo | Sí | Valida motivo obligatorio antes de enviar (`onSubmit`). | Bloquea confirmación con `MSG-FIJ-845` si el texto está vacío. | ✅ Entregado |
-| `txtMotivoRechazo` | Área de Texto (`textarea`) | Sí | Campo obligatorio para digitar el motivo del rechazo (`onInput` / `onBlur`). | Obligatorio (`Validators.required`, máx. 500 caracteres). | ✅ Entregado |
-| `btnConfirmarRechazar` | Botón de Confirmación | Sí | Rotulado **`Sí, rechazar!`** (`onClick`). | Valida `txtMotivoRechazo`, muestra `spnProcesandoRechazo`, registra el rechazo en servidor y abre `dlgRechazoExitoso`. | ✅ Entregado |
+| `txtMotivoRechazo` | Área de Texto (`textarea`) | Sí | Campo obligatorio para digitar el motivo del rechazo (`onInput` / `onBlur`, ej. `pruebas dev`). | Obligatorio (`Validators.required`, máx. 500 caracteres). | ✅ Entregado |
+| `btnConfirmarRechazar` | Botón de Confirmación | Sí | Rotulado As-Is **`Si, rechazar!`** *(To-Be: `Sí, rechazar!`)* (`onClick`). | Valida `txtMotivoRechazo`, muestra `spnProcesandoRechazo`, registra el rechazo en servidor, retira la fila de la grilla y abre `dlgRechazoExitoso`. | ✅ Entregado |
 | `btnCancelarRechazo` | Botón de Cancelación | Sí | Rotulado **`Cancel`** (`onClick`). | Descarta lo digitado y cierra `mdlMotivoRechazo` sin rechazar el expediente. | ✅ Entregado |
-| `dlgRechazoExitoso` | Diálogo de Éxito | Sí | Ícono de verificación (`MSG-FIJ-848`). | Título **`Operación Exitosa`**, mensaje AS-IS **`Se actualizó correctamente!`** — **TO-BE:** incluye código `ITEM PLAN` y acción de rechazo; botón `btnOkRechazo` (**`OK`**) que retira la fila de la grilla. | ✅ Entregado |
+| `dlgRechazoExitoso` | Diálogo de Éxito | Sí | Confirma el rechazo exitoso (`MSG-FIJ-848`). | As-Is: título **`Operación éxitosa.`**, mensaje **`Se actualizo correctamente!`**. **TO-BE:** corregir ortografía (`Operación Exitosa`) e incluir código `ITEM PLAN` y acción de rechazo; botón `btnOkRechazo` (**`OK`**). | ✅ Entregado |
 | `spnProcesandoRechazo` / `tstNotificacionAlerta` | Spinner y Toast | No | Feedback de carga y alertas `MSG-FIJ-845`, `MSG-FIJ-841`, `MSG-FIJ-842`. | Evita envíos duplicados. | ✅ Entregado |
 
 ---
@@ -100,8 +107,8 @@ priority: "High"
 ## 5. Mensajería Oficial del Sistema (SSOT Desduplicada)
 
 * **Mensaje de Éxito:** `MSG-FIJ-848`  
-  *Texto AS-IS:* `"Operación Exitosa — Se actualizó correctamente!"`  
-  *Estandarización TO-BE:* Incluye explícitamente el código `ITEM PLAN` rechazado y la acción ejecutada.
+  *Texto AS-IS corroborado:* `"Operación éxitosa. — Se actualizo correctamente!"`  
+  *Estandarización TO-BE:* Corregir ortografía (`"Operación Exitosa"`) e incluir explícitamente el código `ITEM PLAN` rechazado y la acción ejecutada.
 * **Mensajes de Validación y Bloqueo:**
   * `MSG-FIJ-841`: `"Su sesión ha expirado, ingrese nuevamente!!"`
   * `MSG-FIJ-842`: `"Acceso denegado: Se requiere autorización exclusiva para Gestores de Integratel (TDP) en Validar Cotización Red."`
@@ -111,7 +118,7 @@ priority: "High"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; las evidencias visuales As-Is de referencia quedan vinculadas de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de textos y retiro de fila.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
@@ -169,7 +176,7 @@ Escenario: Cancelación del modal Motivo de rechazo preservando el expediente en
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`txt`, `btn`, `mdl`, `dlg`, `spn`, `frm`, `tst`).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

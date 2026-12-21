@@ -17,7 +17,6 @@ applicable_business_rules:
   - "RN-FIJ-019"
 legacy_reference:
   route: "/getBandejaValidCotizacion"
-  route_alias: "/getBandejaValidaCotizacion"
   permission_db_id: 187
   endpoint: "controllers/cf_cotizacion/C_bandeja_validacion_cotizacion.php::index"
 target_architecture:
@@ -71,6 +70,10 @@ priority: "High"
   * La visualización interna de las 3 secciones (29 campos) del modal `"DETALLE COTIZACIÓN"` y la descarga del paquete `.zip` de evidencias (cubiertas en `HU-FIJ-297`).
   * La ejecución de los modales transaccionales de Confirmación (envío a Web Smart) y Rechazo con observación obligatoria (cubierta en `HU-FIJ-298`). (✅ Entregado)
 
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+* **Filtros y Grilla Principal (`CONFIRMAR COTIZACIÓN`):** [`assets/Filtros y grilla principal.png`](assets/Filtros%20y%20grilla%20principal.png) — Evidencia real confirmando el título `CONFIRMAR COTIZACIÓN`, los 3 filtros (`SUB PROYECTO`, `EECC`, `JEFATURA`), botón `CONSULTAR`, carga inicial automática sin filtros seleccionados, barra utilitaria (`"Buscar registros..."`, `15 Registros`, Imprimir, Pantalla Completa, Descarga) y las 12 columnas exactas (`ACCIÓN`, `CODIGO`, `SUBPROYECTO`, `SISEGO`, `EECC`, `MDF`, `JEFATURA`, `COSTO MAT`, `COSTO MO`, `TOTAL`, `FECHA CREACION.`, `ESTADO = PDT CONFIRMACION`) con montos enteros exactos (`5053 + 14338 = 19391`) y los 4 botones de acción por fila.
+
 ---
 
 ## 3. Comportamiento de Pantalla y Matriz de Campos
@@ -90,22 +93,22 @@ priority: "High"
 | `btnPantallaCompleta` | Botón Utilitario | No | Alterna vista expandida Full Screen (`onClick`). | Expande el contenedor de la grilla de 12 columnas. | ✅ Entregado |
 | `btnExportExcel` | Botón Utilitario | No | Exporta el dataset consultado a `Excel (.xlsx)` (`onClick`). | Descarga planilla `.xlsx` con las columnas informativas. | ✅ Entregado |
 | `btnExportCsv` | Botón Utilitario | No | Exporta el dataset consultado a `CSV (.csv)` (`onClick`). | Descarga archivo `.csv` UTF-8 con las columnas informativas. | ✅ Entregado |
-| `tblConfirmarCotizacion` | Grilla DataTable (12 Col.) | Sí | Despliega automáticamente la cola `PDT CONFIRMACIÓN` con ordenamiento y paginación. | Renderiza exactamente **12 columnas** en orden: `ACCIÓN`, `CÓDIGO`, `SUBPROYECTO`, `SISEGO`, `EECC`, `MDF`, `JEFATURA`, `COSTO MAT`, `COSTO MO`, `TOTAL`, `FECHA CREACIÓN`, `ESTADO`. | ✅ Entregado |
-| `btnVerDetalle` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción 1 de 4 (ícono documento/lupa) (`onClick`). | Dispara apertura del modal solo lectura `"DETALLE COTIZACIÓN"` (`HU-FIJ-297`). | ✅ Entregado |
-| `btnDescargarZip` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción 2 de 4 (ícono descarga) (`onClick`). | Dispara descarga del paquete `.zip` con los 3 adjuntos (`HU-FIJ-297`). | ✅ Entregado |
-| `btnConfirmarAprobar` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción 3 de 4 (ícono verificación) (`onClick`). | Abre modal de confirmación para envío a Web Smart (`HU-FIJ-298`). | ✅ Entregado |
-| `btnRechazar` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción 4 de 4 (ícono `X`) (`onClick`). | Abre modal de rechazo con observación obligatoria para rollback a `PDT COTIZACIÓN` (`HU-FIJ-298`). | ✅ Entregado |
-| `lblCodigo` | Celda Solo Lectura | Sí | Columna `CÓDIGO`: identificador `CL` (ej. `CL-441180`). | Valor inmutable de solo lectura. | ✅ Entregado |
+| `tblConfirmarCotizacion` | Grilla DataTable (12 Col.) | Sí | Despliega automáticamente la cola `PDT CONFIRMACION` con ordenamiento y paginación. | Renderiza exactamente **12 columnas** en orden: `ACCIÓN`, `CODIGO` (TO-BE: `CÓDIGO`), `SUBPROYECTO`, `SISEGO`, `EECC`, `MDF`, `JEFATURA`, `COSTO MAT`, `COSTO MO`, `TOTAL`, `FECHA CREACION.` (TO-BE: `FECHA CREACIÓN`), `ESTADO`. | ✅ Entregado |
+| `btnConfirmarAprobar` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción de confirmación (ícono verificación) (`onClick`). | Abre modal de confirmación para envío a Web Smart (`HU-FIJ-298`). | ✅ Entregado |
+| `btnRechazar` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción de rechazo (ícono `X`) (`onClick`). | Abre modal de rechazo con observación obligatoria para rollback a `PDT COTIZACIÓN` (`HU-FIJ-298`). | ✅ Entregado |
+| `btnDescargarZip` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción de descarga (ícono descarga) (`onClick`). | Dispara descarga del paquete `.zip` con los 3 adjuntos (`HU-FIJ-297`). | ✅ Entregado |
+| `btnVerDetalle` | Botón de Fila (Col. `ACCIÓN`) | Sí | Acción de detalle (ícono portapapeles/documento) (`onClick`). | Dispara apertura del modal solo lectura `"DETALLE COTIZACIÓN"` (`HU-FIJ-297`). | ✅ Entregado |
+| `lblCodigo` | Celda Solo Lectura | Sí | Columna `CODIGO` (TO-BE: `CÓDIGO`): identificador `CL` (ej. `CL-487642`, `CL-587643`, `CL-587632`, `CL-187679`, `CL-441180`). | Valor inmutable de solo lectura. | ✅ Entregado |
 | `lblSubproyecto` | Celda Solo Lectura | Sí | Columna `SUBPROYECTO`: `EMPRESAS`, `NEGOCIO`, `MAYORISTA`. | Valor inmutable de solo lectura. | ✅ Entregado |
-| `lblSisego` | Celda Solo Lectura | Sí | Columna `SISEGO`: ej. `2024-12-383707`. | Valor inmutable de solo lectura. | ✅ Entregado |
-| `lblEecc` | Celda Solo Lectura | Sí | Columna `EECC`: razón social de la contrata (ej. `DOMINION`). | Valor inmutable de solo lectura. | ✅ Entregado |
-| `lblMdf` | Celda Solo Lectura | Sí | Columna `MDF`: código de central o nodo MDF. | Valor inmutable de solo lectura. | ✅ Entregado |
-| `lblJefatura` | Celda Solo Lectura | Sí | Columna `JEFATURA`: ej. `AREQUIPA`. | Valor inmutable de solo lectura. | ✅ Entregado |
-| `lblCostoMat` | Celda Moneda | Sí | Columna `COSTO MAT`: importe de materiales cotizado. | Formateado a 2 decimales (`RN-FIJ-019`). | ✅ Entregado |
-| `lblCostoMo` | Celda Moneda | Sí | Columna `COSTO MO`: importe de mano de obra cotizado. | Formateado a 2 decimales (`RN-FIJ-019`). | ✅ Entregado |
-| `lblTotal` | Celda Moneda | Sí | Columna `TOTAL`: sumatoria consolidada de la cotización. | Formateado a 2 decimales (`RN-FIJ-019`). | ✅ Entregado |
-| `lblFechaCreacion` | Celda Fecha/Hora | Sí | Columna `FECHA CREACIÓN`: ej. `2025-11-17 16:27:49`. | Formato `YYYY-MM-DD HH:MM:SS`. | ✅ Entregado |
-| `bdgEstado` | Badge de Estado | Sí | Columna `ESTADO`: predominantemente `PDT CONFIRMACIÓN`. | Resalta visualmente el estado pendiente de validación. | ✅ Entregado |
+| `lblSisego` | Celda Solo Lectura | Sí | Columna `SISEGO`: ej. `2026-12-385651`, `2026-12-385696`, `2026-12-385714`, `2024-12-383707`. | Valor inmutable de solo lectura. | ✅ Entregado |
+| `lblEecc` | Celda Solo Lectura | Sí | Columna `EECC`: razón social de la contrata (ej. `DOMINION`, `TECHTRONIC`). | Valor inmutable de solo lectura. | ✅ Entregado |
+| `lblMdf` | Celda Solo Lectura | Sí | Columna `MDF`: código de central o nodo MDF (ej. `ARAR`, `LACH`, `HIU1`, `LIU0`). | Valor inmutable de solo lectura. | ✅ Entregado |
+| `lblJefatura` | Celda Solo Lectura | Sí | Columna `JEFATURA`: ej. `AREQUIPA`, `CHICLAYO`, `LIMA`. | Valor inmutable de solo lectura. | ✅ Entregado |
+| `lblCostoMat` | Celda Numérica | Sí | Columna `COSTO MAT`: importe de materiales cotizado (ej. `5053`, `12633`, `23426`). | En AS-IS se presenta como entero sin decimales (`RN-FIJ-019`). | ✅ Entregado |
+| `lblCostoMo` | Celda Numérica | Sí | Columna `COSTO MO`: importe de mano de obra cotizado (ej. `14338`, `22037`, `36821`). | En AS-IS se presenta como entero sin decimales (`RN-FIJ-019`). | ✅ Entregado |
+| `lblTotal` | Celda Numérica | Sí | Columna `TOTAL`: sumatoria consolidada (`COSTO MAT + COSTO MO`, ej. `19391`, `34670`, `60247`). | En AS-IS se presenta como entero sin decimales validando suma exacta (`RN-FIJ-019`). | ✅ Entregado |
+| `lblFechaCreacion` | Celda Fecha/Hora | Sí | Columna `FECHA CREACION.` (TO-BE: `FECHA CREACIÓN`): ej. `2026-12-18 10:16:43`, `2025-11-17 16:27:49`. | Formato `YYYY-MM-DD HH:MM:SS`. | ✅ Entregado |
+| `bdgEstado` | Badge de Estado | Sí | Columna `ESTADO`: en celda AS-IS figura sin tilde como `PDT CONFIRMACION` (TO-BE: homologar a `PDT CONFIRMACIÓN`). | Resalta el estado pendiente de validación. | ✅ Entregado |
 | `spnCargaConsulta` | Spinner de Carga | No | Indicador durante la carga inicial automática y consultas filtradas. | Activo mientras responde el backend. | ✅ Entregado |
 | `tstNotificacionAlerta` | Notificación Toast | No | Informa sesión caducada, bloqueo SoD o consulta vacía. | Despliega `MSG-FIJ-791`, `MSG-FIJ-792` o `MSG-FIJ-793`. | ✅ Entregado |
 
@@ -146,7 +149,7 @@ priority: "High"
 * **`tblConfirmarCotizacion` (Grilla de 12 Columnas) y Barra Utilitaria:**
   * *Función Operativa:* Expone los expedientes `PDT CONFIRMACIÓN` con los 4 botones operativos en `ACCIÓN` (`btnVerDetalle`, `btnDescargarZip`, `btnConfirmarAprobar`, `btnRechazar`), buscador rápido `txtBuscarRegistros`, selector `cboPaginacion` (`15 Registros` por defecto, `30`, `45`, `Todo`), impresión (`btnImprimir`), pantalla completa (`btnPantallaCompleta`) y exportación `Excel` / `CSV` (`btnExportExcel`, `btnExportCsv`).
   * *Evento / Acción Disparadora:* `onInput` en `txtBuscarRegistros`, `onChange` en `cboPaginacion`, `onSort` en cabeceras y `onClick` en los 4 botones de `ACCIÓN` o barra utilitaria.
-  * *Validación y Reglas Asociadas:* Los 4 botones de `ACCIÓN` se renderizan dispuestos en 2 filas × 2 columnas en cada expediente pendiente.
+  * *Validación y Reglas Asociadas:* Los 4 botones de `ACCIÓN` (`btnConfirmarAprobar`, `btnRechazar`, `btnDescargarZip`, `btnVerDetalle`) se renderizan disponibles en cada expediente pendiente.
   * *Feedback Visual al Usuario:* Badge `bdgEstado` en `PDT CONFIRMACIÓN`, paginación responsiva y exportación inmediata del dataset filtrado.
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)

@@ -62,11 +62,18 @@ priority: "High"
 
 * **Contexto de Negocio:** Cuando el Gestor TDP detecta observaciones subsanables en la evidencia o los montos remitidos por la EECC, la acción **Devolver cotización** funciona como un **rollback controlado**: retira el expediente de `VALIDAR COTIZACION`, lo devuelve a `REGISTRAR COTIZACIÓN` para que la EECC lo vuelva a cotizar/subsanar y registra estado **`DEVUELTO`** junto con el motivo ingresado en el `Historial de acciones` de `Consulta Cotización Red`. (✅ Entregado)
 * **Paso previo en la operación:** El Gestor TDP revisó la fila (`HU-FIJ-042`) y el archivo adjunto (`HU-FIJ-304`) detectando observaciones que requieren corrección de la EECC. (✅ Entregado)
-* **Paso posterior en la operación:** La EECC visualiza nuevamente el ItemPlan en `REGISTRAR COTIZACIÓN` (`HU-FIJ-040`), consulta el motivo de devolución en `Historial de acciones` (`HU-FIJ-303` / `HU-FIJ-299`), actualiza su cotización (`HU-FIJ-300`) y la reenvía (`HU-FIJ-302`). (✅ Entregado)
+* **Paso posterior en la operación:** La fila desaparece inmediatamente de `VALIDAR COTIZACION`, la EECC visualiza nuevamente el ItemPlan en `REGISTRAR COTIZACION` (`HU-FIJ-040`), consulta el motivo de devolución en `Historial de acciones` (`HU-FIJ-303` / `HU-FIJ-299`), actualiza su cotización (`HU-FIJ-300`) y la reenvía (`HU-FIJ-302`). (✅ Entregado)
 * **Premisas de Estado:** Expediente pendiente en `VALIDAR COTIZACION` y texto no vacío obligatorio en `Motivo de devolución` (`RN-VAL-01`). (✅ Entregado)
 * 🚫 **Fuera de Alcance:**
   * La aprobación con control CAPEX/OPEX y Solicitud OC (`HU-FIJ-305`) y el rechazo (`HU-FIJ-307`).
-  * La corrección y reenvío posterior ejecutados por la EECC en `REGISTRAR COTIZACIÓN` (`HU-FIJ-300` / `HU-FIJ-302`). (✅ Entregado)
+  * La corrección y reenvío posterior ejecutados por la EECC en `REGISTRAR COTIZACION` (`HU-FIJ-300` / `HU-FIJ-302`). (✅ Entregado)
+
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Modal `Motivo de devolucion` | [Motivo de devolución.png](assets/Motivo%20de%20devoluci%C3%B3n.png) | Corrobora los literales As-Is: título `"Motivo de devolucion"`, subtítulo `"Ingrese el motivo de la devolucion para continuar."`, área de texto editable (`pruebas dev`) y botones `"Si, devolver!"` / `"Cancel"` sobre `25-1112420249`. |
+| Confirmación y Retiro de Fila | [Mensaje de confirmación.png](assets/Mensaje%20de%20confirmaci%C3%B3n.png) | Corrobora el diálogo de éxito As-Is (`"Operación éxitosa."` / `"Se actualizo correctamente!"` / botón `"OK"`) y el retiro inmediato de la fila `25-1112420249` de la grilla de fondo tras la devolución. |
 
 ---
 
@@ -77,13 +84,13 @@ priority: "High"
 | Identificador Control (Estándar Java/.NET) | Tipo de Elemento UI | ¿Obligatorio? | Función Operativa y Evento Disparador | Comportamiento y Validación Reactiva (Angular 18+) | Estado Auditoría |
 |---|---|:---:|---|---|:---:|
 | `btnDevolverCotizacion` | Botón de Fila (Col. `ACCIONES`) | Sí | Botón de devolución en la fila (`onClick`). | Abre `mdlMotivoDevolucion` inicializando `frmMotivoDevolucion`. | ✅ Entregado |
-| `mdlMotivoDevolucion` | Modal de Devolución | Sí | Captura obligatoria del sustento de devolución. | Título literal: **`Motivo de devolución`**. Subtítulo literal: **`Ingrese el motivo de la devolución para continuar`**. | ✅ Entregado |
+| `mdlMotivoDevolucion` | Modal de Devolución | Sí | Captura obligatoria del sustento de devolución. | Título literal As-Is: **`Motivo de devolucion`** *(To-Be: `Motivo de devolución`)*. Subtítulo literal As-Is: **`Ingrese el motivo de la devolucion para continuar.`** *(To-Be con tilde)*. | ✅ Entregado |
 | `frmMotivoDevolucion` | Formulario Reactivo | Sí | Valida que el motivo no sea vacío ni solo espacios (`onSubmit`). | Bloquea confirmación desplegando `MSG-FIJ-845` si falta texto. | ✅ Entregado |
-| `txtMotivoDevolucion` | Área de Texto (`textarea`) | Sí | Campo obligatorio para digitar el motivo (`onInput` / `onBlur`). | Obligatorio (`Validators.required`, máx. 500 caracteres). | ✅ Entregado |
-| `btnConfirmarDevolver` | Botón de Confirmación | Sí | Rotulado **`Sí, devolver!`** (`onClick`). | Valida `txtMotivoDevolucion`, muestra `spnEsperePorFavor`, ejecuta rollback a `REGISTRAR COTIZACIÓN`, registra `DEVUELTO` en historial y abre `dlgDevolucionExitosa`. | ✅ Entregado |
+| `txtMotivoDevolucion` | Área de Texto (`textarea`) | Sí | Campo obligatorio para digitar el motivo (`onInput` / `onBlur`, ej. `pruebas dev`). | Obligatorio (`Validators.required`, máx. 500 caracteres). | ✅ Entregado |
+| `btnConfirmarDevolver` | Botón de Confirmación | Sí | Rotulado As-Is **`Si, devolver!`** *(To-Be: `Sí, devolver!`)* (`onClick`). | Valida `txtMotivoDevolucion`, muestra `spnEsperePorFavor`, ejecuta rollback a `REGISTRAR COTIZACION`, registra `DEVUELTO` en historial, retira la fila de la grilla y abre `dlgDevolucionExitosa`. | ✅ Entregado |
 | `btnCancelarDevolucion` | Botón de Cancelación | Sí | Rotulado **`Cancel`** (`onClick`). | Descarta lo escrito y cierra `mdlMotivoDevolucion` sin alterar el expediente. | ✅ Entregado |
 | `spnEsperePorFavor` | Pantalla Intermedia de Carga | Sí | Texto literal **`ESPERE POR FAVOR...`**. | Bloquea interacción mientras el backend procesa la devolución. | ✅ Entregado |
-| `dlgDevolucionExitosa` | Diálogo de Éxito | Sí | Ícono de verificación (`MSG-FIJ-848`). | Título **`Operación Exitosa`**, mensaje AS-IS **`Se actualizó correctamente!`** — **TO-BE:** incluye código `ITEM PLAN` y acción de devolución; botón `btnOkDevolucion` (**`OK`**) que retira la fila de la grilla. | ✅ Entregado |
+| `dlgDevolucionExitosa` | Diálogo de Éxito | Sí | Confirma el rollback exitoso (`MSG-FIJ-848`). | As-Is: título **`Operación éxitosa.`**, mensaje **`Se actualizo correctamente!`**. **TO-BE:** corregir ortografía (`Operación Exitosa`) e incluir código `ITEM PLAN` y acción de devolución; botón `btnOkDevolucion` (**`OK`**). | ✅ Entregado |
 | `tstNotificacionAlerta` | Notificación Toast | No | Informa motivo obligatorio (`MSG-FIJ-845`) o errores de sesión/acceso (`MSG-FIJ-841`, `MSG-FIJ-842`). | Feedback inmediato en pantalla. | ✅ Entregado |
 
 ---
@@ -102,8 +109,8 @@ priority: "High"
 ## 5. Mensajería Oficial del Sistema (SSOT Desduplicada)
 
 * **Mensaje de Éxito:** `MSG-FIJ-848`  
-  *Texto AS-IS:* `"Operación Exitosa — Se actualizó correctamente!"`  
-  *Estandarización TO-BE:* Incluye código `ITEM PLAN` devuelto y referencia al retorno hacia `REGISTRAR COTIZACIÓN`.
+  *Texto AS-IS corroborado:* `"Operación éxitosa. — Se actualizo correctamente!"`  
+  *Estandarización TO-BE:* Corregir ortografía (`"Operación Exitosa"`) e incluir código `ITEM PLAN` devuelto y referencia al retorno hacia `REGISTRAR COTIZACION`.
 * **Mensajes de Validación y Bloqueo:**
   * `MSG-FIJ-841`: `"Su sesión ha expirado, ingrese nuevamente!!"`
   * `MSG-FIJ-842`: `"Acceso denegado: Se requiere autorización exclusiva para Gestores de Integratel (TDP) en Validar Cotización Red."`
@@ -114,7 +121,7 @@ priority: "High"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; las evidencias visuales As-Is de referencia quedan vinculadas de forma relativa en la Sección 2.1 únicamente para respaldo de contraste de textos y retiro de fila.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
@@ -172,7 +179,7 @@ Escenario: Cancelación del modal Motivo de devolución preservando el expedient
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`txt`, `btn`, `mdl`, `dlg`, `spn`, `frm`, `tst`).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.

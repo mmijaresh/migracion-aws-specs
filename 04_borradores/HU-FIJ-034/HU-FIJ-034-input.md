@@ -56,7 +56,7 @@ priority: "Critical"
 * **Contrato de Seguridad OAuth2:**
   * **Scope Requerido:** `fija:cotizacion_sisego:write`.
   * **Claims / Atributos Evaluados (ABAC):** `custom:segmento == "FIJA"`, `custom:tipo_actor == "EECC"` y `custom:eecc_id` coincidente con la empresa colaboradora asignada al código `CL` / `SISEGO` que se intenta cotizar.
-* **Comportamiento en Frontend (Angular 18+):** Ruta del formulario protegida por `PermissionGuard` y `*hasPermission="'fija:cotizacion_sisego:write'"`. Los campos `cboRequiereSeia` y `cboRequiereAprobMmlMtc` se inicializan deshabilitados; `txtCostoTotal` permanece en solo lectura con recálculo reactivo; `btnEnviarCotizacion` valida formulario completo y presencia de los 3 archivos obligatorios antes de abrir `dlgConfirmarEnvioCotizacion`.
+* **Comportamiento en Frontend (Angular 18+):** Ruta del formulario protegida por `PermissionGuard` y `*hasPermission="'fija:cotizacion_sisego:write'"`. Los campos `cboRequiereSeia` y `txtRequiereAprobMmlMtc` se inicializan deshabilitados; `txtCostoTotal` permanece en solo lectura con recálculo reactivo; `btnEnviarCotizacion` valida formulario completo y presencia de los 3 archivos obligatorios antes de abrir `dlgConfirmarEnvioCotizacion`.
 * **Comportamiento en Backend (Spring Boot 3):** Endpoints `GET /api/v1/fija/cotizaciones-sisego/individual/{codigoCl}` y `POST /api/v1/fija/cotizaciones-sisego/individual/{codigoCl}/enviar` protegidos con `@PreAuthorize("hasAuthority('SCOPE_fija:cotizacion_sisego:write')")`, verificando en servidor la pertenencia de `custom:eecc_id`, estado vigente `PDT COTIZACIÓN`, recálculo íntegro de `COSTO TOTAL S./`, límite `<= 40 MB` por archivo y transición transaccional a `PDT CONFIRMACIÓN`. Rechaza accesos no autorizados con HTTP `403` (`MSG-FIJ-762`) y sesiones caducadas con HTTP `401` (`MSG-FIJ-761`).
 
 ---
@@ -72,6 +72,13 @@ priority: "Critical"
 * 🚫 **Fuera de Alcance:**
   * La consulta general de la bandeja de 19 columnas y sus 5 filtros superiores (cubierta en `HU-FIJ-033`).
   * La confirmación o rechazo de la cotización por el Gestor TDP en la *Bandeja Validación Cotización Sisegos* y la integración directa de respuesta desde Web Smart. (✅ Entregado)
+
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+* **Acceso al Formulario desde la Bandeja (`PDT COTIZACIÓN`):** [`assets/Boton Lapiz.png`](assets/Boton%20Lapiz.png) — Evidencia real confirmando el botón de lápiz en la columna `ACCIÓN` sobre registros en `PDT COTIZACIÓN` (ej. `CL-480672` / `2025-05-359071`) que redirige al formulario de cotización individual.
+* **Formulario Principal (24 Campos + 3 Adjuntos + Comentario):** [`assets/Formulario.png`](assets/Formulario.png) — Evidencia real confirmando el título `FORMULARIO - CL-480672 (SISEGO RESPALDO)`, la distribución en 4 columnas de los 24 campos, el bloqueo de `REQUIERE SEIA` (selector `Seleccionar`), `REQUIERE APROBACION MML, MTC` (campo de texto bloqueado) y `DURACIÓN (DÍAS)`, el valor precargado `0` en `COSTO EXPEDIENTE EIA,CIRA,PMEA S./`, los 3 controles `Elegir archivo` (`PERFIL`, `SISEGO COTIZADO`, `RUTAS (KMZ)`) cada uno con leyenda individual `Tamaño Máximo por un archivo 40 MB`, y el campo `COMENTARIO`.
+* **Botón `ENVIAR COTIZACION` y Tabla Inferior (Columnas 1 a 13):** [`assets/Boton Enviar Cotización y tabla.png`](assets/Boton%20Enviar%20Cotizaci%C3%B3n%20y%20tabla.png) — Evidencia real confirmando la ubicación del botón `ENVIAR COTIZACION` sobre la tabla técnica inferior con scroll horizontal propio (`SISEGO` hasta `PISO`, con datos reales de `CLINICA SAN PABLO S.A.C.`).
+* **Tabla Inferior (Columnas 6 a 17):** [`assets/Campos tabla.png`](assets/Campos%20tabla.png) — Evidencia real confirmando las columnas finales `INTERIOR` (tolera vacío), `LATITUD` (`-12.100155487816`), `LONGITUD` (`-76.971334812037`) y `NOMBRE ESTUDIO` (`Estudio FO Respaldo`).
 
 ---
 
@@ -99,8 +106,8 @@ priority: "Critical"
 | `txtCantPostesNuevos` | Campo Numérico | Sí | Campo `CANT. POSTES NUEVOS` (`onInput`). | Numérico entero `>= 0`. | ✅ Entregado |
 | `txtCantPostesApoyo` | Campo Numérico | Sí | Campo `CANT. POSTES DE APOYO` (`onInput`). | Numérico entero `>= 0`. | ✅ Entregado |
 | `txtCantAperturaCamara` | Campo Numérico | Sí | Campo `CANT. APERTURA DE CÁMARA` (`onInput`). | Numérico entero `>= 0`. | ✅ Entregado |
-| `cboRequiereSeia` | Selector Bloqueado | No | Campo `REQUIERE SEIA` (placeholder `Seleccionar`). | **Bloqueado automáticamente** por el sistema en solo lectura. | ✅ Entregado |
-| `cboRequiereAprobMmlMtc` | Selector Bloqueado | No | Campo `REQUIERE APROBACION MML, MTC`. | **Bloqueado automáticamente** por el sistema *(motivo de bloqueo aún no documentado funcionalmente)*. | ✅ Entregado |
+| `cboRequiereSeia` | Selector Bloqueado | No | Campo `REQUIERE SEIA` (placeholder `Seleccionar`). | **Bloqueado automáticamente** por el sistema en solo lectura (corroborado en `Formulario.png`). | ✅ Entregado |
+| `txtRequiereAprobMmlMtc` | Campo de Texto Bloqueado | No | Campo `REQUIERE APROBACION MML, MTC`. | **Campo de texto bloqueado automáticamente** (sin desplegable, corroborado en `Formulario.png`; motivo de bloqueo aún no documentado funcionalmente). | ✅ Entregado |
 | `cboRequiereAprobIncPma` | Selector Desplegable | Sí | Campo `REQUIERE APROBACION INC(PMA)` (`Seleccionar`: `SI` / `NO`) (`onChange`). | **Dispara 2 reglas automáticas (`RN-FIJ-019`):** (1) si **`SI`**, ajusta `txtDuracionDias` a **`105`** días y asigna **`25,000`** en `txtCostoAdicionalesZonaRural`; (2) si **`NO`**, ajusta `txtDuracionDias` hasta **`210`** días y fija en `0` el recargo rural. Recalcula `txtCostoTotal`. | ✅ Entregado |
 | `txtDuracionDias` | Campo Numérico Calculado | Sí | Campo `DURACIÓN (DÍAS)` (`onChange` automático desde `INC(PMA)`). | Calculado/bloqueado visualmente según `REQUIERE APROBACION INC(PMA)` (`105` días si `SI`, hasta `210` días si `NO`, con posibilidad de ajuste donde aplique). | ✅ Entregado |
 | `cboTipoDiseno` | Selector Crítico | Sí | Campo `TIPO DISEÑO` (`onChange`). | **13 opciones exactas:** `AP`, `Creación AP`, `Traslado`, `Fibra Oscura`, `Clúster`, `Clúster de Edificio`, `Habilitación`, `Estudio de Campo`, `UM`, `UM Edificio`, `Obra Civil`, `Media Potencia`, `Estudio KTB`. Define variaciones posteriores del flujo (`RN-FIJ-013`). | ✅ Entregado |
@@ -110,9 +117,9 @@ priority: "Critical"
 | `cboCostoExpedienteEiaCiraPmea` | Selector Restringido | Sí | Campo `COSTO EXPEDIENTE EIA,CIRA,PMEA S./` (`onChange`). | Permite elegir **únicamente el valor `0`** (no permite digitar otro monto). | ✅ Entregado |
 | `txtCostoAdicionalesZonaRural` | Campo Numérico Automático | Sí | Campo `COSTO ADICIONALES ZONA RURAL S./`. | Se autocompleta con **`25,000`** cuando `cboRequiereAprobIncPma == "SI"`; en `NO` no agrega monto (`0`). Integra `txtCostoTotal`. | ✅ Entregado |
 | `txtCostoTotal` | Campo Numérico Solo Lectura | Sí | Campo `COSTO TOTAL S./`. | Sumatoria automática reactiva (`txtCostoManoObra` + `txtCostoMateriales` + `txtCostoObraCivil` + `txtCostoAdicionalesZonaRural`). No editable manualmente. | ✅ Entregado |
-| `fupPerfil` | Cargador de Archivo | Sí | Adjunto obligatorio `PERFIL` (`Elegir archivo`, `onChange`). | Obligatorio; valida tamaño máximo **`40 MB`** (`MSG-FIJ-768`). | ✅ Entregado |
-| `fupSisegoCotizado` | Cargador de Archivo | Sí | Adjunto obligatorio `SISEGO COTIZADO` (`Elegir archivo`, `onChange`). | Obligatorio; valida tamaño máximo **`40 MB`** (`MSG-FIJ-768`). | ✅ Entregado |
-| `fupRutasKmz` | Cargador de Archivo | Sí | Adjunto obligatorio `RUTAS (KMZ)` (`Elegir archivo`, `onChange`). | Obligatorio; valida tamaño máximo **`40 MB`** (`MSG-FIJ-768`). | ✅ Entregado |
+| `fupPerfil` | Cargador de Archivo | Sí | Adjunto obligatorio `PERFIL` (`Elegir archivo` / `"No se eligió ningún archivo"`, `onChange`). | Obligatorio; exhibe leyenda individual `Tamaño Máximo por un archivo 40 MB` y valida tope **`40 MB`** (`MSG-FIJ-768`). | ✅ Entregado |
+| `fupSisegoCotizado` | Cargador de Archivo | Sí | Adjunto obligatorio `SISEGO COTIZADO` (`Elegir archivo` / `"No se eligió ningún archivo"`, `onChange`). | Obligatorio; exhibe leyenda individual `Tamaño Máximo por un archivo 40 MB` y valida tope **`40 MB`** (`MSG-FIJ-768`). | ✅ Entregado |
+| `fupRutasKmz` | Cargador de Archivo | Sí | Adjunto obligatorio `RUTAS (KMZ)` (`Elegir archivo` / `"No se eligió ningún archivo"`, `onChange`). | Obligatorio; exhibe leyenda individual `Tamaño Máximo por un archivo 40 MB` y valida tope **`40 MB`** (`MSG-FIJ-768`). | ✅ Entregado |
 | `txtComentario` | Área de Texto | No | Campo `COMENTARIO` (`onInput`). | Campo de texto libre para observaciones adicionales de la EECC. | ✅ Entregado |
 | `btnEnviarCotizacion` | Botón de Acción Principal | Sí | Rotulado `"ENVIAR COTIZACION"` (`onClick`). | Valida campos requeridos y 3 adjuntos (`MSG-FIJ-764`); si es válido, abre `dlgConfirmarEnvioCotizacion`. | ✅ Entregado |
 | `dlgConfirmarEnvioCotizacion` | Diálogo de Confirmación | Sí | Solicita confirmación final de envío (`MSG-FIJ-769`). | Incluye botón de confirmación literal **`"Sí, guardar los datos"`** (`btnConfirmarGuardar`) y botón cancelar (`btnCancelarEnvio`). | ✅ Entregado |
@@ -124,7 +131,7 @@ priority: "Critical"
 
 | Identificador Control | Tipo de Elemento UI | Columnas Literales Exactas (Solo Lectura) | Comportamiento Funcional |
 |---|---|---|---|
-| `tblDetalleTecnicoSisego` | Grilla Informativa Solo Lectura (17 Col.) | `SISEGO`, `ID`, `CLIENTE`, `DESCRIPCION`, `ACCESO CLIENTE`, `TENDIDO EXTERNO`, `TIPO CLIENTE`, `NRO PISOS`, `DEPARTAMENTO`, `PROVINCIA`, `DISTRITO`, `DIRECCION`, `PISO`, `INTERIOR`, `LATITUD`, `LONGITUD`, `NOMBRE ESTUDIO` | Muestra los parámetros técnicos y de ubicación del cliente recibidos para el Sisego como insumo de referencia inmutable durante la cotización. |
+| `tblDetalleTecnicoSisego` | Grilla Informativa Solo Lectura (17 Col. con scroll horizontal) | `SISEGO` (`2025-05-359071`), `ID` (`359071`), `CLIENTE` (`CLINICA SAN PABLO S.A.C.`), `DESCRIPCION`, `ACCESO CLIENTE` (`Canalizado`), `TENDIDO EXTERNO` (`Canalizado 100%`), `TIPO CLIENTE` (`Edificio Monocliente`), `NRO PISOS` (`1`), `DEPARTAMENTO` (`Lima`), `PROVINCIA` (`Lima`), `DISTRITO` (`SANTIAGO DE SURCO`), `DIRECCION`, `PISO` (`1`), `INTERIOR` (tolera vacío), `LATITUD` (`-12.100155487816`), `LONGITUD` (`-76.971334812037`), `NOMBRE ESTUDIO` (`Estudio FO Respaldo`) | Muestra los parámetros técnicos y de ubicación del cliente recibidos para el Sisego como insumo de referencia inmutable durante la cotización, con barra de desplazamiento horizontal propia para recorrer las 17 columnas. |
 
 ---
 
@@ -163,10 +170,10 @@ priority: "Critical"
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
-* **Bloque de Parámetros Técnicos, Licencias y Diseño (`cboTipoRed`, `cboNodoPrincipal`, `cboNodoRespaldo`, `cboEsEbc`, `cboEstacionBase`, metrados, `cboRequiereSeia`, `cboRequiereAprobMmlMtc`, `cboRequiereAprobIncPma`, `txtDuracionDias`, `cboTipoDiseno`):**
+* **Bloque de Parámetros Técnicos, Licencias y Diseño (`cboTipoRed`, `cboNodoPrincipal`, `cboNodoRespaldo`, `cboEsEbc`, `cboEstacionBase`, metrados, `cboRequiereSeia`, `txtRequiereAprobMmlMtc`, `cboRequiereAprobIncPma`, `txtDuracionDias`, `cboTipoDiseno`):**
   * *Función Operativa:* Captura toda la caracterización técnica del tendido, nodos, EBC, permisos y diseño del Sisego.
   * *Evento / Acción Disparadora:* `onChange` en `cboEsEbc` habilita/oculta `cboEstacionBase`; `onChange` en `cboRequiereAprobIncPma` recalcula `txtDuracionDias` (`105` o `210`) y `txtCostoAdicionalesZonaRural` (`25,000` o `0`).
-  * *Validación y Reglas Asociadas:* `cboRequiereSeia` y `cboRequiereAprobMmlMtc` permanecen bloqueados; `cboTipoDiseno` valida pertenencia a las 13 opciones oficiales (`RN-FIJ-013`).
+  * *Validación y Reglas Asociadas:* `cboRequiereSeia` y `txtRequiereAprobMmlMtc` permanecen bloqueados; `cboTipoDiseno` valida pertenencia a las 13 opciones oficiales (`RN-FIJ-013`).
   * *Feedback Visual al Usuario:* Actualización instantánea de `txtDuracionDias`, `txtCostoAdicionalesZonaRural` y `txtCostoTotal` al cambiar `INC(PMA)`.
 * **Bloque de Costos, Adjuntos y Envío (`txtCostoObraCivil`, `txtCostoMateriales`, `txtCostoManoObra`, `cboCostoExpedienteEiaCiraPmea`, `txtCostoAdicionalesZonaRural`, `txtCostoTotal`, `fupPerfil`, `fupSisegoCotizado`, `fupRutasKmz`, `txtComentario`, `btnEnviarCotizacion`):**
   * *Función Operativa:* Calcula el total presupuestal de la propuesta, recibe los 3 archivos obligatorios de hasta `40 MB` y dispara el flujo de confirmación de envío.
@@ -213,7 +220,7 @@ Escenario: Bloqueo por archivo adjunto que supera 40 MB o ausencia de adjuntos o
 @HU-FIJ-034 @negative @business_rule
 Escenario: Verificación de reglas automáticas INC(PMA)=NO, campos bloqueados y restricción de Expediente en 0
   Dado que la EECC abre el formulario de cotización individual
-  Entonces los campos "cboRequiereSeia" y "cboRequiereAprobMmlMtc" se encuentran bloqueados automáticamente
+  Entonces los campos "cboRequiereSeia" y "txtRequiereAprobMmlMtc" se encuentran bloqueados automáticamente
   Y "cboCostoExpedienteEiaCiraPmea" solo permite seleccionar el valor "0"
   Cuando selecciona "NO" en "cboRequiereAprobIncPma"
   Entonces "txtDuracionDias" se ajusta hasta "210" días y "txtCostoAdicionalesZonaRural" no agrega el recargo de "25,000"

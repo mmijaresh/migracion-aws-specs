@@ -42,9 +42,9 @@ priority: "Critical"
 * **Código / ID de Historia:** `HU-FIJ-302` (✅ Entregado)
 * **Título de la Historia:** Envío Formal de Cotización a Validar Cotización Red y Propagación Exacta de Autoría EECC en Registrar Cotización (✅ Entregado)
 * **Sistema Origen:** Plan Obra 2.0 / HubLean (✅ Entregado)
-* **Módulo Funcional:** Despliegue Fija — Cotización — Registro Cotización Red (`REGISTRAR COTIZACIÓN`) (✅ Entregado)
+* **Módulo Funcional:** Despliegue Fija — Cotización — Registro Cotización Red (`REGISTRAR COTIZACION`) (✅ Entregado)
 * **Rol de Usuario (Como):** Empresa Colaboradora (EECC) (`TERRITORIO_INGENIERIA_CONTRATAS`) (✅ Entregado)
-* **Acción / Necesidad (Quiero):** Accionar desde la columna `ENVIAR` el botón habilitado en Etapa 3 (`CON EVIDENCIA`), confirmar el despacho (`Sí, enviar`) para remitir formalmente la cotización al Gestor de Integratel (TDP) en el módulo `Validar Cotización Red`, transicionar la fila a Etapa 4 (`PENDIENTE DE APROBACIÓN` sin botón de lápiz y mostrando el archivo adjunto en `ENVIAR` para la EECC, mientras desaparece de la grilla de `REGISTRAR COTIZACIÓN` para TDP), registrar `ENVIO DE COTIZACION` en `"Historial de acciones"` y propagar exactamente el **usuario EECC** y la **fecha** de envío hacia `USUARIO COTIZACION` y `FECHA COTIZACION` en `Consulta Cotización Red` (✅ Entregado)
+* **Acción / Necesidad (Quiero):** Accionar desde la columna `ENVIAR` el botón habilitado en Etapa 3 (`CON EVIDENCIA`), confirmar el despacho (`Sí, enviar`) para remitir formalmente la cotización al Gestor de Integratel (TDP) en el módulo `Validar Cotización Red` (o `Validar Cotización Mayorista` si el proyecto es `MAYORISTA`), retirar el ItemPlan de la bandeja `/reCoti` (pasando su seguimiento histórico exclusivamente a `Consulta Cotización Red`), registrar `ENVIO DE COTIZACION` (`"Se envio la cotizacion para revision."`) en la bitácora y propagar exactamente el **usuario EECC** y la **fecha** de envío hacia `USUARIO COTIZACION` y `FECHA COTIZACION` en `Consulta Cotización Red` (✅ Entregado)
 * **Valor / Beneficio (Para):** Formalizar el cierre de la formulación económica de la EECC e iniciar la revisión vinculante en `Validar Cotización Red` asegurando trazabilidad íntegra y consistente de la autoría EECC en todo el ciclo de cotización (✅ Entregado)
 
 ### 1.1 Perfilamiento, Seguridad y Permisos Requeridos (OAuth2 / ABAC)
@@ -55,22 +55,28 @@ priority: "Critical"
 * **Contrato de Seguridad OAuth2:**
   * **Scopes Requeridos:** `fija:eecc_registro_cotizacion_red:write` (EECC) o `fija:registro_cotizacion_red:write` (TDP solo si cotizó directamente en Etapa 1).
   * **Claims / Atributos Evaluados (ABAC):** `custom:segmento == "FIJA"`, `custom:tipo_actor`, `custom:eecc_id` (coincidente con la contrata asignada) y `sub` (usuario EECC propagado como `USUARIO COTIZACION` / `USUARIO ENVIO`).
-* **Comportamiento en Frontend (Angular 18+):** `btnEnviarValidacion` en la columna `ENVIAR` se habilita **únicamente** cuando `SITUACIÓN == "CON EVIDENCIA"` y `TOTAL > 0.00`. Tras confirmar `Sí, enviar`, retira `btnEditarCotizacion`, exhibe el acceso al archivo en `ENVIAR` y cambia `SITUACIÓN` a `PENDIENTE DE APROBACIÓN`.
-* **Comportamiento en Backend (Spring Boot 3):** Endpoint `POST /api/v1/fija/cotizaciones-red/{itemplan}/enviar-validacion` protegido con `@PreAuthorize`, valida estado `CON EVIDENCIA` y `TOTAL > 0` (`MSG-FIJ-096`), enruta la obra hacia `Validar Cotización Red` (o `Validar Cotización Mayorista` si el proyecto es `MAYORISTA`), registra `ENVIO DE COTIZACION` (`"Se envio la cotizacion para revision"`) y **propaga exactamente el usuario autenticado EECC y la fecha de envío** hacia `USUARIO COTIZACION` / `FECHA COTIZACION` (`Consulta Cotización Red`) y `USUARIO ENVIO` / `FECHA ENVIO` (`Validar Cotización Red`).
+* **Comportamiento en Frontend (Angular 18+):** `btnEnviarValidacion` en la columna `ENVIAR` se habilita **únicamente** cuando `SITUACIÓN. == "CON EVIDENCIA"` y `TOTAL > 0.00` (manteniendo aún la edición en `ACCIÓN` antes del despacho). Tras confirmar `Sí, enviar`, el registro es retirado de la bandeja `/reCoti` para su atención en validación.
+* **Comportamiento en Backend (Spring Boot 3):** Endpoint `POST /api/v1/fija/cotizaciones-red/{itemplan}/enviar-validacion` protegido con `@PreAuthorize`, valida estado `CON EVIDENCIA` y `TOTAL > 0` (`MSG-FIJ-096`), enruta la obra hacia `Validar Cotización Red` (o `Validar Cotización Mayorista` si el proyecto es `MAYORISTA`), registra `ENVIO DE COTIZACION` (`"Se envio la cotizacion para revision."`) y **propaga exactamente el usuario autenticado EECC y la fecha de envío** hacia `USUARIO COTIZACION` / `FECHA COTIZACION` (`Consulta Cotización Red`) y `USUARIO ENVIO` / `FECHA ENVIO` (`Validar Cotización Red`).
 
 ---
 
 ## 2. Contexto Operativo y Alcance
 
-* **Contexto de Negocio:** Guardar montos y archivo de evidencia (`HU-FIJ-300`) deja el expediente en Etapa 3 (`CON EVIDENCIA` / `COTIZADO`), todavía bajo control de la EECC y sin llegar aún a la bandeja de validación del Gestor TDP. El envío formal desde la columna `ENVIAR` ejecuta la transición crítica a Etapa 4 (`PDT. VALIDAR` / `PENDIENTE DE APROBACIÓN`), transfiriendo el expediente hacia `Validar Cotización Red` (retirándolo de la grilla de `REGISTRAR COTIZACIÓN` para TDP) y garantizando en TO-BE que el usuario EECC y fecha exactos de este hito sean los exhibidos en `Consulta Cotización Red`. (✅ Entregado)
-* **Paso previo en la operación:** La EECC registró las partidas/montos y cargó el archivo de evidencia en `HU-FIJ-300`, situando el ItemPlan en Etapa 3 (`CON EVIDENCIA`, `TOTAL > 0`). (✅ Entregado)
-* **Paso posterior en la operación:** El ItemPlan ingresa automáticamente a `Validar Cotización Red` (o `Validar Cotización Mayorista` cuando el proyecto es `MAYORISTA`) para que el Gestor TDP lo apruebe, devuelva o rechace, y aparece en estado `PDT. VALIDAR` en `Consulta Cotización Red` (`HU-FIJ-039`) con `USUARIO COTIZACION` = usuario EECC remitente y `FECHA COTIZACION` actualizada. (✅ Entregado)
+* **Contexto de Negocio:** Guardar montos y archivo de evidencia (`HU-FIJ-300`) deja el expediente en Etapa 3 (`CON EVIDENCIA` / `COTIZADO`), todavía bajo control de la EECC con `btnEnviarValidacion` habilitado en `ENVIAR` y edición activa en `ACCIÓN`. El envío formal desde la columna `ENVIAR` ejecuta la transición crítica a Etapa 4 (`PDT. VALIDAR`), transfiriendo el expediente hacia `Validar Cotización Red` (o `Validar Cotización Mayorista`) y **retirando el ItemPlan de la bandeja `/reCoti`**, por lo que la trazabilidad del movimiento `ENVIO DE COTIZACION` y el seguimiento posterior se visualizan exclusivamente desde `Consulta Cotización Red` (`HU-FIJ-039` y `HU-FIJ-299`), garantizando en TO-BE que el usuario EECC y fecha exactos de este hito sean los exhibidos en `USUARIO COTIZACION` y `FECHA COTIZACION`. (✅ Entregado)
+* **Paso previo en la operación:** La EECC registró las partidas/montos y cargó el archivo de evidencia en `HU-FIJ-300`, situando el ItemPlan en Etapa 3 (`CON EVIDENCIA`, `TOTAL > 0`, ej. `26-1111313275` con `MONTO MO = 123.00`, `MONTO MAT = 321.00`, `TOTAL = 444.00`). (✅ Entregado)
+* **Paso posterior en la operación:** El ItemPlan sale de `/reCoti`, ingresa automáticamente a `Validar Cotización Red` (o `Validar Cotización Mayorista` cuando el proyecto es `MAYORISTA`) para que el Gestor TDP lo apruebe, devuelva o rechace, y aparece en estado `PDT. VALIDAR` en `Consulta Cotización Red` (`HU-FIJ-039`) con `USUARIO COTIZACION` = usuario EECC remitente, `FECHA COTIZACION` actualizada y movimiento `ENVIO DE COTIZACION` visible en `Historial de acciones` (`HU-FIJ-299`). (✅ Entregado)
 * **Premisas de Estado:**
-  * `SITUACIÓN == CON EVIDENCIA` y `TOTAL > 0.00` (`RN-COT-05`).
+  * `SITUACIÓN. == CON EVIDENCIA` y `TOTAL > 0.00` (`RN-COT-05`).
   * Archivo de evidencia persistido correctamente. (✅ Entregado)
 * 🚫 **Fuera de Alcance:**
   * El registro de partidas/montos y carga Dropzone (`HU-FIJ-300`).
-  * La derivación a EECC (`HU-FIJ-301`), la consulta del historial (`HU-FIJ-303`) y las acciones de aprobación/devolución/rechazo en *Validar Cotización Red*. (✅ Entregado)
+  * La derivación a EECC (`HU-FIJ-301`), la consulta del historial dentro de `/reCoti` (`HU-FIJ-303`) y las acciones de aprobación/devolución/rechazo en *Validar Cotización Red*. (✅ Entregado)
+
+### 2.1 Evidencias Visuales Vinculadas (Corroboradas)
+
+| Evidencia | Archivo Relativo | Alcance Corroborado en Pantalla Real |
+|---|---|---|
+| Botón de Envío en Columna `ENVIAR` (Etapa 3) | [Boton enviar cotización.png](assets/Boton%20enviar%20cotizaci%C3%B3n.png) | Corrobora la habilitación del disparador `btnEnviarValidacion` en la columna `ENVIAR` sobre la fila `26-1111313275` (`TECHTRONIC`, `MONTO MO = 123.00`, `MONTO MAT = 321.00`, `TOTAL = 444.00`, `Pre Registro`) tras guardar la cotización, manteniendo aún la acción de edición en `ACCIÓN` antes del despacho definitivo. |
 
 ---
 
@@ -93,8 +99,8 @@ priority: "Critical"
 | Código Regla | Nombre de la Regla | Condición Lógica / Validación Algorítmica | Tipo de Control |
 |---|---|---|:---:|
 | `RN-GLO-001` | Control RBAC y Pertenencia EECC | Valida scope `fija:eecc_registro_cotizacion_red:write` y coincidencia de `custom:eecc_id` con la contrata adjudicada. | Seguridad / ABAC |
-| `RN-GLO-002` | Registro de `ENVIO DE COTIZACION` y Propagación de Autoría TO-BE | Inserta `ENVIO DE COTIZACION` (`"Se envio la cotizacion para revision"`) en `"Historial de acciones"` y propaga **exactamente el usuario EECC y fecha de este envío** a `USUARIO COTIZACION` y `FECHA COTIZACION` en `Consulta Cotización Red` (incluso tras reenvíos luego de devoluciones). | Auditoría / TO-BE |
-| `RN-FIJ-001` | Transición Etapa 3 → Etapa 4 (`PENDIENTE DE APROBACIÓN`) | En vista EECC remueve el lápiz en `ACCIÓN`, muestra el archivo en `ENVIAR` y cambia `SITUACIÓN` a `PENDIENTE DE APROBACIÓN`; en vista TDP retira el registro de la grilla de `REGISTRAR COTIZACIÓN`. | Transición |
+| `RN-GLO-002` | Registro de `ENVIO DE COTIZACION` y Propagación de Autoría TO-BE | Inserta `ENVIO DE COTIZACION` (`"Se envio la cotizacion para revision."`) en la bitácora (consultable en `Consulta Cotización Red`, `HU-FIJ-299`, al retirarse la fila de `/reCoti`) y propaga **exactamente el usuario EECC y fecha de este envío** a `USUARIO COTIZACION` y `FECHA COTIZACION` en `Consulta Cotización Red` (incluso tras reenvíos luego de devoluciones). | Auditoría / TO-BE |
+| `RN-FIJ-001` | Transición Etapa 3 → Etapa 4 (`PDT. VALIDAR`) y Retiro de `/reCoti` | Tras confirmar el envío, el ItemPlan desaparece de la grilla de `/reCoti` (para ambos roles en AS-IS) y pasa a `PDT. VALIDAR`, transfiriéndose a la bandeja de validación TDP. | Transición |
 | `RN-FIJ-002` | Enrutamiento a Bandeja de Validación TDP | Transfiere la custodia de validación exclusivamente al Gestor TDP en `Validar Cotización Red` (o `Validar Cotización Mayorista` si el proyecto es `MAYORISTA`). | Integración / SoD |
 | `RN-COT-05` | Requisitos Previos de Despacho (`CON EVIDENCIA` y `TOTAL > 0`) | Bloquea el envío si falta evidencia cargada o si el importe total es menor o igual a `0.00` (`MSG-FIJ-096`). | Bloqueante |
 
@@ -114,21 +120,21 @@ priority: "Critical"
 
 ## 6. Descripción Detallada de Componentes de Interfaz y Comportamiento UI (To-Be)
 
-> **Lineamiento Arquitectural:** Prohibida la inclusión de capturas de pantalla As-Is (`assets/*.png`) para evitar inconsistencias con la plantilla visual del nuevo sistema. En su lugar, se describe exhaustivamente cada componente, su función operativa y su interacción.
+> **Lineamiento Arquitectural:** El diseño funcional To-Be describe exhaustivamente cada componente, su función operativa y su interacción; la evidencia visual As-Is de referencia queda vinculada de forma relativa en la Sección 2.1 únicamente para respaldo de contraste del disparador en Etapa 3.
 
 ### 6.1 Desglose Funcional de Controles y Acciones UI (Estándar Java/.NET)
 
 * **`btnEnviarValidacion` y `dlgConfirmarEnvioValidacion` (`btnConfirmarEnvioVal`, `btnCancelarEnvioVal`):**
   * *Función Operativa:* Ejecuta el despacho formal de la cotización desde la EECC hacia la bandeja de validación del Gestor TDP.
   * *Evento / Acción Disparadora:* `onClick` en `btnEnviarValidacion` (solo habilitado en `CON EVIDENCIA`) abre el diálogo; `onClick` en `btnConfirmarEnvioVal` (`Sí, enviar`) ejecuta la transición a Etapa 4; `onClick` en `btnCancelarEnvioVal` descarta.
-  * *Validación y Reglas Asociadas:* Valida en cliente y servidor `SITUACIÓN == CON EVIDENCIA` y `TOTAL > 0` (`MSG-FIJ-096`) y propaga exactamente el usuario EECC y fecha del envío hacia `Consulta Cotización Red` (`RN-GLO-002`).
-  * *Feedback Visual al Usuario:* Spinner `spnEnviandoValidacion`, notificación `MSG-FIJ-098` y actualización inmediata de la fila (EECC: desaparece lápiz, archivo visible en `ENVIAR`, badge `PENDIENTE DE APROBACIÓN`; TDP: retiro de la fila).
+  * *Validación y Reglas Asociadas:* Valida en cliente y servidor `SITUACIÓN. == CON EVIDENCIA` y `TOTAL > 0` (`MSG-FIJ-096`) y propaga exactamente el usuario EECC y fecha del envío hacia `Consulta Cotización Red` (`RN-GLO-002`).
+  * *Feedback Visual al Usuario:* Spinner `spnEnviandoValidacion`, notificación `MSG-FIJ-098` y retiro inmediato de la fila de `/reCoti` al transferirse a validación (quedando su trazabilidad disponible en `Consulta Cotización Red`).
 
 ### 6.2 Experiencia de Usuario y Navegación To-Be (Angular 18+)
 
-* **Estructura y Layout:** Diálogo modal (`MatDialog`) con texto confirmatorio de envío a validación, botones `Sí, enviar` y `Cancel`, y actualización reactiva de la fila en la tabla padre (`HU-FIJ-040`).
+* **Estructura y Layout:** Diálogo modal (`MatDialog`) con texto confirmatorio de envío a validación, botones `Sí, enviar` y `Cancel`, y actualización reactiva retirando la fila enviada de la tabla padre (`HU-FIJ-040`).
 * **Manejo de Estado Reactivo:** Angular Signals con bloqueo transaccional contra doble clic durante `spnEnviandoValidacion`.
-* **Flujo de Interacción:** Tras guardar la cotización en `HU-FIJ-300`, la EECC pulsa `btnEnviarValidacion`, confirma `Sí, enviar`, recibe `MSG-FIJ-098` y comprueba que su registro pasó a `PENDIENTE DE APROBACIÓN` quedando listo para validación del Gestor TDP.
+* **Flujo de Interacción:** Tras guardar la cotización en `HU-FIJ-300`, la EECC pulsa `btnEnviarValidacion`, confirma `Sí, enviar`, recibe `MSG-FIJ-098` y el ItemPlan sale de `/reCoti` quedando en `Validar Cotización Red` y auditable en `Consulta Cotización Red`.
 
 ---
 
@@ -138,11 +144,10 @@ priority: "Critical"
 # language: es
 @HU-FIJ-302 @smoke @happy_path
 Escenario: Envío formal exitoso de la EECC a Validar Cotización Red con propagación exacta de autoría
-  Dado que un usuario de la EECC visualiza el ItemPlan "26-6127361412" en Etapa 3 ("CON EVIDENCIA") con "TOTAL" mayor a 0.00
+  Dado que un usuario de la EECC visualiza el ItemPlan "26-1111313275" en Etapa 3 ("CON EVIDENCIA") con "TOTAL" mayor a 0.00
   Cuando pulsa "btnEnviarValidacion" en la columna "ENVIAR" y confirma "Sí, enviar" en "dlgConfirmarEnvioValidacion"
-  Entonces el sistema muestra "MSG-FIJ-098", oculta el botón de lápiz en "ACCIÓN", muestra el archivo adjunto en "ENVIAR" y actualiza "SITUACIÓN" a "PENDIENTE DE APROBACIÓN"
-  Y el ItemPlan desaparece de la grilla de vista TDP viajando hacia "Validar Cotización Red"
-  Y registra "ENVIO DE COTIZACION" ("Se envio la cotizacion para revision") propagando exactamente el usuario EECC y fecha a "USUARIO COTIZACION" y "FECHA COTIZACION" en "Consulta Cotización Red".
+  Entonces el sistema muestra "MSG-FIJ-098" y retira el ItemPlan de la bandeja "/reCoti" transfiriéndolo hacia "Validar Cotización Red"
+  Y registra "ENVIO DE COTIZACION" ("Se envio la cotizacion para revision.") propagando exactamente el usuario EECC y fecha a "USUARIO COTIZACION" y "FECHA COTIZACION" en "Consulta Cotización Red" (donde queda disponible su historial).
 
 @HU-FIJ-302 @negative @validation
 Escenario: Bloqueo de envío cuando la cotización carece de evidencia o presenta total en cero
@@ -174,7 +179,7 @@ Escenario: Cancelación del diálogo de envío preservando la Etapa 3 (CON EVIDE
 - [x] El rol `Como` proviene de los perfiles oficiales SSOT del dominio.
 - [x] Se especificó el perfilamiento de seguridad mediante Scopes OAuth2 y atributos ABAC.
 - [x] Todos los mensajes fueron verificados contra el catálogo SSOT para evitar duplicidades.
-- [x] CERO dependencias de capturas/imágenes As-Is (`assets/*.png`); diseño descrito exhaustivamente.
+- [x] Evidencias visuales As-Is contrastadas y enlazadas de forma estrictamente relativa en la Sección 2.1; diseño funcional To-Be descrito exhaustivamente.
 - [x] La nomenclatura de controles UI cumple estrictamente el estándar Java/.NET (`btn`, `dlg`, `spn`, `tst`).
 - [x] Se detalló la función operativa, evento disparador y comportamiento reactivo de cada control.
 - [x] La Sección 7 incluye escenarios `@happy_path`, `@validation`, `@business_rule` y `@cancel`.
