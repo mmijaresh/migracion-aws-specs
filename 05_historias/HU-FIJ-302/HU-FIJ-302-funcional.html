@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-302 (Funcional): Envío Formal de Cotización a Validar Cotización Red y Propagación Exacta de Autoría EECC</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 560px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Cotización</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-302: Envío Formal a Validar Cotización Red</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-302-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Contexto y Matriz de Controles</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencia Visual (1)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-302</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Titular: EECC (Etapa 3 → Etapa 4)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Ruta: /reCoti</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Envío Formal de Cotización a Validar Cotización Red y Propagación Exacta de Autoría EECC en Registrar Cotización</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Despacho vinculante desde la columna <code>ENVIAR</code> en Etapa 3 (<code>CON EVIDENCIA</code>), confirmación preventiva <code>Sí, enviar</code>, retiro inmediato de <code>/reCoti</code> hacia <code>Validar Cotización Red</code> / <code>Validar Cotización Mayorista</code>, asiento <code>ENVIO DE COTIZACION</code> y propagación exacta de <code>USUARIO COTIZACION</code> y <code>FECHA COTIZACION</code> a <code>Consulta Cotización Red</code>.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Empresa Colaboradora (EECC — <code>TERRITORIO_INGENIERIA_CONTRATAS</code>) en Etapa 3 (o Gestor TDP en excepción Etapa 1 sin derivar)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Accionar <code>btnEnviarValidacion</code> en <code>ENVIAR</code>, confirmar <code>Sí, enviar</code>, retirar el ItemPlan de <code>/reCoti</code> hacia validación TDP, registrar <code>ENVIO DE COTIZACION</code> y propagar usuario EECC y fecha exactos</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Formalizar el cierre de la formulación económica e iniciar la revisión vinculante en validación asegurando trazabilidad íntegra de autoría EECC</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Contexto Operativo y Matriz de Controles UI</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Precondición Etapa 3</strong><span class="text-slate-600"><code>SITUACIÓN. == CON EVIDENCIA</code> y <code>TOTAL &gt; 0.00</code> con archivo persistido (<code>HU-FIJ-300</code>).</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Transición y Enrutamiento</strong><span class="text-slate-600">Pasa a <code>PDT. VALIDAR</code>, sale de <code>/reCoti</code> y viaja a <code>Validar Cotización Red</code> o <code>Validar Cotización Mayorista</code>.</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Propagación TO-BE</strong><span class="text-slate-600">Asienta <code>ENVIO DE COTIZACION</code> y propaga usuario EECC + fecha a <code>Consulta Cotización Red</code>.</span></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left">Control UI</th>
+                  <th class="px-3 py-2 text-left">Tipo</th>
+                  <th class="px-3 py-2 text-center">Oblig.</th>
+                  <th class="px-3 py-2 text-left">Función Operativa y Validación Reactiva (Angular 18+)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnEnviarValidacion</td><td class="px-3 py-2">Botón de Fila (Col. <code>ENVIAR</code>)</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Habilitado únicamente en Etapa 3 (<code>CON EVIDENCIA</code> y <code>TOTAL &gt; 0.00</code>); verifica <code>MSG-FIJ-096</code> y abre <code>dlgConfirmarEnvioValidacion</code>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">dlgConfirmarEnvioValidacion</td><td class="px-3 py-2">Diálogo Modal</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Solicita confirmación explícita antes de transferir la cotización a validación TDP; expone <code>Sí, enviar</code> y <code>Cancel</code>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnConfirmarEnvioVal</td><td class="px-3 py-2">Botón Confirmación</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Rotulado <strong><code>Sí, enviar</code></strong>. Activa <code>spnEnviandoValidacion</code>, despacha a validación, retira la fila de <code>/reCoti</code>, asienta <code>ENVIO DE COTIZACION</code> y muestra <code>MSG-FIJ-098</code> con el código <code>ITEMPLAN</code>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnCancelarEnvioVal</td><td class="px-3 py-2">Botón Cancelación</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Rotulado <code>Cancel</code>. Cierra el diálogo preservando el ItemPlan en Etapa 3 (<code>CON EVIDENCIA</code>) con edición y envío aún disponibles.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">spnEnviandoValidacion / tstNotificacionAlerta</td><td class="px-3 py-2">Spinner y Toast</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Bloqueo anti doble clic durante la transacción y notificación de <code>MSG-FIJ-098</code>, <code>MSG-FIJ-096</code>, <code>MSG-GLO-001</code>, <code>MSG-GLO-002</code> o <code>MSG-FIJ-097</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">ID</th>
+                  <th class="px-3 py-2 text-left">Perfil Oficial (SSOT)</th>
+                  <th class="px-3 py-2 text-center">Tipo</th>
+                  <th class="px-3 py-2 text-left">Scope JWT</th>
+                  <th class="px-3 py-2 text-left">Atribuciones y Segregación SoD</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">127</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_CONTRATAS</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">EECC Titular</span></td><td class="px-3 py-2 font-mono">fija:eecc_registro_cotizacion_red:write</td><td class="px-3 py-2">Titular del despacho en Etapa 3 → Etapa 4 solo sobre expedientes de su propia contrata (<code>custom:eecc_id</code>); sin atribuciones de validación.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">13 perfiles TDP</td><td class="px-3 py-2 font-semibold">Gestores, Soporte y Jefaturas Integratel (Permiso 114)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Excepción Etapa 1</span></td><td class="px-3 py-2 font-mono">fija:registro_cotizacion_red:write</td><td class="px-3 py-2">Habilitado únicamente si cotizó directamente en Etapa 1 sin derivar a EECC. El dictamen vinculante se ejecuta exclusivamente en <code>Validar Cotización Red</code> / <code>Mayorista</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">149</td><td class="px-3 py-2 font-semibold">TI_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Soporte TI</span></td><td class="px-3 py-2 font-mono">fija:admin:soporte</td><td class="px-3 py-2">Auditoría de bitácora, verificación de propagación de autoría y soporte técnico.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code>: Control RBAC y pertenencia ABAC por <code>custom:eecc_id</code> (<code>MSG-GLO-001</code>, <code>MSG-GLO-002</code>).</li>
+            <li><code>RN-GLO-002</code>: Asiento <code>ENVIO DE COTIZACION</code> (<code>"Se envio la cotizacion para revision."</code>) y propagación exacta de usuario EECC y fecha hacia <code>USUARIO COTIZACION</code> / <code>FECHA COTIZACION</code> en <code>Consulta Cotización Red</code> (incluso en reenvíos tras devoluciones).</li>
+            <li><code>RN-FIJ-001</code>: Transición Etapa 3 → Etapa 4 (<code>PDT. VALIDAR</code>) y retiro inmediato del ItemPlan de la bandeja <code>/reCoti</code> con confirmación <code>MSG-FIJ-098</code> (incluyendo código <code>ITEMPLAN</code> en TO-BE).</li>
+            <li><code>RN-FIJ-002</code>: Enrutamiento exclusivo hacia <code>Validar Cotización Red</code> o <code>Validar Cotización Mayorista</code> (si el proyecto es <code>MAYORISTA</code>).</li>
+            <li><code>RN-COT-05</code>: Bloqueo preventivo y en servidor si falta evidencia o <code>TOTAL &lt;= 0.00</code> (<code>MSG-FIJ-096</code>).</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Etapa 3 y Confirmación Preventiva"]
+        A(["🟢 Inicio: EECC visualiza ItemPlan en /reCoti"]) --> B{"¿CON EVIDENCIA y TOTAL > 0?"}
+        B -- "No" --> C["Bloqueo MSG-FIJ-096"]
+        B -- "Sí" --> D["Pulsa btnEnviarValidacion en ENVIAR"]
+        D --> E{"¿Confirma Sí, enviar en diálogo?"}
+        E -- "Cancel" --> F["Conserva Etapa 3 (CON EVIDENCIA)"]
+    end
+    subgraph S2 ["2. Despacho, Enrutamiento y Propagación TO-BE"]
+        E -- "Sí, enviar" --> G{"¿Sesión activa y custom:eecc_id coincide?"}
+        G -- "No" --> H["Bloqueo MSG-GLO-001 / MSG-GLO-002"]
+        G -- "Sí" --> I["Transiciona a Etapa 4 (PDT. VALIDAR) y registra ENVIO DE COTIZACION"]
+        I --> J["Propaga usuario EECC y fecha a Consulta y Validación"]
+        J --> K{"¿Proyecto MAYORISTA?"}
+        K -- "Sí" --> L["Enruta a Validar Cotización Mayorista"]
+        K -- "No" --> M["Enruta a Validar Cotización Red"]
+        L --> N(["🔴 Fin: Retira fila de /reCoti y muestra MSG-FIJ-098"])
+        M --> N
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-302 @smoke @happy_path
+Escenario: Envío formal exitoso de la EECC a Validar Cotización Red con propagación exacta de autoría
+  Dado que un usuario de la EECC visualiza el ItemPlan "26-1111313275" en Etapa 3 ("CON EVIDENCIA") con "TOTAL" mayor a 0.00
+  Cuando pulsa "btnEnviarValidacion" en la columna "ENVIAR" y confirma "Sí, enviar" en "dlgConfirmarEnvioValidacion"
+  Entonces el sistema muestra "MSG-FIJ-098" incluyendo el código "26-1111313275" y retira el ItemPlan de la bandeja "/reCoti" transfiriéndolo hacia "Validar Cotización Red"
+  Y registra "ENVIO DE COTIZACION" ("Se envio la cotizacion para revision.") propagando exactamente el usuario EECC y fecha a "USUARIO COTIZACION" y "FECHA COTIZACION" en "Consulta Cotización Red".
+
+@HU-FIJ-302 @negative @validation
+Escenario: Bloqueo de envío cuando la cotización carece de evidencia o presenta total en cero
+  Dado que un ItemPlan permanece en "SIN EVIDENCIA" o con "TOTAL" igual a 0.00
+  Cuando se intenta invocar el envío a validación
+  Entonces el sistema bloquea la operación y retorna el mensaje "MSG-FIJ-096".
+
+@HU-FIJ-302 @negative @business_rule
+Escenario: Bloqueo de envío cruzado por un usuario perteneciente a otra Empresa Colaboradora
+  Dado que un usuario EECC intenta despachar a validación un ItemPlan asignado a otra empresa colaboradora
+  Cuando el backend verifica "custom:eecc_id"
+  Entonces rechaza la solicitud con HTTP 403 Forbidden y retorna "MSG-GLO-002".
+
+@HU-FIJ-302 @alternative @cancel
+Escenario: Cancelación del diálogo de envío preservando la Etapa 3 (CON EVIDENCIA)
+  Dado que la EECC abrió "dlgConfirmarEnvioValidacion" sobre un ItemPlan en "CON EVIDENCIA"
+  Cuando pulsa "btnCancelarEnvioVal" ("Cancel")
+  Entonces el diálogo se cierra sin transferir el expediente a validación
+  Y mantiene "SITUACIÓN" en "CON EVIDENCIA" con el botón de edición y envío aún disponibles.</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencia Visual Corroborada (AS-IS)</h2>
+          </div>
+          <div class="space-y-6">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Botón de Envío en Columna ENVIAR (Etapa 3 — ItemPlan 26-1111313275, TECHTRONIC, TOTAL = 444.00)</figcaption>
+              <img src="assets/Boton%20enviar%20cotizaci%C3%B3n.png" alt="Botón enviar cotización en columna ENVIAR - Etapa 3" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-302</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

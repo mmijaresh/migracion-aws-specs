@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-311 (Funcional): Descarga ZIP y Vista Pre-Diseño OPTIMAL ROUTE en CONSULTA SISEGO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 440px; height: 520px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Consulta Sisego</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-311: Descarga ZIP y Simulador OPTIMAL ROUTE</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-311-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Descarga ZIP y OPTIMAL ROUTE</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencias Visuales (2)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-311</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Acceso Dual TDP + EECC (Solo Lectura)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Ruta: /getConsultaCotizacionInd</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Descarga de Documentos Adjuntos ZIP y Vista de Pre-Diseño en Mapa OPTIMAL ROUTE</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Empaquetado y descarga en <code>.zip</code> de los sustentos cargados (<code>PERFIL</code>, <code>SISEGO COTIZADO</code>, <code>RUTAS (KMZ)</code>) más acceso referencial a la vista cartográfica <code>OPTIMAL ROUTE</code> (<code>DATOS DEL PRE-DISEÑO</code> con 8 campos, 4 indicadores de facilidad y 4 capas geográficas).</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Gestor de Integratel (TDP — 8 perfiles) o Empresa Colaboradora (EECC — TERRITORIO_INGENIERIA_CONTRATAS)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Descargar el paquete .zip de adjuntos de cotización y abrir el visor OPTIMAL ROUTE (DATOS DEL PRE-DISEÑO + 4 capas)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Recuperar íntegros los sustentos históricos y consultar referencialmente facilidades y restricciones geográficas</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Descarga Documental .zip y Vista OPTIMAL ROUTE</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+              <strong class="text-slate-900 text-sm block">Descarga de Adjuntos (.zip)</strong>
+              <p class="text-slate-600">Visible únicamente en registros ya cotizados (oculto en <code>PDT COTIZACIÓN</code>). Entrega en un único <code>.zip</code>: <code>PERFIL</code>, <code>SISEGO COTIZADO</code> y <code>RUTAS (KMZ)</code>. Ante ausencia excepcional notifica <code>MSG-FIJ-855</code>.</p>
+            </div>
+            <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+              <strong class="text-slate-900 text-sm block">Vista Cartográfica OPTIMAL ROUTE (Referencial)</strong>
+              <p class="text-slate-600"><strong>8 campos superiores:</strong> <code>ITEMPLAN</code>, <code>PROYECTO</code>, <code>CODIGO CL</code>, <code>CLASIFICACIÓN</code>, <code>TIPO CLIENTE</code>, <code>SUBPROYECTO</code>, <code>COORDENADA X</code>, <code>COORDENADA Y</code> + botón <code>Buscar</code>.</p>
+              <p class="text-slate-600"><strong>4 indicadores:</strong> <code>CÓDIGO FACILIDAD</code>, <code>TIPO</code> (<code>MDF</code>), <code>HILOS DISPONIBLES</code>, <code>UBICACIÓN DE CTO</code>.</p>
+              <p class="text-slate-600"><strong>4 capas:</strong> <code>SITIOS ARQUEOLÓGICOS</code>, <code>VÍAS METROPOLITANAS</code>, <code>DISTRITOS RESTRICTIVOS</code>, <code>ÁREAS NATURALES</code>.</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <p class="text-xs text-slate-600">Acceso dual en <strong>estricta solo lectura</strong> (Permiso <code>185</code>): <strong>8 perfiles TDP</strong> con acceso transversal y <strong>1 perfil EECC</strong> restringido a códigos <code>CL</code> de su propia contrata (<code>RN-FIJ-017</code>).</p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">ID</th>
+                  <th class="px-3 py-2 text-left">Perfil Oficial (SSOT)</th>
+                  <th class="px-3 py-2 text-center">Actor</th>
+                  <th class="px-3 py-2 text-left">Scope JWT</th>
+                  <th class="px-3 py-2 text-left">Atribuciones (Solo Lectura)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">131 / 111</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_SISEGOS_GESTOR / IMPLANTACION_SISEGOS_GESTOR</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:consulta_sisego:read</td><td class="px-3 py-2">Descarga documental .zip y consulta de pre-diseño cartográfico.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">145 / 126 / 132</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_GESTOR / SOPORTE / JEFE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:consulta_sisego:read</td><td class="px-3 py-2">Auditoría territorial de adjuntos y capas restrictivas.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">151 / 106</td><td class="px-3 py-2 font-semibold">TERRITORIO_PEX_HFC_OPERACIONES / DESPLIEGUE_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:consulta_sisego:read</td><td class="px-3 py-2">Verificación de rutas KMZ, facilidades MDF y soporte transversal.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">149</td><td class="px-3 py-2 font-semibold">TI_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Soporte TI</span></td><td class="px-3 py-2 font-mono">fija:admin:soporte</td><td class="px-3 py-2">Auditoría técnica integral sobre descargas y visor geográfico.</td></tr>
+                <tr class="bg-amber-50"><td class="px-3 py-2 text-center font-mono">127</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_CONTRATAS</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">EECC (ABAC)</span></td><td class="px-3 py-2 font-mono">fija:eecc_consulta_sisego:read</td><td class="px-3 py-2">Descarga .zip y consulta de pre-diseño solo sobre códigos <code>CL</code> de su propia empresa (<code>MSG-FIJ-852</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code>: Control RBAC dual en solo lectura (sesión expirada <code>MSG-FIJ-851</code>).</li>
+            <li><code>RN-FIJ-015</code>: Empaquetado íntegro de <code>PERFIL</code>, <code>SISEGO COTIZADO</code> y <code>RUTAS (KMZ)</code> en <code>.zip</code>; sin archivos notifica <code>MSG-FIJ-855</code>.</li>
+            <li><code>RN-FIJ-017</code>: Aislamiento ABAC por contrata (<code>MSG-FIJ-852</code>) y aviso ante fallo técnico (<code>MSG-FIJ-856</code>).</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    A(["🟢 Inicio: Usuario selecciona acción en CONSULTA SISEGO"]) --> B{"¿Sesión activa y ABAC autorizado?"}
+    B -- "No" --> C["🔴 Bloqueo: MSG-FIJ-851 / MSG-FIJ-852"]
+    B -- "Sí" --> D{"¿Acción elegida?"}
+    D -- "Descargar Documentos (.zip)" --> E{"¿Existen adjuntos?"}
+    E -- "No" --> F["Notificar MSG-FIJ-855 manteniendo grilla"]
+    E -- "Sí" --> G["Descargar paquete .zip (PERFIL, SISEGO COTIZADO, KMZ)"]
+    D -- "Simulador OPTIMAL ROUTE" --> H["Abrir DATOS DEL PRE-DISEÑO (8 campos + 4 indicadores + 4 capas)"]
+    H --> I["Cerrar vista retornando a CONSULTA SISEGO sin perder filtros"]
+    F --> J(["🔴 Fin: Retorno a Grilla"])
+    G --> J
+    I --> J
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-311 @smoke @happy_path
+Escenario: Descarga exitosa del paquete ZIP de adjuntos y apertura de vista OPTIMAL ROUTE con 4 capas
+  Dado que un Gestor TDP o usuario EECC visualiza un registro cotizado en "CONSULTA SISEGO"
+  Cuando pulsa "btnDescargarAdjuntos" en la columna "ACCIÓN"
+  Entonces el sistema descarga un paquete ".zip" conteniendo "PERFIL", "SISEGO COTIZADO" y "RUTAS (KMZ)"
+  Cuando pulsa "btnSimuladorOptimalRoute"
+  Entonces se abre "DATOS DEL PRE-DISEÑO" con sus 8 campos, 4 indicadores de facilidad y 4 capas geográficas.
+
+@HU-FIJ-311 @negative @validation
+Escenario: Ausencia de adjuntos y bloqueo cruzado EECC
+  Dado que un expediente no posee adjuntos al invocar "btnDescargarAdjuntos"
+  Entonces despliega "MSG-FIJ-855" manteniendo la grilla activa
+  Y cualquier acceso cruzado EECC es bloqueado con HTTP 403 ("MSG-FIJ-852").</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales Corroboradas (AS-IS)</h2>
+          </div>
+          <div class="space-y-6">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Controles de Descarga ZIP y Simulador OPTIMAL ROUTE en la columna ACCIÓN</figcaption>
+              <img src="assets/Boton%20maleta%20y%20globo.png" alt="Controles de Descarga ZIP y Simulador OPTIMAL ROUTE" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">2. Vista Cartográfica OPTIMAL ROUTE — DATOS DEL PRE-DISEÑO y Panel CAPAS</figcaption>
+              <img src="assets/Pre-Dise%C3%B1o.png" alt="Vista Cartográfica OPTIMAL ROUTE DATOS DEL PRE-DISEÑO" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-311</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

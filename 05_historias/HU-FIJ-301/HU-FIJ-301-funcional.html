@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-301 (Funcional): Derivación Manual de Custodia a EECC con Confirmación Estandarizada (Solo TDP) en Registrar Cotización</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 560px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Cotización</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-301: Derivación Manual de Custodia a EECC (Solo TDP)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-301-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Controles y Diálogos UI</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencias Visuales (2)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-301</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Exclusivo Gestor TDP (14 Perfiles)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Módulo: /reCoti · Etapa 1 → Etapa 2</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Derivación Manual de Custodia a EECC con Confirmación Estandarizada (Solo TDP) en Registrar Cotización</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Transferencia controlada de custodia presupuestal desde Gestor TDP hacia la Empresa Colaboradora asignada en <code>REGISTRAR COTIZACION</code>, con doble confirmación modal, mensaje de éxito estandarizado TO-BE con código <code>ITEMPLAN</code>, bloqueo inmediato en Vista TDP (<code>EECC</code>) y asiento inmutable <code>ENVIO A EECC</code>.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Gestor de Integratel (TDP — 14 perfiles autorizados del módulo REGISTRAR COTIZACION)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Accionar <code>Enviar a EECC</code> en Etapa 1, confirmar en el diálogo de advertencia y recibir <code>Operación Exitosa</code> con el código <code>ITEMPLAN</code> (TO-BE)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Delegar la cotización a la EECC bloqueando la edición TDP (<code>EECC</code>), habilitando la bandeja de la contrata y registrando <code>ENVIO A EECC</code></p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Matriz de Controles UI y Secuencia Modal (TO-BE)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Paso 1 · Columna ENVIAR EECC</strong><span class="text-slate-600"><code>btnEnviarEecc</code> solo en Etapa 1 TDP (<code>SIN EVIDENCIA</code>). Vacío en <code>APROBADO</code>.</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Paso 2 · Confirmación Poka-Yoke</strong><span class="text-slate-600"><code>dlgConfirmarDerivacionEecc</code> (<code>MSG-FIJ-094</code>): <code>Si, enviar!</code> / <code>Cancel</code>.</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Paso 3 · Éxito TO-BE + Refresco</strong><span class="text-slate-600"><code>Operación Exitosa</code> con código <code>ITEMPLAN</code> → <code>ENVIAR</code> y <code>ACCIÓN</code> pasan a <code>EECC</code>.</span></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left">Control UI</th>
+                  <th class="px-3 py-2 text-left">Tipo</th>
+                  <th class="px-3 py-2 text-center">Oblig.</th>
+                  <th class="px-3 py-2 text-left">Función Operativa y Comportamiento Reactivo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnEnviarEecc</td><td class="px-3 py-2">Botón de Fila (Col. <code>ENVIAR EECC</code>)</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Tooltip <code>Enviar a EECC</code>. Exclusivo TDP en Etapa 1; abre <code>dlgConfirmarDerivacionEecc</code> y desaparece tras derivar.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">dlgConfirmarDerivacionEecc</td><td class="px-3 py-2">Diálogo Confirmación</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Título: <code>Esta seguro de enviar la Cotizacion a la contrata?</code> · Subtítulo: <code>Recuerde que luego tendra que esperar que la contrata cargue la informacion!</code></td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnConfirmarEnviarEecc</td><td class="px-3 py-2">Botón Confirmación</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Rótulo <code>Si, enviar!</code>. Activa <code>spnDerivandoEecc</code>, transfiere custodia, asienta <code>ENVIO A EECC</code> y abre <code>dlgDerivacionExitosa</code>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnCancelarDerivacion</td><td class="px-3 py-2">Botón Cancelación</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Rótulo <code>Cancel</code>. Cierra el diálogo preservando el ItemPlan en Etapa 1 sin cambios.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">dlgDerivacionExitosa</td><td class="px-3 py-2">Diálogo de Éxito</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Título: <code>Operación Exitosa</code>. Estandarización TO-BE (<code>MSG-FIJ-095</code>): <code>"Se actualizó correctamente el ItemPlan [CÓDIGO_ITEMPLAN]."</code></td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnOkDerivacion</td><td class="px-3 py-2">Botón Cierre Éxito</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Rótulo <code>OK</code>. Cierra el modal y refresca in-place la fila mostrando <code>EECC</code> en <code>ENVIAR</code> y <code>ACCIÓN</code> sin perder filtros.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">spnDerivandoEecc / tstNotificacionAlerta</td><td class="px-3 py-2">Spinner y Toast</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Bloquea doble clic durante el envío y presenta alertas <code>MSG-GLO-001</code>, <code>MSG-GLO-002</code>, <code>MSG-FIJ-001</code> y <code>MSG-FIJ-097</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">ID Perfil</th>
+                  <th class="px-3 py-2 text-left">Perfiles Oficiales (SSOT — Permiso 114)</th>
+                  <th class="px-3 py-2 text-center">Tipo Actor</th>
+                  <th class="px-3 py-2 text-left">Scope JWT</th>
+                  <th class="px-3 py-2 text-left">Atribuciones y Regla SoD</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">104, 144, 145, 126, 132, 124, 150, 151, 115, 121, 146, 113, 106</td><td class="px-3 py-2 font-semibold">13 Perfiles Gestores, Jefatura y Soporte TDP (<code>DESPLIEGUE_APAGADOS_GESTOR</code>, <code>TERRITORIO_INGENIERIA_*</code>, <code>TERRITORIO_PEX_*</code>, <code>OYM_*</code>, <code>PLANACCESOS_TRANSPORTE_GESTOR</code>, <code>MAYORISTA_GESTOR</code>, <code>DESPLIEGUE_SOPORTE</code>)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:registro_cotizacion_red:write</td><td class="px-3 py-2">Únicos actores operativos autorizados para ejecutar <code>Enviar a EECC</code> en Etapa 1; tras confirmar pierden la edición directa (<code>EECC</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">149</td><td class="px-3 py-2 font-semibold"><code>TI_SOPORTE</code></td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Soporte TI (TDP)</span></td><td class="px-3 py-2 font-mono">fija:admin:soporte</td><td class="px-3 py-2">Soporte técnico y auditoría transversal de transferencias de custodia TDP → EECC.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">127</td><td class="px-3 py-2 font-semibold"><code>TERRITORIO_INGENIERIA_CONTRATAS</code></td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">EECC (Excluido)</span></td><td class="px-3 py-2 font-mono">N/A (Bloqueado HTTP 403)</td><td class="px-3 py-2"><strong>Exclusión Mandatoria SoD:</strong> Nunca visualiza ni puede invocar <code>Enviar a EECC</code>; recibe el ItemPlan en Etapa 2 para cotizar en <code>HU-FIJ-300</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code>: Exclusividad TDP de derivación (<code>custom:tipo_actor == "TDP"</code>); bloqueo inmediato a usuarios EECC con <code>MSG-GLO-002</code> (<code>403</code>) y sesión expirada con <code>MSG-GLO-001</code> (<code>401</code>).</li>
+            <li><code>RN-GLO-002</code>: Asiento inmutable en <code>"Historial de acciones"</code> del movimiento <code>ENVIO A EECC</code> con comentario literal <code>"Se cambio la cotizacion a EECC."</code>.</li>
+            <li><code>RN-FIJ-001</code>: Precondición de Etapa 1 (<code>Pre Registro</code>, <code>SIN EVIDENCIA</code> y no derivado previamente); impide re-derivación o acción sobre <code>APROBADO</code> (<code>MSG-FIJ-001</code>).</li>
+            <li><code>RN-COT-02</code>: Tras confirmar <code>Si, enviar!</code>, TDP visualiza <code>EECC</code> en <code>ENVIAR</code> y <code>ACCIÓN</code> (desaparece <code>ENVIAR EECC</code>) y el ItemPlan se habilita de inmediato en Vista EECC.</li>
+          </ul>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-2">
+            <div class="p-3 bg-amber-50 rounded-xl border border-amber-200"><strong class="text-amber-900">MSG-FIJ-094 (Confirmación):</strong><p class="mt-1 text-amber-800">"Esta seguro de enviar la Cotizacion a la contrata? Recuerde que luego tendra que esperar que la contrata cargue la informacion!"</p></div>
+            <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200"><strong class="text-emerald-900">MSG-FIJ-095 (Éxito TO-BE):</strong><p class="mt-1 text-emerald-800">"Se actualizó correctamente el ItemPlan [CÓDIGO_ITEMPLAN]."</p></div>
+          </div>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Validación TDP y Selección en Etapa 1"]
+        A(["🟢 Inicio: Gestor TDP visualiza ItemPlan en Etapa 1"]) --> B{"¿Sesión activa y perfil TDP?"}
+        B -- "No" --> C["🔴 Bloqueo: MSG-GLO-001 / MSG-GLO-002"]
+        B -- "Sí" --> D["Accionar btnEnviarEecc (Enviar a EECC)"]
+    end
+    subgraph S2 ["2. Confirmación Poka-Yoke"]
+        D --> E["Abrir dlgConfirmarDerivacionEecc (MSG-FIJ-094)"]
+        E --> F{"¿Confirma derivación?"}
+        F -- "Cancel" --> G["Preservar Etapa 1 en TDP"]
+        F -- "Si, enviar!" --> H["Validar Etapa 1 vigente (RN-FIJ-001)"]
+    end
+    subgraph S3 ["3. Conmutación de Custodia y Auditoría"]
+        H --> I{"¿Vigente en Pre Registro no derivado?"}
+        I -- "No" --> J["Rechazar con MSG-FIJ-001 (sin duplicar historial)"]
+        I -- "Sí" --> K["Pasar a Etapa 2 (EECC) + Log ENVIO A EECC"]
+        K --> L["Mostrar Operación Exitosa con código ITEMPLAN (MSG-FIJ-095 TO-BE)"]
+        L --> M["Refrescar fila TDP (EECC en ENVIAR/ACCIÓN) y habilitar Vista EECC"]
+        M --> N(["🔴 Fin: Custodia en EECC (HU-FIJ-300)"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-301 @smoke @happy_path
+Escenario: Derivación exitosa de ItemPlan a la EECC con confirmación estandarizada TO-BE
+  Dado que un Gestor TDP con scope "fija:registro_cotizacion_red:write" visualiza el ItemPlan "26-1384871482" en Etapa 1 ("SIN EVIDENCIA")
+  Cuando acciona "btnEnviarEecc" ("Enviar a EECC")
+  Entonces se abre "dlgConfirmarDerivacionEecc" con título "Esta seguro de enviar la Cotizacion a la contrata?"
+  Cuando pulsa "btnConfirmarEnviarEecc" ("Si, enviar!")
+  Entonces se muestra "dlgDerivacionExitosa" ("Operación Exitosa") incluyendo el código "26-1384871482" (TO-BE)
+  Y al pulsar "OK" las columnas "ENVIAR" y "ACCIÓN" muestran texto "EECC", desaparece "btnEnviarEecc"
+  Y el ItemPlan queda visible en la vista EECC registrando "ENVIO A EECC" ("Se cambio la cotizacion a EECC.") en el historial.
+
+@HU-FIJ-301 @negative @business_rule
+Escenario: Bloqueo de derivación a EECC ante intento de invocación por usuario EECC
+  Dado que un usuario con "custom:tipo_actor" igual a "EECC" intenta invocar la derivación a EECC
+  Cuando el servidor valida el token OAuth2
+  Entonces rechaza la petición con HTTP 403 Forbidden y retorna "MSG-GLO-002".
+
+@HU-FIJ-301 @alternative @cancel
+Escenario: Cancelación del diálogo de derivación preservando la Etapa 1 para TDP
+  Dado que el Gestor TDP abrió "dlgConfirmarDerivacionEecc" sobre "26-1384871482"
+  Cuando pulsa "btnCancelarDerivacion" ("Cancel")
+  Entonces el diálogo se cierra sin derivar el expediente manteniendo Etapa 1 activa.</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales Corroboradas (AS-IS)</h2>
+          </div>
+          <div class="space-y-6">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Vista TDP — Botón ENVIAR EECC habilitado en Etapa 1 (SIN EVIDENCIA) y vacío en filas APROBADO</figcaption>
+              <img src="assets/Vista%20TDP%20-%20Enviar%20EECC.png" alt="Vista TDP - Botón ENVIAR EECC en Etapa 1" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">2. Vista TDP — Estado Post-Derivación (ENVIAR y ACCIÓN muestran texto literal EECC sin control de edición)</figcaption>
+              <img src="assets/Vista%20TDP%20-%20Enviado%20a%20la%20EECC.png" alt="Vista TDP - Estado Post-Derivación EECC" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-301</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

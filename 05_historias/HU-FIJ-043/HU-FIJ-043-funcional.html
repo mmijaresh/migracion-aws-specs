@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-043 (Funcional): Bandeja Directa Exclusiva TDP de Validación Mayorista (15 Columnas con DURACIÓN) y Acciones Heredadas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 440px; height: 540px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Cotización Mayorista</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-043: Validar Cotización Mayorista</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-043-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Grilla Directa (15 Col.) y Modales</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencias Visuales (3)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-043</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Exclusivo Gestor TDP (0 EECC)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Ruta: /getValidarCotizacionPex</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Bandeja Directa Exclusiva TDP de Validación Mayorista (Sin Filtros Superiores, 15 Columnas con DURACIÓN) y Acciones Heredadas</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola <code>VALIDAR COTIZACIÓN MAYORISTA</code> con carga directa sin panel superior de filtros para obras de <code>PROYECTO = MAYORISTA</code> (CAPEX y OPEX), grilla de 15 columnas (incorporando <code>DURACIÓN</code> y encabezados TO-BE <code>EVIDENCIA</code> y <code>ACCIONES</code>), descarga <code>.zip</code> de evidencias y acciones heredadas de devolución y rechazo homologadas con motivo obligatorio.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Gestor de Integratel (TDP) autorizado en los 7 perfiles exclusivos de Validación Mayorista</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Cargar directamente la grilla de 15 columnas MAYORISTA sin panel de filtros, descargar evidencias .zip y devolver o rechazar con motivo obligatorio</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Centralizar las cotizaciones CAPEX y OPEX de MAYORISTA con segregación TDP y trazabilidad unificada de historial</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Carga Directa (Sin Filtros), Grilla de 15 Columnas y Homologación TO-BE</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Sin Filtros Superiores</strong><span class="text-slate-600">Carga automática directa de todas las obras <code>PROYECTO = MAYORISTA</code> en <code>Pre Registro</code>.</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Buscador y Paginador</strong><span class="text-slate-600"><code>"Buscar registros..."</code> (debounce 300 ms) y selector <code>15 Registros</code> (30, 45, Todo).</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Utilitarios de Tabla</strong><span class="text-slate-600">Imprimir, Pantalla Completa y Descarga / Exportación de registros filtrados.</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Homologación TO-BE</strong><span class="text-slate-600">Devolución (<code>Sí, devolver!</code>) y Rechazo (<code>Sí, rechazar!</code>) exigen comentario obligatorio (<code>MSG-FIJ-845</code>).</span></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">#</th>
+                  <th class="px-3 py-2 text-left">Cabecera TO-BE (AS-IS)</th>
+                  <th class="px-3 py-2 text-left">Control UI</th>
+                  <th class="px-3 py-2 text-left">Comportamiento Corroborado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-bold">1</td><td class="px-3 py-2 font-semibold">EVIDENCIA <span class="text-slate-400">(sin título AS-IS)</span></td><td class="px-3 py-2 font-mono">btnVerEvidencia</td><td class="px-3 py-2">Descarga el paquete <code>.zip</code> con las evidencias adjuntas por la EECC (<code>RN-FIJ-015</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">2</td><td class="px-3 py-2 font-semibold">ITEM PLAN</td><td class="px-3 py-2 font-mono">lblItemplan</td><td class="px-3 py-2">Código único de la obra (ej. <code>26-1232225098</code>, <code>26-1782480052</code>, <code>26-2981339306</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">3–5</td><td class="px-3 py-2 font-semibold">MONTO MO, MONTO MAT, MONTO TOTAL</td><td class="px-3 py-2 font-mono">lblMontoMo, lblMontoMat, lblMontoTotal</td><td class="px-3 py-2">Formato con separador de miles <code>,</code> y 2 decimales <code>.</code>; integridad <code>MONTO TOTAL = MO + MAT</code> (ej. <code>20,089.00 + 11,195.00 = 31,284.00</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">6</td><td class="px-3 py-2 font-semibold">DURACIÓN <span class="text-slate-400">(DURACION)</span></td><td class="px-3 py-2 font-mono">lblDuracion</td><td class="px-3 py-2">Columna diferencial respecto a <code>Validar Cotización Red</code> (observada como <code>0.00</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">7–8</td><td class="px-3 py-2 font-semibold">PROYECTO, SUB PROYECTO</td><td class="px-3 py-2 font-mono">lblProyecto, lblSubproyecto</td><td class="px-3 py-2">Siempre <code>MAYORISTA</code>; subproyectos <code>HL MAYORISTA CAPEX</code> y <code>HL MAYORISTA OPEX</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">9–12</td><td class="px-3 py-2 font-semibold">EECC, JEFATURA, REGIÓN, ESTADO PLAN</td><td class="px-3 py-2 font-mono">lblEecc..lblEstadoPlan</td><td class="px-3 py-2">Ej. <code>LARI</code>, <code>TECHTRONIC</code>, <code>COMFICA</code>; jefaturas <code>CHIMBOTE</code>, <code>TARAPOTO</code>, <code>LIMA</code>, <code>PUNO</code>; regiones <code>NOR CENTRO</code>, <code>NOR ORIENTE</code>, <code>LIMA</code>, <code>SUR</code>; estado <code>Pre Registro</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">13–14</td><td class="px-3 py-2 font-semibold">FECHA ENVIO, USUARIO ENVIO <span class="text-slate-400">(sin punto TO-BE)</span></td><td class="px-3 py-2 font-mono">lblFechaEnvio, lblUsuarioEnvio</td><td class="px-3 py-2">Fecha <code>DD/MM/YYYY</code> (ej. <code>04/11/2026</code>) y usuario EECC (ej. <code>grodriguez</code>, <code>CGUTIERREZ4</code>, <code>cminaya</code>) consistentes con <code>Historial de acciones</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">15</td><td class="px-3 py-2 font-semibold">ACCIONES <span class="text-slate-400">(sin título AS-IS)</span></td><td class="px-3 py-2 font-mono">btnDevolver / btnAprobar / btnRechazar</td><td class="px-3 py-2">Devolver (rollback a <code>/reCoti</code> con motivo obligatorio), Aprobar (modal <code>APROBAR COTIZACIÓN</code> → <code>HU-FIJ-308</code>) y Rechazar (retiro definitivo con motivo obligatorio).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <p class="text-xs text-slate-600">Acceso exclusivo para <strong>7 perfiles internos de Integratel (TDP)</strong> bajo el permiso funcional <code>420</code> (<code>Validar Cotización Mayorista</code>). Las Empresas Colaboradoras (EECC) tienen <strong>exclusión mandatoria</strong> (<code>MSG-FIJ-842</code>).</p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">ID</th>
+                  <th class="px-3 py-2 text-left">Perfil Oficial (SSOT)</th>
+                  <th class="px-3 py-2 text-center">Tipo Actor</th>
+                  <th class="px-3 py-2 text-left">Scope JWT Target</th>
+                  <th class="px-3 py-2 text-left">Atribuciones Exclusivas TDP</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">113</td><td class="px-3 py-2 font-semibold">MAYORISTA_GESTOR</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP (Principal)</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_mayorista:write</td><td class="px-3 py-2">Operador principal: audita grilla directa MAYORISTA, descarga evidencias .zip, devuelve/rechaza con motivo y dispara aprobación (HU-FIJ-308).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">145</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_GESTOR</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_mayorista:write</td><td class="px-3 py-2">Validación técnica/económica y dictamen de cotizaciones MAYORISTA.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">126</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_mayorista:write</td><td class="px-3 py-2">Soporte operativo, revisión de evidencias y gestión de devoluciones o rechazos motivados.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">132</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_JEFE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_mayorista:write</td><td class="px-3 py-2">Supervisión jerárquica y dictamen resolutivo en obras del proyecto MAYORISTA.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">151</td><td class="px-3 py-2 font-semibold">TERRITORIO_PEX_HFC_OPERACIONES</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_mayorista:write</td><td class="px-3 py-2">Evaluación técnica de planta externa y dictamen sobre cotizaciones mayoristas.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">106</td><td class="px-3 py-2 font-semibold">DESPLIEGUE_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_mayorista:write</td><td class="px-3 py-2">Soporte transversal de flujo y verificación de trazabilidad unificada.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">149</td><td class="px-3 py-2 font-semibold">TI_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Soporte TI</span></td><td class="px-3 py-2 font-mono">fija:admin:soporte</td><td class="px-3 py-2">Auditoría técnica integral y soporte sobre <code>VALIDAR COTIZACIÓN MAYORISTA</code>.</td></tr>
+                <tr class="bg-rose-50"><td class="px-3 py-2 text-center font-mono">—</td><td class="px-3 py-2 font-semibold text-rose-800">Perfiles EECC (Empresas Colaboradoras)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 font-semibold">Bloqueado (SoD)</span></td><td class="px-3 py-2 font-mono text-rose-700">Sin acceso</td><td class="px-3 py-2 text-rose-800">Exclusión mandatoria (<code>RN-GLO-001</code>): no pueden auditar ni dictaminar sus propias cotizaciones (<code>MSG-FIJ-842</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code>: Control RBAC exclusivo TDP (7 perfiles, <code>custom:tipo_actor == "TDP"</code>); bloqueo total a EECC con <code>MSG-FIJ-842</code> y caducidad con <code>MSG-FIJ-841</code>.</li>
+            <li><code>RN-GLO-002</code>: Trazabilidad unificada de <code>FECHA ENVIO</code>, <code>USUARIO ENVIO</code> y motivos de dictamen respecto a <code>Historial de acciones</code> y <code>Consulta Cotización Red</code>.</li>
+            <li><code>RN-FIJ-001</code>: Ingreso automático y carga directa sin panel superior de filtros para todas las obras de <code>PROYECTO = MAYORISTA</code> (CAPEX y OPEX).</li>
+            <li><code>RN-FIJ-015</code>: Encabezados TO-BE <code>EVIDENCIA</code> (Col. 1) y <code>ACCIONES</code> (Col. 15), retirando puntos finales de <code>FECHA ENVIO</code> y <code>USUARIO ENVIO</code>.</li>
+            <li><code>RN-FIJ-017</code>: Homologación TO-BE de Devolución (<code>Motivo de devolución</code>, botón <code>Sí, devolver!</code>, rollback a <code>REGISTRAR COTIZACIÓN</code>) y Rechazo (<code>Motivo de rechazo</code>, botón <code>Sí, rechazar!</code>) exigiendo sustento obligatorio (<code>MSG-FIJ-845</code>).</li>
+            <li><code>RN-FIJ-018</code>: Integridad económica <code>MONTO TOTAL = MONTO MO + MONTO MAT</code>.</li>
+            <li><code>RN-FIJ-020</code>: Confirmación final estandarizada con código <code>ITEM PLAN</code> (<code>MSG-FIJ-847</code>) y estado vacío <code>MSG-FIJ-843</code>.</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Acceso Exclusivo TDP y Carga Directa sin Filtros"]
+        A(["🟢 Inicio: Gestor TDP accede a VALIDAR COTIZACIÓN MAYORISTA"]) --> B{"¿Sesión activa y perfil TDP autorizado?"}
+        B -- "No (Incluye EECC)" --> C["🔴 Bloqueo de Acceso: MSG-FIJ-842"]
+        B -- "Sí" --> D["Carga directa de 15 columnas MAYORISTA sin panel de filtros"]
+    end
+    subgraph S2 ["2. Revisión de Evidencia y Utilitarios"]
+        D --> E["Buscar registros, paginar 15 Registros, descargar evidencia .zip"]
+        E --> F{"¿Acción en Columna ACCIONES?"}
+    end
+    subgraph S3 ["3. Dictámenes Homologados TO-BE"]
+        F -- "Devolver" --> G["Modal Motivo de devolución + Sí, devolver!"]
+        F -- "Rechazar" --> H["Modal Motivo de rechazo + Sí, rechazar!"]
+        F -- "Aprobar" --> I(["🔴 Continuación en HU-FIJ-308: Modal CAPEX / OPEX"])
+        G --> J{"¿Motivo válido?"}
+        H --> J
+        J -- "Vacío" --> K["Bloquear: MSG-FIJ-845"]
+        K --> G
+        J -- "Sí" --> L["Persistir en Historial, retirar fila y mostrar MSG-FIJ-847"]
+        L --> M(["🔴 Fin: Dictamen Mayorista Registrado"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-043 @smoke @happy_path
+Escenario: Carga directa de grilla de 15 columnas sin panel de filtros listando exclusivamente obras MAYORISTA
+  Dado que un Gestor de Integratel (TDP) con scope "fija:validar_cotizacion_mayorista:write" ingresa a "VALIDAR COTIZACIÓN MAYORISTA"
+  Entonces la vista carga directamente "tblValidarCotizacionMayorista" sin mostrar panel superior de filtros ni botón "BUSCAR"
+  Y presenta exactamente 15 columnas incluyendo "DURACIÓN" (Columna 6) y los encabezados TO-BE "EVIDENCIA" (Columna 1) y "ACCIONES" (Columna 15) paginadas en "15 Registros"
+  Y todas las filas corresponden a "PROYECTO" igual a "MAYORISTA" ("HL MAYORISTA CAPEX" y "HL MAYORISTA OPEX").
+
+@HU-FIJ-043 @negative @validation
+Escenario: Homologación TO-BE de comentario obligatorio tanto en devolución como en rechazo
+  Dado que el Gestor TDP acciona "btnDevolverCotizacion" o "btnRechazarCotizacion"
+  Cuando deja vacío "txtMotivo" y pulsa "Sí, devolver!" o "Sí, rechazar!"
+  Entonces el sistema bloquea la operación y muestra "MSG-FIJ-845": "Debe ingresar un motivo."
+  Y al ingresar un comentario válido y confirmar, persiste el sustento en "Historial de acciones" y muestra "MSG-FIJ-847" con el código "ITEM PLAN".
+
+@HU-FIJ-043 @negative @business_rule
+Escenario: Bloqueo absoluto de acceso para perfiles de Empresa Colaboradora (EECC)
+  Dado que un usuario autenticado posee "custom:tipo_actor" igual a "EECC"
+  Cuando intenta acceder a "VALIDAR COTIZACIÓN MAYORISTA" o invocar su endpoint
+  Entonces el sistema deniega el acceso con HTTP 403 Forbidden y despliega "MSG-FIJ-842".</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales Corroboradas (AS-IS)</h2>
+          </div>
+          <div class="space-y-6">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Grilla Principal Directa VALIDAR COTIZACIÓN MAYORISTA (sin panel superior de filtros, 15 columnas con DURACIÓN)</figcaption>
+              <img src="assets/Grilla%20principal.png" alt="Grilla Principal Directa VALIDAR COTIZACIÓN MAYORISTA" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">2. Modal de Devolución AS-IS (brecha sin campo de comentario y etiqueta errónea "Si, rechazar!" — homologada en TO-BE)</figcaption>
+              <img src="assets/Devolver.png" alt="Modal de Devolución AS-IS sin Comentario" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">3. Modal de Rechazo AS-IS (brecha sin campo de comentario — homologada en TO-BE)</figcaption>
+              <img src="assets/Rechazar.png" alt="Modal de Rechazo AS-IS sin Comentario" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-043</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

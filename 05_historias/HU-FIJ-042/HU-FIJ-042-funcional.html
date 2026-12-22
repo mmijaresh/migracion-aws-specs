@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-042 (Funcional): Consulta Exclusiva TDP, 4 Filtros en Cascada y Grilla de 14 Columnas con EVIDENCIA y ACCIONES en Validar Cotización Red</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 440px; height: 560px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Cotización</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-042: Validar Cotización Red (Consulta Exclusiva TDP)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-042-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Filtros y Grilla (14 Col.)</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencia Visual (1)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-042</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Exclusivo Integratel (TDP — 0 EECC)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Flujo: FL-FIJ-RT-VALCOTI</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Consulta Exclusiva TDP, 4 Filtros en Cascada y Grilla de 14 Columnas con EVIDENCIA y ACCIONES en Validar Cotización Red</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consola exclusiva de Gestor TDP <code>VALIDAR COTIZACION</code> con carga inicial automática de pendientes en <code>Pre Registro</code>, 4 filtros con cascada <code>Proyecto → SubProyecto</code>, grilla de 14 columnas normalizada TO-BE (<code>EVIDENCIA</code> y <code>ACCIONES</code>) y exportación <code>.xlsx</code> / <code>.csv</code>.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Gestor de Integratel (TDP) autorizado (17 perfiles SSOT; acceso bloqueado a EECC)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Consultar pendientes con carga inicial, filtrar con cascada Proyecto → SubProyecto, revisar 14 columnas (EVIDENCIA / ACCIONES) y exportar en Excel o CSV</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Centralizar, priorizar y auditar con segregación SoD las cotizaciones de Red Fija pendientes de dictamen técnico-presupuestal</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Filtros en Cascada (4) y Grilla Principal (14 Columnas)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">1. ItemPlan</strong><span class="text-slate-600">Cuadro de texto libre (<code>txtItemplan</code>)</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">2. EECC</strong><span class="text-slate-600">Placeholder <code>Seleccionar EECC</code> (<code>cboEecc</code>)</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">3. Proyecto</strong><span class="text-slate-600">Dispara cascada a SubProyecto (<code>cboProyecto</code>)</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">4. SubProyecto</strong><span class="text-slate-600">Dependiente de Proyecto (<code>cboSubProyecto</code>)</span></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">#</th>
+                  <th class="px-3 py-2 text-left">Cabecera TO-BE</th>
+                  <th class="px-3 py-2 text-left">Control UI</th>
+                  <th class="px-3 py-2 text-left">Comportamiento Corroborado</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-bold">1</td><td class="px-3 py-2 font-semibold">EVIDENCIA <span class="text-indigo-600">(TO-BE)</span></td><td class="px-3 py-2 font-mono">btnVerEvidencia</td><td class="px-3 py-2">Sin título en As-Is; abre o descarga el archivo de sustento remitido por la EECC (<code>HU-FIJ-304</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">2</td><td class="px-3 py-2 font-semibold">ITEM PLAN</td><td class="px-3 py-2 font-mono">lblItemplan</td><td class="px-3 py-2">Código único de obra (ej. <code>25-1112420249</code>, <code>25-1365196657</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">3–5</td><td class="px-3 py-2 font-semibold">MONTO MO, MONTO MAT, MONTO TOTAL</td><td class="px-3 py-2 font-mono">lblMontoMo, lblMontoMat, lblMontoTotal</td><td class="px-3 py-2">Formato con miles <code>,</code> y 2 decimales <code>.</code> (ej. <code>1,006.87</code> + <code>56.40</code> = <code>1,063.27</code>; <code>21,969.59</code> + <code>0.00</code> = <code>21,969.59</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">6–8</td><td class="px-3 py-2 font-semibold">PROYECTO, SUB PROYECTO, EECC</td><td class="px-3 py-2 font-mono">lblProyecto, lblSubProyecto, lblEecc</td><td class="px-3 py-2">Ej. <code>PLAN MONETIZACION 2025</code>, <code>MONETIZACION - PRECOMPACTACION</code>, <code>DOMINION</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">9–11</td><td class="px-3 py-2 font-semibold">JEFATURA, REGION, ESTADO PLAN</td><td class="px-3 py-2 font-mono">lblJefatura, lblRegion, lblEstadoPlan</td><td class="px-3 py-2">Ej. <code>LIMA</code>, <code>LIMA</code>, <code>Pre Registro</code> (solo expedientes pendientes de dictamen).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">12–13</td><td class="px-3 py-2 font-semibold">FECHA ENVIO, USUARIO ENVIO</td><td class="px-3 py-2 font-mono">lblFechaEnvio, lblUsuarioEnvio</td><td class="px-3 py-2">Normalizados sin punto final en TO-BE; fecha <code>DD/MM/YYYY</code> (<code>06/01/2026</code>) y usuario EECC exacto (<code>cgutierrez3</code>, <code>BMESA3</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">14</td><td class="px-3 py-2 font-semibold">ACCIONES <span class="text-indigo-600">(TO-BE)</span></td><td class="px-3 py-2 font-mono">btnDevolverCotizacion, btnAceptarCotizacion, btnRechazarCotizacion</td><td class="px-3 py-2">Sin título en As-Is; agrupa Devolver (<code>HU-FIJ-306</code>), Aceptar (<code>HU-FIJ-305</code>) y Rechazar (<code>HU-FIJ-307</code>). Ocultos para perfiles SoD de solo lectura.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="text-xs text-slate-600"><strong>Utilitarios y pie:</strong> Buscador <code>"Buscar registros..."</code>, paginador <code>15 Registros</code> (<code>30</code>, <code>45</code>, <code>Todo</code>), pie <code>Showing X to Y of Z entries</code>, estado vacío <code>Ningún dato disponible en esta tabla</code>, Imprimir, Pantalla Completa y Exportar <code>Excel (.xlsx)</code> / <code>CSV (.csv)</code>.</p>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <p class="text-xs text-slate-600">Acceso <strong>100% exclusivo para Integratel (TDP)</strong> (17 perfiles oficiales SSOT). Toda cuenta de <strong>Empresa Colaboradora (EECC)</strong> queda bloqueada con HTTP 403 (<code>MSG-FIJ-842</code>).</p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">IDs</th>
+                  <th class="px-3 py-2 text-left">Perfiles Oficiales (SSOT)</th>
+                  <th class="px-3 py-2 text-center">Actor</th>
+                  <th class="px-3 py-2 text-left">Scope JWT</th>
+                  <th class="px-3 py-2 text-left">Atribuciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">104, 110, 106</td><td class="px-3 py-2 font-semibold">DESPLIEGUE_APAGADOS_GESTOR, DESPLIEGUE_REDES_GESTOR, DESPLIEGUE_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Consulta, filtros en cascada, exportación, revisión de <code>EVIDENCIA</code> y acceso a los 3 dictámenes en <code>ACCIONES</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">131, 129, 145, 126, 132, 124, 150, 151</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_* (5 perfiles) y TERRITORIO_PEX_* (3 perfiles)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Gestión territorial, auditoría de montos MO/MAT y ejecución de dictámenes sobre cotizaciones de Planta Externa e Ingeniería.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">114, 115, 121, 146</td><td class="px-3 py-2 font-semibold">OYM_CENTROLIMA_GESTOR, OYM_NORORIENTE_GESTOR, OYM_JEFE, PLANACCESOS_TRANSPORTE_GESTOR</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Supervisión y validación de cotizaciones en jurisdicciones O&amp;M y Planificación/Transporte.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">149</td><td class="px-3 py-2 font-semibold">TI_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Soporte TI</span></td><td class="px-3 py-2 font-mono">fija:admin:soporte</td><td class="px-3 py-2">Soporte transversal, trazabilidad integral y auditoría técnica de la bandeja.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">161</td><td class="px-3 py-2 font-semibold">SEGOPE_SOD_ANALISTA</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-200 text-slate-800 font-semibold">Auditor SoD</span></td><td class="px-3 py-2 font-mono">fija:sod_validar_cotizacion:audit</td><td class="px-3 py-2">Consulta, auditoría de remitente EECC y exportación <strong>sin controles mutacionales</strong> en <code>ACCIONES</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code>: Control RBAC exclusivo TDP (<code>custom:tipo_actor == "TDP"</code>). Bloquea todo perfil EECC con <code>MSG-FIJ-842</code> y sesión expirada con <code>MSG-FIJ-841</code>.</li>
+            <li><code>RN-GLO-002</code>: Integridad inmutable de <code>USUARIO ENVIO</code> (usuario EECC) y <code>FECHA ENVIO</code> (<code>DD/MM/YYYY</code>), consistente con <code>Historial de acciones</code> y <code>Consulta Cotización Red</code>.</li>
+            <li><code>RN-FIJ-001</code>: Lista únicamente obras de Red Fija (no mayoristas) en <code>Pre Registro</code> enviadas desde <code>REGISTRAR COTIZACION</code> pendientes de dictamen.</li>
+            <li><code>RN-VAL-04</code>: Estandarización TO-BE de cabeceras <code>EVIDENCIA</code> (Columna 1) y <code>ACCIONES</code> (Columna 14) y supresión de punto final en <code>FECHA ENVIO</code> y <code>USUARIO ENVIO</code>.</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Acceso Exclusivo TDP y Carga Inicial"]
+        A(["🟢 Inicio: Accede a VALIDAR COTIZACION"]) --> B{"¿Sesión activa y Gestor TDP?"}
+        B -- "No (Incluye EECC)" --> C["🔴 Bloqueo: MSG-FIJ-842 / MSG-FIJ-841"]
+        B -- "Sí" --> D["Cargar 4 filtros y ejecutar carga inicial automática de pendientes"]
+    end
+    subgraph S2 ["2. Cascada y Grilla de 14 Columnas"]
+        D --> E{"¿Existen registros?"}
+        E -- "No" --> F["Mostrar: Ningún dato disponible en esta tabla"]
+        E -- "Sí" --> G["Desplegar 14 columnas (TO-BE: EVIDENCIA y ACCIONES | 15 Registros)"]
+        G --> H["Seleccionar Proyecto -> actualizar SubProyecto en cascada -> pulsar Buscar"]
+        H --> E
+    end
+    subgraph S3 ["3. Utilitarios y Continuación"]
+        G --> I["Buscar registros / Paginar / Imprimir / Full Screen / Excel / CSV"]
+        G --> J(["🔴 Fin: Evidencia (HU-FIJ-304) o Dictámenes (HU-FIJ-305/306/307)"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-042 @smoke @happy_path
+Escenario: Consulta con cascada Proyecto -> SubProyecto y grilla de 14 columnas con encabezados TO-BE
+  Dado que un Gestor de Integratel (TDP) con scope "fija:validar_cotizacion_red:write" accede a "VALIDAR COTIZACION"
+  Cuando selecciona un proyecto en "cboProyecto"
+  Entonces "cboSubProyecto" lista dinámicamente únicamente los subproyectos asociados a ese proyecto
+  Cuando pulsa "btnBuscar" ("Buscar")
+  Entonces "tblValidarCotizacionRed" despliega 14 columnas incluyendo "EVIDENCIA" (Columna 1) y "ACCIONES" (Columna 14) paginadas en "15 Registros"
+  Y muestra "USUARIO ENVIO" (EECC) y "FECHA ENVIO" exactos junto con impresión, Full Screen, Excel y CSV.
+
+@HU-FIJ-042 @negative @business_rule
+Escenario: Bloqueo absoluto de acceso para usuarios de Empresa Colaboradora (EECC)
+  Dado que un usuario autenticado posee "custom:tipo_actor" igual a "EECC"
+  Cuando intenta ingresar a "VALIDAR COTIZACION" o invocar el endpoint de consulta
+  Entonces el sistema deniega el acceso con HTTP 403 Forbidden y muestra "MSG-FIJ-842".</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencia Visual Corroborada (AS-IS)</h2>
+          </div>
+          <div class="space-y-6">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Pantalla Principal VALIDAR COTIZACION — 4 Filtros, Botón Buscar y Grilla de 14 Columnas</figcaption>
+              <img src="assets/Filtros%20y%20grilla%20principal.png" alt="Filtros y grilla principal VALIDAR COTIZACION" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-042</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

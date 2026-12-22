@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-044 (Técnica): Consulta Histórica Multicriterio (10 Filtros), Grilla de 25 Columnas Corregida (Sin Lápiz EECC) y Exportación en CONSULTA SISEGO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+    .zoom-controls { position: absolute; top: 12px; right: 12px; z-index: 20; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 8px; }
+    .zoom-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; background: white; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; }
+    @media print { .no-print { display: none !important; } .mermaid-container { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica · Spring Boot 3</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-044: Consulta Histórica en CONSULTA SISEGO</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-044-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Alcance y Seguridad</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Endpoints y Payloads</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Modelo DDL y ERD</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Diagrama de Secuencia E2E</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Microservicio: ms-fija-cotizacion</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Aurora PostgreSQL Reader (100% Read-Only)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">OAuth2 + ABAC (Sin Edición EECC)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Consulta Histórica Multicriterio (10 Filtros) y Grilla de 25 Columnas en CONSULTA SISEGO</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Arquitectura de consulta histórica paginada sobre Aurora Reader Endpoint, enforcing ABAC por contrata, validación cronológica (<code>MSG-FIJ-854</code>), depuración definitiva de edición de EECC (<code>RN-GLO-002</code>) y exportación streaming UTF-8.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Gobierno de Seguridad</h2>
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+            <li><strong>100% Solo Lectura (RN-GLO-001 / RN-GLO-002):</strong> Operaciones bajo <code>@Transactional(readOnly = true)</code> en Aurora PostgreSQL Reader. No se expone ningún endpoint <code>PUT</code>/<code>PATCH</code>/<code>POST</code> para editar EECC.</li>
+            <li><strong>Aislamiento ABAC (RN-FIJ-017):</strong> Si <code>custom:tipo_actor == "EECC"</code>, el backend impone <code>effectiveEeccId = custom:eecc_id</code> y valida <code>custom:segmento == "FIJA"</code>.</li>
+            <li><strong>Validaciones de Entrada:</strong> <code>fechaInicio &lt;= fechaFin</code> (HTTP 400 <code>MSG-FIJ-854</code>), <code>situacion</code> (4 valores) y <code>statusBandejaConfirmacion</code> (<code>VALIDADO</code> / <code>RECHAZADO</code>).</li>
+            <li><strong>Consistencia y Exportación (RN-FIJ-001 / RN-FIJ-019):</strong> <code>itemplan</code> poblado solo en <code>APROBADO</code>; <code>tieneAdjuntosDescargables = false</code> en <code>PDT COTIZACIÓN</code>; streaming <code>SXSSFWorkbook</code> y CSV UTF-8 con cabeceras <code>METROS</code> corregidas y mitigación Formula Injection.</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints OpenAPI 3.0 y Payloads</h2>
+          </div>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/cotizaciones-sisego/consulta/catalogos</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/cotizaciones-sisego/consulta?situacion=APROBADOS&amp;statusBandejaConfirmacion=VALIDADO&amp;fechaInicio=2026-08-01&amp;fechaFin=2026-12-21&amp;page=0&amp;size=15</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/cotizaciones-sisego/consulta/export?format=XLSX|CSV</div>
+          </div>
+          <pre class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto"><code>{
+  "content": [
+    {
+      "codigo": "CL-484223",
+      "itemplan": "26-9910074112",
+      "sisego": "2026-08-377607",
+      "cliente": "CORPORACION ACEROS AREQUIPA S.A.",
+      "fechaRegistro": "2026-08-18T10:01:32-05:00",
+      "lon": -76.810768788889,
+      "lat": -12.269118140706,
+      "departamento": "Lima",
+      "segmento": "Empresas",
+      "estado": "APROBADO",
+      "tipoReq": "Fibra Optica",
+      "eecc": "COBRA",
+      "metrosTendidoAereo": 450.00,
+      "metrosTendidoSubterraneo": 120.50,
+      "costoMat": 4800.00,
+      "costoMo": 5063.00,
+      "costoDiseno": 350.00,
+      "costoExpSeia": 0.00,
+      "costoAdicionalRural": 0.00,
+      "costoTotal": 10213.00,
+      "paquetizado": "NO",
+      "usuarioEnvioCotizacion": "GESTOR_SISEGO_TDP",
+      "fechaEnvioCotizacion": "2026-08-22T15:40:10-05:00",
+      "statusBandejaConfirmacion": "VALIDADO",
+      "tieneAdjuntosDescargables": true
+    }
+  ],
+  "page": 0,
+  "size": 15,
+  "totalElements": 1
+}</code></pre>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+              <h2 class="text-xl font-bold text-slate-900">8. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    EMPRESACOLAB ||--o{ COTIZACION_SISEGO : "asigna contrata"
+    SUBPROYECTO ||--o{ COTIZACION_SISEGO : "clasifica"
+    PLANOBRA ||--o| COTIZACION_SISEGO : "genera itemplan al aprobar"
+
+    COTIZACION_SISEGO {
+        bigint id_cotizacion PK
+        varchar codigo_cl UK
+        varchar codigo_sisego
+        bigint id_subproyecto FK
+        int id_empresa_colab FK
+        varchar jefatura
+        varchar cliente
+        timestamp fecha_registro
+        numeric longitud
+        numeric latitud
+        varchar departamento
+        varchar segmento
+        varchar estado
+        varchar status_bandeja_confirmacion
+        varchar tipo_requerimiento
+        numeric metros_tendido_aereo
+        numeric metros_tendido_subterraneo
+        numeric costo_mat
+        numeric costo_mo
+        numeric costo_diseno
+        numeric costo_exp_seia
+        numeric costo_adicional_rural
+        numeric costo_total
+        boolean flg_paquetizado
+        boolean flg_tiene_adjuntos
+        varchar usuario_envio_cotizacion
+        timestamp fecha_envio_cotizacion
+        varchar itemplan FK
+    }
+
+    PLANOBRA {
+        varchar itemplan PK
+        varchar codigo_cl UK
+        varchar estado_plan
+    }
+
+    EMPRESACOLAB {
+        int id_empresa_colab PK
+        varchar empresa_colab_desc
+    }
+
+    SUBPROYECTO {
+        bigint id_subproyecto PK
+        varchar subproyecto_desc
+    }
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Secuencia E2E Nativa (Pan &amp; Zoom)</span>
+          </div>
+          <div class="mermaid-container" id="seq-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('seq-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('seq-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('seq-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="seq-svg">
+sequenceDiagram
+    autonumber
+    actor User as Gestor TDP / EECC
+    participant UI as Angular 18 SPA
+    participant GW as AWS API Gateway + WAF
+    participant MS as ms-fija-cotizacion (Spring Boot 3)
+    participant DB as Aurora PostgreSQL (Reader)
+
+    User->>UI: Ingresa a CONSULTA SISEGO
+    UI->>GW: GET /consulta/catalogos (JWT)
+    GW->>MS: Valida JWT y Scopes read
+    MS->>DB: Consulta catálogos de 10 filtros
+    DB-->>MS: Catálogos maestros
+    MS-->>UI: 200 OK (Muestra 10 filtros y tabla vacía)
+    User->>UI: Ingresa filtros y pulsa Consultar
+    UI->>GW: GET /consulta?situacion=APROBADOS&amp;page=0&amp;size=15
+    GW->>MS: Valida fechaInicio &lt;= fechaFin + ABAC (custom:eecc_id)
+    MS->>DB: SELECT 25 columnas + LEFT JOIN planobra (readOnly = true)
+    DB-->>MS: PageResponse (METROS corregido, sin edición EECC)
+    MS-->>UI: 200 OK (Despliega grilla)
+    opt Exportación Excel / CSV
+        User->>UI: Clic en btnExportExcel o btnExportCsv
+        UI->>GW: GET /consulta/export?format=XLSX
+        GW->>MS: Reutiliza filtros + ABAC
+        MS->>DB: Stream de resultados
+        MS-->>UI: 200 OK (Binario UTF-8 sanitizado)
+    end
+            </pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Técnico HU-FIJ-044</footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => { setTimeout(() => { const svgElements = document.querySelectorAll('.mermaid-container svg'); svgElements.forEach((svg) => { const id = svg.id || 'svg-' + Math.random().toString(36).substr(2,9); svg.id = id; try { panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 }); } catch(e){console.warn(e);} }); }, 600); });
+    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
+    function zoomIn(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
+    function zoomOut(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
+    function resetZoom(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
+  </script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-305 (Funcional): Aprobación Irreversible, Validación Presupuestal CAPEX/OPEX y Solicitud de Creación de OC Exclusivamente por MONTO MO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 560px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Cotización</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-305: Aprobación Irreversible, CAPEX/OPEX y OC por MONTO MO</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-305-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Controles UI y Regla MONTO MO</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencias Visuales (5)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-305</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Prioridad: Crítica</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Exclusivo TDP (16 Perfiles Operativos)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Módulo: VALIDAR COTIZACION</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Aprobación Irreversible, Validación Presupuestal CAPEX/OPEX y Solicitud de Creación de OC Exclusivamente por MONTO MO</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Dictamen resolutivo de aprobación en <code>VALIDAR COTIZACION</code> con diálogo irreversible, control presupuestal automático CAPEX/OPEX para la fase actual y emisión de <code>CREACION OC</code> exclusivamente por <code>MONTO MO</code> (excluyendo <code>MAT</code>).</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Gestor de Integratel (TDP) autorizado en VALIDAR COTIZACION (16 perfiles operativos TDP SSOT; 0 perfiles EECC)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Confirmar la aprobación irreversible, validar presupuesto CAPEX/OPEX para la fase actual y generar la solicitud CREACION OC exclusivamente por MONTO MO retirando el expediente de la grilla</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Asegurar control presupuestal estricto antes de comprometer gasto y garantizar que toda solicitud de OC excluya materiales (MAT)</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Controles UI, Validación CAPEX/OPEX y Exclusividad MONTO MO</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <strong class="text-slate-900 block text-sm">Modalidad CAPEX (Fase Actual)</strong>
+              <p class="text-slate-600">Valida <code>proyecto</code>, <code>subproyecto</code>, <code>fase actual</code>, <code>PEP</code>, estaciones habilitadas, tipo (<code>MO</code>/<code>MAT</code>) y saldo disponible.</p>
+              <p class="text-slate-700"><strong>Bloqueos:</strong> Sin PEP → <code>MSG-FIJ-847</code> (<em>"No se encontró una pep configurada, verificar."</em>); sin saldo → <code>MSG-FIJ-846</code> (<em>"No tiene presupuesto, verificar."</em>).</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <strong class="text-slate-900 block text-sm">Modalidad OPEX (Fase Actual)</strong>
+              <p class="text-slate-600">Valida <code>proyecto</code>, <code>subproyecto</code>, <code>CECO</code>, <code>cuenta</code>, <code>área funcional</code>, <code>línea OPEX</code>, <code>fase</code>, <code>estación</code> y tipo (<code>MO</code>/<code>MAT</code>).</p>
+              <p class="text-slate-700"><strong>Bloqueo:</strong> Sin saldo → <code>MSG-FIJ-846</code> (<em>"Cuenta OPEX sin MONTO DISPONIBLE"</em>).</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left">Control UI</th>
+                  <th class="px-3 py-2 text-left">Tipo</th>
+                  <th class="px-3 py-2 text-left">Función y Comportamiento Reactivo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnAceptarCotizacion</td><td class="px-3 py-2">Botón de Fila (Col. ACCIONES)</td><td class="px-3 py-2">Habilitado únicamente para perfiles TDP con permiso de escritura. Abre <code>dlgConfirmarAprobacion</code>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">dlgConfirmarAprobacion</td><td class="px-3 py-2">Diálogo de Advertencia</td><td class="px-3 py-2">AS-IS: <em>"Está seguro de Aprobar la Cotizacion?"</em> / <em>"Recuerde que una vez aceptada la cotizacion no podra revertir!"</em> (TO-BE con ortografía normalizada).</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnConfirmarAceptar / btnCancelarAprobacion</td><td class="px-3 py-2">Botones de Modal</td><td class="px-3 py-2"><code>Sí, aceptar!</code> dispara la transacción con <code>spnProcesandoAprobacion</code>; <code>Cancel</code> cierra el diálogo sin validar presupuesto ni aprobar.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">dlgErrorPresupuesto</td><td class="px-3 py-2">Diálogo de Bloqueo</td><td class="px-3 py-2">Título <em>"No se pudo aprobar la cotizacion!"</em> con detalle CAPEX/OPEX (<code>MSG-FIJ-847</code> / <code>MSG-FIJ-846</code>) y botón <code>OK</code>. Preserva la fila en la grilla.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">dlgOperacionExitosa</td><td class="px-3 py-2">Diálogo de Éxito</td><td class="px-3 py-2">AS-IS: <em>"Operación éxitosa."</em> / <em>"Se actualizo correctamente!"</em>. <strong>TO-BE:</strong> corrige ortografía, exhibe código <code>ITEM PLAN</code>, solicitud <code>CREACION OC</code> y monto exclusivo <code>MONTO MO</code>; retira la fila de la grilla.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">spnProcesandoAprobacion / tstNotificacionAlerta</td><td class="px-3 py-2">Indicador / Notificación</td><td class="px-3 py-2">Bloquea envíos duplicados e informa alertas <code>MSG-FIJ-841</code>, <code>MSG-FIJ-842</code>, <code>MSG-FIJ-843</code> y <code>MSG-FIJ-844</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="overflow-x-auto">
+            <h3 class="text-sm font-bold text-slate-900 mb-2">Regla Transversal de Solicitud OC — Exclusividad de MONTO MO (MAT Excluido)</h3>
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-700 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left">Caso</th>
+                  <th class="px-3 py-2 text-right">MONTO MO</th>
+                  <th class="px-3 py-2 text-right">MONTO MAT</th>
+                  <th class="px-3 py-2 text-right">MONTO TOTAL</th>
+                  <th class="px-3 py-2 text-right">COSTO CREACION OC</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr class="bg-emerald-50/50"><td class="px-3 py-2 font-semibold">Real corroborado: 26-9995679546 (Sol. 2026-12-02141, CAPEX)</td><td class="px-3 py-2 text-right font-mono">55.20</td><td class="px-3 py-2 text-right font-mono">13,895.59</td><td class="px-3 py-2 text-right font-mono">13,950.79</td><td class="px-3 py-2 text-right font-mono font-bold text-emerald-700">55.20</td></tr>
+                <tr><td class="px-3 py-2">Ejemplo Operativo 1</td><td class="px-3 py-2 text-right font-mono">100.00</td><td class="px-3 py-2 text-right font-mono">2,000.00</td><td class="px-3 py-2 text-right font-mono">2,100.00</td><td class="px-3 py-2 text-right font-mono font-bold">100.00</td></tr>
+                <tr><td class="px-3 py-2">Ejemplo Operativo 2</td><td class="px-3 py-2 text-right font-mono">200.00</td><td class="px-3 py-2 text-right font-mono">3,000.00</td><td class="px-3 py-2 text-right font-mono">3,200.00</td><td class="px-3 py-2 text-right font-mono font-bold">200.00</td></tr>
+                <tr><td class="px-3 py-2">Ejemplo Operativo 3</td><td class="px-3 py-2 text-right font-mono">300.00</td><td class="px-3 py-2 text-right font-mono">4,000.00</td><td class="px-3 py-2 text-right font-mono">4,300.00</td><td class="px-3 py-2 text-right font-mono font-bold">300.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">ID</th>
+                  <th class="px-3 py-2 text-left">Perfil Oficial (SSOT)</th>
+                  <th class="px-3 py-2 text-center">Actor</th>
+                  <th class="px-3 py-2 text-left">Scope JWT</th>
+                  <th class="px-3 py-2 text-left">Atribuciones en Aprobación (HU-FIJ-305)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">104, 110</td><td class="px-3 py-2 font-semibold">DESPLIEGUE_APAGADOS_GESTOR / DESPLIEGUE_REDES_GESTOR</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Aprobación irreversible, validación CAPEX/OPEX y solicitud CREACION OC en obras de despliegue.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">131, 129, 145, 126, 132</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_* (Sisegos, Vertical, Gestor, Soporte, Jefe)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Validación presupuestal y dictamen aprobatorio de cotizaciones territoriales e ingeniería.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">124, 150, 151</td><td class="px-3 py-2 font-semibold">TERRITORIO_PEX_GESTOR / CERTIFICADOR / HFC_OPERACIONES</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Dictamen aprobatorio y emisión de solicitud OC por MONTO MO en Planta Externa y HFC.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">114, 115, 121</td><td class="px-3 py-2 font-semibold">OYM_CENTROLIMA_GESTOR / OYM_NORORIENTE_GESTOR / OYM_JEFE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Aprobación presupuestal CAPEX/OPEX de cotizaciones en jurisdicciones O&amp;M.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">146, 106, 149</td><td class="px-3 py-2 font-semibold">PLANACCESOS_TRANSPORTE_GESTOR / DESPLIEGUE_SOPORTE / TI_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor / Soporte TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Aprobación y soporte operativo en proyectos de planificación, accesos y transporte.</td></tr>
+                <tr class="bg-slate-50"><td class="px-3 py-2 text-center font-mono">161 / EECC</td><td class="px-3 py-2 font-semibold">SEGOPE_SOD_ANALISTA y Empresas Colaboradoras (EECC)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold">Restringido SoD</span></td><td class="px-3 py-2 font-mono">Sin permiso write</td><td class="px-3 py-2"><strong>Bloqueados para aprobar:</strong> SEGOPE solo audita evidencias; EECC no tiene acceso al módulo (<code>MSG-FIJ-842</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code>: Control RBAC exclusivo para Gestores TDP con scope <code>fija:validar_cotizacion_red:write</code> (<code>MSG-FIJ-841</code>, <code>MSG-FIJ-842</code>).</li>
+            <li><code>RN-GLO-002</code>: Asienta <code>APROBACIÓN DE COTIZACIÓN</code> en <code>Historial de acciones</code> conservando intactos <code>USUARIO ENVIO</code> y <code>FECHA ENVIO</code> de la EECC.</li>
+            <li><code>RN-FIJ-001</code>: Retiro inmediato del <code>ItemPlan</code> de la grilla al aprobar y visibilidad como <code>APROBADO</code> en <code>Consulta Cotización Red</code>.</li>
+            <li><code>RN-FIJ-002</code>: Validación presupuestal obligatoria CAPEX (<code>PEP</code> + saldo + fase + estaciones + <code>MO/MAT</code> → <code>MSG-FIJ-847</code> / <code>MSG-FIJ-846</code>) y OPEX (<code>CECO</code>, <code>cuenta</code>, <code>área funcional</code>, <code>línea OPEX</code>, <code>fase</code>, <code>estación</code>, <code>MO/MAT</code> → <code>MSG-FIJ-846</code>).</li>
+            <li><code>RN-VAL-02</code>: Generación automática de solicitud <code>CREACION OC</code> (<code>PENDIENTE</code>) tomando exclusivamente <code>MONTO MO</code> (<code>MAT</code> excluido); valida <code>MONTO MO &gt; 0</code> (<code>MSG-FIJ-843</code>) y unicidad de OC (<code>MSG-FIJ-844</code>).</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Confirmación Irreversible"]
+        A(["🟢 Inicio: Gestor TDP pulsa btnAceptarCotizacion"]) --> B["Abrir dlgConfirmarAprobacion"]
+        B --> C{"¿Confirma Sí, aceptar!?"}
+        C -- "Cancel" --> C1(["🔴 Fin: Fila intacta"])
+    end
+    subgraph S2 ["2. Precondiciones y Presupuesto CAPEX / OPEX"]
+        C -- "Sí" --> D{"¿TDP autorizado, MO > 0 y sin OC previa?"}
+        D -- "No" --> D1(["🔴 Bloqueo: MSG-FIJ-841/842/843/844"])
+        D -- "Sí" --> E{"¿Modalidad Fase Actual?"}
+        E -- "CAPEX" --> F{"¿PEP configurada y saldo >= MO?"}
+        F -- "Sin PEP" --> F1(["🔴 dlgErrorPresupuesto: MSG-FIJ-847"])
+        F -- "Sin saldo" --> F2(["🔴 dlgErrorPresupuesto: MSG-FIJ-846"])
+        E -- "OPEX" --> G{"¿Cuenta OPEX con monto disponible >= MO?"}
+        G -- "No" --> G1(["🔴 dlgErrorPresupuesto: MSG-FIJ-846 OPEX"])
+    end
+    subgraph S3 ["3. Solicitud OC por MONTO MO y Cierre"]
+        F -- "Conforme" --> H["Emitir CREACION OC (PENDIENTE) solo por MONTO MO (MAT excluido)"]
+        G -- "Conforme" --> H
+        H --> I["Registrar historial preservando EECC + dlgOperacionExitosa TO-BE (MSG-FIJ-848)"]
+        I --> J(["🔴 Fin: ItemPlan retirado de grilla"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-305 @smoke @happy_path
+Escenario: Aprobación exitosa con presupuesto CAPEX/OPEX y Solicitud CREACION OC solo por MONTO MO
+  Dado que un Gestor TDP visualiza un ItemPlan con "MONTO MO" igual a 200.00, "MONTO MAT" igual a 3,000.00 y saldo CAPEX u OPEX disponible
+  Cuando acciona "btnAceptarCotizacion" y pulsa "btnConfirmarAceptar" ("Sí, aceptar!")
+  Entonces genera la Solicitud "CREACION OC" ("PENDIENTE") exclusivamente por 200.00 excluyendo los 3,000.00 de MAT
+  Y despliega "dlgOperacionExitosa" (TO-BE con ITEM PLAN y solicitud OC) retirando el ItemPlan de la grilla.
+
+@HU-FIJ-305 @negative @business_rule
+Escenario: Bloqueo presupuestal CAPEX sin PEP u OPEX sin saldo disponible
+  Dado que el subproyecto CAPEX carece de PEP configurada o la cuenta OPEX no dispone de saldo
+  Cuando el Gestor TDP confirma "Sí, aceptar!"
+  Entonces muestra "dlgErrorPresupuesto" ("MSG-FIJ-847" o "MSG-FIJ-846") y mantiene la fila en grilla.
+
+@HU-FIJ-305 @alternative @cancel
+Escenario: Cancelación del diálogo irreversible sin aprobar ni emitir OC
+  Dado que el Gestor TDP abrió "dlgConfirmarAprobacion"
+  Cuando pulsa "btnCancelarAprobacion" ("Cancel")
+  Entonces el diálogo se cierra manteniendo intacto el ItemPlan en la grilla.</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales Corroboradas (AS-IS)</h2>
+          </div>
+          <div class="space-y-6">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Diálogo de Validación Irreversible (dlgConfirmarAprobacion)</figcaption>
+              <img src="assets/Mensaje%20de%20validaci%C3%B3n.png" alt="Diálogo de Validación Irreversible" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">2. Bloqueo Presupuestal CAPEX — Ausencia de PEP Configurada (MSG-FIJ-847)</figcaption>
+              <img src="assets/Mensaje%20de%20error%20capex.png" alt="Bloqueo Presupuestal CAPEX sin PEP" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">3. Bloqueo Presupuestal OPEX — Cuenta OPEX Sin Monto Disponible (MSG-FIJ-846)</figcaption>
+              <img src="assets/Mensaje%20de%20error%20opex.png" alt="Bloqueo Presupuestal OPEX sin monto disponible" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">4. Confirmación de Aprobación Exitosa (dlgOperacionExitosa — MSG-FIJ-848)</figcaption>
+              <img src="assets/Mensaje%20de%20confirmaci%C3%B3n.png" alt="Confirmación de Aprobación Exitosa" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">5. Verificación Real en GESTION DE OBRA (LOG SOLICITUD OC — 26-9995679546, COSTO = 55.2 solo MONTO MO)</figcaption>
+              <img src="assets/Generaci%C3%B3n%20de%20solicitud%20-%20Gesti%C3%B3n%20de%20obra.png" alt="Verificación Real de Solicitud OC en GESTION DE OBRA" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-305</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

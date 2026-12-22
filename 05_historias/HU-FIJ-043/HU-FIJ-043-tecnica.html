@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-043 (Técnica): Bandeja Directa Exclusiva TDP de Validación Mayorista (15 Columnas con DURACIÓN) y Acciones Heredadas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+    .zoom-controls { position: absolute; top: 12px; right: 12px; z-index: 20; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; background: white; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .mermaid-container { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica · Spring Boot 3</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-043: Validar Cotización Mayorista</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-043-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Alcance e Infraestructura AWS</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Endpoints OpenAPI y Payloads</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Modelo DDL y ERD</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Diagrama de Secuencia E2E</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Microservicio: ms-fija-cotizacion</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Aurora PostgreSQL + S3 + MSK Outbox</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">OAuth2 + ABAC (Exclusivo TDP)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Bandeja Directa de Validación Mayorista y Acciones Heredadas</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Arquitectura de consulta directa de 15 columnas sobre Aurora Reader (<code>flg_mayorista = TRUE</code>), descarga de evidencias <code>.zip</code> vía Amazon S3 Presigned URL, y dictámenes transaccionales homologados TO-BE de devolución y rechazo con bloqueo optimista y patrón <em>Transactional Outbox</em> hacia Amazon MSK.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General, Seguridad y Kafka MSK</h2>
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+            <li><strong>Exclusividad TDP (OAuth2 + ABAC):</strong> API Gateway y <code>@PreAuthorize</code> exigen <code>custom:tipo_actor == "TDP"</code>, <code>custom:segmento == "FIJA"</code> y scope <code>fija:validar_cotizacion_mayorista:write</code> o <code>fija:admin:soporte</code>. Tokens EECC reciben HTTP <code>403</code> (<code>MSG-FIJ-842</code>).</li>
+            <li><strong>Lectura y Exportación en Aurora Reader:</strong> Carga directa filtrando <code>pr.flg_mayorista = TRUE</code>, <code>p.id_estado_plan = 1</code>, <code>c.situacion = 'PENDIENTE DE APROBACIÓN'</code> y <code>c.etapa = 4</code>, con exportación streaming sanitizada contra <em>Formula Injection</em>.</li>
+            <li><strong>Evidencia S3 SSE-S3:</strong> Emisión de Presigned URL efímera (TTL <code>120 s</code>) sobre <code>telecom-fija-evidencias-prod</code> validando pertenencia a <code>MAYORISTA</code>.</li>
+            <li><strong>Dictámenes ACID + Outbox Kafka:</strong> <code>POST .../devolver</code> y <code>POST .../rechazar</code> exigen <code>@NotBlank</code> en <code>motivo</code> (<code>MSG-FIJ-845</code>), verifican <code>@Version</code> (<code>409 Conflict</code>), persisten en <code>fija.log_cotizacion_red</code> + <code>fija.outbox_event</code> y publican en <code>telecom.fija.cotizacion-mayorista.devuelta.v1</code> / <code>rechazada.v1</code> (DLT: <code>telecom.fija.cotizacion-mayorista.eventos.v1.dlt</code>).</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints OpenAPI 3.0 y Payloads</h2>
+          </div>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/cotizaciones-mayorista/validacion?search=&amp;page=0&amp;size=15</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/cotizaciones-mayorista/validacion/{itemplan}/evidencia-zip</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/cotizaciones-mayorista/validacion/export?format=XLSX|CSV</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-blue-700">POST</span> /api/v1/fija/cotizaciones-mayorista/validacion/{itemplan}/devolver</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-rose-700">POST</span> /api/v1/fija/cotizaciones-mayorista/validacion/{itemplan}/rechazar</div>
+          </div>
+          <pre class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto"><code>{
+  "content": [
+    {
+      "itemplan": "26-1232225098",
+      "montoMo": 20089.00,
+      "montoMat": 11195.00,
+      "montoTotal": 31284.00,
+      "duracion": 0.00,
+      "proyecto": "MAYORISTA",
+      "subProyecto": "HL MAYORISTA CAPEX",
+      "tipoPresupuesto": "CAPEX",
+      "eecc": "LARI",
+      "jefatura": "CHIMBOTE",
+      "region": "NOR CENTRO",
+      "estadoPlan": "Pre Registro",
+      "fechaEnvioDisplay": "04/11/2026",
+      "usuarioEnvio": "grodriguez",
+      "tieneEvidencia": true,
+      "version": 3
+    }
+  ],
+  "page": 0,
+  "size": 15,
+  "totalElements": 1
+}</code></pre>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+              <h2 class="text-xl font-bold text-slate-900">8. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-container')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-container')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-container')" title="Restablecer">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    PROYECTO ||--o{ SUBPROYECTO : "contiene"
+    PROYECTO ||--o{ PLANOBRA : "clasifica MAYORISTA"
+    SUBPROYECTO ||--o{ PLANOBRA : "define CAPEX u OPEX"
+    EMPRESACOLAB ||--o{ PLANOBRA : "ejecuta contrata"
+    PLANOBRA ||--|| COTIZACION_RED : "posee cotizacion"
+    PLANOBRA ||--o{ LOG_COTIZACION_RED : "audita historial"
+    COTIZACION_RED ||--o{ OUTBOX_EVENT : "emite eventos"
+
+    PROYECTO {
+        int id_proyecto PK
+        varchar proyecto_desc
+        boolean flg_mayorista
+    }
+    SUBPROYECTO {
+        int id_subproyecto PK
+        int id_proyecto FK
+        varchar subproyecto_desc
+        varchar tipo_presupuesto
+    }
+    EMPRESACOLAB {
+        int id_empresa_colab PK
+        varchar empresa_colab_desc
+    }
+    PLANOBRA {
+        varchar itemplan PK
+        int id_proyecto FK
+        int id_subproyecto FK
+        int id_empresa_colab FK
+        varchar jefatura
+        varchar region
+        smallint id_estado_plan
+    }
+    COTIZACION_RED {
+        bigint id_cotizacion_red PK
+        varchar itemplan FK
+        numeric monto_mo
+        numeric monto_mat
+        numeric monto_total
+        numeric duracion_dias
+        varchar situacion
+        smallint etapa
+        varchar s3_evidencia_key
+        timestamp fecha_envio_validacion
+        varchar usuario_envio_eecc
+        bigint version
+    }
+    LOG_COTIZACION_RED {
+        bigint id_log PK
+        varchar itemplan FK
+        varchar accion
+        varchar usuario
+        text comentario
+        timestamp fecha_registro
+    }
+    OUTBOX_EVENT {
+        uuid id_event PK
+        varchar aggregate_id
+        varchar topic
+        jsonb payload
+        varchar status
+    }
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="seq-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('seq-container')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('seq-container')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('seq-container')" title="Restablecer">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="seq-svg">
+sequenceDiagram
+    autonumber
+    actor TDP as Gestor TDP (Exclusivo)
+    participant UI as Angular 18 SPA
+    participant GW as AWS API Gateway
+    participant MS as ms-fija-cotizacion
+    participant DB as Aurora PostgreSQL
+    participant S3 as Amazon S3
+    participant MSK as Amazon MSK
+
+    TDP->>UI: Accede a VALIDAR COTIZACIÓN MAYORISTA
+    UI->>GW: GET /cotizaciones-mayorista/validacion (JWT)
+    GW->>MS: Valida JWT, Scope y custom:tipo_actor == TDP
+    MS->>DB: SELECT 15 columnas (flg_mayorista = TRUE, Reader)
+    DB-->>MS: Obras MAYORISTA CAPEX y OPEX con DURACIÓN
+    MS-->>UI: 200 OK (Grilla directa 15 columnas)
+
+    opt Descarga de evidencia .zip
+        TDP->>UI: Clic en btnVerEvidencia
+        UI->>GW: GET /validacion/{itemplan}/evidencia-zip
+        GW->>MS: Valida TDP y existencia MAYORISTA
+        MS->>S3: Presigned URL GET (TTL 120s, SSE-S3)
+        S3-->>MS: URL firmada
+        MS-->>UI: 200 OK (presignedUrl)
+    end
+
+    opt Devolver o Rechazar TO-BE con motivo obligatorio
+        TDP->>UI: Ingresa txtMotivo y confirma acción
+        UI->>GW: POST /devolver o /rechazar (motivo, version)
+        GW->>MS: Valida @NotBlank motivo (400 MSG-FIJ-845)
+        MS->>DB: TX Writer: UPDATE cotizacion_red + INSERT log + INSERT outbox_event
+        DB-->>MS: Commit ACID
+        MS-->>UI: 200 OK (MSG-FIJ-847 con ITEM PLAN)
+        MS->>MSK: Publica CloudEvent (devuelta.v1 / rechazada.v1)
+    end
+            </pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Técnico HU-FIJ-043</footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const containers = document.querySelectorAll('.mermaid-container');
+        containers.forEach((container) => {
+          const svg = container.querySelector('svg');
+          if (!svg) return;
+          svg.style.width = '100%';
+          svg.style.height = '100%';
+          const id = container.id || 'container-' + Math.random().toString(36).substr(2, 9);
+          container.id = id;
+          try {
+            panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 });
+          } catch (e) { console.warn(e); }
+        });
+      }, 600);
+    });
+    function zoomIn(containerId) { if (panZoomInstances[containerId]) panZoomInstances[containerId].zoomIn(); }
+    function zoomOut(containerId) { if (panZoomInstances[containerId]) panZoomInstances[containerId].zoomOut(); }
+    function resetZoom(containerId) { if (panZoomInstances[containerId]) { panZoomInstances[containerId].resetZoom(); panZoomInstances[containerId].center(); } }
+  </script>
+</body>
+</html>

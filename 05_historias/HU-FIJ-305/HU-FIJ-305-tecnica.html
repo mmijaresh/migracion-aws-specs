@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-305 (Técnica): Aprobación Irreversible, Validación Presupuestal CAPEX/OPEX y Solicitud de Creación de OC Exclusivamente por MONTO MO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+    .zoom-controls { position: absolute; top: 12px; right: 12px; z-index: 20; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 8px; }
+    .zoom-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; background: white; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; }
+    @media print { .no-print { display: none !important; } .mermaid-container { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica · Spring Boot 3</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-305: Aprobación Irreversible, CAPEX/OPEX y OC por MONTO MO</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-305-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Alcance e Infraestructura</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Endpoints y Payloads</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Modelo DDL y ERD</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Diagrama de Secuencia E2E</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Microservicio: ms-fija-cotizacion</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Aurora PostgreSQL Writer (ACID + FOR UPDATE)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Amazon MSK (Transactional Outbox)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Exclusivo TDP Write</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Aprobación Irreversible, CAPEX/OPEX y Solicitud OC por MONTO MO</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Transacción ACID en Spring Boot 3 / Java 21 con bloqueo pesimista presupuestal (<code>bolsa_pep</code> / <code>cuenta_opex_pex</code>), emisión de <code>CREACION OC</code> exclusivamente por <code>MONTO MO</code> y publicación CloudEvents v1.0 hacia Amazon MSK y SAP ERP.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General, Seguridad y Transaccionalidad</h2>
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+            <li><strong>Seguridad Exclusiva TDP (<code>RN-GLO-001</code>):</strong> Exige <code>SCOPE_fija:validar_cotizacion_red:write</code>, <code>custom:tipo_actor == "TDP"</code> y <code>custom:segmento == "FIJA"</code>; bloquea EECC y perfiles <code>audit</code> con HTTP <code>403</code> (<code>MSG-FIJ-842</code>).</li>
+            <li><strong>Atomicidad e Idempotencia:</strong> Bloqueo pesimista <code>SELECT ... FOR UPDATE</code> sobre <code>cotizacion_red</code> y el recurso presupuestal, soporte de <code>Idempotency-Key</code> e índice único parcial contra duplicidad de <code>CREACION OC</code> (<code>MSG-FIJ-844</code>).</li>
+            <li><strong>Bifurcación CAPEX / OPEX (<code>RN-FIJ-002</code>):</strong> Valida <code>PEP</code> + saldo en <code>bolsa_pep</code> (<code>MSG-FIJ-847</code> / <code>MSG-FIJ-846</code>) o línea activa en <code>cuenta_opex_pex</code> (<code>MSG-FIJ-846</code>: <em>"Cuenta OPEX sin MONTO DISPONIBLE"</em>).</li>
+            <li><strong>Invariante <code>MONTO MO</code> (<code>RN-VAL-02</code>):</strong> Persiste <code>solicitud_orden_compra.costo_solicitud = monto_mo</code> (&gt; 0, <code>MSG-FIJ-843</code>) excluyendo totalmente <code>monto_mat</code>; publica eventos vía <code>fija.outbox_eventos</code> hacia <code>telecom.fija.cotizacion-red.aprobada.v1</code> y <code>telecom.fija.solicitud-oc.creada.v1</code>.</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints OpenAPI 3.0 y Payloads</h2>
+          </div>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-indigo-700">POST</span> /api/v1/fija/cotizaciones-red/validacion/{itemplan}/aprobar</div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div>
+              <p class="text-xs font-bold text-slate-700 mb-2">200 OK — Aprobación CAPEX (26-9995679546, solo MONTO MO)</p>
+              <pre class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto"><code>{
+  "itemplan": "26-9995679546",
+  "estadoCotizacion": "APROBADO",
+  "estadoPlanDestino": "PDT. OC",
+  "modalidadPresupuestal": "CAPEX",
+  "solicitudOc": {
+    "codigoSolicitud": "2026-12-02141",
+    "tipoSolicitud": "CREACION OC",
+    "estado": "PENDIENTE",
+    "costoMontoMo": 55.20,
+    "montoMatExcluido": 13895.59,
+    "pep1": "P-0055-26-2011-00006"
+  },
+  "messageCode": "MSG-FIJ-848",
+  "title": "Operación Exitosa"
+}</code></pre>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-700 mb-2">409 Conflict — Bloqueo Presupuestal (RFC 7807)</p>
+              <pre class="bg-slate-900 text-amber-300 p-4 rounded-xl text-xs overflow-x-auto"><code>{
+  "type": "https://api.integratel.pe/errors/budget-pep-not-configured",
+  "title": "No se pudo aprobar la cotizacion!",
+  "status": 409,
+  "detail": "No se encontró una pep configurada, verificar.",
+  "code": "MSG-FIJ-847",
+  "modalidadPresupuestal": "CAPEX"
+}
+/* OPEX sin saldo: code "MSG-FIJ-846",
+   detail "Cuenta OPEX sin MONTO DISPONIBLE" */</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+              <h2 class="text-xl font-bold text-slate-900">8. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    PLANOBRA ||--|| COTIZACION_RED : "posee cotizacion"
+    PLANOBRA ||--o{ SOLICITUD_ORDEN_COMPRA : "genera CREACION OC"
+    COTIZACION_RED ||--o{ LOG_COTIZACION_RED : "registra aprobacion"
+    BOLSA_PEP ||--o{ CONFIG_PRESUPUESTO_CAPEX_PEP : "asigna PEP fase"
+    BOLSA_PEP ||--o{ SOLICITUD_ORDEN_COMPRA : "respalda CAPEX"
+    CUENTA_OPEX_PEX ||--o{ SOLICITUD_ORDEN_COMPRA : "respalda OPEX"
+
+    PLANOBRA {
+        varchar itemplan PK
+        int id_proyecto
+        int id_subproyecto
+        smallint fase_anio
+        numeric costo_unitario_mo
+        numeric costo_unitario_mat
+        varchar codigo_solicitud_oc
+    }
+    COTIZACION_RED {
+        bigint id_cotizacion_red PK
+        varchar itemplan FK
+        numeric monto_mo
+        numeric monto_mat
+        varchar situacion
+        varchar usuario_envio_eecc
+        timestamp fecha_envio_eecc
+        varchar usua_aprueba_cotizacion
+    }
+    BOLSA_PEP {
+        varchar pep1 PK
+        smallint fase_anio
+        numeric monto_disponible
+    }
+    CONFIG_PRESUPUESTO_CAPEX_PEP {
+        bigint id_config_capex PK
+        int id_proyecto
+        int id_subproyecto
+        smallint fase_anio
+        smallint id_estacion
+        varchar tipo_presupuesto
+        varchar pep1 FK
+    }
+    CUENTA_OPEX_PEX {
+        bigint id_cuenta_opex PK
+        varchar ceco
+        varchar cuenta_contable
+        varchar area_funcional
+        varchar linea_opex
+        smallint fase_anio
+        numeric monto_disponible
+    }
+    SOLICITUD_ORDEN_COMPRA {
+        bigint id_solicitud_oc PK
+        varchar codigo_solicitud UK
+        varchar itemplan FK
+        varchar tipo_solicitud
+        varchar estado
+        numeric costo_solicitud
+        varchar modalidad_presupuestal
+        varchar pep1 FK
+        bigint id_cuenta_opex FK
+    }
+    LOG_COTIZACION_RED {
+        bigint id_log PK
+        bigint id_cotizacion_red FK
+        varchar accion
+        varchar usuario_envio_eecc
+        varchar usuario_gestor_tdp
+        varchar codigo_solicitud_oc
+    }
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="seq-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('seq-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('seq-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('seq-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="seq-svg">
+sequenceDiagram
+    autonumber
+    actor TDP as Gestor Integratel (TDP)
+    participant UI as Angular 18 SPA (/valCoti)
+    participant GW as AWS API Gateway + WAF
+    participant MS as ms-fija-cotizacion (Spring Boot 3)
+    participant DB as Aurora PostgreSQL (Writer)
+    participant MSK as Amazon MSK (Kafka)
+    participant SAP as SAP ERP / GETEC
+
+    TDP->>UI: Pulsa btnAceptarCotizacion y confirma "Sí, aceptar!"
+    UI->>GW: POST /validacion/26-9995679546/aprobar (JWT + Idempotency-Key)
+    GW->>MS: Valida JWT, SCOPE write y custom:tipo_actor == TDP
+    MS->>DB: BEGIN TX + SELECT cotizacion_red FOR UPDATE
+    MS->>MS: Valida MO > 0 (MSG-FIJ-843) y no duplicidad OC (MSG-FIJ-844)
+    alt CAPEX (Fase Actual)
+        MS->>DB: SELECT bolsa_pep FOR UPDATE (PEP + saldo >= MO)
+        alt Sin PEP o sin saldo
+            MS-->>UI: ROLLBACK + 409 (MSG-FIJ-847 / MSG-FIJ-846)
+        else Saldo conforme
+            MS->>DB: Descuenta MONTO MO de bolsa_pep
+        end
+    else OPEX (Fase Actual)
+        MS->>DB: SELECT cuenta_opex_pex FOR UPDATE (saldo >= MO)
+        alt Sin saldo OPEX
+            MS-->>UI: ROLLBACK + 409 (MSG-FIJ-846 OPEX)
+        else Saldo conforme
+            MS->>DB: Descuenta MONTO MO de cuenta_opex_pex
+        end
+    end
+    MS->>DB: INSERT solicitud_orden_compra (CREACION OC solo por MONTO MO)
+    MS->>DB: UPDATE cotizacion_red (APROBADO) + log (preserva EECC) + outbox_eventos + COMMIT
+    DB-->>MSK: Publica CloudEvents v1.0 (cotizacion aprobada + solicitud OC)
+    MSK-->>SAP: Encola CREACION OC en GETEC / ROBOTOC
+    MS-->>UI: 200 OK (MSG-FIJ-848 TO-BE con ITEM PLAN y código OC)
+    UI->>UI: Muestra dlgOperacionExitosa y remueve fila de la grilla
+            </pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Técnico HU-FIJ-305</footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const svgElements = document.querySelectorAll('.mermaid-container svg');
+        svgElements.forEach((svg) => {
+          const id = svg.id || 'svg-' + Math.random().toString(36).substr(2, 9);
+          svg.id = id;
+          try {
+            panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 });
+          } catch (e) { console.warn(e); }
+        });
+      }, 700);
+    });
+    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
+    function zoomIn(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
+    function zoomOut(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
+    function resetZoom(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
+  </script>
+</body>
+</html>

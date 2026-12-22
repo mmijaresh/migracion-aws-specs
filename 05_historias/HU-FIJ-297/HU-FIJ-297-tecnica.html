@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-297 (Técnica): Auditoría Técnica en Modal DETALLE COTIZACIÓN y Descarga de Evidencias ZIP en Confirmar Cotización</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+    .zoom-controls { position: absolute; top: 12px; right: 12px; z-index: 20; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 8px; }
+    .zoom-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; background: white; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; }
+    @media print { .no-print { display: none !important; } .mermaid-container { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica · Spring Boot 3</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-297: Modal DETALLE COTIZACIÓN y Descarga ZIP</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-297-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Alcance e Infraestructura</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Endpoints y Payloads</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Modelo DDL y ERD</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Diagrama de Secuencia E2E</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Microservicio: ms-fija-cotizacion</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-800">Generado</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Aurora Reader + S3 Streaming ZIP</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">OAuth2 + SoD TDP (SOD-FIJ-001)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Modal DETALLE COTIZACIÓN y Descarga de Evidencias ZIP</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Consulta consolidada de 29 campos sobre Aurora PostgreSQL Reader y empaquetado streaming <code>application/zip</code> desde Amazon S3 (<code>PERFIL</code>, <code>SISEGO_COTIZADO</code>, <code>RUTAS_KMZ</code>) protegido con política SoD exclusiva para Integratel TDP.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Seguridad</h2>
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+            <li><strong>SoD Exclusivo TDP (SOD-FIJ-001):</strong> <code>@PreAuthorize</code> exige <code>SCOPE_fija:cotizacion_sisego:validate</code> (o <code>fija:admin:soporte</code>), <code>custom:segmento == 'FIJA'</code> y <code>custom:tipo_actor == 'TDP'</code>; perfiles EECC reciben <code>403 Forbidden</code> (<code>MSG-FIJ-792</code>).</li>
+            <li><strong>Consulta Consolidada (29 Campos):</strong> Ejecución <code>@Transactional(readOnly = true)</code> en Aurora Reader retornando 3 bloques (<code>centralOtroOperador</code>, <code>datosSisego</code>, <code>datosFormularioCotizacion</code>) con tolerancia a <code>null</code>.</li>
+            <li><strong>Empaquetado S3 Streaming (.zip):</strong> Verificación previa <code>HeadObject</code> (HTTP <code>404</code> / <code>MSG-FIJ-855</code> si no hay archivos), validación GuardDuty S3 y transmisión vía <code>StreamingResponseBody</code> + <code>ZipOutputStream</code> sin disco temporal ni *Zip-Slip*.</li>
+            <li><strong>Eventos Kafka MSK:</strong> Operación estrictamente de lectura; no publica eventos de mutación.</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints OpenAPI y Payloads</h2>
+          </div>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/cotizaciones-sisego/validacion/{codigoCl}/detalle</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/cotizaciones-sisego/validacion/{codigoCl}/adjuntos-zip <span class="text-slate-500">(produces: application/zip)</span></div>
+          </div>
+          <pre class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto"><code>{
+  "codigoCl": "CL-487642",
+  "codigoSisego": "2026-12-385651",
+  "estado": "PDT CONFIRMACIÓN",
+  "centralOtroOperador": {
+    "nodoOtroOperadorFlag": "NO",
+    "nodoOtroOperador": null
+  },
+  "datosSisego": {
+    "operador": null,
+    "tipoDiseno": "CREACIÓN NAP",
+    "tipoEnlace": "TDP - CLIENTE",
+    "accesoCliente": "AEREO",
+    "tendidoExterno": "MIXTO",
+    "duracion": 75,
+    "nombreEstudio": "ESTUDIO FO PRINCIPAL",
+    "tipoCliente": "EDIFICIO MONOCLIENTE",
+    "clasificacion": "ESTUDIO ESPECIAL GRIS",
+    "nombreEbc": "VALLECITO_AREQUIPA"
+  },
+  "datosFormularioCotizacion": {
+    "nodoPrincipal": "ARAR-AREQUIPA PRX",
+    "nodoRespaldo": "ARAR-AREQUIPA PRX",
+    "facilidadesRed": "AR00259",
+    "cantCto": 1,
+    "nombreEstacionCodigoUnico": "VALLECITO - AR00259",
+    "tipoEstacion": "EBC",
+    "metroTendidoAereo": 700,
+    "metroTendidoSubterraneo": 500,
+    "metroCanalizacion": 0,
+    "cantCamarasNuevas": 0,
+    "cantPostesNuevos": 3,
+    "cantPostesApoyo": 0,
+    "cantAperturaCamara": 5,
+    "requiereSeia": "SI",
+    "requiereAprobMmlMtc": "SI",
+    "requiereAprobInc": "NO",
+    "comentario": null
+  }
+}</code></pre>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+              <h2 class="text-xl font-bold text-slate-900">8. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    COTIZACION_SISEGO ||--|| COTIZACION_SISEGO_FICHA_TECNICA : "datos sisego y otro operador"
+    COTIZACION_SISEGO ||--|| COTIZACION_SISEGO_DETALLE : "17 campos formulario"
+    COTIZACION_SISEGO ||--o{ COTIZACION_SISEGO_ADJUNTO : "3 sustentos S3"
+    CENTRAL_MDF ||--o{ COTIZACION_SISEGO_DETALLE : "nodo principal y respaldo"
+    ESTACION_BASE ||--o{ COTIZACION_SISEGO_DETALLE : "estacion EBC"
+    COTIZACION_SISEGO {
+        bigint id_cotizacion PK
+        varchar codigo_cl UK
+        varchar codigo_sisego
+        varchar estado
+    }
+    COTIZACION_SISEGO_FICHA_TECNICA {
+        bigint id_cotizacion PK
+        boolean flg_nodo_otro_operador
+        varchar nodo_otro_operador
+        varchar operador
+        varchar tipo_enlace
+        varchar acceso_cliente
+        varchar tendido_externo
+        varchar nombre_estudio
+        varchar tipo_cliente
+        varchar clasificacion
+        varchar nombre_ebc
+    }
+    COTIZACION_SISEGO_DETALLE {
+        bigint id_detalle PK
+        bigint id_cotizacion UK
+        varchar nodo_principal_codigo FK
+        varchar nodo_respaldo_codigo FK
+        int estacion_base_id FK
+        varchar facilidades_red
+        int cantidad_cto
+        numeric metros_tendido_aereo
+        numeric metros_tendido_subterraneo
+        numeric metros_nueva_canalizacion
+        int cant_camaras_nuevas
+        int cant_postes_nuevos
+        int cant_postes_apoyo
+        int cant_apertura_camara
+        varchar requiere_seia
+        varchar requiere_aprob_mml_mtc
+        boolean flg_requiere_aprob_inc_pma
+        int duracion_dias
+        varchar tipo_diseno
+        text comentario
+    }
+    COTIZACION_SISEGO_ADJUNTO {
+        bigint id_adjunto PK
+        bigint id_cotizacion FK
+        varchar tipo_adjunto
+        varchar nombre_original
+        varchar s3_bucket
+        varchar s3_key UK
+        bigint tamano_bytes
+        varchar estado_escaneo
+    }
+    CENTRAL_MDF {
+        varchar codigo_mdf PK
+        varchar descripcion_mdf
+        varchar jefatura
+    }
+    ESTACION_BASE {
+        int id_estacion_base PK
+        varchar codigo_unico UK
+        varchar nombre_estacion
+        varchar tipo_estacion
+    }
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="seq-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('seq-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('seq-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('seq-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="seq-svg">
+sequenceDiagram
+    autonumber
+    actor Gestor as Gestor Integratel (TDP)
+    participant UI as Angular 18 SPA
+    participant GW as AWS API Gateway + WAF
+    participant MS as ms-fija-cotizacion (Spring Boot 3)
+    participant DB as Aurora PostgreSQL (Reader)
+    participant S3 as Amazon S3 (SSE-S3)
+
+    Gestor->>UI: Clic en btnVerDetalle (CL-487642)
+    UI->>GW: GET /validacion/CL-487642/detalle (JWT)
+    GW->>MS: Valida JWT + SoD TDP (SOD-FIJ-001)
+    MS->>DB: SELECT consolidado (29 campos solo lectura)
+    DB-->>MS: centralOtroOperador + datosSisego + datosFormularioCotizacion
+    MS-->>UI: 200 OK (Abre mdlDetalleCotizacion)
+    Gestor->>UI: Clic en Cerrar (preserva filtros)
+
+    Gestor->>UI: Clic en btnDescargarZip (CL-487642)
+    UI->>GW: GET /validacion/CL-487642/adjuntos-zip (JWT)
+    GW->>MS: Valida JWT + SoD TDP
+    MS->>DB: SELECT adjuntos activos (PERFIL, SISEGO_COTIZADO, RUTAS_KMZ)
+    MS->>S3: HeadObject (verifica existencia)
+    alt Sin adjuntos disponibles
+        MS-->>UI: 404 Not Found (MSG-FIJ-855)
+    else Adjuntos disponibles
+        MS->>S3: GetObject streaming (x3)
+        S3-->>MS: Streams binarios
+        MS-->>UI: 200 OK (application/zip via StreamingResponseBody)
+    end
+            </pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Técnico HU-FIJ-297</footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => { setTimeout(() => { const svgElements = document.querySelectorAll('.mermaid-container svg'); svgElements.forEach((svg) => { const id = svg.id || 'svg-' + Math.random().toString(36).substr(2,9); svg.id = id; try { panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 }); } catch(e){console.warn(e);} }); }, 600); });
+    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
+    function zoomIn(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
+    function zoomOut(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
+    function resetZoom(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
+  </script>
+</body>
+</html>
