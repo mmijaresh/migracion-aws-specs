@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-308 (Técnica): Aprobación Presupuestal Directa en Modal APROBAR COTIZACIÓN (CAPEX y OPEX)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+    .zoom-controls { position: absolute; top: 12px; right: 12px; z-index: 20; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 8px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; background: white; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .mermaid-container { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica · Spring Boot 3</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-308: Aprobación Presupuestal Mayorista (CAPEX / OPEX)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-308-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Alcance e Infraestructura AWS</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Endpoints OpenAPI y Payloads</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Modelo DDL y ERD</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Diagrama de Secuencia E2E</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Microservicio: ms-fija-cotizacion</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Aurora PostgreSQL + MSK Outbox</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">OAuth2 + ABAC (Exclusivo TDP)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Aprobación Presupuestal Directa Mayorista (CAPEX / OPEX)</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">API adaptable de carga de modal CAPEX (<code>LISTA DE PEPS</code>) / OPEX (<code>LISTA DE COMBINATORIAS</code>) y transacción ACID de aprobación con bloqueo optimista <code>@Version</code>, emisión automática de <code>CREACION OC</code> exclusivamente por <code>monto_mo</code> y patrón <em>Transactional Outbox</em> hacia Amazon MSK.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General, Seguridad y Kafka MSK</h2>
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+            <li><strong>Seguridad TDP (OAuth2 + ABAC):</strong> API Gateway y <code>@PreAuthorize</code> exigen <code>custom:tipo_actor == "TDP"</code>, <code>custom:segmento == "FIJA"</code> y scope <code>fija:validar_cotizacion_mayorista:write</code> o <code>fija:admin:soporte</code> (<code>403</code> <code>MSG-FIJ-842</code> para EECC).</li>
+            <li><strong>Carga Adaptable (Aurora Reader):</strong> Inspecciona <code>subproyecto.tipo_presupuesto</code> y retorna <code>listaPeps</code> (5 col. desde <code>fija.sap_detalle</code>) o <code>listaCombinatorias</code> (8 col. activas desde <code>fija.cuenta_opex_pep</code>).</li>
+            <li><strong>Transacción ACID + Solicitud OC (Aurora Writer):</strong> Valida campos requeridos (<code>400</code> <code>MSG-FIJ-844</code>), controla concurrencia vía <code>@Version</code> (<code>409</code>), persiste en <code>fija.cotizacion_mayorista_presupuesto</code>, inserta <code>fija.solicitud_oc</code> solo por <code>monto_mo</code> (<code>RN-FIJ-019</code>) y registra auditoría en <code>fija.log_cotizacion_red</code>.</li>
+            <li><strong>Outbox Kafka MSK:</strong> Emite CloudEvents v1.0 hacia <code>telecom.fija.cotizacion-mayorista.aprobada.v1</code> y <code>telecom.fija.oc.solicitud-creacion.v1</code> (DLT: <code>telecom.fija.cotizacion-mayorista.eventos.v1.dlt</code>).</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints OpenAPI 3.0 y Payloads</h2>
+          </div>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/cotizaciones-mayorista/validacion/{itemplan}/modal-aprobacion</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-blue-700">POST</span> /api/v1/fija/cotizaciones-mayorista/validacion/{itemplan}/aprobar</div>
+          </div>
+          <pre class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto"><code>{
+  "itemplan": "26-2247771480",
+  "situacion": "APROBADO",
+  "tipoPresupuesto": "OPEX",
+  "codigoSolicitudOc": "OC-SOL-2026-009841",
+  "montoOcGenerado": 1415.00,
+  "messageCode": "MSG-FIJ-846",
+  "message": "Operación Exitosa: Se aprobó la cotización del ItemPlan 26-2247771480 con los datos presupuestales asociados."
+}</code></pre>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+              <h2 class="text-xl font-bold text-slate-900">8. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-container')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-container')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-container')" title="Restablecer">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    PLANOBRA ||--|| COTIZACION_RED : "posee"
+    PLANOBRA ||--o{ COTIZACION_MAYORISTA_PRESUPUESTO : "imputa CAPEX u OPEX"
+    PLANOBRA ||--o{ SAP_DETALLE : "lista PEPs"
+    PLANOBRA ||--o{ SOLICITUD_OC : "dispara CREACION OC"
+    PLANOBRA ||--o{ LOG_COTIZACION_RED : "audita historial"
+    CUENTA_OPEX_PEP ||--o{ COTIZACION_MAYORISTA_PRESUPUESTO : "alimenta OPEX"
+    COTIZACION_RED ||--o{ OUTBOX_EVENT : "emite eventos"
+
+    PLANOBRA {
+        varchar itemplan PK
+        int id_proyecto FK
+        int id_subproyecto FK
+        smallint id_estado_plan
+    }
+    COTIZACION_RED {
+        bigint id_cotizacion_red PK
+        varchar itemplan FK
+        numeric monto_mo
+        numeric monto_mat
+        varchar situacion
+        bigint version
+    }
+    COTIZACION_MAYORISTA_PRESUPUESTO {
+        bigint id_imputacion PK
+        varchar itemplan FK
+        varchar tipo_presupuesto
+        varchar pep2
+        varchar grafo
+        varchar linea_opex
+        varchar ceco
+        varchar cuenta
+        varchar area_funcional
+    }
+    SOLICITUD_OC {
+        bigint id_solicitud_oc PK
+        varchar codigo_solicitud UK
+        varchar itemplan FK
+        varchar tipo_solicitud
+        varchar estado
+        numeric monto_oc
+    }
+    CUENTA_OPEX_PEP {
+        bigint id_combinatoria PK
+        varchar ceco
+        varchar cuenta
+        varchar area_funcional
+        numeric monto
+        varchar fase
+        varchar linea_opex
+        varchar estado
+    }
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="seq-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('seq-container')" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomOut('seq-container')" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetZoom('seq-container')" title="Restablecer">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="seq-svg">
+sequenceDiagram
+    autonumber
+    actor TDP as Gestor TDP (Exclusivo)
+    participant UI as Angular 18 SPA
+    participant GW as AWS API Gateway
+    participant MS as ms-fija-cotizacion
+    participant DB as Aurora PostgreSQL
+    participant MSK as Amazon MSK
+
+    TDP->>UI: Clic en btnAprobarCotizacion
+    UI->>GW: GET /validacion/{itemplan}/modal-aprobacion (JWT)
+    GW->>MS: Valida JWT, Scope y custom:tipo_actor == TDP
+    MS->>DB: SELECT tipo_presupuesto + LISTA DE PEPS o LISTA DE COMBINATORIAS
+    DB-->>MS: Datos del modal y versión
+    MS-->>UI: 200 OK (ModalAprobacionMayoristaDto)
+    TDP->>UI: Completa CAPEX (PEP2/GRAFO) o OPEX (combinatoria) y confirma SI
+    UI->>GW: POST /validacion/{itemplan}/aprobar (payload, version)
+    GW->>MS: Valida completitud (400 MSG-FIJ-844) y @Version (409)
+    MS->>DB: TX Writer: UPDATE cotizacion_red + INSERT presupuesto + INSERT solicitud_oc (solo MO) + log + outbox
+    DB-->>MS: Commit ACID
+    MS-->>UI: 200 OK (MSG-FIJ-846 con ITEM PLAN)
+    MS->>MSK: Publica aprobada.v1 y oc.solicitud-creacion.v1
+            </pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Técnico HU-FIJ-308</footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const containers = document.querySelectorAll('.mermaid-container');
+        containers.forEach((container) => {
+          const svg = container.querySelector('svg');
+          if (!svg) return;
+          svg.style.width = '100%';
+          svg.style.height = '100%';
+          const id = container.id || 'container-' + Math.random().toString(36).substr(2, 9);
+          container.id = id;
+          try {
+            panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 });
+          } catch (e) { console.warn(e); }
+        });
+      }, 600);
+    });
+    function zoomIn(containerId) { if (panZoomInstances[containerId]) panZoomInstances[containerId].zoomIn(); }
+    function zoomOut(containerId) { if (panZoomInstances[containerId]) panZoomInstances[containerId].zoomOut(); }
+    function resetZoom(containerId) { if (panZoomInstances[containerId]) { panZoomInstances[containerId].resetZoom(); panZoomInstances[containerId].center(); } }
+  </script>
+</body>
+</html>

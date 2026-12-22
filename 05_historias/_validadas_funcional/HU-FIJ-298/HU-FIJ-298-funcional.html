@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-298 (Funcional): Dictamen de Confirmación hacia Web Smart y Rechazo como Rollback a PDT COTIZACIÓN</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 560px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Cotización</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-298: Dictamen de Confirmación (Web Smart) y Rechazo (Rollback)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-298-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Dictámenes, Controles y Estados</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencias Visuales (4)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-298</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Exclusivo Integratel TDP (SOD-FIJ-001)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Ruta: /getBandejaValidCotizacion</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Dictamen de Confirmación hacia Web Smart y Rechazo como Rollback a PDT COTIZACIÓN en Confirmar Cotización</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Compuerta vinculante de validación en <code>CONFIRMAR COTIZACIÓN</code>: envío atómico hacia <strong>Web Smart</strong> (<code>PDT APROBACIÓN</code>) o rechazo motivado con <code>Observación</code> obligatoria como rollback controlado a <code>PDT COTIZACIÓN</code> en <code>COTIZACIÓN INDIVIDUAL</code>.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Gestor de Integratel (TDP) autorizado en CONFIRMAR COTIZACIÓN (7 perfiles SSOT)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Confirmar la cotización enviándola a Web Smart (PDT APROBACIÓN) o rechazarla con Observación obligatoria como rollback a PDT COTIZACIÓN</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Asegurar envío atómico solo de propuestas auditadas y devolver cotizaciones observadas a la EECC sin cancelar el flujo de la obra</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Dictámenes Excluyentes, Controles UI y Matriz de Transiciones</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-emerald-50/70 rounded-xl border border-emerald-200 space-y-1">
+              <strong class="text-emerald-900 block text-sm">Dictamen A · Confirmar / Aprobar (Web Smart)</strong>
+              <p class="text-slate-700">Modal <code>mdlConfirmarEnvioWebSmart</code>: <em>"¿Está seguro de realizar esta acción?"</em> / <em>"Al aceptar se enviará la cotización a sisego web."</em></p>
+              <p class="text-slate-600">Transiciona a <code>PDT APROBACIÓN</code>, marca <code>Aprobado en Bandeja de Confirmación</code>, estampa fecha/usuario y despliega <code>MSG-FIJ-796</code>. Ante error externo ejecuta reversión local preservando <code>PDT CONFIRMACIÓN</code> (<code>MSG-FIJ-795</code>).</p>
+            </div>
+            <div class="p-4 bg-amber-50/70 rounded-xl border border-amber-200 space-y-1">
+              <strong class="text-amber-900 block text-sm">Dictamen B · Rechazar (Rollback a PDT COTIZACIÓN)</strong>
+              <p class="text-slate-700">Modal <code>mdlRechazarCotizacion</code>: <em>"Al aceptar volverá al estado PDT COTIZACIÓN, si está seguro, ingrese la observación y acepte."</em></p>
+              <p class="text-slate-600">Exige <code>Observación</code> obligatoria (<code>MSG-FIJ-794</code> si está vacía), devuelve el expediente a <code>PDT COTIZACIÓN</code> sin cancelar la obra, marca <code>Rechazado en Bandeja de Confirmación</code> y despliega <code>MSG-FIJ-797</code>.</p>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left">Control UI</th>
+                  <th class="px-3 py-2 text-left">Tipo</th>
+                  <th class="px-3 py-2 text-left">Comportamiento y Validación</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnConfirmarAprobar</td><td class="px-3 py-2">Acción de Fila</td><td class="px-3 py-2">Abre <code>mdlConfirmarEnvioWebSmart</code> para el código <code>CL</code> seleccionado (exclusivo TDP).</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">mdlConfirmarEnvioWebSmart</td><td class="px-3 py-2">Modal Confirmación</td><td class="px-3 py-2">Botones <code>Aceptar</code> (<code>btnAceptarConfirmacion</code>) y <code>Cerrar</code> (<code>btnCerrarConfirmacion</code>). Transmite a Web Smart con atomicidad (<code>RN-FIJ-018</code>).</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnRechazar</td><td class="px-3 py-2">Acción de Fila</td><td class="px-3 py-2">Abre <code>mdlRechazarCotizacion</code> inicializando limpio <code>frmRechazoCotizacion</code>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">txtObservacionRechazo</td><td class="px-3 py-2">Área de Texto</td><td class="px-3 py-2">Campo obligatorio <code>Observación</code> (<code>RN-FIJ-026</code>); bloquea texto vacío o espacios mostrando <code>MSG-FIJ-794</code>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnAceptarRechazo / btnCerrarRechazo</td><td class="px-3 py-2">Botones de Modal</td><td class="px-3 py-2"><code>Aceptar</code> ejecuta rollback a <code>PDT COTIZACIÓN</code> (<code>MSG-FIJ-797</code>); <code>Cerrar</code> descarta lo digitado preservando <code>PDT CONFIRMACIÓN</code>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">mdlResultadoDictamen / btnOkResultadoDictamen</td><td class="px-3 py-2">Modal de Resultado</td><td class="px-3 py-2">Muestra <code>MSG-FIJ-796</code> o <code>MSG-FIJ-797</code> con botón <code>OK</code> y remueve la fila procesada conservando filtros y paginación.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">ID</th>
+                  <th class="px-3 py-2 text-left">Perfil Oficial (SSOT — Permiso 187)</th>
+                  <th class="px-3 py-2 text-center">Tipo</th>
+                  <th class="px-3 py-2 text-left">Scope JWT</th>
+                  <th class="px-3 py-2 text-left">Atribuciones en HU-FIJ-298</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">131</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_SISEGOS_GESTOR</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP (Principal)</span></td><td class="px-3 py-2 font-mono">fija:cotizacion_sisego:validate</td><td class="px-3 py-2">Emite el dictamen vinculante de confirmación hacia Web Smart o rechazo con observación como rollback.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">145 / 126 / 132 / 151 / 106</td><td class="px-3 py-2 font-semibold">Gestor Territorial, Soporte, Jefatura, PEX/HFC y Soporte Despliegue (5 perfiles TDP)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:cotizacion_sisego:validate</td><td class="px-3 py-2">Ejecutan confirmación hacia Web Smart o devolución motivada sobre cotizaciones bajo su ámbito operativo.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">149</td><td class="px-3 py-2 font-semibold">TI_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Soporte TI (TDP)</span></td><td class="px-3 py-2 font-mono">fija:admin:soporte</td><td class="px-3 py-2">Auditoría integral de dictámenes, trazabilidad y atención de incidencias de comunicación con Web Smart.</td></tr>
+                <tr class="bg-red-50/50"><td class="px-3 py-2 text-center font-mono">—</td><td class="px-3 py-2 font-semibold text-red-700">Perfiles EECC (ej. TERRITORIO_INGENIERIA_CONTRATAS)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-red-100 text-red-800 font-semibold">Bloqueado SoD</span></td><td class="px-3 py-2 font-mono text-red-700">Denegado (SOD-FIJ-001)</td><td class="px-3 py-2 text-red-700">Prohibición absoluta de confirmar o rechazar cotizaciones en validación (<code>HTTP 403</code> / <code>MSG-FIJ-792</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code>: Control RBAC obligatorio y registro inmutable de usuario Gestor TDP, fecha/hora y dictamen (<code>MSG-FIJ-791</code>).</li>
+            <li><code>RN-GLO-002</code>: Exclusión SoD de Contratistas (<code>SOD-FIJ-001</code>) bloqueando cualquier dictamen por perfiles EECC (<code>MSG-FIJ-792</code>).</li>
+            <li><code>RN-FIJ-001</code>: Transición <code>PDT CONFIRMACIÓN</code> → <code>PDT APROBACIÓN</code> (confirmación) o rollback a <code>PDT COTIZACIÓN</code> sin cancelar la obra (rechazo).</li>
+            <li><code>RN-FIJ-002</code> y <code>RN-FIJ-013</code>: Compuerta obligatoria previa a Web Smart y transmisión síncrona de trama al pulsar <code>Aceptar</code> (<code>MSG-FIJ-796</code>).</li>
+            <li><code>RN-FIJ-018</code>: Atomicidad transaccional; ante fallo o timeout de Web Smart ejecuta rollback local preservando <code>PDT CONFIRMACIÓN</code> (<code>MSG-FIJ-795</code>).</li>
+            <li><code>RN-FIJ-026</code>: Campo <code>Observación</code> obligatorio en rechazo (<code>MSG-FIJ-794</code>); sustento visible en <code>COTIZACIÓN INDIVIDUAL</code> (<code>MSG-FIJ-797</code>).</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Validación Exclusiva TDP (SOD-FIJ-001)"]
+        A(["🟢 Inicio: Fila PDT CONFIRMACIÓN"]) --> B{"¿Sesión y perfil TDP válidos?"}
+        B -- "No / EECC" --> C["🔴 Bloqueo: MSG-FIJ-791 / MSG-FIJ-792"]
+        B -- "Sí" --> D{"¿Dictamen en ACCIÓN?"}
+    end
+    subgraph S2 ["2. Confirmar hacia Web Smart"]
+        D -- "Confirmar" --> E["Modal: Enviar a sisego web (Aceptar / Cerrar)"]
+        E -- "Aceptar" --> F{"¿Web Smart OK?"}
+        F -- "Error / Timeout" --> G["Rollback local: mantiene PDT CONFIRMACIÓN + MSG-FIJ-795"]
+        F -- "Éxito" --> H["PDT APROBACIÓN + FECHA/USUARIO ENVIO + MSG-FIJ-796"]
+    end
+    subgraph S3 ["3. Rechazar (Rollback a PDT COTIZACIÓN)"]
+        D -- "Rechazar" --> I["Modal: Ingresar Observación (Aceptar / Cerrar)"]
+        I -- "Aceptar" --> J{"¿Observación completa?"}
+        J -- "Vacía" --> K["Bloquear envío: MSG-FIJ-794"]
+        J -- "Válida" --> L["Rollback a PDT COTIZACIÓN + Observación en ACCIÓN + MSG-FIJ-797"]
+    end
+    H --> M(["🟢 Fin: Remitida a Web Smart"])
+    L --> N(["🔴 Fin: Devuelta a EECC"])
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-298 @smoke @happy_path
+Escenario: Confirmación exitosa de cotización y envío síncrono hacia Web Smart
+  Dado que el Gestor TDP con scope "fija:cotizacion_sisego:validate" visualiza la cotización "CL-441180" en estado "PDT CONFIRMACIÓN"
+  Cuando pulsa "btnConfirmarAprobar", visualiza "¿Está seguro de realizar esta acción?" y "Al aceptar se enviará la cotización a sisego web." y pulsa "btnAceptarConfirmacion" ("Aceptar")
+  Entonces el sistema transmite la cotización a Web Smart ("sisego web") exitosamente
+  Y actualiza el estado a "PDT APROBACIÓN", marca "BAND. CONFIRMACIÓN" como "Aprobado en Bandeja de Confirmación" y actualiza "FECHA ENVIO COTIZACIÓN" y "USUARIO ENVIO COTIZACIÓN"
+  Y despliega "mdlResultadoDictamen" con "MSG-FIJ-796" y botón "OK", removiendo la fila de la grilla.
+
+@HU-FIJ-298 @happy_path @rollback
+Escenario: Rechazo exitoso con observación obligatoria y rollback a PDT COTIZACIÓN
+  Dado que el Gestor TDP pulsa "btnRechazar" sobre la cotización "CL-441180"
+  Cuando registra una observación válida en "txtObservacionRechazo" y pulsa "btnAceptarRechazo" ("Aceptar")
+  Entonces el sistema ejecuta rollback a "PDT COTIZACIÓN" sin cancelar la obra
+  Y marca "BAND. CONFIRMACIÓN" como "Rechazado en Bandeja de Confirmación" dejando visible usuario, fecha y observación para la EECC
+  Y muestra "mdlResultadoDictamen" con "MSG-FIJ-797" y botón "OK", retirando la fila de la cola.
+
+@HU-FIJ-298 @negative @validation
+Escenario: Bloqueo de rechazo cuando el campo Observación se encuentra vacío
+  Dado que el Gestor TDP abrió "mdlRechazarCotizacion" sobre "CL-441180"
+  Cuando deja vacío "txtObservacionRechazo" y pulsa "btnAceptarRechazo" ("Aceptar")
+  Entonces el sistema bloquea el envío mostrando "MSG-FIJ-794" y mantiene "PDT CONFIRMACIÓN".
+
+@HU-FIJ-298 @negative @business_rule
+Escenario: Reversión transaccional (rollback local) cuando falla la comunicación con Web Smart
+  Dado que el Gestor TDP confirma "btnAceptarConfirmacion" sobre "CL-441180"
+  Cuando Web Smart ("sisego web") responde con error o tiempo de espera agotado
+  Entonces el sistema revierte la transacción local preservando "PDT CONFIRMACIÓN" y muestra "MSG-FIJ-795".
+
+@HU-FIJ-298 @alternative @cancel
+Escenario: Cierre de los modales de confirmación o rechazo preservando estado PDT CONFIRMACIÓN
+  Dado que el Gestor TDP abrió "mdlConfirmarEnvioWebSmart" o "mdlRechazarCotizacion"
+  Cuando presiona "Cerrar" ("btnCerrarConfirmacion" o "btnCerrarRechazo")
+  Entonces el modal se cierra sin enviar tramas ni registrar cambios en servidor.</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales Corroboradas (AS-IS)</h2>
+          </div>
+          <div class="space-y-6">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Diálogo de Validación — Aprobación hacia Web Smart (<code>mdlConfirmarEnvioWebSmart</code>)</figcaption>
+              <img src="assets/Mensaje%20validaci%C3%B3n%20-%20aprobaci%C3%B3n.png" alt="Diálogo de Validación - Aprobación hacia Web Smart" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">2. Diálogo de Confirmación Exitosa — Aprobación (<code>mdlResultadoDictamen</code>)</figcaption>
+              <img src="assets/Mensaje%20de%20confirmaci%C3%B3n%20-%20aprobaci%C3%B3n.png" alt="Diálogo de Confirmación Exitosa - Aprobación" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">3. Diálogo de Validación — Rechazo con Observación Obligatoria (<code>mdlRechazarCotizacion</code>)</figcaption>
+              <img src="assets/Mensaje%20validaci%C3%B3n%20-%20rechazo.png" alt="Diálogo de Validación - Rechazo con Observación" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">4. Diálogo de Confirmación Exitosa — Rechazo / Rollback (<code>mdlResultadoDictamen</code>)</figcaption>
+              <img src="assets/Mensaje%20de%20confirmaci%C3%B3n%20-%20rechazo.png" alt="Diálogo de Confirmación Exitosa - Rechazo" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-298</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

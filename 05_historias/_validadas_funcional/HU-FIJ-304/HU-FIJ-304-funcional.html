@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-304 (Funcional): Descarga de Evidencias en ZIP Remitidas por EECC desde Columna EVIDENCIA en Validar Cotización Red</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 440px; height: 540px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Cotización</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-304: Descarga de Evidencias en ZIP (Validar Cotización Red)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-304-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Alcance y Controles UI</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD (17 TDP)</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencia Visual (1)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-304</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Exclusivo TDP (17 Perfiles · 0 EECC)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Flujo: FL-FIJ-RT-VALCOTI</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Descarga de Evidencias en ZIP Remitidas por EECC desde Columna EVIDENCIA en Validar Cotización Red</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Auditoría documental en <code>VALIDAR COTIZACION</code>: descarga comprimida en <code>.zip</code> de los sustentos técnico-económicos cargados por la EECC desde la Columna 1 (<code>EVIDENCIA</code> TO-BE), con control previo de disponibilidad (<code>MSG-FIJ-078</code>) y preservación intacta de filtros y paginación.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Gestor de Integratel (TDP) autorizado en VALIDAR COTIZACION (17 perfiles TDP SSOT, 0 EECC)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Accionar btnVerEvidencia en la columna EVIDENCIA para descargar en un archivo comprimido .zip todos los archivos remitidos por la EECC con control de disponibilidad</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Auditar íntegramente los sustentos y contrastar MONTO MO y MONTO MAT antes de aprobar, devolver o rechazar el expediente</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Alcance y Matriz de Controles UI</h2>
+          </div>
+          <p class="text-sm text-slate-600 leading-relaxed">En producción y en el modelo objetivo TO-BE, la primera columna de <code>tblValidarCotizacionRed</code> incorpora el encabezado explícito <code>EVIDENCIA</code> y empaqueta en un archivo <code>.zip</code> todos los archivos subidos por la EECC en <code>REGISTRAR COTIZACION</code> (<code>HU-FIJ-300</code>), manejando cualquier ausencia excepcional mediante <code>MSG-FIJ-078</code> sin perder filtros, paginación ni estado del expediente.</p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left">Control UI</th>
+                  <th class="px-3 py-2 text-left">Tipo</th>
+                  <th class="px-3 py-2 text-center">Obligatorio</th>
+                  <th class="px-3 py-2 text-left">Función y Comportamiento Reactivo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnVerEvidencia</td><td class="px-3 py-2">Botón de Fila (Col. <code>EVIDENCIA</code>)</td><td class="px-3 py-2 text-center">Sí</td><td class="px-3 py-2">Valida autorización TDP y disponibilidad en S3, activa <code>spnDescargaEvidencia</code> y descarga en <code>.zip</code> todos los sustentos EECC sin alterar el estado del expediente.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">spnDescargaEvidencia</td><td class="px-3 py-2">Indicador de Carga</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Se muestra sobre la fila accionada para prevenir clics duplicados mientras se verifica y transmite el paquete <code>.zip</code>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">tstNotificacionAlerta</td><td class="px-3 py-2">Notificación Toast</td><td class="px-3 py-2 text-center">No</td><td class="px-3 py-2">Despliega de forma controlada <code>MSG-FIJ-841</code>, <code>MSG-FIJ-842</code> o <code>MSG-FIJ-078</code> sin abandonar la grilla.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <p class="text-sm text-slate-600">Acceso estrictamente reservado a los <strong>17 perfiles internos de Integratel (TDP)</strong> del catálogo SSOT (<strong>0 perfiles EECC</strong>). La EECC queda bloqueada mediante <code>RN-GLO-001</code> (<code>MSG-FIJ-842</code>).</p>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">ID</th>
+                  <th class="px-3 py-2 text-left">Perfil Oficial (SSOT)</th>
+                  <th class="px-3 py-2 text-center">Actor</th>
+                  <th class="px-3 py-2 text-left">Scope JWT</th>
+                  <th class="px-3 py-2 text-left">Atribuciones en HU-FIJ-304</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">104</td><td class="px-3 py-2 font-semibold">DESPLIEGUE_APAGADOS_GESTOR</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Descarga paquete <code>.zip</code> de evidencias para auditoría previa a dictamen.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">110</td><td class="px-3 py-2 font-semibold">DESPLIEGUE_REDES_GESTOR</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Descarga y revisa sustentos técnico-económicos de despliegue de redes.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">131 / 129 / 145 / 126 / 132</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA (SISEGOS_GESTOR, VERTICAL_GESTOR, GESTOR, SOPORTE, JEFE)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Descarga y fiscaliza sustentos de ingeniería territorial frente a <code>MONTO MO</code> / <code>MONTO MAT</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">124 / 150 / 151</td><td class="px-3 py-2 font-semibold">TERRITORIO_PEX (GESTOR, CERTIFICADOR, HFC_OPERACIONES)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Descarga evidencias de cotizaciones de Planta Externa y HFC.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">114 / 115 / 121</td><td class="px-3 py-2 font-semibold">OYM (CENTROLIMA_GESTOR, NORORIENTE_GESTOR, JEFE)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Descarga evidencias de expedientes O&amp;M para auditoría previa.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">146 / 106</td><td class="px-3 py-2 font-semibold">PLANACCESOS_TRANSPORTE_GESTOR, DESPLIEGUE_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Descarga paquetes <code>.zip</code> para planificación, accesos y soporte operativo.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">149</td><td class="px-3 py-2 font-semibold">TI_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Soporte TI</span></td><td class="px-3 py-2 font-mono">fija:admin:soporte</td><td class="px-3 py-2">Descarga documental para diagnóstico técnico integral y soporte.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">161</td><td class="px-3 py-2 font-semibold">SEGOPE_SOD_ANALISTA</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Auditor SoD</span></td><td class="px-3 py-2 font-mono">fija:sod_validar_cotizacion:audit</td><td class="px-3 py-2">Solo auditoría documental: descarga evidencias <code>.zip</code> sin controles de dictamen en <code>ACCIONES</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code> [Seguridad / Bloqueante]: Exige <code>custom:tipo_actor == "TDP"</code>, <code>custom:segmento == "FIJA"</code> y scope autorizado. Sesión expirada → <code>MSG-FIJ-841</code>; intento EECC o sin permisos → <code>MSG-FIJ-842</code>.</li>
+            <li><code>RN-VAL-04</code> [Integridad / Negocio]: Expone <code>btnVerEvidencia</code> en la columna <code>EVIDENCIA</code> (TO-BE), empaqueta en <code>.zip</code> los sustentos EECC desde S3 y muestra <code>MSG-FIJ-078</code> ante ausencia excepcional (sin página 404 sin manejo).</li>
+          </ul>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="font-mono text-slate-900 block">MSG-FIJ-841</strong><span class="text-slate-600">"Su sesión ha expirado, ingrese nuevamente!!"</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="font-mono text-slate-900 block">MSG-FIJ-842</strong><span class="text-slate-600">"Acceso denegado: Se requiere autorización exclusiva para Gestores de Integratel (TDP) en Validar Cotización Red."</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="font-mono text-slate-900 block">MSG-FIJ-078</strong><span class="text-slate-600">"El archivo de evidencia de cotización no se encuentra disponible en el servidor."</span></div>
+          </div>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Validación de Acceso Exclusivo TDP"]
+        A(["🟢 Inicio: Gestor TDP en VALIDAR COTIZACION"]) --> B["Pulsar btnVerEvidencia en columna EVIDENCIA"]
+        B --> C{"¿Sesión activa y actor TDP autorizado?"}
+        C -- "Sesión expirada" --> C1["🔴 Mostrar MSG-FIJ-841"]
+        C -- "EECC o sin permiso" --> C2["🔴 Bloqueo: MSG-FIJ-842"]
+    end
+    subgraph S2 ["2. Disponibilidad y Empaquetado ZIP"]
+        C -- "Sí (TDP)" --> D["Activar spnDescargaEvidencia en fila"]
+        D --> E{"¿Evidencias disponibles en repositorio?"}
+        E -- "No" --> F["Mostrar MSG-FIJ-078 en tstNotificacionAlerta"]
+        E -- "Sí" --> G["Empaquetar archivos EECC en .zip y descargar"]
+    end
+    subgraph S3 ["3. Auditoría y Continuidad"]
+        G --> H["Conservar filtros, paginación y estado pendiente"]
+        F --> H
+        H --> I(["🔴 Fin: Listo para dictamen en ACCIONES"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-304 @smoke @happy_path
+Escenario: Descarga exitosa en archivo ZIP de evidencias desde la columna EVIDENCIA
+  Dado que un Gestor TDP visualiza un ItemPlan pendiente en "VALIDAR COTIZACION" cuyas evidencias existen en S3
+  Cuando pulsa "btnVerEvidencia" en la columna "EVIDENCIA"
+  Entonces el sistema valida la disponibilidad y descarga un archivo comprimido ".zip" con los archivos subidos por la EECC sin alterar los filtros activos ni el estado del ItemPlan.
+
+@HU-FIJ-304 @negative @validation
+Escenario: Notificación controlada cuando no existen archivos de evidencia disponibles en el repositorio
+  Dado que un expediente carece de archivos físicos disponibles en el repositorio documental S3
+  Cuando el Gestor TDP acciona "btnVerEvidencia"
+  Entonces el sistema evita una página 404 sin manejo y despliega "MSG-FIJ-078": "El archivo de evidencia de cotización no se encuentra disponible en el servidor."
+
+@HU-FIJ-304 @negative @business_rule
+Escenario: Bloqueo de descarga documental para perfil EECC
+  Dado que un usuario con "custom:tipo_actor" igual a "EECC" intenta consumir el endpoint de evidencias de validación
+  Cuando el servidor evalúa el token OAuth2
+  Entonces rechaza la petición con HTTP 403 Forbidden y retorna "MSG-FIJ-842".
+
+@HU-FIJ-304 @alternative @cancel
+Escenario: Preservación de filtros y paginación tras descargar o cancelar la descarga local del paquete ZIP
+  Dado que el Gestor TDP aplicó filtros en "VALIDAR COTIZACION" y accionó "btnVerEvidencia"
+  Cuando completa o cancela el guardado local del archivo ".zip" en el navegador
+  Entonces la grilla conserva intactos los filtros, página y expediente seleccionado en estado pendiente.</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencia Visual Corroborada (AS-IS)</h2>
+          </div>
+          <div class="space-y-4">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Primera Columna de Evidencias en VALIDAR COTIZACION (btnVerEvidencia en Columna 1 — renombrada EVIDENCIA en TO-BE)</figcaption>
+              <img src="assets/Evidencia%20primera%20columna.png" alt="Primera Columna de Evidencias en VALIDAR COTIZACION" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-304</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

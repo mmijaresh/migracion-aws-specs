@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-295 (Técnica): Consulta, Filtrado Multicriterio y Exportación en Bandeja Cotización PIN - SISEGO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 480px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+    .zoom-controls { position: absolute; top: 12px; right: 12px; z-index: 20; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 8px; }
+    .zoom-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; background: white; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; }
+    @media print { .no-print { display: none !important; } .mermaid-container { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica · Spring Boot 3</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-295: Bandeja Cotización PIN - SISEGO</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-295-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Alcance e Infraestructura</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Endpoints y Payloads</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">8. Modelo DDL y ERD</a>
+            <a href="#sec-10" class="block text-slate-600 hover:text-blue-600">9. Diagrama de Secuencia E2E</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Microservicio: ms-fija-planta-interna</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Aurora PostgreSQL Reader</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">OAuth2 + ABAC (EECC)</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Bandeja Cotización PIN - SISEGO</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Arquitectura de consulta de solo lectura con <code>LEFT JOIN</code> para registros sin <code>itemplan</code> (<code>PDT COTIZACIÓN</code>), enforcing ABAC por contrata y streaming de exportación UTF-8.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General y Seguridad</h2>
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+            <li><strong>Solo Lectura:</strong> Operaciones bajo <code>@Transactional(readOnly = true)</code> enrutadas a Aurora PostgreSQL Reader.</li>
+            <li><strong>Aislamiento ABAC (RN-FIJ-017):</strong> Si <code>custom:tipo_actor == "EECC"</code>, el backend impone <code>eeccId = custom:eecc_id</code> del JWT.</li>
+            <li><strong>Soporte ItemPlan Nulo:</strong> Consulta mediante <code>LEFT JOIN fija.planobra</code> para no perder registros en <code>PDT COTIZACIÓN</code>.</li>
+            <li><strong>Exportación Segura:</strong> Streaming <code>SXSSFWorkbook</code> (XLSX) y CSV UTF-8 con sanitización contra Formula Injection.</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints OpenAPI y Payloads</h2>
+          </div>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/planta-interna/cotizaciones-sisego/catalogos</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/planta-interna/cotizaciones-sisego?subProyecto=EMPRESAS&amp;situacion=PDT_COTIZACION&amp;page=0&amp;size=15</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/planta-interna/cotizaciones-sisego/export?format=XLSX|CSV</div>
+          </div>
+          <pre class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto"><code>{
+  "content": [
+    {
+      "codigo": "CL-214265",
+      "itemplan": null,
+      "subproyecto": "JUMPER OPTICOS EMPRESAS PIN",
+      "sisego": "2023-06-290505-1",
+      "mdf": "LN02",
+      "distrito": "LINCE",
+      "tipoSisego": "ESTUDIO DE PLANTA INTERNA",
+      "clasificacion": "Estudio Especial One",
+      "fechaCreacion": "2023-06-15 10:22:04",
+      "fechaEnvioCotizacion": null,
+      "usuarioEnvioCotizacion": null,
+      "estado": "PDT COTIZACIÓN"
+    }
+  ],
+  "page": 0,
+  "size": 15,
+  "totalElements": 1,
+  "totalPages": 1
+}</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+              <h2 class="text-xl font-bold text-slate-900">8. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    COTIZACION_PIN_SISEGO ||--o| PLANOBRA : "asocia opcionalmente (0..1)"
+    SUBPROYECTO ||--o{ COTIZACION_PIN_SISEGO : "clasifica"
+    EMPRESACOLAB ||--o{ COTIZACION_PIN_SISEGO : "asigna contrata"
+    COTIZACION_PIN_SISEGO {
+        bigint id_cotizacion_pin PK
+        varchar codigo_cl UK
+        varchar codigo_sisego
+        varchar itemplan FK
+        varchar segmento_subproyecto
+        varchar codigo_mdf
+        varchar distrito
+        varchar jefatura
+        timestamp fecha_creacion
+        timestamp fecha_envio_cotizacion
+        varchar usuario_envio_cotizacion
+        varchar estado
+    }
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-10" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Secuencia E2E Nativa</span>
+          </div>
+          <div class="overflow-x-auto bg-slate-50 p-4 rounded-xl border border-slate-200">
+            <pre class="mermaid text-xs">
+sequenceDiagram
+    autonumber
+    actor User as Gestor TDP / EECC
+    participant UI as Angular 18 SPA
+    participant GW as AWS API Gateway
+    participant MS as ms-fija-planta-interna
+    participant DB as Aurora PostgreSQL (Reader)
+
+    User->>UI: Accede a /getCotizacionPinSisego
+    UI->>GW: GET /cotizaciones-sisego/catalogos (JWT)
+    GW->>MS: Valida JWT y Scopes
+    MS->>DB: Consulta catálogos activos
+    MS-->>UI: 200 OK (Catálogos)
+    User->>UI: Selecciona filtros y pulsa CONSULTAR
+    UI->>GW: GET /cotizaciones-sisego?subProyecto=EMPRESAS&page=0&size=15
+    GW->>MS: Forward con claims ABAC
+    MS->>MS: Aplica custom:eecc_id si actor == EECC
+    MS->>DB: SELECT cotizacion_pin_sisego LEFT JOIN planobra
+    DB-->>MS: Registros paginados (incluye itemplan NULL)
+    MS-->>UI: 200 OK (PageResponse)
+    UI-->>User: Renderiza grilla de 13 columnas
+            </pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Técnico HU-FIJ-295</footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        document.querySelectorAll('.mermaid-container svg').forEach((svg) => {
+          const id = svg.id || 'svg-' + Math.random().toString(36).substr(2, 9);
+          svg.id = id;
+          try { panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 }); } catch (e) { console.warn(e); }
+        });
+      }, 600);
+    });
+    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
+    function zoomIn(id) { const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
+    function zoomOut(id) { const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
+    function resetZoom(id) { const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
+  </script>
+</body>
+</html>

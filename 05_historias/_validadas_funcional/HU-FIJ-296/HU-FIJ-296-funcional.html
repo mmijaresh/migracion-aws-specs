@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-296 (Funcional): Modal DATA COTIZACIÓN - Trama Web Smart</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 440px; height: 500px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · PIN</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-296: Modal DATA COTIZACIÓN (Web Smart)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-296-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Matriz de 14 Campos</a>
+            <a href="#sec-3-sod" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">4. Reglas y Mensajes</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo</a>
+            <a href="#sec-7" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">9. Evidencia Visual</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-296</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">14 Campos Web Smart · Solo Lectura</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-700">Mejora TO-BE: UTF-8 + btnCerrarModal</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Visualización de Parámetros Técnicos de Trama Web Smart en Modal DATA COTIZACIÓN</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Inspección en ventana modal de solo lectura de los 14 atributos técnicos remitidos por Web Smart (acometida, tendido externo, ubicación, interior, piso, coordenadas, descripción técnica y dirección UTF-8).</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><span class="text-xs font-bold uppercase text-blue-600">Como</span><p class="mt-1 text-sm font-semibold text-slate-800">Gestor de Integratel (TDP) o Empresa Colaboradora (EECC) en COTIZACIÓN SISEGO / PIN</p></div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><span class="text-xs font-bold uppercase text-indigo-600">Quiero</span><p class="mt-1 text-sm font-semibold text-slate-800">Accionar el botón de la columna ACCIÓN para abrir el modal de solo lectura DATA COTIZACIÓN con los 14 campos técnicos de Web Smart</p></div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><span class="text-xs font-bold uppercase text-emerald-600">Para</span><p class="mt-1 text-sm font-semibold text-slate-800">Auditar acometida, coordenadas, estructura del predio y requerimientos técnicos en UTF-8 sin perder los filtros de la bandeja</p></div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Matriz de los 14 Parámetros Técnicos (DATA COTIZACIÓN)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                  <th class="p-2.5">#</th>
+                  <th class="p-2.5">Etiqueta</th>
+                  <th class="p-2.5">Control UI</th>
+                  <th class="p-2.5">Ubicación</th>
+                  <th class="p-2.5">Ejemplo Real / Comportamiento</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-2.5 font-bold">1</td><td class="p-2.5 font-semibold">ACCESO CLIENTE</td><td class="p-2.5 font-mono">lblAccesoCliente</td><td class="p-2.5">Col. Izquierda</td><td class="p-2.5"><code>Canalizado</code>, <code>Aereo</code>, <code>Subterraneo</code> (<code>-</code> si vacío).</td></tr>
+                <tr><td class="p-2.5 font-bold">2</td><td class="p-2.5 font-semibold">TENDIDO EXTERNO</td><td class="p-2.5 font-mono">lblTendidoExterno</td><td class="p-2.5">Col. Izquierda</td><td class="p-2.5"><code>Mixto</code>, <code>SI</code>, <code>NO</code>.</td></tr>
+                <tr><td class="p-2.5 font-bold">3</td><td class="p-2.5 font-semibold">DEPARTAMENTO</td><td class="p-2.5 font-mono">lblDepartamento</td><td class="p-2.5">Col. Izquierda</td><td class="p-2.5"><code>Arequipa</code>, <code>Lima</code>.</td></tr>
+                <tr><td class="p-2.5 font-bold">4</td><td class="p-2.5 font-semibold">DISTRITO</td><td class="p-2.5 font-mono">lblDistritoModal</td><td class="p-2.5">Col. Izquierda</td><td class="p-2.5"><code>Arequipa</code>, <code>Lince</code>.</td></tr>
+                <tr><td class="p-2.5 font-bold">5</td><td class="p-2.5 font-semibold">INTERIOR</td><td class="p-2.5 font-mono">lblInterior</td><td class="p-2.5">Col. Izquierda</td><td class="p-2.5"><code>213</code> o <code>-</code> si no aplica.</td></tr>
+                <tr><td class="p-2.5 font-bold">6</td><td class="p-2.5 font-semibold">LONGITUD</td><td class="p-2.5 font-mono">lblLongitud</td><td class="p-2.5">Col. Izquierda</td><td class="p-2.5"><code>-71.5372265</code>.</td></tr>
+                <tr><td class="p-2.5 font-bold">7</td><td class="p-2.5 font-semibold">NRO PISOS</td><td class="p-2.5 font-mono">lblNroPisos</td><td class="p-2.5">Col. Derecha</td><td class="p-2.5"><code>8</code> o <code>-</code> si llega vacío.</td></tr>
+                <tr><td class="p-2.5 font-bold">8</td><td class="p-2.5 font-semibold">TIPO CLIENTE</td><td class="p-2.5 font-mono">lblTipoCliente</td><td class="p-2.5">Col. Derecha</td><td class="p-2.5"><code>Edificio Monocliente</code>.</td></tr>
+                <tr><td class="p-2.5 font-bold">9</td><td class="p-2.5 font-semibold">PROVINCIA</td><td class="p-2.5 font-mono">lblProvincia</td><td class="p-2.5">Col. Derecha</td><td class="p-2.5"><code>Arequipa</code>, <code>Lima</code>.</td></tr>
+                <tr><td class="p-2.5 font-bold">10</td><td class="p-2.5 font-semibold">PISO</td><td class="p-2.5 font-mono">lblPiso</td><td class="p-2.5">Col. Derecha</td><td class="p-2.5"><code>-</code> o número de piso específico.</td></tr>
+                <tr><td class="p-2.5 font-bold">11</td><td class="p-2.5 font-semibold">LATITUD</td><td class="p-2.5 font-mono">lblLatitud</td><td class="p-2.5">Col. Derecha</td><td class="p-2.5"><code>-16.4010052</code>.</td></tr>
+                <tr><td class="p-2.5 font-bold">12</td><td class="p-2.5 font-semibold">NOMBRE ESTUDIO</td><td class="p-2.5 font-mono">lblNombreEstudio</td><td class="p-2.5">Col. Derecha</td><td class="p-2.5"><code>ESTUDIO PLANTA INTERNA</code>.</td></tr>
+                <tr><td class="p-2.5 font-bold">13</td><td class="p-2.5 font-semibold">DESCRIPCIÓN</td><td class="p-2.5 font-mono">txtDescripcionTecnica</td><td class="p-2.5">Ancho Completo</td><td class="p-2.5">Detalle técnico de equipos, gabinetes, puertos, espacio o fibra (multilínea solo lectura).</td></tr>
+                <tr><td class="p-2.5 font-bold">14</td><td class="p-2.5 font-semibold">DIRECCIÓN</td><td class="p-2.5 font-mono">lblDireccion</td><td class="p-2.5">Ancho Completo</td><td class="p-2.5"><code>Calle Álvarez Thomas 213, Arequipa, Peru</code> (decodificación UTF-8 limpia en TO-BE).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-3-sod" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-100 border-b border-slate-200 text-slate-700">
+                  <th class="p-2.5">ID</th>
+                  <th class="p-2.5">Perfil Oficial (SSOT)</th>
+                  <th class="p-2.5">Actor</th>
+                  <th class="p-2.5">Scope JWT</th>
+                  <th class="p-2.5">Atribuciones en DATA COTIZACIÓN</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200">
+                <tr><td class="p-2.5 font-mono font-bold">110</td><td class="p-2.5 font-semibold">DESPLIEGUE_REDES_GESTOR</td><td class="p-2.5">Gestor TDP</td><td class="p-2.5 font-mono">fija:pin_sisego:read</td><td class="p-2.5">Inspección solo lectura de los 14 parámetros Web Smart a nivel nacional/zonal.</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold">119</td><td class="p-2.5 font-semibold">DESPLIEGUE_REDES_JEFE</td><td class="p-2.5">Gestor TDP</td><td class="p-2.5 font-mono">fija:pin_sisego:read</td><td class="p-2.5">Auditoría ejecutiva de acometida, coordenadas y requerimientos.</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold">145</td><td class="p-2.5 font-semibold">TERRITORIO_INGENIERIA_GESTOR</td><td class="p-2.5">Gestor TDP</td><td class="p-2.5 font-mono">fija:pin_sisego:read</td><td class="p-2.5">Verificación técnica del predio previa a seguimiento operativo.</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold">126</td><td class="p-2.5 font-semibold">TERRITORIO_INGENIERIA_SOPORTE</td><td class="p-2.5">Gestor TDP</td><td class="p-2.5 font-mono">fija:pin_sisego:read</td><td class="p-2.5">Contraste de trama Web Smart frente al expediente en PlanObra.</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold">132</td><td class="p-2.5 font-semibold">TERRITORIO_INGENIERIA_JEFE</td><td class="p-2.5">Gestor TDP</td><td class="p-2.5 font-mono">fija:pin_sisego:read</td><td class="p-2.5">Revisión gerencial de solicitudes especiales y estudios PIN.</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold">106</td><td class="p-2.5 font-semibold">DESPLIEGUE_SOPORTE</td><td class="p-2.5">Gestor TDP</td><td class="p-2.5 font-mono">fija:pin_sisego:read</td><td class="p-2.5">Trazabilidad de datos técnicos para resolución de incidencias.</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold">149</td><td class="p-2.5 font-semibold">TI_SOPORTE</td><td class="p-2.5">Gestor TDP</td><td class="p-2.5 font-mono">fija:pin_sisego:read</td><td class="p-2.5">Auditoría técnica de integridad de tramas y codificación UTF-8.</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold">127</td><td class="p-2.5 font-semibold">TERRITORIO_INGENIERIA_CONTRATAS</td><td class="p-2.5">EECC</td><td class="p-2.5 font-mono">fija:eecc_pin_sisego:read</td><td class="p-2.5">Inspección solo lectura acotada exclusivamente a códigos de su propia contrata.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            <strong>Segregación de Funciones (SoD) y Anti-IDOR:</strong> Modal 100% informativo sin edición ni reenvío a Web Smart. Los usuarios EECC quedan bloqueados con <code>MSG-FIJ-9211</code> si intentan consultar el detalle de otra contrata (<code>RN-FIJ-017</code>).
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio y Mensajes</h2>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="font-mono text-blue-700">RN-GLO-001 / RN-FIJ-001:</strong> Solo lectura inmutable, resuelto por código <code>CL-XXXXXX</code> (disponible incluso en <code>PDT COTIZACIÓN</code> sin <code>ITEMPLAN</code>).</div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="font-mono text-blue-700">RN-FIJ-013:</strong> Fidelidad exacta de los 14 campos Web Smart, nulos como <code>-</code> y decodificación UTF-8 estricta corrigiendo mojibake legacy.</div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><strong class="font-mono text-blue-700">RN-FIJ-017:</strong> Validación anti-IDOR en backend para impedir que una EECC consulte el detalle técnico de otra contrata.</div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200"><strong>Mensajes SSOT:</strong> <code>MSG-FIJ-9210</code> (Sesión expirada), <code>MSG-FIJ-9211</code> (Acceso denegado / anti-IDOR), <code>MSG-FIJ-9213</code> (Error temporal al cargar detalle).</div>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra o usa la rueda para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <pre class="mermaid">
+flowchart TD
+    A(["🟢 Registro CL-XXXXXX en grilla"]) --> B["Clic en botón ACCIÓN (btnVerDataCotizacion)"]
+    B --> C["Abrir mdlDataCotizacion con spnCargaModal"]
+    C --> D{"¿Scope válido y titularidad EECC conforme?"}
+    D -- "No" --> E["🔴 Bloqueo: MSG-FIJ-9211"]
+    D -- "Sí" --> F{"¿Consulta trama Web Smart exitosa?"}
+    F -- "No" --> G["Toast MSG-FIJ-9213 (grilla intacta)"]
+    F -- "Sí" --> H["Renderizar 14 campos solo lectura en UTF-8 (nulos como '-')"]
+    H --> I["Cerrar vía btnCerrarModal, backdrop o ESC"]
+    I --> J(["🔴 Fin: Retorno preservando filtros y paginación"])
+              </pre>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-7" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-296 @smoke @happy_path
+Escenario: Despliegue exitoso de los 14 parámetros técnicos en UTF-8 con manejo de vacíos
+  Dado que el usuario autorizado visualiza el registro "CL-341582" en la Bandeja Cotización PIN - SISEGO
+  Cuando hace clic en "btnVerDataCotizacion" en la columna "ACCIÓN"
+  Entonces el sistema abre "mdlDataCotizacion" con título "DATA COTIZACIÓN"
+  Y muestra los 14 campos técnicos (6 izquierda, 6 derecha, DESCRIPCIÓN y DIRECCIÓN en UTF-8)
+  Y muestra "-" en campos opcionales vacíos (NRO PISOS, PISO) en modo solo lectura.
+
+@HU-FIJ-296 @negative @business_rule
+Escenario: Bloqueo anti-IDOR para usuarios EECC
+  Dado que un usuario EECC de "COBRA" solicita el detalle de "CL-169491" asignado a otra contrata
+  Entonces el backend rechaza con HTTP 403 y "MSG-FIJ-9211".</code></pre>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencia Visual Corroborada</h2>
+          </div>
+          <div class="rounded-xl border border-slate-200 overflow-hidden bg-slate-50">
+            <img src="assets/Data%20Cotización.png" alt="Modal DATA COTIZACIÓN" class="w-full object-contain">
+          </div>
+          <p class="text-xs text-slate-500">Captura real del modal <strong>DATA COTIZACIÓN</strong> confirmando los 14 parámetros técnicos, guiones <code>-</code> en vacíos y la oportunidad de mejora TO-BE en UTF-8 y botón explícito de cierre.</p>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-296</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform() { content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor) { scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram() { scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e) => { e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive: false });
+    viewport.addEventListener('mousedown', (e) => { if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e) => { if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+  </script>
+</body>
+</html>
