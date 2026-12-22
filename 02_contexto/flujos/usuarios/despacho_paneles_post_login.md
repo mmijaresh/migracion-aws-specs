@@ -3,21 +3,18 @@
 > **Identificador del Flujo:** `FLUJO-USR-PANEL-INTERMEDIO`  
 > **Dominio de Negocio:** `usuarios` / `fija` (Shared Kernel Transversal)  
 > **Arquitectura Target:** Angular 18+ (Router Guard & Componentes Standalone), Spring Boot 3 Security / IAM Service  
-> **Rutas Legacy Mapeadas:**  
-> - `/division` $\rightarrow$ `C_panelIntermedio.php` / `v_panelIntermedio.php`  
-> - `/getPanel` $\rightarrow$ `C_panel.php` / `v_panel.php`  
-> - `/welcome_hublean` $\rightarrow$ `C_panelHublean.php` / `v_panelHublean.php`  
+> **Rutas Mapeadas (Legacy $\rightarrow$ Target):**  
+> - `/division` (`C_panelIntermedio.php`) $\rightarrow$ **`/welcome`** (`WelcomeComponent` en `ng-gesosis-shell`)  
+> - `/getPanel` / `/welcome_hublean` $\rightarrow$ Rutas federadas de MFEs (`/sites-inventory`, `/pangea`, `/ticketera`, `/fija`, `/despliegue`, `/security`) bajo `WorkspaceLayoutComponent`  
 > **Estado:** APROBADO  
 
 ---
 
 ## 1. Descripción General del Flujo
 
-Tras completar la autenticación primaria de credenciales (Username y Password), la solución de gestión de obras canaliza al usuario hacia el **Selector Intermedio de Entornos Operativos** (`/division`). 
+Tras completar la autenticación primaria en Amazon Cognito (`HU-USR-006`), `ng-gesosis-shell` invoca `GET /security/v1/me/session` y canaliza al usuario hacia el **Selector de Entornos y Divisiones Operativas (`/welcome`)**, que reemplaza al `/division` legacy.
 
-Este componente intermedio evalúa el perfil, la Empresa Colaboradora (EECC), las Jefaturas territoriales asignadas y los scopes de permisos JWT del usuario para bifurcar la navegación hacia dos consolas operativas principales:
-1. **Entorno HubLean Suite (`welcome_hublean`):** Consola moderna para Mantenimiento de Subproyectos Fija, Campañas Móviles (+Despliegue), PangeaCo y Tableros de Control.
-2. **Entorno Gestión de Obras / Proyectos (`getPanel`):** Consola operativa consolidada para el Registro y Consulta de Itemplans, Sisego, OIM, Planta Interna, Planta Externa, Emergencias y Obras Públicas.
+Este componente evalúa `authorizedModules[]`, `tenant` (EECC), `operationalAttributes` y `roles`/`scopes` del usuario para habilitar las tarjetas de acceso hacia los 6 microfrontends federados (`/sites-inventory`, `/fija`, `/despliegue`, `/pangea`, `/ticketera`, `/security`). Si el usuario recién ingresó por Alta JIT y tiene `roles.length === 0`, se redirige a `/sin-permisos`.
 
 ---
 
@@ -55,11 +52,11 @@ flowchart TD
 
 ## 3. Matriz de Mapeo de Rutas, Controladores y Componentes Target
 
-| Ruta Legacy PHP | Controlador Legacy | Vista Legacy | Componente Angular 18+ Target | Propósito Operativo |
-| :--- | :--- | :--- | :--- | :--- |
-| **`/division`** | `C_panelIntermedio.php` | `v_panelIntermedio.php` | `<app-panel-selector-page>` | Pantalla intermedia de selección de entorno post-login. |
-| **`/welcome_hublean`** | `C_panelHublean.php` | `v_panelHublean.php` | `<app-hublean-suite-dashboard>` | Dashboard moderno para configuración de subproyectos y despliegue. |
-| **`/getPanel`** | `C_panel.php` | `v_panel.php` | `<app-obras-legacy-dashboard>` | Dashboard consolidado para gestión operativa de obras e Itemplans. |
+| Ruta Legacy PHP | Ruta Angular Target (`ng-gesosis-shell`) | Componente Angular Target | Propósito Operativo |
+| :--- | :--- | :--- | :--- |
+| **`/division`** (`C_panelIntermedio.php`) | **`/welcome`** | `WelcomeComponent` (`pages/welcome/`) | Pantalla principal post-login de selección de división/módulo (`authorizedModules[]`) y contadores resumen. |
+| **`/welcome_hublean`** / **`/getPanel`** | **`/fija`**, **`/despliegue`**, **`/pangea`**, **`/sites-inventory`**, **`/ticketera`**, **`/security`** | `WorkspaceLayoutComponent` + `loadFederatedRoutes(...)` | Carga federada de los 6 microfrontends autorizados protegida por `authGuard` y `moduleScopeGuard`. |
+| N/A *(Nuevo Alta JIT)* | **`/sin-permisos`** / **`/forbidden`** | Pantalla controlada sin roles / `ForbiddenComponent` | Vista informativa para usuarios auto-aprovisionados sin roles (`roles.length === 0`) o sin permiso sobre un módulo. |
 
 ---
 
@@ -87,21 +84,22 @@ sequenceDiagram
     participant PanelInt as Componente Selector Panel
     participant TargetPanel as Dashboard Seleccionado
 
-    U->>Router: Navega post-login (/division)
-    Router->>IAM: Validar Token JWT y Scopes de Sesión
-    IAM-->>Router: Retorna Scopes (roles, eecc, jefaturas)
-    Router->>PanelInt: Cargar Selector Intermedio con Permisos
-    PanelInt-->>U: Presentar Tarjetas: HubLean Suite vs. Gestión de Obras
-    U->>PanelInt: Selecciona Tarjeta "HubLean Suite" (/welcome_hublean)
-    PanelInt->>Router: Redirigir a Route Target (/welcome_hublean)
-    Router->>TargetPanel: Cargar Módulos Autorizados de HubLean Suite
-    TargetPanel-->>U: Renderizar Dashboard con Módulos Disponibles
+    U->>Router: Navega post-login (/welcome)
+    Router->>IAM: GET /security/v1/me/session (Bearer JWT + UNICA-*)
+    IAM-->>Router: Retorna GesosisUserSession (roles, tenant, authorizedModules)
+    Router->>PanelInt: Cargar WelcomeComponent (/welcome)
+    PanelInt-->>U: Presentar Tarjetas de Módulos Autorizados
+    U->>PanelInt: Selecciona Tarjeta de Módulo (ej. /fija)
+    PanelInt->>Router: Redirigir a /fija (moduleScopeGuard)
+    Router->>TargetPanel: loadFederatedRoutes('fija') en WorkspaceLayoutComponent
+    TargetPanel-->>U: Renderizar Microfrontend Autorizado
 ```
 
 ---
 
 ## 6. Vinculación con Historias de Usuario
 
-Este flujo de despacho de paneles gobierna la experiencia post-login del sistema:
-* 📄 **`HU-USR-001`**: Autenticación de Usuarios, Emisión de Tokens JWT y Selección de Contexto Operativo.
+Este flujo de despacho de paneles gobierna la experiencia post-login del sistema (`ng-gesosis-shell` + `ms-genesis-security`):
+* 📄 **`HU-USR-007`**: Perfil de Sesión Post-Login (`GET /security/v1/me/session`) y Despacho de División Operativa (`/welcome`).
+* 📄 **`HU-USR-008`**: Menú Dinámico por Rol, Carga de Microfrontends (`loadRemoteModule`) y Pantalla Controlada `/sin-permisos`.
 * 📄 **`HU-FIJ-001`**: Mantenimiento de Subproyectos y Configuración de Acceso HubLean Suite.

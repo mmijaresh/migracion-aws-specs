@@ -1,0 +1,666 @@
+openapi: 3.0.1
+info:
+  title: ms-genesis-security MVP API
+  description: >
+    Contrato OpenAPI 3.0.1 MVP del dominio security para GESOSIS alineado con
+    la implementacion base de ms-genesis-security y ng-gesosis-shell.
+    Incluye autenticacion Cognito (/auth/*), perfil de sesion post-login con Alta JIT
+    (/me/session) y consulta interna M2M para los 5 microservicios de dominio
+    (/authz/users/{username}/permissions).
+  version: 1.0.0
+  contact:
+    name: Equipo Arquitectura y Seguridad GESOSIS
+    email: arquitectura-gesosis@integratel.pe
+
+servers:
+  - url: http://localhost:18086
+    description: Servidor local de desarrollo (ms-genesis-security)
+  - url: https://api-dev.gesosis.integratel.pe
+    description: API Gateway AWS dev
+
+tags:
+  - name: Auth
+    description: Endpoints de autenticacion contra Amazon Cognito (USER_PASSWORD_AUTH / refresh / logout)
+  - name: Session
+    description: Endpoint de sesion post-login consumido por ng-gesosis-shell (/welcome)
+  - name: Authorization
+    description: Endpoint interno de autorizacion consumido via WebClient por microservicios de dominio (Acuerdo A-6)
+
+security:
+  - bearerAuth: []
+
+paths:
+  /security/v1/auth/login:
+    post:
+      tags:
+        - Auth
+      summary: Autenticar usuario contra Amazon Cognito (USER_PASSWORD_AUTH)
+      description: >
+        Autentica credenciales contra Amazon Cognito y retorna tokens OAuth2/OIDC
+        (accessToken, idToken, refreshToken). Endpoint publico (sin Bearer previo).
+      operationId: login
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/UnicaServiceId'
+        - $ref: '#/components/parameters/UnicaPid'
+        - $ref: '#/components/parameters/UnicaApplication'
+        - $ref: '#/components/parameters/UnicaUser'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Autenticacion exitosa
+          headers:
+            UNICA-ServiceId:
+              $ref: '#/components/headers/UnicaServiceIdResponse'
+            UNICA-PID:
+              $ref: '#/components/headers/UnicaPidResponse'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /security/v1/auth/refresh:
+    post:
+      tags:
+        - Auth
+      summary: Renovar tokens OAuth2/OIDC usando refreshToken de Cognito
+      operationId: refresh
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/UnicaServiceId'
+        - $ref: '#/components/parameters/UnicaPid'
+        - $ref: '#/components/parameters/UnicaApplication'
+        - $ref: '#/components/parameters/UnicaUser'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshTokenRequest'
+      responses:
+        '200':
+          description: Tokens renovados exitosamente
+          headers:
+            UNICA-ServiceId:
+              $ref: '#/components/headers/UnicaServiceIdResponse'
+            UNICA-PID:
+              $ref: '#/components/headers/UnicaPidResponse'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthTokenResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /security/v1/auth/logout:
+    post:
+      tags:
+        - Auth
+      summary: Revocar sesion activa en Amazon Cognito
+      operationId: logout
+      parameters:
+        - $ref: '#/components/parameters/UnicaServiceId'
+        - $ref: '#/components/parameters/UnicaPid'
+        - $ref: '#/components/parameters/UnicaApplication'
+        - $ref: '#/components/parameters/UnicaUser'
+      responses:
+        '204':
+          description: Sesion revocada correctamente
+          headers:
+            UNICA-ServiceId:
+              $ref: '#/components/headers/UnicaServiceIdResponse'
+            UNICA-PID:
+              $ref: '#/components/headers/UnicaPidResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /security/v1/me/session:
+    get:
+      tags:
+        - Session
+      summary: Obtener sesion enriquecida del usuario autenticado (con Alta JIT idempotente)
+      description: >
+        Combina la identidad del JWT de Cognito (claim configurable, por defecto preferred_username)
+        con el perfil RBAC en RDS 3 (security). Si el usuario no existe en security.usuarios,
+        ejecuta un Alta Just-In-Time (JIT) idempotente en estado activo, sin EECC (tenant: null)
+        y con roles, scopes y authorizedModules vacios ([]), para que ng-gesosis-shell redirija
+        a /sin-permisos. Si el usuario existe y esta inactivo, responde 403 Forbidden.
+      operationId: getMySession
+      parameters:
+        - $ref: '#/components/parameters/UnicaServiceId'
+        - $ref: '#/components/parameters/UnicaPid'
+        - $ref: '#/components/parameters/UnicaApplication'
+        - $ref: '#/components/parameters/UnicaUser'
+      responses:
+        '200':
+          description: Sesion enriquecida obtenida o aprovisionada exitosamente
+          headers:
+            UNICA-ServiceId:
+              $ref: '#/components/headers/UnicaServiceIdResponse'
+            UNICA-PID:
+              $ref: '#/components/headers/UnicaPidResponse'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GesosisUserSessionResponse'
+              examples:
+                usuarioConRoles:
+                  summary: Usuario activo con rol y modulos autorizados
+                  value:
+                    userId: 1
+                    sub: a1b2c3d4-0000-0000-0000-000000000001
+                    username: calvarado
+                    displayName: Carlos Alvarado
+                    initials: CA
+                    email: calvarado@integratel.pe
+                    primaryRoleLabel: Gestor Integratel
+                    tenant:
+                      type: INTERNAL
+                      eeccId: null
+                      eeccCode: TDP
+                      eeccName: Integratel / Telefonica del Peru
+                    operationalAttributes:
+                      budgetValidationLevel: NIVEL_2
+                      digitalSignatureRole: ROL_2_JEFE_TDP
+                      territorialHeadquarters:
+                        - LIMA_CENTRO
+                        - AREQUIPA
+                    roles:
+                      - ROLE_GESTOR_INTEGRATEL
+                    scopes:
+                      - usuarios:profile:read
+                      - fija:itemplan:create
+                    authorizedModules:
+                      - moduleId: fija
+                        title: Red Fija
+                        route: /fija
+                        chips:
+                          - Plan Obra 2.0
+                          - Bandeja Validacion
+                    summaryCounters:
+                      notificationsCount: 3
+                      openTicketsCount: 14
+                      pendingValidationsCount: 5
+                usuarioJitSinRoles:
+                  summary: Usuario recien auto-aprovisionado via Alta JIT (redirige a /sin-permisos)
+                  value:
+                    userId: 42
+                    sub: b2c3d4e5-0000-0000-0000-000000000042
+                    username: nuevo.usuario
+                    displayName: Nuevo Usuario
+                    initials: NU
+                    email: nuevo.usuario@integratel.pe
+                    primaryRoleLabel: Pendiente de Asignacion
+                    tenant:
+                      type: INTERNAL
+                      eeccId: null
+                      eeccCode: null
+                      eeccName: null
+                    operationalAttributes:
+                      budgetValidationLevel: null
+                      digitalSignatureRole: null
+                      territorialHeadquarters: []
+                    roles: []
+                    scopes: []
+                    authorizedModules: []
+                    summaryCounters:
+                      notificationsCount: 0
+                      openTicketsCount: 0
+                      pendingValidationsCount: 0
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+  /security/v1/authz/users/{username}/permissions:
+    get:
+      tags:
+        - Authorization
+      summary: Consultar permisos vigentes de un usuario por username/subject (M2M)
+      description: >
+        Endpoint interno consumido via WebClient por los microservicios de dominio
+        (sitesinventory, pangea, ticketera, fija, masdespliegue) con cache Caffeine de 60s
+        e invalidacion via EventBridge/SQS (Acuerdo A-6).
+      operationId: getUserPermissions
+      parameters:
+        - name: username
+          in: path
+          required: true
+          description: Identificador de login / externalSubject del usuario
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 150
+        - $ref: '#/components/parameters/UnicaServiceId'
+        - $ref: '#/components/parameters/UnicaPid'
+        - $ref: '#/components/parameters/UnicaApplication'
+        - $ref: '#/components/parameters/UnicaUser'
+      responses:
+        '200':
+          description: Permisos vigentes del usuario
+          headers:
+            UNICA-ServiceId:
+              $ref: '#/components/headers/UnicaServiceIdResponse'
+            UNICA-PID:
+              $ref: '#/components/headers/UnicaPidResponse'
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPermissionsResponse'
+              example:
+                userId: 1
+                username: calvarado
+                active: true
+                tenant:
+                  type: INTERNAL
+                  eeccId: null
+                  eeccCode: TDP
+                  eeccName: Integratel / Telefonica del Peru
+                operationalAttributes:
+                  budgetValidationLevel: NIVEL_2
+                  digitalSignatureRole: ROL_2_JEFE_TDP
+                  territorialHeadquarters:
+                    - LIMA_CENTRO
+                    - AREQUIPA
+                roles:
+                  - ROLE_GESTOR_INTEGRATEL
+                scopes:
+                  - usuarios:profile:read
+                  - fija:itemplan:create
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Token JWT emitido por Amazon Cognito (federado con Microsoft Entra ID)
+
+  parameters:
+    UnicaServiceId:
+      name: UNICA-ServiceId
+      in: header
+      required: true
+      description: Identificador UUID v4 unico por cada peticion HTTP
+      schema:
+        type: string
+        format: uuid
+    UnicaPid:
+      name: UNICA-PID
+      in: header
+      required: true
+      description: Identificador UUID v4 de correlacion de flujo/sesion
+      schema:
+        type: string
+        format: uuid
+    UnicaApplication:
+      name: UNICA-Application
+      in: header
+      required: true
+      description: Nombre de la aplicacion o microservicio invocante
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 80
+    UnicaUser:
+      name: UNICA-User
+      in: header
+      required: true
+      description: Identificador del usuario o cuenta tecnica que origina la peticion
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 150
+
+  headers:
+    UnicaServiceIdResponse:
+      description: Eco obligatorio del UNICA-ServiceId recibido en el request
+      schema:
+        type: string
+        format: uuid
+    UnicaPidResponse:
+      description: Eco obligatorio del UNICA-PID recibido en el request
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    BadRequest:
+      description: Peticion invalida o cabecera UNICA faltante/malformada
+      headers:
+        UNICA-ServiceId:
+          $ref: '#/components/headers/UnicaServiceIdResponse'
+        UNICA-PID:
+          $ref: '#/components/headers/UnicaPidResponse'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            exceptionId: SVC1000
+            exceptionText: 'Missing mandatory parameter: UNICA-ServiceId'
+            moreInfo: 'Cabecera UNICA-ServiceId es obligatoria y debe ser UUID v4.'
+            userMessage: Missing Mandatory Parameter
+    Unauthorized:
+      description: Credenciales invalidas o token JWT ausente/expirado
+      headers:
+        UNICA-ServiceId:
+          $ref: '#/components/headers/UnicaServiceIdResponse'
+        UNICA-PID:
+          $ref: '#/components/headers/UnicaPidResponse'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            exceptionId: SEC1001
+            exceptionText: The client must authenticate itself to get the requested response
+            moreInfo: Token JWT invalido o expirado.
+            userMessage: This response means "unauthenticated"
+    Forbidden:
+      description: Usuario inactivo o sin autorizacion para el recurso
+      headers:
+        UNICA-ServiceId:
+          $ref: '#/components/headers/UnicaServiceIdResponse'
+        UNICA-PID:
+          $ref: '#/components/headers/UnicaPidResponse'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            exceptionId: SVC1013
+            exceptionText: 'GET Operation is not allowed: Cuenta de usuario INACTIVA'
+            moreInfo: El usuario se encuentra deshabilitado administrativamente.
+            userMessage: Su cuenta se encuentra inactiva en GESOSIS. Contacte al Administrador de Seguridad.
+    NotFound:
+      description: Usuario o recurso no encontrado
+      headers:
+        UNICA-ServiceId:
+          $ref: '#/components/headers/UnicaServiceIdResponse'
+        UNICA-PID:
+          $ref: '#/components/headers/UnicaPidResponse'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            exceptionId: SVC1006
+            exceptionText: 'Resource username does not exist'
+            moreInfo: No se encontro autorizacion para el usuario solicitado.
+            userMessage: Non Existent Resource ID
+    InternalServerError:
+      description: Error interno inesperado del servidor
+      headers:
+        UNICA-ServiceId:
+          $ref: '#/components/headers/UnicaServiceIdResponse'
+        UNICA-PID:
+          $ref: '#/components/headers/UnicaPidResponse'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+          example:
+            exceptionId: SVR1000
+            exceptionText: 'Generic Server Error: Unexpected error'
+            moreInfo: Error interno al procesar la solicitud de seguridad.
+            userMessage: Generic Server Fault
+
+  schemas:
+    LoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          minLength: 2
+          maxLength: 64
+        password:
+          type: string
+          format: password
+          minLength: 4
+          maxLength: 128
+
+    RefreshTokenRequest:
+      type: object
+      required:
+        - username
+        - refreshToken
+      properties:
+        username:
+          type: string
+          minLength: 2
+          maxLength: 64
+        refreshToken:
+          type: string
+          maxLength: 4096
+
+    AuthTokenResponse:
+      type: object
+      required:
+        - accessToken
+        - idToken
+        - refreshToken
+        - tokenType
+        - expiresIn
+      properties:
+        accessToken:
+          type: string
+        idToken:
+          type: string
+        refreshToken:
+          type: string
+        tokenType:
+          type: string
+          example: Bearer
+        expiresIn:
+          type: integer
+          format: int32
+
+    GesosisUserSessionResponse:
+      type: object
+      required:
+        - userId
+        - sub
+        - username
+        - roles
+        - scopes
+        - authorizedModules
+      properties:
+        userId:
+          type: integer
+          format: int64
+        sub:
+          type: string
+        username:
+          type: string
+        displayName:
+          type: string
+          nullable: true
+        initials:
+          type: string
+          nullable: true
+        email:
+          type: string
+          format: email
+          nullable: true
+        primaryRoleLabel:
+          type: string
+          nullable: true
+        tenant:
+          $ref: '#/components/schemas/TenantContextResponse'
+        operationalAttributes:
+          $ref: '#/components/schemas/OperationalAttributesResponse'
+        roles:
+          type: array
+          items:
+            type: string
+        scopes:
+          type: array
+          items:
+            type: string
+        authorizedModules:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuthorizedModuleCardResponse'
+        summaryCounters:
+          $ref: '#/components/schemas/SessionSummaryCountersResponse'
+
+    UserPermissionsResponse:
+      type: object
+      required:
+        - userId
+        - username
+        - active
+        - roles
+        - scopes
+      properties:
+        userId:
+          type: integer
+          format: int64
+        username:
+          type: string
+        active:
+          type: boolean
+        tenant:
+          $ref: '#/components/schemas/TenantContextResponse'
+        operationalAttributes:
+          $ref: '#/components/schemas/OperationalAttributesResponse'
+        roles:
+          type: array
+          items:
+            type: string
+        scopes:
+          type: array
+          items:
+            type: string
+
+    TenantContextResponse:
+      type: object
+      nullable: true
+      properties:
+        type:
+          type: string
+          enum:
+            - INTERNAL
+            - EECC
+            - AUDITOR
+        eeccId:
+          type: integer
+          format: int64
+          nullable: true
+        eeccCode:
+          type: string
+          nullable: true
+        eeccName:
+          type: string
+          nullable: true
+
+    OperationalAttributesResponse:
+      type: object
+      nullable: true
+      properties:
+        budgetValidationLevel:
+          type: string
+          nullable: true
+          enum:
+            - NIVEL_1
+            - NIVEL_2
+            - NIVEL_3
+        digitalSignatureRole:
+          type: string
+          nullable: true
+        territorialHeadquarters:
+          type: array
+          items:
+            type: string
+
+    AuthorizedModuleCardResponse:
+      type: object
+      required:
+        - moduleId
+        - title
+        - route
+        - chips
+      properties:
+        moduleId:
+          type: string
+          enum:
+            - sites-inventory
+            - fija
+            - despliegue
+            - pangea
+            - ticketera
+            - security
+        title:
+          type: string
+        route:
+          type: string
+        chips:
+          type: array
+          items:
+            type: string
+
+    SessionSummaryCountersResponse:
+      type: object
+      nullable: true
+      properties:
+        notificationsCount:
+          type: integer
+          format: int32
+        openTicketsCount:
+          type: integer
+          format: int32
+        pendingValidationsCount:
+          type: integer
+          format: int32
+
+    ApiError:
+      type: object
+      required:
+        - exceptionId
+        - exceptionText
+      properties:
+        exceptionId:
+          type: string
+        exceptionText:
+          type: string
+        moreInfo:
+          type: string
+          nullable: true
+        userMessage:
+          type: string
+          nullable: true
