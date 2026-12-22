@@ -28,6 +28,7 @@ subflows:
   - "bandeja_validacion_pin.md"
   - "bandeja_po_rechazadas_pin.md"
   - "bandeja_ptr_interna_pendiente_pin.md"
+  - "cotizacion_pin_sisego.md"
 ---
 
 # Flujo Oficial de Gestión de Obras de Planta Interna (PIN)

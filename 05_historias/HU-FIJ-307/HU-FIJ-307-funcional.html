@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-307 (Funcional): Rechazo de Cotización con Motivo Obligatorio y Confirmación Estandarizada en Validar Cotización Red</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 560px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Cotización</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-307: Rechazo de Cotización con Motivo Obligatorio</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-307-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Controles UI y Rechazo</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencias Visuales (2)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-307</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Prioridad: Alta</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Exclusivo TDP (16 Perfiles Operativos)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Módulo: VALIDAR COTIZACION</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Rechazo de Cotización con Motivo Obligatorio y Confirmación Estandarizada en Validar Cotización Red</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Dictamen definitivo de rechazo en <code>VALIDAR COTIZACION</code> con captura obligatoria de motivo (<code>RN-VAL-03</code>), retiro inmediato del expediente de la bandeja activa y registro auditable <code>RECHAZO DE COTIZACION</code> / <code>CANCELAR COTIZACION</code> en <code>Consulta Cotización Red</code>.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Gestor de Integratel (TDP) autorizado en VALIDAR COTIZACION (16 perfiles operativos TDP SSOT; 0 perfiles EECC)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Accionar btnRechazarCotizacion, ingresar obligatoriamente el sustento en Motivo de rechazo y confirmar Sí, rechazar! para retirar el expediente de VALIDAR COTIZACION</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Desestimar formalmente cotizaciones inviables registrando el sustento auditable en Consulta Cotización Red y saneando la cola pendiente de validación</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Controles UI y Comportamiento del Rechazo Definitivo</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <strong class="text-slate-900 block text-sm">Cierre Definitivo del Trámite de Cotización</strong>
+              <p class="text-slate-600">A diferencia de la devolución (<code>HU-FIJ-306</code>), retira definitivamente el <code>ItemPlan</code> de <code>VALIDAR COTIZACION</code> cerrando la tramitación sin retornarlo a <code>REGISTRAR COTIZACIÓN</code>.</p>
+              <p class="text-slate-700"><strong>Auditoría:</strong> Queda reflejado bajo situación <code>CANCELAR COTIZACION</code> con evento <code>RECHAZO DE COTIZACION</code> y motivo literal en <code>Historial de acciones</code> de <code>Consulta Cotización Red</code>.</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+              <strong class="text-slate-900 block text-sm">Estandarización TO-BE de Confirmación</strong>
+              <p class="text-slate-600"><strong>AS-IS corroborado:</strong> Modal <em>"Motivo de rechazo"</em> / <em>"Si, rechazar!"</em> y confirmación <em>"Operación éxitosa."</em> / <em>"Se actualizo correctamente!"</em>.</p>
+              <p class="text-slate-700"><strong>TO-BE obligatorio:</strong> Normalizar ortografía (<em>"Sí, rechazar!"</em>, <em>"Operación Exitosa"</em>) e incluir explícitamente el código <code>ITEM PLAN</code> rechazado y la acción de rechazo ejecutada.</p>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-left">Control UI</th>
+                  <th class="px-3 py-2 text-left">Tipo</th>
+                  <th class="px-3 py-2 text-left">Función y Comportamiento Reactivo</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnRechazarCotizacion</td><td class="px-3 py-2">Botón de Fila (Col. ACCIONES)</td><td class="px-3 py-2">Habilitado únicamente para perfiles TDP con permiso de escritura. Abre <code>mdlMotivoRechazo</code> inicializando <code>frmMotivoRechazo</code>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">mdlMotivoRechazo</td><td class="px-3 py-2">Modal de Rechazo</td><td class="px-3 py-2">Título literal <em>"Motivo de rechazo"</em> y subtítulo <em>"Ingrese el motivo del rechazo para continuar."</em>.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">frmMotivoRechazo / txtMotivoRechazo</td><td class="px-3 py-2">Formulario / Área de Texto</td><td class="px-3 py-2">Campo obligatorio (<code>Validators.required</code>, sin solo espacios, máx. 500 caracteres). Bloquea confirmación con <code>MSG-FIJ-845</code> si falta texto.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">btnConfirmarRechazar / btnCancelarRechazo</td><td class="px-3 py-2">Botones de Modal</td><td class="px-3 py-2"><code>Sí, rechazar!</code> activa <code>spnProcesandoRechazo</code>, registra el rechazo definitivo en servidor, asienta <code>RECHAZO DE COTIZACION</code>, retira la fila y abre <code>dlgRechazoExitoso</code>; <code>Cancel</code> descarta el texto sin mutar el expediente.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">dlgRechazoExitoso / btnOkRechazo</td><td class="px-3 py-2">Diálogo de Éxito</td><td class="px-3 py-2">Confirma el rechazo (<code>MSG-FIJ-848</code>) con título <code>Operación Exitosa</code>, código <code>ITEM PLAN</code> y acción de rechazo en TO-BE, botón <code>OK</code> y retiro inmediato de la fila de la grilla.</td></tr>
+                <tr><td class="px-3 py-2 font-mono font-semibold">spnProcesandoRechazo / tstNotificacionAlerta</td><td class="px-3 py-2">Spinner y Toast</td><td class="px-3 py-2">Evita envíos duplicados e informa motivo vacío (<code>MSG-FIJ-845</code>), sesión expirada (<code>MSG-FIJ-841</code>) o acceso denegado (<code>MSG-FIJ-842</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">ID</th>
+                  <th class="px-3 py-2 text-left">Perfil Oficial (SSOT)</th>
+                  <th class="px-3 py-2 text-center">Actor</th>
+                  <th class="px-3 py-2 text-left">Scope JWT</th>
+                  <th class="px-3 py-2 text-left">Atribuciones en Rechazo (HU-FIJ-307)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">104, 110</td><td class="px-3 py-2 font-semibold">DESPLIEGUE_APAGADOS_GESTOR / DESPLIEGUE_REDES_GESTOR</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Rechaza definitivamente cotizaciones inviables de despliegue con motivo obligatorio.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">131, 129, 145, 126, 132</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_* (Sisegos, Vertical, Gestor, Soporte, Jefe)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Desestima expedientes territoriales e ingeniería registrando sustento auditable en historial.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">124, 150, 151</td><td class="px-3 py-2 font-semibold">TERRITORIO_PEX_GESTOR / CERTIFICADOR / HFC_OPERACIONES</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Ejecuta el rechazo formal de propuestas de Planta Externa / HFC inviables.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">114, 115, 121</td><td class="px-3 py-2 font-semibold">OYM_CENTROLIMA_GESTOR / OYM_NORORIENTE_GESTOR / OYM_JEFE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Desestima cotizaciones O&amp;M inviables dejando constancia <code>RECHAZO DE COTIZACION</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">146, 106, 149</td><td class="px-3 py-2 font-semibold">PLANACCESOS_TRANSPORTE_GESTOR / DESPLIEGUE_SOPORTE / TI_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor / Soporte TDP</span></td><td class="px-3 py-2 font-mono">fija:validar_cotizacion_red:write</td><td class="px-3 py-2">Rechaza expedientes de planificación/transporte y brinda soporte operativo controlado.</td></tr>
+                <tr class="bg-slate-50"><td class="px-3 py-2 text-center font-mono">161 / EECC</td><td class="px-3 py-2 font-semibold">SEGOPE_SOD_ANALISTA y Empresas Colaboradoras (EECC)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold">Restringido SoD</span></td><td class="px-3 py-2 font-mono">Sin permiso write</td><td class="px-3 py-2"><strong>Bloqueados para rechazar:</strong> SEGOPE solo audita; la EECC consulta posteriormente el motivo en <code>Consulta Cotización Red</code> (<code>MSG-FIJ-842</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code>: Control RBAC exclusivo para Gestores TDP con scope <code>fija:validar_cotizacion_red:write</code> (<code>MSG-FIJ-841</code>, <code>MSG-FIJ-842</code>).</li>
+            <li><code>RN-GLO-002</code>: Asienta de forma inmutable <code>RECHAZO DE COTIZACION</code>, fecha/hora, Gestor TDP y motivo literal en <code>Historial de acciones</code> de <code>Consulta Cotización Red</code> preservando <code>USUARIO ENVIO</code> y <code>FECHA ENVIO</code> de la EECC.</li>
+            <li><code>RN-FIJ-001</code>: Retira inmediatamente el <code>ItemPlan</code> de <code>VALIDAR COTIZACION</code> reflejándolo bajo situación <code>CANCELAR COTIZACION</code> en <code>Consulta Cotización Red</code>.</li>
+            <li><code>RN-VAL-03</code>: Justificación obligatoria no vacía ni solo espacios (máx. 500 caracteres) antes de confirmar <code>Sí, rechazar!</code> (<code>MSG-FIJ-845</code>: <em>"Debe ingresar un motivo."</em>).</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Captura de Justificación Obligatoria"]
+        A(["🟢 Inicio: Gestor TDP pulsa btnRechazarCotizacion"]) --> B["Abrir mdlMotivoRechazo: Motivo de rechazo"]
+        B --> C{"¿Confirma Sí, rechazar!?"}
+        C -- "Cancel" --> C1(["🔴 Fin: Modal cerrado y fila intacta"])
+        C -- "Sí" --> D{"¿Motivo no vacío (1..500 car.)?"}
+        D -- "No" --> D1["Bloquear con MSG-FIJ-845: Debe ingresar un motivo."]
+        D1 --> B
+    end
+    subgraph S2 ["2. Seguridad y Cierre Definitivo"]
+        D -- "Sí" --> E["Activar spnProcesandoRechazo y validar TDP write"]
+        E --> F{"¿Sesión activa y perfil TDP autorizado?"}
+        F -- "No" --> F1(["🔴 Bloqueo: MSG-FIJ-841 / MSG-FIJ-842"])
+        F -- "Sí" --> G["Cerrar cotización bajo situación CANCELAR COTIZACION"]
+        G --> H["Registrar RECHAZO DE COTIZACION con motivo en Historial"]
+    end
+    subgraph S3 ["3. Confirmación TO-BE y Retiro de Grilla"]
+        H --> I["Mostrar dlgRechazoExitoso TO-BE con ITEM PLAN (MSG-FIJ-848)"]
+        I --> J(["🔴 Fin: Fila retirada de VALIDAR COTIZACION"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-307 @smoke @happy_path
+Escenario: Rechazo exitoso de cotización con motivo obligatorio y confirmación estandarizada TO-BE
+  Dado que un Gestor TDP visualiza un ItemPlan pendiente en "VALIDAR COTIZACION"
+  Cuando acciona "btnRechazarCotizacion", ingresa la justificación en "txtMotivoRechazo" y pulsa "btnConfirmarRechazar" ("Sí, rechazar!")
+  Entonces se muestra "dlgRechazoExitoso" ("Operación Exitosa") indicando el código de ItemPlan y la acción de rechazo (TO-BE)
+  Y al pulsar "OK" el expediente se retira de "VALIDAR COTIZACION" y queda reflejado como rechazado ("CANCELAR COTIZACION" / "RECHAZO DE COTIZACION") con el motivo en "Consulta Cotización Red".
+
+@HU-FIJ-307 @negative @validation
+Escenario: Bloqueo de rechazo cuando el campo de motivo se deja vacío
+  Dado que el Gestor TDP abrió "mdlMotivoRechazo"
+  Cuando deja vacío "txtMotivoRechazo" y pulsa "btnConfirmarRechazar" ("Sí, rechazar!")
+  Entonces el sistema bloquea la transacción y despliega "MSG-FIJ-845": "Debe ingresar un motivo."
+
+@HU-FIJ-307 @negative @business_rule
+Escenario: Bloqueo de rechazo ante intento de invocación por usuario EECC
+  Dado que un usuario EECC intenta invocar el servicio de rechazo de validación
+  Cuando el backend verifica "custom:tipo_actor"
+  Entonces rechaza la petición con HTTP 403 Forbidden y retorna "MSG-FIJ-842".
+
+@HU-FIJ-307 @alternative @cancel
+Escenario: Cancelación del modal Motivo de rechazo preservando el expediente en validación
+  Dado que el Gestor TDP digitó un texto parcial en "txtMotivoRechazo"
+  Cuando pulsa "btnCancelarRechazo" ("Cancel")
+  Entonces el modal se cierra sin rechazar la cotización y mantiene la fila pendiente en "VALIDAR COTIZACION".</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales Corroboradas (AS-IS)</h2>
+          </div>
+          <div class="space-y-6">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Modal "Motivo de rechazo" sobre ItemPlan 25-1365196657 (texto de prueba y botones Si, rechazar! / Cancel)</figcaption>
+              <img src="assets/Motivo%20de%20rechazo.png" alt="Modal Motivo de rechazo en VALIDAR COTIZACION" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">2. Confirmación "Operación éxitosa." y retiro inmediato de la fila 25-1365196657 de la grilla</figcaption>
+              <img src="assets/Mensaje%20de%20confirmaci%C3%B3n.png" alt="Mensaje de confirmación de rechazo exitoso y retiro de fila" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-307</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

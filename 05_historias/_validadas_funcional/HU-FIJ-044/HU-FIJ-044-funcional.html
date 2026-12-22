@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-044 (Funcional): Consulta Histórica Multicriterio (10 Filtros), Grilla de 25 Columnas Corregida (Sin Lápiz EECC) y Exportación en CONSULTA SISEGO</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 560px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Cotización</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-044: Consulta Histórica en CONSULTA SISEGO</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-044-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Filtros (10) y Grilla (25 Col.)</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencias Visuales (3)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-044</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">100% Solo Lectura TO-BE (Sin Edición EECC)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Ruta: /getConsultaCotizacionInd</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Consulta Histórica Multicriterio (10 Filtros), Grilla de 25 Columnas Corregida (Sin Lápiz EECC) y Exportación en CONSULTA SISEGO</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Repositorio histórico de solo lectura <code>CONSULTA SISEGO</code> con 10 filtros literales, validación de fechas, grilla de 25 columnas con cabeceras <code>METROS TENDIDO AÉREO</code> / <code>METROS TENDIDO SUBTERRÁNEO</code> corregidas, eliminación definitiva de edición de EECC y exportación <code>.xlsx</code> / <code>.csv</code>.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Gestor de Integratel (TDP — 8 perfiles) o Empresa Colaboradora (EECC — 1 perfil)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Consultar históricamente cotizaciones de Sisegos con 10 filtros literales, auditar las 25 columnas corregidas (sin edición EECC) y exportar resultados</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Auditar de extremo a extremo la evolución histórica hasta la generación de ITEMPLAN asegurando solo lectura 100% en TO-BE</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Filtros Superiores (10) y Grilla Principal (25 Columnas)</h2>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">1. SISEGO</strong><span class="text-slate-600">Texto libre (ej. 2026-11-384732)</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">2. CÓDIGO COTIZACIÓN</strong><span class="text-slate-600">Código CL (ej. CL-487462)</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">3. SUB PROYECTO</strong><span class="text-slate-600">Selector catálogo aplicable</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">4. SITUACIÓN</strong><span class="text-slate-600">PDT COTIZACIÓN, PDT APROBACIÓN, APROBADOS, PDT CONFIRMACIÓN</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">5. EECC</strong><span class="text-slate-600">Fija en EECC; abierta en TDP</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">6. JEFATURA</strong><span class="text-slate-600">Demarcación territorial</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">7. STATUS BAND. CONF.</strong><span class="text-slate-600">VALIDADO / RECHAZADO</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">8. ITEMPLAN</strong><span class="text-slate-600">Obra aprobada (ej. 26-9910074112)</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">9. Fecha Inicio</strong><span class="text-slate-600">dd/mm/aaaa (&le; Fecha Fin)</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">10. Fecha Fin</strong><span class="text-slate-600">dd/mm/aaaa (MSG-FIJ-854 si invertido)</span></div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">#</th>
+                  <th class="px-3 py-2 text-left">Columnas Oficiales TO-BE</th>
+                  <th class="px-3 py-2 text-left">Controles UI</th>
+                  <th class="px-3 py-2 text-left">Comportamiento y Depuración TO-BE</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-bold">1</td><td class="px-3 py-2 font-semibold">ACCIÓN</td><td class="px-3 py-2 font-mono">btnDescargarAdjuntos, btnSimuladorOptimalRoute, btnVerDetalleCotizacion, btnVerLogCotizacion</td><td class="px-3 py-2">Únicamente 4 acciones de solo lectura (descarga <code>.zip</code> oculta en <code>PDT COTIZACIÓN</code>). <strong>Sin botón de edición de EECC en TO-BE (RN-GLO-002).</strong></td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">2–6</td><td class="px-3 py-2 font-semibold">CÓDIGO, ITEMPLAN, SISEGO, CLIENTE, DESCRIPCIÓN</td><td class="px-3 py-2 font-mono">lblCodigo..lblDescripcion</td><td class="px-3 py-2"><code>ITEMPLAN</code> vacío hasta alcanzar <code>APROBADO</code> (<code>RN-FIJ-001</code>). Ej. <code>CL-487462</code> / <code>2026-11-384732</code> / <code>VOLCAN COMPANIA MINERA S.A.A.</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">7–12</td><td class="px-3 py-2 font-semibold">FECHA REGISTRO, LON, LAT, DEPARTAMENTO, SEGMENTO, ESTADO</td><td class="px-3 py-2 font-mono">lblFechaRegistro..bdgEstado</td><td class="px-3 py-2">Marca temporal, coordenadas geográficas (<code>-76.517736</code>, <code>-11.153502</code>), departamento (<code>Lima</code>), segmento (<code>Empresas</code>) y estado vigente.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">13–14</td><td class="px-3 py-2 font-semibold">TIPO REQ., EECC</td><td class="px-3 py-2 font-mono">lblTipoReq, lblEecc</td><td class="px-3 py-2">Tipología (ej. <code>Fibra Optica</code>) y contrata asignada (ej. <code>LARI</code>, <code>COBRA</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">15–16</td><td class="px-3 py-2 font-semibold">METROS TENDIDO AÉREO, METROS TENDIDO SUBTERRÁNEO</td><td class="px-3 py-2 font-mono">lblMetrosTendidoAereo, lblMetrosTendidoSubterraneo</td><td class="px-3 py-2"><strong>Corrección ortográfica TO-BE (RN-FIJ-019):</strong> corrige <code>METREO TENDIDO AEREO</code> / <code>METREO TENDIDO SUBTERRANEO</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">17–22</td><td class="px-3 py-2 font-semibold">COSTO MAT., COSTO MO, COSTO DISEÑO, COSTO EXP. SEIA, COSTO ADICIONAL RURAL, COSTO TOTAL</td><td class="px-3 py-2 font-mono">lblCostoMat..lblCostoTotal</td><td class="px-3 py-2">Desglose de 6 rubros económicos (<code>COSTO MAT.</code> y <code>COSTO MO</code> en <code>0</code> durante <code>PDT COTIZACIÓN</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">23–25</td><td class="px-3 py-2 font-semibold">PAQUETIZADO, USUARIO ENVÍO COTIZACIÓN, FECHA ENVÍO COTIZACIÓN</td><td class="px-3 py-2 font-mono">lblPaquetizado, lblUsuarioEnvioCotizacion, lblFechaEnvioCotizacion</td><td class="px-3 py-2">Indicador <code>SI</code> / <code>NO</code> y trazabilidad de envío (tildes normalizadas en TO-BE; vacías en <code>PDT COTIZACIÓN</code>).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">ID</th>
+                  <th class="px-3 py-2 text-left">Perfil Oficial (SSOT)</th>
+                  <th class="px-3 py-2 text-center">Tipo</th>
+                  <th class="px-3 py-2 text-left">Scope OAuth2</th>
+                  <th class="px-3 py-2 text-left">Atribuciones (Solo Lectura TO-BE)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">131 / 111 / 145 / 126 / 132 / 151 / 106</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_SISEGOS_GESTOR, IMPLANTACION_SISEGOS_GESTOR, TERRITORIO_INGENIERIA_GESTOR, TERRITORIO_INGENIERIA_SOPORTE, TERRITORIO_INGENIERIA_JEFE, TERRITORIO_PEX_HFC_OPERACIONES, DESPLIEGUE_SOPORTE (7 perfiles TDP)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 font-semibold">Gestor TDP</span></td><td class="px-3 py-2 font-mono">fija:consulta_sisego:read</td><td class="px-3 py-2">Consulta histórica multizonal de todas las EECC, auditoría de las 25 columnas, exportación y acceso a modales/descarga solo lectura. Sin facultad de editar EECC.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">149</td><td class="px-3 py-2 font-semibold">TI_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Soporte TI</span></td><td class="px-3 py-2 font-mono">fija:admin:soporte</td><td class="px-3 py-2">Auditoría técnica integral y verificación transversal de trazabilidad en modo solo lectura.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">127</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_CONTRATAS</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">EECC</span></td><td class="px-3 py-2 font-mono">fija:eecc_consulta_sisego:read</td><td class="px-3 py-2">Consulta histórica, visualización de 25 columnas y exportación acotada exclusivamente a su propia contrata (<code>cboEecc</code> bloqueado).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code>: Control RBAC dual e inmutabilidad histórica en solo lectura (<code>MSG-FIJ-851</code>, <code>MSG-FIJ-852</code>).</li>
+            <li><code>RN-GLO-002</code>: Depuración TO-BE — eliminación definitiva del control AS-IS de edición de EECC en <code>ACCIÓN</code> y bloqueo de cualquier mutación.</li>
+            <li><code>RN-FIJ-001</code>: Consistencia de <code>ITEMPLAN</code> vacío hasta alcanzar estado <code>APROBADO</code> en Web Smart.</li>
+            <li><code>RN-FIJ-017</code>: Aislamiento ABAC obligatorio por empresa colaboradora en sesiones EECC (<code>cboEecc</code> bloqueado).</li>
+            <li><code>RN-FIJ-019</code>: Desglose de 6 rubros económicos y homologación ortográfica a <code>METROS TENDIDO AÉREO</code> y <code>METROS TENDIDO SUBTERRÁNEO</code>.</li>
+            <li><strong>Mensajería operativa adicional:</strong> <code>MSG-FIJ-853</code> (sin coincidencias), <code>MSG-FIJ-854</code> (Fecha Inicio mayor a Fecha Fin), <code>MSG-FIJ-856</code> (error técnico en consulta o exportación).</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Acceso Dual y Panel de 10 Filtros"]
+        A(["🟢 Inicio: Accede a CONSULTA SISEGO"]) --> B{"¿Sesión y scope vigentes?"}
+        B -- "No" --> C["🔴 Bloqueo: MSG-FIJ-851 / MSG-FIJ-852"]
+        B -- "Sí" --> D["Mostrar 10 filtros y grilla vacía (EECC fija su empresa)"]
+        D --> E{"¿Fecha Inicio &lt;= Fecha Fin?"}
+        E -- "No" --> F["Mostrar alerta MSG-FIJ-854"]
+        F --> D
+        E -- "Sí" --> G["Accionar Consultar (btnConsultar)"]
+    end
+    subgraph S2 ["2. Grilla de 25 Columnas (TO-BE sin Edición EECC)"]
+        G --> H{"¿Existen registros?"}
+        H -- "No" --> I["Mostrar estado vacío MSG-FIJ-853"]
+        H -- "Sí" --> J["Desplegar 25 columnas con METROS corregido (15 Registros + Buscar + Excel/CSV)"]
+        J --> K["Acciones solo lectura: HU-FIJ-309, HU-FIJ-310, HU-FIJ-311 (ZIP oculto en PDT COTIZACIÓN)"]
+        K --> L(["🔴 Fin: Auditoría Histórica Solo Lectura"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-044 @smoke @happy_path
+Escenario: Consulta histórica con 10 filtros, 25 columnas corregidas y sin botón de editar EECC
+  Dado que un Gestor TDP o usuario EECC con scope autorizado accede a "CONSULTA SISEGO"
+  Cuando selecciona "APROBADOS" en "cboSituacion", "VALIDADO" en "cboStatusBandejaConfirmacion" y un rango válido en "dtpFechaInicio" / "dtpFechaFin" y pulsa "btnConsultar"
+  Entonces "tblConsultaSisego" despliega 25 columnas paginadas en "15 Registros" por defecto
+  Y presenta las cabeceras corregidas "METROS TENDIDO AÉREO" y "METROS TENDIDO SUBTERRÁNEO"
+  Y en la columna "ACCIÓN" no renderiza ningún control de edición de EECC.
+
+@HU-FIJ-044 @negative @validation
+Escenario: Bloqueo de búsqueda cuando Fecha Inicio supera a Fecha Fin o consulta sin coincidencias
+  Dado que el usuario ingresa en "dtpFechaInicio" una fecha mayor a "dtpFechaFin"
+  Cuando acciona "btnConsultar"
+  Entonces el sistema bloquea la consulta y muestra "MSG-FIJ-854": "La Fecha Inicio no puede ser mayor a la Fecha Fin."
+  Y si los filtros válidos no arrojan registros muestra "MSG-FIJ-853".
+
+@HU-FIJ-044 @negative @business_rule
+Escenario: Aislamiento ABAC por EECC y rechazo de acceso sin scope autorizado
+  Dado que un usuario EECC consulta "CONSULTA SISEGO"
+  Entonces "cboEecc" permanece restringido a su propia empresa y solo visualiza sus cotizaciones
+  Y un usuario sin scopes "fija:consulta_sisego:read" ni "fija:eecc_consulta_sisego:read" recibe bloqueo con "MSG-FIJ-852".</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales Corroboradas (AS-IS)</h2>
+          </div>
+          <div class="space-y-6">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Panel de 10 Filtros y Estado Inicial Vacío (CONSULTA SISEGO)</figcaption>
+              <img src="assets/Filtros.png" alt="Panel de 10 Filtros y Estado Inicial CONSULTA SISEGO" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">2. Grilla Principal — Columnas 1 a 12 (ACCIÓN a ESTADO en PDT COTIZACIÓN)</figcaption>
+              <img src="assets/Grilla.png" alt="Grilla Principal Columnas 1 a 12 CONSULTA SISEGO" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">3. Grilla Principal — Columnas 13 a 25 (TIPO REQ. a FECHA ENVIO COTIZACIÓN)</figcaption>
+              <img src="assets/Campos%20derecha.png" alt="Grilla Principal Columnas 13 a 25 CONSULTA SISEGO" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-044</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

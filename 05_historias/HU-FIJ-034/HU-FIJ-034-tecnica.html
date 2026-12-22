@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-034 (Técnica): Registro y Envío de Cotización Individual de Sisegos con Cálculos Automáticos y Adjuntos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/svg-pan-zoom@3.6.1/dist/svg-pan-zoom.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .mermaid-container { position: relative; width: 100%; height: 500px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 1rem; overflow: hidden; }
+    .zoom-controls { position: absolute; top: 12px; right: 12px; z-index: 20; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 4px; border-radius: 8px; }
+    .zoom-btn { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-weight: bold; background: white; border: 1px solid #e2e8f0; border-radius: 6px; cursor: pointer; }
+    @media print { .no-print { display: none !important; } .mermaid-container { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-blue-100 text-blue-700">Especificación Técnica · Spring Boot 3</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-034: Registro y Envío de Cotización Individual (Sisegos)</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-034-funcional.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">📋 Ver Especificación Funcional</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Técnico</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Alcance, S3 y Seguridad CoE</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Endpoints OpenAPI y Payloads</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Modelo DDL y ERD</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Diagrama de Secuencia E2E</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">Microservicio: ms-fija-cotizacion</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Aurora Writer + Outbox MSK</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">S3 Presigned &le; 40 MB (SSE-S3)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">OAuth2 + ABAC + Anti-Mass Assignment</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Especificación Técnica: Registro y Envío de Cotización Individual (Sisegos)</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Arquitectura transaccional en Aurora PostgreSQL Writer con recálculo autoritativo de <code>INC(PMA)</code>, zona rural (<code>25,000</code>) y <code>COSTO TOTAL S./</code>, carga segura de 3 adjuntos de hasta <code>40 MB</code> en Amazon S3 y publicación Outbox hacia Amazon MSK.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Alcance General, Seguridad y Lineamientos CoE</h2>
+          </div>
+          <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
+            <li><strong>Aislamiento EECC + SoD (OWASP API1/API5):</strong> Exige <code>SCOPE_fija:cotizacion_sisego:write</code>, <code>custom:tipo_actor == "EECC"</code> y coincidencia de <code>custom:eecc_id</code> con la contrata asignada al <code>CL</code>.</li>
+            <li><strong>Recálculo Autoritativo (Anti-Mass Assignment):</strong> El backend fuerza <code>costoExpedienteEiaCiraPmea = 0</code>, ignora campos bloqueados (<code>SEIA</code>, <code>MML, MTC</code>) y recalcula <code>duracionDias</code> (105/210), <code>costoAdicionalesZonaRural</code> (25,000/0) y <code>costoTotal</code>.</li>
+            <li><strong>Adjuntos &le; 40 MB (CoE Multimedia Doc. 21):</strong> Subida directa recomendada vía S3 Presigned PUT URLs (superando el tope REST estándar de 25 MB), verificación de <em>magic bytes</em>, bloqueo de ejecutables, prefijos UUID y escaneo GuardDuty S3.</li>
+            <li><strong>Transición ACID + Outbox MSK:</strong> <code>SELECT ... FOR UPDATE</code> valida <code>PDT COTIZACIÓN</code>, transiciona a <code>PDT CONFIRMACIÓN</code> y publica <code>fija.cotizacion.sisego-enviada.v1</code> (CloudEvents v1.0).</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+            <h2 class="text-xl font-bold text-slate-900">5. Endpoints OpenAPI y Payloads</h2>
+          </div>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-emerald-700">GET</span> /api/v1/fija/cotizaciones-sisego/individual/{codigoCl}</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-blue-700">POST</span> /api/v1/fija/cotizaciones-sisego/individual/{codigoCl}/adjuntos/presigned-url</div>
+            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200"><span class="font-bold text-blue-700">POST</span> /api/v1/fija/cotizaciones-sisego/individual/{codigoCl}/enviar</div>
+          </div>
+          <pre class="bg-slate-900 text-emerald-300 p-4 rounded-xl text-xs overflow-x-auto"><code>{
+  "codigoCl": "CL-480672",
+  "codigoSisego": "2025-05-359071",
+  "estado": "PDT CONFIRMACIÓN",
+  "bandConfirmacion": null,
+  "fechaEnvioCotizacion": null,
+  "usuarioEnvioCotizacion": null,
+  "calculosAplicados": {
+    "requiereAprobIncPma": true,
+    "duracionDias": 105,
+    "costoObraCivil": 12500.00,
+    "costoMateriales": 4800.00,
+    "costoManoObra": 5063.00,
+    "costoExpedienteEiaCiraPmea": 0.00,
+    "costoAdicionalesZonaRural": 25000.00,
+    "costoTotal": 47363.00
+  },
+  "messageCode": "MSG-FIJ-770",
+  "message": "Cotización enviada exitosamente a la Bandeja de Confirmación."
+}</code></pre>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+              <h2 class="text-xl font-bold text-slate-900">8. Modelo de Datos y Persistencia (ERD)</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Pan &amp; Zoom disponible</span>
+          </div>
+          <div class="mermaid-container" id="erd-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('erd-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('erd-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('erd-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="erd-svg">
+erDiagram
+    COTIZACION_SISEGO ||--|| COTIZACION_SISEGO_FICHA_TECNICA : "ficha inmutable (17 cols)"
+    COTIZACION_SISEGO ||--o| COTIZACION_SISEGO_DETALLE : "propuesta (24 campos)"
+    COTIZACION_SISEGO ||--o{ COTIZACION_SISEGO_ADJUNTO : "3 sustentos S3"
+    COTIZACION_SISEGO ||--o{ COTIZACION_SISEGO_OUTBOX : "evento MSK"
+    COTIZACION_SISEGO {
+        bigint id_cotizacion PK
+        varchar codigo_cl UK
+        varchar codigo_sisego
+        int id_empresa_colab FK
+        numeric costo_mat
+        numeric costo_mo
+        varchar estado
+    }
+    COTIZACION_SISEGO_FICHA_TECNICA {
+        bigint id_cotizacion PK
+        varchar cliente
+        varchar acceso_cliente
+        varchar tendido_externo
+        varchar tipo_cliente
+        numeric latitud
+        numeric longitud
+        varchar nombre_estudio
+    }
+    COTIZACION_SISEGO_DETALLE {
+        bigint id_detalle PK
+        bigint id_cotizacion UK
+        boolean flg_ebc
+        boolean flg_requiere_aprob_inc_pma
+        int duracion_dias
+        varchar tipo_diseno
+        numeric costo_obra_civil
+        numeric costo_materiales
+        numeric costo_mano_obra
+        numeric costo_adicionales_zona_rural
+        numeric costo_total
+    }
+    COTIZACION_SISEGO_ADJUNTO {
+        bigint id_adjunto PK
+        bigint id_cotizacion FK
+        varchar tipo_adjunto
+        varchar s3_key UK
+        bigint tamano_bytes
+        varchar sha256_checksum
+    }
+    COTIZACION_SISEGO_OUTBOX {
+        uuid id_evento PK
+        varchar aggregate_id
+        varchar event_type
+        jsonb payload
+        boolean publicado
+    }
+            </pre>
+          </div>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+              <h2 class="text-xl font-bold text-slate-900">9. Diagrama de Secuencia E2E</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Secuencia E2E Nativa (Pan &amp; Zoom)</span>
+          </div>
+          <div class="mermaid-container" id="seq-container">
+            <div class="zoom-controls">
+              <button class="zoom-btn" onclick="zoomIn('seq-svg')">+</button>
+              <button class="zoom-btn" onclick="zoomOut('seq-svg')">-</button>
+              <button class="zoom-btn" onclick="resetZoom('seq-svg')">⟲</button>
+            </div>
+            <pre class="mermaid text-xs" id="seq-svg">
+sequenceDiagram
+    autonumber
+    actor EECC as EECC
+    participant UI as Angular 18 SPA
+    participant GW as AWS API Gateway
+    participant MS as ms-fija-cotizacion
+    participant S3 as Amazon S3
+    participant DB as Aurora Writer
+    participant MSK as Amazon MSK
+
+    EECC->>UI: Abre formulario desde CL-480672 (PDT COTIZACIÓN)
+    UI->>GW: GET /individual/CL-480672 (JWT)
+    GW->>MS: Valida SCOPE_write y custom:eecc_id
+    MS->>DB: Consulta ficha (17 cols) y catálogos
+    MS-->>UI: 200 OK (Formulario habilitado)
+    EECC->>UI: Completa 24 campos, carga 3 archivos (max 40 MB) y confirma "Sí, guardar los datos"
+    UI->>GW: POST /individual/CL-480672/adjuntos/presigned-url (x3)
+    GW->>MS: Emite Presigned PUT URLs (UUID, SSE-S3)
+    UI->>S3: PUT directo PERFIL, SISEGO COTIZADO, RUTAS (KMZ)
+    UI->>GW: POST /individual/CL-480672/enviar
+    GW->>MS: Recalcula INC(PMA), zona rural y COSTO TOTAL S./
+    MS->>DB: TX ACID: UPDATE PDT CONFIRMACIÓN + INSERT detalle, adjuntos, outbox
+    DB-->>MS: Commit OK
+    MS-->>UI: 200 OK (MSG-FIJ-770 -> Retorno HU-FIJ-033)
+    MS->>MSK: Outbox Relay publica fija.cotizacion.sisego-enviada.v1
+            </pre>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Técnico HU-FIJ-034</footer>
+
+  <script>
+    const panZoomInstances = {};
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
+    window.addEventListener('load', () => { setTimeout(() => { const svgElements = document.querySelectorAll('.mermaid-container svg'); svgElements.forEach((svg) => { const id = svg.id || 'svg-' + Math.random().toString(36).substr(2,9); svg.id = id; try { panZoomInstances[id] = svgPanZoom(svg, { zoomEnabled: true, controlIconsEnabled: false, fit: true, center: true, minZoom: 0.2, maxZoom: 10 }); } catch(e){console.warn(e);} }); }, 600); });
+    function getTarget(id) { const el = document.getElementById(id); return el ? el.querySelector('svg') : null; }
+    function zoomIn(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomIn(); }
+    function zoomOut(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) panZoomInstances[s.id].zoomOut(); }
+    function resetZoom(id){ const s = getTarget(id); if (s && panZoomInstances[s.id]) { panZoomInstances[s.id].resetZoom(); panZoomInstances[s.id].center(); } }
+  </script>
+</body>
+</html>
