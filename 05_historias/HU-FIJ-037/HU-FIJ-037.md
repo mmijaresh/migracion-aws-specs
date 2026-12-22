@@ -16,9 +16,9 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-001"
   - "RN-FIJ-019"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -29,7 +29,7 @@ technical_stack:
 
 # HU-FIJ-037 — Consulta con Carga Inicial Predeterminada, Filtrado Multicriterio y Exportación en Bandeja Confirmar Cotización
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-GETBANDEJAVALIDCOTIZACION`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-bandeja_validacion_cotizacion_sisegos.md)  
 > **Documentos Relacionados:** [HU-FIJ-037-funcional.md](HU-FIJ-037-funcional.md) | [HU-FIJ-037-tecnica.md](HU-FIJ-037-tecnica.md)
 

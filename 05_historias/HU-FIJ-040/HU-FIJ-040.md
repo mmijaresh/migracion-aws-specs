@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-FIJ-002"
   - "RN-COT-01"
   - "RN-COT-02"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -30,7 +30,7 @@ technical_stack:
 
 # HU-FIJ-040 — Consulta de Vista Dual con 4 Filtros, Grilla de 16 Columnas y Exportación en Registrar Cotización
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-RECOTI`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-registro_cotizacion_red.md)  
 > **Documentos Relacionados:** [HU-FIJ-040-funcional.md](HU-FIJ-040-funcional.md) | [HU-FIJ-040-tecnica.md](HU-FIJ-040-tecnica.md)
 

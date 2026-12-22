@@ -19,9 +19,9 @@ applicable_business_rules:
   - "RN-FIJ-017"
   - "RN-FIJ-018"
   - "RN-FIJ-020"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -32,7 +32,7 @@ technical_stack:
 
 # HU-FIJ-043 — Bandeja Directa Exclusiva TDP de Validación Mayorista (Sin Filtros Superiores, 15 Columnas con DURACIÓN) y Acciones Heredadas
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-GETVALIDARCOTIZACIONPEX`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/mayorista.md)  
 > **Documentos Relacionados:** [HU-FIJ-043-funcional.md](HU-FIJ-043-funcional.md) | [HU-FIJ-043-tecnica.md](HU-FIJ-043-tecnica.md)
 

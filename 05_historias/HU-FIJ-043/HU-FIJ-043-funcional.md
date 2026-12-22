@@ -18,9 +18,9 @@ applicable_business_rules:
   - "RN-FIJ-017"
   - "RN-FIJ-018"
   - "RN-FIJ-020"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-043 — Especificación Funcional: Bandeja Directa Exclusiva TDP de Validación Mayorista (Sin Filtros Superiores, 15 Columnas con DURACIÓN) y Acciones Heredadas
@@ -29,8 +29,8 @@ last_updated: "2026-12-21"
 > **Módulo:** HubLean → Despliegue Fija → Cotización → `VALIDAR COTIZACIÓN MAYORISTA` (`/getValidarCotizacionPex`)  
 > **Flujo Origen:** [`FL-FIJ-RT-GETVALIDARCOTIZACIONPEX`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/mayorista.md)  
 > **Épica Relacionada:** `HL-133` (Despliegue Fija — Cotización)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-043.md](HU-FIJ-043.md) | [HU-FIJ-043-tecnica.md](HU-FIJ-043-tecnica.md)
 
 ---

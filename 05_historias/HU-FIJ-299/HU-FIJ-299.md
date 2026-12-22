@@ -18,9 +18,9 @@ applicable_business_rules:
   - "RN-FIJ-016"
   - "RN-FIJ-017"
   - "RN-FIJ-018"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -31,7 +31,7 @@ technical_stack:
 
 # HU-FIJ-299 — Descarga de Evidencias en ZIP por Estado y Auditoría en Modal Historial de Acciones de Consulta Cotización de Red
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-BANDEJACOTIZACIONRED`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-consulta_cotizacion_red.md)  
 > **Documentos Relacionados:** [HU-FIJ-299-funcional.md](HU-FIJ-299-funcional.md) | [HU-FIJ-299-tecnica.md](HU-FIJ-299-tecnica.md)
 

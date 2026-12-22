@@ -14,9 +14,9 @@ prerequisites:
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Medium"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -27,7 +27,7 @@ technical_stack:
 
 # HU-FIJ-303 — Auditoría Cronológica en Modal Historial de Acciones (4 Columnas) de Registrar Cotización
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-RECOTI`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-registro_cotizacion_red.md) | **Subflujo:** [`FL-FIJ-SUB-040-05`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/registro_cotizacion_red/subflujo_05_auditoria_historial_modal.md)  
 > **Documentos Relacionados:** [HU-FIJ-303-funcional.md](HU-FIJ-303-funcional.md) | [HU-FIJ-303-tecnica.md](HU-FIJ-303-tecnica.md)
 

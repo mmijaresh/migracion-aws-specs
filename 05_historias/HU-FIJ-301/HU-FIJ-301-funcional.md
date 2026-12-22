@@ -15,9 +15,9 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-001"
   - "RN-COT-02"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-301 — Especificación Funcional: Derivación Manual de Custodia a EECC con Confirmación Estandarizada (Solo TDP) en Registrar Cotización
@@ -26,8 +26,8 @@ last_updated: "2026-12-21"
 > **Módulo:** HubLean → Despliegue Fija → Cotización → `REGISTRAR COTIZACION` (`/reCoti`)  
 > **Flujo Origen:** [`FL-FIJ-RT-RECOTI`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-registro_cotizacion_red.md)  
 > **Épica Relacionada:** `HL-133` (Despliegue Fija — Cotización)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-301.md](HU-FIJ-301.md) | [HU-FIJ-301-tecnica.md](HU-FIJ-301-tecnica.md)
 
 ---

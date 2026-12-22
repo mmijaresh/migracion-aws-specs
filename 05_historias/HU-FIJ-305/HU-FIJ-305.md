@@ -18,9 +18,9 @@ applicable_business_rules:
   - "RN-FIJ-001"
   - "RN-FIJ-002"
   - "RN-VAL-02"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Critical"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -31,7 +31,7 @@ technical_stack:
 
 # HU-FIJ-305 — Aprobación Irreversible, Validación Presupuestal CAPEX/OPEX y Solicitud de Creación de OC Exclusivamente por MONTO MO
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-VALCOTI`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-validar_cotizacion_red.md)  
 > **Documentos Relacionados:** [HU-FIJ-305-funcional.md](HU-FIJ-305-funcional.md) | [HU-FIJ-305-tecnica.md](HU-FIJ-305-tecnica.md)
 

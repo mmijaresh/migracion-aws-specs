@@ -15,9 +15,9 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-001"
   - "RN-COT-02"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-301 — Especificación Técnica: Derivación Manual de Custodia a EECC con Confirmación Estandarizada (Solo TDP) en Registrar Cotización
@@ -25,8 +25,8 @@ last_updated: "2026-12-21"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Spring Boot 3 / Java 21), Frontend (Angular 18+), QA Automation y DevSecOps.  
 > **Microservicio Target:** `ms-fija-cotizacion` (Genesis / Spring Boot 3.3+ / Java 21 LTS)  
 > **Ruta Legacy de Referencia:** `/reCoti` — `controllers/cf_cotizacion/C_registrar_cotizacion.php::sendToEC` (Permiso DB `114`, Padre `230`)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-301.md](HU-FIJ-301.md) | [HU-FIJ-301-funcional.md](HU-FIJ-301-funcional.md)
 
 ---

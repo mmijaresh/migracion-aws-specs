@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-FIJ-001"
   - "RN-FIJ-002"
   - "RN-COT-05"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Critical"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-302 — Especificación Técnica: Envío Formal de Cotización a Validar Cotización Red y Propagación Exacta de Autoría EECC en Registrar Cotización
@@ -27,8 +27,8 @@ last_updated: "2026-12-21"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Spring Boot 3 / Java 21), Frontend (Angular 18+), QA Automation y DevSecOps.  
 > **Microservicio Target:** `ms-fija-cotizacion` (Genesis / Spring Boot 3.3+ / Java 21 LTS)  
 > **Ruta Legacy de Referencia:** `/reCoti` — `controllers/cf_cotizacion/C_registrar_cotizacion.php::sendCoti` (Permiso DB `114`, Padre `230`)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-302.md](HU-FIJ-302.md) | [HU-FIJ-302-funcional.md](HU-FIJ-302-funcional.md)
 
 ---

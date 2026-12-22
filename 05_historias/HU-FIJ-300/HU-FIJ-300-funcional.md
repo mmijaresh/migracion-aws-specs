@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-COT-01"
   - "RN-COT-03"
   - "RN-COT-04"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Critical"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-300 — Especificación Funcional: Registro de Cotización Obligatoria por Partidas (TO-BE), Carga Dropzone y Evento COTIZADO en Registrar Cotización
@@ -28,8 +28,8 @@ last_updated: "2026-12-21"
 > **Módulo:** HubLean → Despliegue Fija → Cotización → `REGISTRAR COTIZACION` (`/reCoti`)  
 > **Flujo Origen:** [`FL-FIJ-RT-RECOTI`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-registro_cotizacion_red.md)  
 > **Épica Relacionada:** `HL-133` (Despliegue Fija — Cotización)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-300.md](HU-FIJ-300.md) | [HU-FIJ-300-tecnica.md](HU-FIJ-300-tecnica.md)
 
 ---

@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-FIJ-001"
   - "RN-FIJ-002"
   - "RN-VAL-02"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Critical"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-305 — Especificación Técnica: Aprobación Irreversible, Validación Presupuestal CAPEX/OPEX y Solicitud de Creación de OC Exclusivamente por MONTO MO
@@ -27,8 +27,8 @@ last_updated: "2026-12-21"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Spring Boot 3 / Java 21), Frontend (Angular 18+), QA Automation y DevSecOps.  
 > **Microservicio Target:** `ms-fija-cotizacion` (Genesis / Spring Boot 3.3+ / Java 21 LTS)  
 > **Ruta Legacy de Referencia:** `/validarCotizacion` (`accion = 1`, Permiso DB `115`, Padre `230`, controlador `controllers/cf_cotizacion/C_validar_cotizacion.php::validarCotizacion`)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-305.md](HU-FIJ-305.md) | [HU-FIJ-305-funcional.md](HU-FIJ-305-funcional.md)
 
 ---

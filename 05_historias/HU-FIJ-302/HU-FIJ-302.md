@@ -18,9 +18,9 @@ applicable_business_rules:
   - "RN-FIJ-001"
   - "RN-FIJ-002"
   - "RN-COT-05"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Critical"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -31,7 +31,7 @@ technical_stack:
 
 # HU-FIJ-302 — Envío Formal de Cotización a Validar Cotización Red y Propagación Exacta de Autoría EECC en Registrar Cotización
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-RECOTI`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-registro_cotizacion_red.md)  
 > **Documentos Relacionados:** [HU-FIJ-302-funcional.md](HU-FIJ-302-funcional.md) | [HU-FIJ-302-tecnica.md](HU-FIJ-302-tecnica.md)
 

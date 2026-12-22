@@ -19,9 +19,9 @@ applicable_business_rules:
   - "RN-FIJ-018"
   - "RN-FIJ-019"
   - "RN-FIJ-020"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -32,7 +32,7 @@ technical_stack:
 
 # HU-FIJ-039 — Consulta con Carga Inicial, 7 Filtros en Cascada, Corrección USUARIO COTIZACION y Exportación en Consulta Cotización de Red
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-BANDEJACOTIZACIONRED`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-consulta_cotizacion_red.md)  
 > **Documentos Relacionados:** [HU-FIJ-039-funcional.md](HU-FIJ-039-funcional.md) | [HU-FIJ-039-tecnica.md](HU-FIJ-039-tecnica.md)
 

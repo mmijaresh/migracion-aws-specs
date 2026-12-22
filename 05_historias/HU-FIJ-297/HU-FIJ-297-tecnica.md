@@ -14,9 +14,9 @@ applicable_business_rules:
   - "RN-GLO-001"
   - "RN-GLO-002"
   - "RN-FIJ-015"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-297 — Especificación Técnica: Auditoría Técnica en Modal DETALLE COTIZACIÓN y Descarga de Evidencias ZIP en Confirmar Cotización
@@ -24,8 +24,8 @@ last_updated: "2026-12-21"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Spring Boot 3 / Java 21), Frontend (Angular 18+), QA Automation y DevSecOps.  
 > **Microservicio Target:** `ms-fija-cotizacion` (Genesis / Spring Boot 3.3+ / Java 21 LTS)  
 > **Ruta Legacy de Referencia:** `/getBandejaValidCotizacion` (Permiso DB `187`, Padre `230`, controlador `cf_cotizacion/C_bandeja_validacion_cotizacion::getDetalleCotizacion`)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-297.md](HU-FIJ-297.md) | [HU-FIJ-297-funcional.md](HU-FIJ-297-funcional.md)
 
 ---

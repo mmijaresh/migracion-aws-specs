@@ -19,9 +19,9 @@ applicable_business_rules:
   - "RN-FIJ-013"
   - "RN-FIJ-018"
   - "RN-FIJ-026"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Critical"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-298 — Especificación Técnica: Dictamen de Confirmación hacia Web Smart y Rechazo como Rollback a PDT COTIZACIÓN en Confirmar Cotización
@@ -29,8 +29,8 @@ last_updated: "2026-12-21"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Spring Boot 3 / Java 21), Frontend (Angular 18+), QA Automation y DevSecOps.  
 > **Microservicio Target:** `ms-fija-cotizacion` (Genesis / Spring Boot 3.3+ / Java 21 LTS)  
 > **Ruta Legacy de Referencia:** `/getBandejaValidCotizacion` (Permiso DB `187`, Padre `230`, controlador `cf_cotizacion/C_bandeja_validacion_cotizacion::confirmarRechazarCotizacion`)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-298.md](HU-FIJ-298.md) | [HU-FIJ-298-funcional.md](HU-FIJ-298-funcional.md)
 
 ---

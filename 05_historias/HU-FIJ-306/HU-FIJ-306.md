@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-GLO-002"
   - "RN-FIJ-001"
   - "RN-VAL-01"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -30,7 +30,7 @@ technical_stack:
 
 # HU-FIJ-306 — Devolución de Cotización como Rollback a Registrar Cotización con Motivo Obligatorio en Validar Cotización Red
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-VALCOTI`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-validar_cotizacion_red.md)  
 > **Documentos Relacionados:** [HU-FIJ-306-funcional.md](HU-FIJ-306-funcional.md) | [HU-FIJ-306-tecnica.md](HU-FIJ-306-tecnica.md)
 

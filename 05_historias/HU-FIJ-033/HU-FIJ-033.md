@@ -16,9 +16,9 @@ applicable_business_rules:
   - "RN-FIJ-001"
   - "RN-FIJ-017"
   - "RN-FIJ-026"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -29,7 +29,7 @@ technical_stack:
 
 # HU-FIJ-033 — Consulta, Filtrado Multicriterio y Seguimiento Post-Envío en Bandeja Cotización Individual (Sisegos)
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-GETBANDEJACOTIZACIONINDIVIDUAL`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/bandeja_cotizacion_pin_sisego.md)  
 > **Documentos Relacionados:** [HU-FIJ-033-funcional.md](HU-FIJ-033-funcional.md) | [HU-FIJ-033-tecnica.md](HU-FIJ-033-tecnica.md)
 

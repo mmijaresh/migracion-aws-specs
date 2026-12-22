@@ -18,9 +18,9 @@ applicable_business_rules:
   - "RN-FIJ-016"
   - "RN-FIJ-019"
   - "RN-FIJ-020"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Critical"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -30,7 +30,7 @@ technical_stack:
 
 # HU-FIJ-308 — Aprobación Presupuestal Directa en Modal APROBAR COTIZACIÓN (Modo CAPEX PEP 2/GRAFO y Modo OPEX LISTA DE COMBINATORIAS)
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-GETVALIDARCOTIZACIONPEX`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/mayorista.md)  
 > **Documentos Relacionados:** [HU-FIJ-308-funcional.md](HU-FIJ-308-funcional.md) | [HU-FIJ-308-tecnica.md](HU-FIJ-308-tecnica.md)
 

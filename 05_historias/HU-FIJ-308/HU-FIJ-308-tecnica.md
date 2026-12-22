@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-FIJ-016"
   - "RN-FIJ-019"
   - "RN-FIJ-020"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Critical"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-308 — Especificación Técnica: Aprobación Presupuestal Directa en Modal APROBAR COTIZACIÓN (Modo CAPEX PEP 2/GRAFO y Modo OPEX LISTA DE COMBINATORIAS)
@@ -27,8 +27,8 @@ last_updated: "2026-12-21"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Spring Boot 3 / Java 21), Frontend (Angular 18+), QA Automation y DevSecOps.  
 > **Microservicio Target:** `ms-fija-cotizacion` (Genesis / Spring Boot 3.3+ / Java 21 LTS)  
 > **Ruta Legacy de Referencia:** `/getValidarCotizacionPex` (Permiso DB `420`, Padre `230`, controlador `cf_cotizacion_smart/C_validar_cotizacion_pex::validarCotizacion`)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-308.md](HU-FIJ-308.md) | [HU-FIJ-308-funcional.md](HU-FIJ-308-funcional.md)
 
 ---

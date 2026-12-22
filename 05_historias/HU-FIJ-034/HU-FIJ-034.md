@@ -20,9 +20,9 @@ applicable_business_rules:
   - "RN-FIJ-015"
   - "RN-FIJ-017"
   - "RN-FIJ-019"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Critical"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -33,7 +33,7 @@ technical_stack:
 
 # HU-FIJ-034 — Registro y Envío de Cotización Individual de Sisegos con Cálculos Automáticos y Adjuntos
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-GETBANDEJACOTIZACIONINDIVIDUAL`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/bandeja_cotizacion_pin_sisego.md)  
 > **Documentos Relacionados:** [HU-FIJ-034-funcional.md](HU-FIJ-034-funcional.md) | [HU-FIJ-034-tecnica.md](HU-FIJ-034-tecnica.md)
 

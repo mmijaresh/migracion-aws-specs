@@ -13,9 +13,9 @@ prerequisites:
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-FIJ-017"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Medium"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-309 — Especificación Técnica: Inspección de Ficha Técnica Ampliada en Modal DETALLE COTIZACIÓN (4 Secciones / 33 Campos con Datos Extra) en CONSULTA SISEGO
@@ -23,8 +23,8 @@ last_updated: "2026-12-21"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Spring Boot 3 / Java 21), Frontend (Angular 18+), QA Automation y DevSecOps.  
 > **Microservicio Target:** `ms-fija-cotizacion` (Genesis / Spring Boot 3.3+ / Java 21 LTS)  
 > **Ruta Legacy de Referencia:** `/getConsultaCotizacionInd` (Permiso DB `185`, Padre `230`, controlador `cf_cotizacion/C_consulta_cotizacion_individual::getDetalleCotizacion`)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-309.md](HU-FIJ-309.md) | [HU-FIJ-309-funcional.md](HU-FIJ-309-funcional.md)
 
 ---

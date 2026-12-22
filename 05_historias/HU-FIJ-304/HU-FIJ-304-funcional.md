@@ -13,9 +13,9 @@ prerequisites:
 applicable_business_rules:
   - "RN-GLO-001"
   - "RN-VAL-04"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-304 — Especificación Funcional: Descarga de Evidencias en ZIP Remitidas por EECC desde Columna EVIDENCIA en Validar Cotización Red
@@ -24,8 +24,8 @@ last_updated: "2026-12-21"
 > **Módulo:** HubLean → Despliegue Fija → Cotización → `VALIDAR COTIZACION`  
 > **Flujo Origen:** [`FL-FIJ-RT-VALCOTI`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-validar_cotizacion_red.md)  
 > **Épica Relacionada:** `HL-133` (Despliegue Fija — Cotización)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-304.md](HU-FIJ-304.md) | [HU-FIJ-304-tecnica.md](HU-FIJ-304-tecnica.md)
 
 ---

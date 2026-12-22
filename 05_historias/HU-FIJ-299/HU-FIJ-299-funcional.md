@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-FIJ-016"
   - "RN-FIJ-017"
   - "RN-FIJ-018"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-299 — Especificación Funcional: Descarga de Evidencias en ZIP por Estado y Auditoría en Modal Historial de Acciones de Consulta Cotización de Red
@@ -28,8 +28,8 @@ last_updated: "2026-12-21"
 > **Módulo:** HubLean → Despliegue Fija → Cotización → `BANDEJA CONSULTA COTIZACION DE RED` (`/bandejaCotizacionRed`)  
 > **Flujo Origen:** [`FL-FIJ-RT-BANDEJACOTIZACIONRED`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/cotizacion-consulta_cotizacion_red.md)  
 > **Épica Relacionada:** `HL-133` (Despliegue Fija — Cotización)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-299.md](HU-FIJ-299.md) | [HU-FIJ-299-tecnica.md](HU-FIJ-299-tecnica.md)
 
 ---

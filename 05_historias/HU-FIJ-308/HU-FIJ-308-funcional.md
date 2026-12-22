@@ -17,9 +17,9 @@ applicable_business_rules:
   - "RN-FIJ-016"
   - "RN-FIJ-019"
   - "RN-FIJ-020"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Critical"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-308 — Especificación Funcional: Aprobación Presupuestal Directa en Modal APROBAR COTIZACIÓN (Modo CAPEX PEP 2/GRAFO y Modo OPEX LISTA DE COMBINATORIAS)
@@ -28,8 +28,8 @@ last_updated: "2026-12-21"
 > **Módulo:** HubLean → Despliegue Fija → Cotización → `VALIDAR COTIZACIÓN MAYORISTA` (`/getValidarCotizacionPex`)  
 > **Flujo Origen:** [`FL-FIJ-RT-GETVALIDARCOTIZACIONPEX`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/mayorista.md)  
 > **Épica Relacionada:** `HL-133` (Despliegue Fija — Cotización)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-308.md](HU-FIJ-308.md) | [HU-FIJ-308-tecnica.md](HU-FIJ-308-tecnica.md)
 
 ---

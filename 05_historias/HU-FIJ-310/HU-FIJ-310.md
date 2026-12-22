@@ -15,9 +15,9 @@ applicable_business_rules:
   - "RN-GLO-001"
   - "RN-FIJ-013"
   - "RN-FIJ-017"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "Medium"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 technical_stack:
   frontend: "Angular 18+ (Reactive Forms / Signals)"
   backend: "Genesis / Spring Boot 3.3+ (Java 21 LTS)"
@@ -26,7 +26,7 @@ technical_stack:
 
 # HU-FIJ-310 — Auditoría Cronológica de Movimientos en Modal LOG COTIZACIÓN (7 Columnas) de CONSULTA SISEGO
 
-> **Estado:** `Generated` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional` | **Dominio:** `fija` (`cotizacion`) | **Épica:** `HL-133` | **Última Actualización:** 2026-12-22  
 > **Flujo Origen:** [`FL-FIJ-RT-GETCONSULTACOTIZACIONIND`](../../02_contexto/flujos/fija/despliegue_fija/cotizacion/sisegos-consultar_cotizacion.md)  
 > **Documentos Relacionados:** [HU-FIJ-310-funcional.md](HU-FIJ-310-funcional.md) | [HU-FIJ-310-tecnica.md](HU-FIJ-310-tecnica.md)
 

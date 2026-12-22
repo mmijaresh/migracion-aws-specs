@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HU-FIJ-034 (Funcional): Registro y Envío de Cotización Individual de Sisegos con Cálculos Automáticos y Adjuntos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+  <style>
+    body { font-family: 'Inter', sans-serif; scroll-behavior: smooth; }
+    code, pre { font-family: 'JetBrains Mono', monospace; }
+    .diagram-viewport { position: relative; width: 100%; min-height: 460px; height: 580px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 1rem; overflow: hidden; cursor: grab; user-select: none; }
+    .diagram-viewport:active { cursor: grabbing; }
+    .diagram-content { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: center center; transition: transform 0.08s ease-out; display: flex; align-items: center; justify-content: center; padding: 1.5rem; }
+    .zoom-toolbar { position: absolute; top: 12px; right: 12px; z-index: 30; display: flex; gap: 6px; background: rgba(255,255,255,0.95); padding: 6px; border-radius: 10px; border: 1px solid #cbd5e1; }
+    .zoom-btn { width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-weight: 700; background: white; border: 1px solid #e2e8f0; border-radius: 8px; cursor: pointer; }
+    .zoom-btn:hover { background: #f1f5f9; }
+    @media print { .no-print { display: none !important; } .diagram-viewport { height: auto !important; overflow: visible !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur border-b border-slate-200 px-6 py-4 shadow-sm no-print">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-700">Especificación Funcional · Cotización</span>
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 truncate">HU-FIJ-034: Registro y Envío de Cotización Individual de Sisegos</h1>
+      </div>
+      <div class="flex items-center space-x-2">
+        <a href="HU-FIJ-034-tecnica.html" class="inline-flex items-center px-3 py-1.5 border border-purple-300 text-xs font-medium rounded-lg text-purple-700 bg-purple-50 hover:bg-purple-100 transition shadow-sm">⚡ Ver Especificación Técnica</a>
+        <button onclick="window.print()" class="inline-flex items-center px-3 py-1.5 border border-slate-300 text-xs font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition shadow-sm">Imprimir / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <aside class="hidden lg:block lg:col-span-3 no-print">
+        <div class="sticky top-24 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider">Índice Funcional</h3>
+          <nav class="space-y-1.5 text-sm font-medium">
+            <a href="#sec-1" class="block text-slate-600 hover:text-blue-600">1. Declaración de la Historia</a>
+            <a href="#sec-2" class="block text-slate-600 hover:text-blue-600">2. Formulario (24) y Tabla (17)</a>
+            <a href="#sec-3" class="block text-slate-600 hover:text-blue-600">3. Actores y Matriz SoD</a>
+            <a href="#sec-4" class="block text-slate-600 hover:text-blue-600">4. Reglas de Negocio y Mensajes</a>
+            <a href="#sec-5" class="block text-slate-600 hover:text-blue-600">5. Flujo Operativo Funcional</a>
+            <a href="#sec-8" class="block text-slate-600 hover:text-blue-600">8. Criterios BDD (Gherkin)</a>
+            <a href="#sec-9" class="block text-slate-600 hover:text-blue-600">9. Evidencias Visuales (4)</a>
+          </nav>
+        </div>
+      </aside>
+
+      <main class="lg:col-span-9 space-y-8">
+
+        <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap gap-2 mb-3">
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">ID: HU-FIJ-034</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-indigo-100 text-indigo-700">Épica: HL-133</span>
+            <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-emerald-100 text-emerald-800">Validado Funcional</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-amber-100 text-amber-800">Operador Exclusivo EECC (SoD)</span>
+            <span class="px-2.5 py-1 rounded-md text-xs font-semibold bg-purple-100 text-purple-700">Ruta: /getFormCotizacionIndividual</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Registro y Envío de Cotización Individual de Sisegos con Cálculos Automáticos y Adjuntos</h1>
+          <p class="mt-2 text-slate-600 text-sm sm:text-base leading-relaxed">Formulario operativo <code>FORMULARIO - [CÓDIGO_CL] (SISEGO PRINCIPAL / RESPALDO)</code> con 24 campos técnicos y económicos, reglas automáticas de <code>¿EBC?</code> e <code>INC(PMA)</code> (<code>105</code>/<code>210</code> días y <code>25,000</code> en zona rural), 13 tipos de diseño, 3 adjuntos obligatorios de hasta <code>40 MB</code> y tabla técnica inferior de 17 columnas en solo lectura.</p>
+        </div>
+
+        <section id="sec-1" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">1</span>
+            <h2 class="text-xl font-bold text-slate-900">1. Declaración de la Historia</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-blue-600">Como</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Empresa Colaboradora (EECC — <code>TERRITORIO_INGENIERIA_CONTRATAS</code>)</p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-indigo-600">Quiero</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Diligenciar los 24 campos con cálculos automáticos (<code>¿EBC?</code>, <code>INC(PMA)</code>, <code>TIPO DISEÑO</code>, <code>COSTO TOTAL S./</code>), revisar las 17 columnas técnicas, cargar 3 adjuntos (&le; 40 MB) y confirmar <code>"Sí, guardar los datos"</code></p>
+            </div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <span class="text-xs font-bold uppercase text-emerald-600">Para</span>
+              <p class="mt-1 text-sm font-semibold text-slate-800">Formalizar la cotización individual del Sisego y enviarla a estado <code>PDT CONFIRMACIÓN</code> hacia la Bandeja Validación Cotización Sisegos del Gestor TDP</p>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-2" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">2</span>
+            <h2 class="text-xl font-bold text-slate-900">2. Formulario Principal (24 Campos), Adjuntos (3) y Tabla Técnica (17 Columnas)</h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Regla ¿EBC?</strong><span class="text-slate-600">Si es <code>SI</code> habilita selector obligatorio <code>cboEstacionBase</code>; en <code>NO</code> se oculta y limpia.</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Regla INC(PMA)</strong><span class="text-slate-600"><code>SI</code> &rarr; 105 días + 25,000 zona rural; <code>NO</code> &rarr; hasta 210 días + 0 recargo rural.</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">Campos Bloqueados / Fijos</strong><span class="text-slate-600"><code>REQUIERE SEIA</code> y <code>MML, MTC</code> bloqueados; <code>COSTO EXPEDIENTE</code> restringido a <code>0</code>.</span></div>
+            <div class="p-3 bg-slate-50 rounded-xl border border-slate-200"><strong class="text-slate-900 block">3 Adjuntos (&le; 40 MB c/u)</strong><span class="text-slate-600">Obligatorios: <code>PERFIL</code>, <code>SISEGO COTIZADO</code> y <code>RUTAS (KMZ)</code>.</span></div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">#</th>
+                  <th class="px-3 py-2 text-left">Bloque / Campos Literales</th>
+                  <th class="px-3 py-2 text-left">Controles UI</th>
+                  <th class="px-3 py-2 text-left">Comportamiento y Validaciones</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-bold">1–5</td><td class="px-3 py-2 font-semibold">TIPO RED, NODO PRINCIPAL, NODO RESPALDO, ¿EBC?, FACILIDADES DE RED</td><td class="px-3 py-2 font-mono">cboTipoRed, cboNodoPrincipal, cboNodoRespaldo, cboEsEbc, cboEstacionBase, txtFacilidadesRed</td><td class="px-3 py-2">Red, nodos MDF y selector condicional de Estación Base Celular cuando <code>¿EBC? = SI</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">6–13</td><td class="px-3 py-2 font-semibold">CANTIDAD CTO, METROS TENDIDO AÉREO/SUBTERRANEO, NUEVA CANALIZACIÓN, CÁMARAS, POSTES Y APERTURA</td><td class="px-3 py-2 font-mono">txtCantidadCto..txtCantAperturaCamara</td><td class="px-3 py-2">8 campos numéricos obligatorios (<code>&gt;= 0</code>) de dimensionamiento y metrados de planta externa.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">14–15</td><td class="px-3 py-2 font-semibold">REQUIERE SEIA, REQUIERE APROBACION MML, MTC</td><td class="px-3 py-2 font-mono">cboRequiereSeia, txtRequiereAprobMmlMtc</td><td class="px-3 py-2">Bloqueados automáticamente por el sistema en solo lectura (corroborado en <code>Formulario.png</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">16–17</td><td class="px-3 py-2 font-semibold">REQUIERE APROBACION INC(PMA), DURACIÓN (DÍAS)</td><td class="px-3 py-2 font-mono">cboRequiereAprobIncPma, txtDuracionDias</td><td class="px-3 py-2"><code>SI</code> fija 105 días y suma 25,000 en zona rural; <code>NO</code> asigna hasta 210 días y 0 en zona rural (<code>RN-FIJ-019</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">18</td><td class="px-3 py-2 font-semibold">TIPO DISEÑO (13 opciones exactas)</td><td class="px-3 py-2 font-mono">cboTipoDiseno</td><td class="px-3 py-2"><code>AP</code>, <code>Creación AP</code>, <code>Traslado</code>, <code>Fibra Oscura</code>, <code>Clúster</code>, <code>Clúster de Edificio</code>, <code>Habilitación</code>, <code>Estudio de Campo</code>, <code>UM</code>, <code>UM Edificio</code>, <code>Obra Civil</code>, <code>Media Potencia</code>, <code>Estudio KTB</code> (<code>RN-FIJ-013</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">19–24</td><td class="px-3 py-2 font-semibold">COSTO OBRA CIVIL, MATERIALES, MANO DE OBRA, EXPEDIENTE EIA/CIRA/PMEA, ZONA RURAL, COSTO TOTAL S./</td><td class="px-3 py-2 font-mono">txtCostoObraCivil..txtCostoTotal</td><td class="px-3 py-2"><code>COSTO EXPEDIENTE</code> restringido a <code>0</code>; <code>ZONA RURAL</code> automático (<code>25,000</code>/<code>0</code>); <code>COSTO TOTAL S./</code> sumatoria automática no editable.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">Adj.</td><td class="px-3 py-2 font-semibold">PERFIL, SISEGO COTIZADO, RUTAS (KMZ), COMENTARIO, ENVIAR COTIZACION</td><td class="px-3 py-2 font-mono">fupPerfil, fupSisegoCotizado, fupRutasKmz, txtComentario, btnEnviarCotizacion</td><td class="px-3 py-2">3 archivos obligatorios (&le; 40 MB c/u, <code>MSG-FIJ-764</code>/<code>MSG-FIJ-768</code>), confirmación <code>"Sí, guardar los datos"</code> (<code>MSG-FIJ-769</code>) y éxito (<code>MSG-FIJ-770</code>).</td></tr>
+                <tr><td class="px-3 py-2 text-center font-bold">Tabla</td><td class="px-3 py-2 font-semibold">Tabla Técnica Inferior Inmutable (17 Columnas)</td><td class="px-3 py-2 font-mono">tblDetalleTecnicoSisego</td><td class="px-3 py-2">Solo lectura: <code>SISEGO</code>, <code>ID</code>, <code>CLIENTE</code>, <code>DESCRIPCION</code>, <code>ACCESO CLIENTE</code>, <code>TENDIDO EXTERNO</code>, <code>TIPO CLIENTE</code>, <code>NRO PISOS</code>, <code>DEPARTAMENTO</code>, <code>PROVINCIA</code>, <code>DISTRITO</code>, <code>DIRECCION</code>, <code>PISO</code>, <code>INTERIOR</code>, <code>LATITUD</code>, <code>LONGITUD</code>, <code>NOMBRE ESTUDIO</code>.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-3" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">3</span>
+            <h2 class="text-xl font-bold text-slate-900">3. Actores y Matriz de Responsabilidades (SoD)</h2>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full text-xs border border-slate-200 rounded-lg overflow-hidden">
+              <thead class="bg-slate-800 text-white">
+                <tr>
+                  <th class="px-3 py-2 text-center">ID</th>
+                  <th class="px-3 py-2 text-left">Perfil Oficial (SSOT)</th>
+                  <th class="px-3 py-2 text-center">Tipo</th>
+                  <th class="px-3 py-2 text-left">Scope JWT</th>
+                  <th class="px-3 py-2 text-left">Atribuciones y Segregación (SoD)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 bg-white">
+                <tr><td class="px-3 py-2 text-center font-mono">127</td><td class="px-3 py-2 font-semibold">TERRITORIO_INGENIERIA_CONTRATAS</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">EECC (Exclusivo)</span></td><td class="px-3 py-2 font-mono">fija:cotizacion_sisego:write</td><td class="px-3 py-2">Único operador autorizado del formulario; registra y envía propuestas solo para códigos <code>CL</code> de su empresa en <code>PDT COTIZACIÓN</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">131 / 111 / 145 / 126 / 132</td><td class="px-3 py-2 font-semibold">Gestores, Soporte y Jefatura TDP (5 perfiles)</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">Segregado (SoD)</span></td><td class="px-3 py-2 font-mono">fija:cotizacion_sisego:read</td><td class="px-3 py-2">Sin acceso de edición/envío en este formulario; auditan en <code>HU-FIJ-033</code> y confirman/rechazan en <code>/getBandejaValidCotizacion</code>.</td></tr>
+                <tr><td class="px-3 py-2 text-center font-mono">149</td><td class="px-3 py-2 font-semibold">TI_SOPORTE</td><td class="px-3 py-2 text-center"><span class="px-2 py-0.5 rounded bg-purple-100 text-purple-800 font-semibold">Sin Edición</span></td><td class="px-3 py-2 font-mono">fija:admin:soporte</td><td class="px-3 py-2">Sin facultad de registrar ni remitir cotizaciones económicas de contratistas.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="sec-4" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">4</span>
+            <h2 class="text-xl font-bold text-slate-900">4. Reglas de Negocio (RN) y Mensajes Oficiales</h2>
+          </div>
+          <ul class="text-sm text-slate-700 space-y-2 list-disc list-inside">
+            <li><code>RN-GLO-001</code>: Control RBAC obligatorio e inmutabilidad de la cabecera <code>CL</code> y las 17 columnas de <code>tblDetalleTecnicoSisego</code> (<code>MSG-FIJ-761</code>, <code>MSG-FIJ-762</code>).</li>
+            <li><code>RN-GLO-002</code> &amp; <code>RN-FIJ-002</code>: Segregación SoD — la EECC envía a <code>PDT CONFIRMACIÓN</code> hacia la Bandeja Validación Cotización Sisegos; nunca viaja directo a Web Smart.</li>
+            <li><code>RN-FIJ-001</code>: Precondición estricta <code>PDT COTIZACIÓN</code>; al confirmar <code>"Sí, guardar los datos"</code> pasa a <code>PDT CONFIRMACIÓN</code> (<code>MSG-FIJ-770</code>).</li>
+            <li><code>RN-FIJ-013</code>: Selección obligatoria dentro de las 13 opciones oficiales de <code>TIPO DISEÑO</code>.</li>
+            <li><code>RN-FIJ-015</code>: Obligatoriedad de <code>PERFIL</code>, <code>SISEGO COTIZADO</code> y <code>RUTAS (KMZ)</code> con tope <code>&le; 40 MB</code> por archivo (<code>MSG-FIJ-764</code>, <code>MSG-FIJ-768</code>).</li>
+            <li><code>RN-FIJ-017</code>: Aislamiento estricto por empresa colaboradora (<code>custom:eecc_id</code>).</li>
+            <li><code>RN-FIJ-019</code>: Cálculos automáticos de <code>INC(PMA)</code> (105/210 días y 25,000/0 zona rural), campos bloqueados (<code>SEIA</code>, <code>MML, MTC</code>), <code>COSTO EXPEDIENTE = 0</code> y sumatoria en <code>COSTO TOTAL S./</code>.</li>
+          </ul>
+        </section>
+
+        <section id="sec-5" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center space-x-3">
+              <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">5</span>
+              <h2 class="text-xl font-bold text-slate-900">5. Flujo Operativo Funcional</h2>
+            </div>
+            <span class="text-xs text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 no-print">💡 Arrastra para mover o usa la rueda del mouse para zoom</span>
+          </div>
+          <div class="diagram-viewport" id="flow-viewport">
+            <div class="zoom-toolbar">
+              <button class="zoom-btn" onclick="zoomDiagram(1.2)" title="Acercar">+</button>
+              <button class="zoom-btn" onclick="zoomDiagram(0.8)" title="Alejar">-</button>
+              <button class="zoom-btn" onclick="resetDiagram()" title="Restablecer">⟲</button>
+            </div>
+            <div class="diagram-content" id="flow-content">
+              <div class="mermaid" id="flow-mermaid">
+flowchart TD
+    subgraph S1 ["1. Ingreso y Seguridad EECC"]
+        A(["🟢 Inicio: EECC abre formulario desde HU-FIJ-033"]) --> B{"¿Scope write, EECC asignada y PDT COTIZACIÓN?"}
+        B -- "No" --> C["🔴 Bloqueo: MSG-FIJ-761 / MSG-FIJ-762"]
+        B -- "Sí" --> D["Mostrar 24 campos, 3 adjuntos y tabla técnica (17 cols)"]
+    end
+    subgraph S2 ["2. Reglas Automáticas y Costos"]
+        D --> E{"¿REQUIERE APROBACION INC(PMA)?"}
+        E -- "SI" --> F["Duración = 105 días + Zona Rural = 25,000"]
+        E -- "NO" --> G["Duración = 210 días + Zona Rural = 0"]
+        F --> H["Elegir TIPO DISEÑO (13) y calcular COSTO TOTAL S./"]
+        G --> H
+    end
+    subgraph S3 ["3. Adjuntos y Confirmación"]
+        H --> I["Cargar PERFIL, SISEGO COTIZADO, RUTAS (KMZ) hasta 40 MB"]
+        I --> J{"¿Válido y confirma 'Sí, guardar los datos'?"}
+        J -- "Error / Cancelar" --> K["Mostrar MSG-FIJ-764 / MSG-FIJ-768 o permanecer"]
+        J -- "Sí" --> L(["🔴 Fin: PDT CONFIRMACIÓN + MSG-FIJ-770 -> Retorno HU-FIJ-033"])
+    end
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="sec-8" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">8</span>
+            <h2 class="text-xl font-bold text-slate-900">8. Criterios de Aceptación (Gherkin BDD)</h2>
+          </div>
+          <pre class="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs overflow-x-auto leading-relaxed"><code># language: es
+@HU-FIJ-034 @smoke @happy_path
+Escenario: Registro y envío exitoso con regla INC(PMA)=SI, recálculo automático y 3 adjuntos válidos
+  Dado que la EECC con rol "TERRITORIO_INGENIERIA_CONTRATAS" y scope "fija:cotizacion_sisego:write" abre "FORMULARIO - CL-480672 (SISEGO PRINCIPAL / RESPALDO)" desde "PDT COTIZACIÓN"
+  Y visualiza la tabla técnica inferior "tblDetalleTecnicoSisego" con las 17 columnas en solo lectura
+  Cuando selecciona "SI" en "cboRequiereAprobIncPma"
+  Entonces "txtDuracionDias" se ajusta a "105" y "txtCostoAdicionalesZonaRural" se autocompleta con "25,000"
+  Cuando completa los campos obligatorios, selecciona una de las 13 opciones de "cboTipoDiseno", ingresa costos y adjunta los 3 archivos &lt;= 40 MB
+  Y pulsa "btnEnviarCotizacion" confirmando "Sí, guardar los datos"
+  Entonces el sistema guarda la cotización, transiciona a "PDT CONFIRMACIÓN", muestra "MSG-FIJ-770" y al pulsar "OK" retorna a la bandeja inicial.
+
+@HU-FIJ-034 @negative @validation
+Escenario: Bloqueo por archivo superior a 40 MB o ausencia de adjuntos obligatorios
+  Dado que la EECC diligencia el formulario
+  Cuando intenta adjuntar un archivo de 45 MB en "fupRutasKmz"
+  Entonces el sistema rechaza el archivo y muestra "MSG-FIJ-768"
+  Cuando pulsa "btnEnviarCotizacion" sin los 3 adjuntos obligatorios
+  Entonces el sistema bloquea el envío y muestra "MSG-FIJ-764".</code></pre>
+        </section>
+
+        <section id="sec-9" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+          <div class="flex items-center space-x-3 border-b border-slate-100 pb-3">
+            <span class="flex items-center justify-center w-7 h-7 rounded-full bg-blue-100 text-blue-700 text-sm font-bold">9</span>
+            <h2 class="text-xl font-bold text-slate-900">9. Evidencias Visuales Corroboradas (AS-IS)</h2>
+          </div>
+          <div class="space-y-6">
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">1. Acceso al Formulario desde la Bandeja (PDT COTIZACIÓN)</figcaption>
+              <img src="assets/Boton%20Lapiz.png" alt="Acceso al Formulario desde la Bandeja PDT COTIZACIÓN" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">2. Formulario Principal (24 Campos Exactos, 3 Adjuntos de 40 MB y Comentario)</figcaption>
+              <img src="assets/Formulario.png" alt="Formulario Principal de Cotización Individual" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">3. Botón ENVIAR COTIZACION y Tabla Técnica Inferior (Columnas 1 a 13)</figcaption>
+              <img src="assets/Boton%20Enviar%20Cotizaci%C3%B3n%20y%20tabla.png" alt="Botón ENVIAR COTIZACION y Tabla Técnica Inferior Columnas 1 a 13" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+            <figure class="space-y-2">
+              <figcaption class="text-xs font-semibold text-slate-600">4. Tabla Técnica Inferior (Columnas 6 a 17)</figcaption>
+              <img src="assets/Campos%20tabla.png" alt="Tabla Técnica Inferior Columnas 6 a 17" class="w-full rounded-xl border border-slate-200 shadow-sm">
+            </figure>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <footer class="bg-white border-t border-slate-200 py-6 text-center text-xs text-slate-500 mt-12 no-print">HU-Factory (Docs-as-Code) — Visor Funcional HU-FIJ-034</footer>
+
+  <script>
+    mermaid.initialize({ startOnLoad: true, theme: 'neutral', flowchart: { curve: 'basis', useMaxWidth: true, htmlLabels: true } });
+    let scale = 1, translateX = 0, translateY = 0, isDragging = false, startX = 0, startY = 0;
+    const viewport = document.getElementById('flow-viewport');
+    const content = document.getElementById('flow-content');
+    function updateTransform(){ content.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`; }
+    function zoomDiagram(factor){ scale = Math.min(Math.max(scale * factor, 0.3), 3.5); updateTransform(); }
+    function resetDiagram(){ scale = 1; translateX = 0; translateY = 0; updateTransform(); }
+    viewport.addEventListener('wheel', (e)=>{ e.preventDefault(); zoomDiagram(e.deltaY < 0 ? 1.1 : 0.9); }, { passive:false });
+    viewport.addEventListener('mousedown', (e)=>{ if (e.target.closest('.zoom-toolbar')) return; isDragging = true; startX = e.clientX - translateX; startY = e.clientY - translateY; });
+    window.addEventListener('mousemove', (e)=>{ if (!isDragging) return; translateX = e.clientX - startX; translateY = e.clientY - startY; updateTransform(); });
+    window.addEventListener('mouseup', ()=>{ isDragging = false; });
+  </script>
+</body>
+</html>

@@ -18,9 +18,9 @@ applicable_business_rules:
   - "RN-FIJ-017"
   - "RN-FIJ-018"
   - "RN-FIJ-020"
-status: "Generated"
+status: "Validado_Funcional"
 priority: "High"
-last_updated: "2026-12-21"
+last_updated: "2026-12-22"
 ---
 
 # HU-FIJ-043 — Especificación Técnica: Bandeja Directa Exclusiva TDP de Validación Mayorista (Sin Filtros Superiores, 15 Columnas con DURACIÓN) y Acciones Heredadas
@@ -28,8 +28,8 @@ last_updated: "2026-12-21"
 > **Audiencia:** Arquitectos Cloud, Desarrolladores Backend (Spring Boot 3 / Java 21), Frontend (Angular 18+), QA Automation y DevSecOps.  
 > **Microservicio Target:** `ms-fija-cotizacion` (Genesis / Spring Boot 3.3+ / Java 21 LTS)  
 > **Ruta Legacy de Referencia:** `/getValidarCotizacionPex` (Permiso DB `420`, Padre `230`, controlador `cf_cotizacion_smart/C_validar_cotizacion_pex::index`)  
-> **Estado:** `Generated`  
-> **Última Actualización:** 2026-12-21  
+> **Estado:** `Validado_Funcional`  
+> **Última Actualización:** 2026-12-22  
 > **Documentos Relacionados:** [HU-FIJ-043.md](HU-FIJ-043.md) | [HU-FIJ-043-funcional.md](HU-FIJ-043-funcional.md)
 
 ---
