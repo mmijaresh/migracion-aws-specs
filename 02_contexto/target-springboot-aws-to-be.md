@@ -1,7 +1,7 @@
 # Lineamientos del Arquetipo Backend y Frontend en AWS (Punto B - To-Be)
 
 > **Propósito:** Guía técnica vinculante para la autogeneración de especificaciones técnicas en `05_historias/` y la implementación de microservicios **Genesis 4.0.0** (Java 25 / Spring Boot 4.1.1 WebFlux Hexagonal) y MicroFrontends **Angular 22 / Native Federation** sobre AWS.  
-> **Documento complementario:** [stack-tecnologico.md](stack-tecnologico.md) y [PROPUESTA_BASE_DESARROLLO_GESOSIS.md](PROPUESTA_BASE_DESARROLLO_GESOSIS.md).
+> **Documento complementario:** [stack-tecnologico.md](stack-tecnologico.md) y [GUIA_BASE_DESARROLLO_GESOSIS.md](GUIA_BASE_DESARROLLO_GESOSIS.md).
 
 ---
 

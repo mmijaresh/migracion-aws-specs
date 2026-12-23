@@ -2,11 +2,14 @@
 id: HU-USR-002
 title: "Especificación Funcional: Gestión Segura de Credenciales, Modal Cambio de Contraseña y Atajo DNI"
 domain: usuarios
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Obsoleto
+replaced_by: HU-USR-006
+last_updated: 2026-12-11
 ---
 
-# HU-USR-002 -- Especificación Funcional: Gestión Segura de Credenciales, Modal Cambio de Contraseña y Atajo DNI
+# [OBSOLETO] HU-USR-002 -- Especificación Funcional: Gestión Segura de Credenciales, Modal Cambio de Contraseña y Atajo DNI
+
+> **⚠️ AVISO DE OBSOLESCENCIA (2026-12-11):** Historia **OBSOLETA / REEMPLAZADA** por la arquitectura Target de **Amazon Cognito federado con Microsoft Entra ID (Active Directory)** y el flujo de alta JIT definido en `HU-USR-006`. No implementar.
 
 > **Audiencia:** Product Owners, Analistas Funcionales, Diseñadores UX/UI y Analistas QA.  
 > **Dominio de Negocio:** `usuarios` (Seguridad y Gestión de Credenciales)  

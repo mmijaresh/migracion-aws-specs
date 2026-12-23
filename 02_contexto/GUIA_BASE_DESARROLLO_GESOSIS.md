@@ -142,7 +142,7 @@ Siguiendo `itp microservice` (`ms-<organización>-<nombre>`, solo letras minúsc
 | **5** | **Red Fija** | `fija` | `core` (**escritor + lector `-ro`**) | `fija` | **`ms-genesis-fija`** | **`ng-gesosis-mf-fija`** |
 | **5** | **+Despliegue** | `despliegue` | `core` (**escritor + lector `-ro`**) | `despliegue` | **`ms-genesis-masdespliegue`** | **`ng-gesosis-mf-masdespliegue`** |
 | Plataforma | **Config Server + Configs** | EKS (`ms-pool`) | N/A | N/A | **`ms-genesis-configserver`** + **`cfg-gesosis-{dev,cert,prod}`** | N/A |
-| Plataforma | **Migraciones Liquibase** | Pipeline Jenkins | Todos los clusters | Todos | `db-gesosis-<dominio>-postgresql` *(granularidad en P-8)* | N/A |
+| Plataforma | **Migraciones Liquibase** | Pipeline Jenkins | Todos los clusters | Todos | `db-gesosis-<dominio>-postgresql` *(6 repositorios, 1 por dominio)* | N/A |
 
 ---
 
@@ -160,6 +160,7 @@ Para evitar sorpresas o alucinaciones al crear proyectos, esta sección contrast
 | **SonarQube en `cfg/sonar.properties`** | `CodeQuality` obligatorio en `cert` ([CoE Devops 17](lineamientos_coe/CoE%20Devops/17_Analisis%20de%20codigo%20estatico%20y%20pruebas%20unitarias%20con%20el%20stage%20CodeQuality.md)). | El archivo generado incluye `maven.test.skip=true` y `sonar.host.url=http://tdpsonarqubeadprod.eastus2.cloudapp.azure.com:9000`. | Confirmar con DevOps en el primer pipeline si Jenkins sobreescribe `sonar.host.url` hacia `https://sonarqube.genesiswebapps.net` o si debe actualizarse en `/cfg`. |
 | **Configuración inicial de BD (`application.yml`)** | [Integración 20](lineamientos_coe/Integraci%C3%B3n/20_LINEAMIENTOS.md) exige HikariCP parametrizado, credenciales fuera de Git y cero `ddl-auto`. | La plantilla trae H2 en `runtime`, `driver-class-name: org.h2.Driver` fijo, `sql.init.mode: always`, `h2.console.enabled: true` y `spring.config.import` comentado. | Mover H2 a `<scope>test</scope>`, añadir `org.postgresql:postgresql` en `runtime`, quitar `driver-class-name` fijo, configurar bloque `hikari`, fijar `ddl-auto: none` y `SQL_INIT_MODE:never`, y activar `spring.config.import: optional:configserver:...`. |
 | **Ejemplos `curl` UNICA** | [22_RESTful API](lineamientos_coe/Gobierno%20de%20API/22_RESTful%20API.md) exige `UNICA-ServiceId` único por petición y distinto de `UNICA-PID`. | El ejemplo `curl` de [Integración 17](lineamientos_coe/Integraci%C3%B3n/17_Microservicio%20hexagonal.md) repite por error el mismo UUID en ambos headers. | Usar **siempre UUIDs v4 distintos** entre `UNICA-ServiceId` (por request) y `UNICA-PID` (por flujo/sesión). |
+| **Escaneo de secretos y supresiones (`gitleaks`)** | DevSecOps exige prevenir fuga de secretos desde pre-commit y gestionar supresiones OWASP. | `cli-genesis-generico` (MVC) trae `.pre-commit-config.yaml` (`gitleaks`) y `dependency-check-suppression.xml`, pero **`cli-genesis-hexagonal` no los incluye**. | Añadir `.pre-commit-config.yaml` (`gitleaks`) y `dependency-check-suppression.xml` al inicializar cada `ms-genesis-*` hexagonal. |
 
 ### 4.2 Frontend (`itp webapp` $\rightarrow$ App Shell y MFE Angular)
 
@@ -205,6 +206,24 @@ Para evitar sorpresas o alucinaciones al crear proyectos, esta sección contrast
 * **UI System y Comunicación:** 100% `@tdp/st-design-components` (`CUSTOM_ELEMENTS_SCHEMA`, eventos `tdpOnInput`, tokens `--tdp-color-*`), prohibidas librerías UI externas. Comunicación MFE $\leftrightarrow$ MFE exclusivamente mediante **`VaEventBus`** (`@tdp/va-core`) o `CustomEvent` tipado; **prohibido** usar `localStorage`/`sessionStorage` como bus reactivo.
 * **Calidad Frontend:** `pnpm install --frozen-lockfile` (`npm install` prohibido) y `pnpm run validate` (`typecheck + lint + test + build:fast`), generando `coverage/lcov.info` y `coverage/sonar-reporter.xml` con **Vitest**.
 
+#### Estrategia Desacoplada de Autenticación en `ng-gesosis-shell` (`authMode`)
+
+Para permitir que todos los equipos desarrollen en local **sin depender de Escala 24x7**, mientras se deja listo el camino hacia **Amazon Cognito Managed Login (Authorization Code Flow + PKCE + federación SAML 2.0 / OIDC con Microsoft Entra ID)**, `ng-gesosis-shell` separa estrictamente la **obtención del token (Fase A)** de la **hidratación de sesión y autorización (Fase B)**:
+
+1. **Bandera de configuración externa (`public/config/auth.config.json` / `environment.*.ts`):**
+   * **`authMode: "local"` (Desarrollo local sin Entra ID):**
+     * Muestra la vista `/login` local (`LoginComponent`) y autentica contra `POST /security/v1/auth/login` en `ms-genesis-security`.
+     * En perfil `local`, `ms-genesis-security` emite y valida el JWT ligero localmente contra `gesosis_rds3_security`, manteniendo el mismo formato de claims y flujo de sesión sin requerir conectividad con Cognito ni Entra ID.
+   * **`authMode: "cognito-pkce"` (Ambientes AWS `dev` / `cert` / `prod`):**
+     * Deshabilita la captura local de credenciales y redirige al navegador hacia el **Managed Login de Cognito** (`/oauth2/authorize` con `response_type=code` y `code_challenge` PKCE), delegando a **Microsoft Entra ID** (o flujos nativos de recuperación/MFA para externos si aplica).
+     * Procesa el retorno en la ruta dedicada **`/auth/callback`** para canjear el `code` en `/oauth2/token` por `id_token`, `access_token` y `refresh_token`.
+2. **Contrato mínimo de configuración por ambiente (`public/config/auth.config.json`):**
+   * `authMode`: `"local"` | `"cognito-pkce"`.
+   * `cognito` (activo cuando `authMode === "cognito-pkce"`): `authority` (issuer del User Pool), `managedLoginDomain`, `clientId` (cliente público SPA sin `client_secret`), `redirectUri` (ej. `https://<cloudfront>/auth/callback` o `http://localhost:4200/auth/callback`), `postLogoutRedirectUri` y `scopes` (`"openid profile email"`).
+3. **Invariantes de Fase B (idénticos en ambos modos — cero impacto en MFEs y Backend):**
+   * Una vez obtenido el JWT por cualquiera de las dos estrategias, `AuthService` ejecuta exactamente el mismo flujo: invoca `GET /security/v1/me/session` (con `UnicaPidService` + `unicaAndJwtInterceptor`), evalúa Alta JIT (`roles.length === 0` $\rightarrow$ `/sin-permisos`), publica `GESOSIS:SESSION_READY` en `VaEventBus` y habilita `/welcome` y los 6 MFEs.
+   * Los 6 MFEs (`ng-gesosis-mf-*`) y los microservicios de negocio (`ms-genesis-*`) permanecen completamente agnósticos al `authMode` elegido.
+
 ### 5.4 Base de Datos Aurora PostgreSQL 16.13 y Migraciones Liquibase
 
 * **Motor y Entorno Local:** En AWS operan los **3 clusters Aurora PostgreSQL 16.13** (`core`, `soporte`, `seguridad`) con **RDS Proxy** en `soporte` y `seguridad`. En desarrollo local se trabaja contra **PostgreSQL 16** en Docker replicando los esquemas de negocio, dejando **H2 exclusivamente en `<scope>test</scope>`** para `@DataJpaTest`.
@@ -213,7 +232,7 @@ Para evitar sorpresas o alucinaciones al crear proyectos, esta sección contrast
   * **Se descarta Flyway y `SQL_INIT_MODE=always` en ambientes:** todo DDL y DML versionado vive en repositorios Liquibase dedicados (`db-[team]-[bd]-[motor]`).
   * Estructura obligatoria ([A10](lineamientos_coe/CoE%20Devops/A10_Requisitos%20y%20estructura%20del%20repositorio.md)): `cfg/db.changelog-root.xml` (sin modificar `$VERSION`), `cfg/devops.properties` (`version`, `dev/cert/prod.flow=update,rollback`), `cfg/liquibase.properties` (`secret:LIQUIBASE-...`) y scripts `.sql` en `src/scripts/<version>/` con cabeceras obligatorias `--liquibase formatted sql` y `--changeset autor:id`.
   * **Query Safety Validator (`A12`):** Todo `.sql` pasa por el validador automático del pipeline, que bloquea (`BLOCK`) operaciones críticas/altas (`DELETE/UPDATE` sin `WHERE` o `1=1`, `DROP TABLE`, `TRUNCATE TABLE`, `ALTER TABLE DROP COLUMN`, `NOT NULL` sin `DEFAULT`, `GRANT`, `CREATE USER`, múltiples sentencias sin formato Liquibase, `INTO OUTFILE`/`COPY TO`, `SELECT` sobre tablas `pii_`/`sec_`/`credentials`, `COMMIT` explícito en changeset). El aprovisionamiento inicial de bases, usuarios y permisos corresponde a infraestructura/DBA, nunca a scripts de aplicación Liquibase.
-* **Infraestructura de Desarrollo Local:** La infraestructura cloud compartida (`dev`, `cert`, `prod`) será aprovisionada por **Escala 24x7**. El procedimiento completo de instalación, puertos fijos (`4200–4206` Frontend y `8081–8086` Backend), PostgreSQL 16 (`:5432`) y ejecución de migraciones Liquibase está detallado en [GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md](GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md) *(opcionalmente cada desarrollador puede apoyarse de forma individual en mocks OpenAPI o herramientas locales sin imponerlo al equipo)*.
+* **Infraestructura de Desarrollo Local:** La infraestructura cloud compartida (`dev`, `cert`, `prod`) será aprovisionada por **Escala 24x7**. El procedimiento completo de instalación, puertos fijos (`4200–4206` Frontend y `18081–18086` Backend, `18888` Config Server), PostgreSQL 16 (`:5432`) y ejecución de migraciones Liquibase está detallado en [GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md](GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md) *(opcionalmente cada desarrollador puede apoyarse de forma individual en mocks OpenAPI o herramientas locales sin imponerlo al equipo)*.
 
 ### 5.5 Observabilidad, Operación EKS y CI/CD en AWS
 
@@ -254,12 +273,14 @@ flowchart LR
 4. **Contrastar la Especificación Técnica (`<HU>-tecnica.md` / `.html`) contra el Stack Vigente:**
    * Extraer endpoints, DTOs `camelCase`, modelo de tablas PostgreSQL, secuencias E2E y eventos.
    * **Regla crítica de transición:** Las historias técnicas generadas antes de la actualización de [stack-tecnologico.md](stack-tecnologico.md) y [target-springboot-aws-to-be.md](target-springboot-aws-to-be.md) pueden citar tecnologías anteriores (Java 21, Spring Boot 3, Kafka MSK o Flyway). En esos casos, **prevalece siempre el estándar vigente de `02_contexto/`** (Genesis 4.0.0 WebFlux, Aurora PostgreSQL 16.13, Liquibase, EventBridge + SQS) o se regenera incrementalmente la ficha técnica antes de codificar.
-5. **Cerrar Contrato OpenAPI (`OAS 3.0.1`) y Script Liquibase:**
-   * Confirmar el YAML del API antes de programar el controlador ([Gobierno de API 03](lineamientos_coe/Gobierno%20de%20API/03_OpenAPI%20Specification.md)).
-   * Si la historia requiere tablas, columnas o catálogos, crear el `.sql` con formato `--liquibase formatted sql` y `--changeset` en `db-gesosis-<dominio>-postgresql/src/scripts/<version>/` cumpliendo las reglas `A12` y probarlo en PostgreSQL 16 local.
-6. **Implementar Backend (`ms-genesis-<dominio>`):**
-   * Copiar el molde hexagonal (`Product`: `*Request` $\rightarrow$ `*HttpMapper` $\rightarrow$ `domain` $\rightarrow$ `*UseCase` / `*UseCaseImpl` $\rightarrow$ `*PersistenceAdapter` $\rightarrow$ `GlobalExceptionHandler`).
-   * Garantizar 4 headers UNICA (validación + eco en response), JWT Cognito + permisos `security`, cobertura **JaCoCo $\ge 90\%$**, `HexagonalArchitectureTest`, Checkstyle, SpotBugs = 0, `./mvnw clean verify` y `./mvnw pmd:check`.
+5. **Cerrar Paquete Técnico G1 (`<HU>-implementacion.md`, OpenAPI `OAS 3.0.1`, Gherkin `.feature` y Liquibase):**
+   * Completar `<HU>-implementacion.md` usando [plantilla-especificacion-implementacion.md](../03_plantillas/plantilla-especificacion-implementacion.md) y el catálogo [dominios-gesosis.json](dominios-gesosis.json) (diseño hexagonal por capa, tabla de alineación campo/dominio/SQL, requisitos EARS, mapa `MSG-*` ↔ HTTP y decisiones `DEC-NN`).
+   * Confirmar `contratos/openapi.yaml` antes de programar el controlador ([Gobierno de API 03](lineamientos_coe/Gobierno%20de%20API/03_OpenAPI%20Specification.md)) y redactar los escenarios ejecutables `pruebas/<HU>-api.feature` / `<HU>-ui.feature` (`# language: es`, tags CoE DevOps A23/A27).
+   * Si la historia requiere tablas, columnas o catálogos, incluir `contratos/<HU>-liquibase.sql` con formato `--liquibase formatted sql` cumpliendo `A12` (para `db-gesosis-<dominio>-postgresql`).
+   * Ejecutar `python scripts/paquete_desarrollo.py verificar <HU>` (0 legado, 0 bloqueantes `DEC-NN`), aprobar Compuerta G1 (`status: Aprobado_Tecnico`) y exportar al repositorio destino (`docs/specs/<HU>/`) con `python scripts/paquete_desarrollo.py exportar <HU> --destino <repo-codigo>`. Ver detalle en [GUIA_PAQUETE_TECNICO_G1.md](../06_docs/GUIA_PAQUETE_TECNICO_G1.md).
+6. **Implementar Backend (`ms-genesis-<dominio>`) — Repo 2 (`gesosis-agy-dev-plugin`):**
+   * Copiar el molde hexagonal (`Product`: `*Request` $\rightarrow$ `*HttpMapper` $\rightarrow$ `domain` $\rightarrow$ `*UseCase` / `*UseCaseImpl` $\rightarrow$ `*PersistenceAdapter` $\rightarrow$ `GlobalExceptionHandler`) empezando en TDD rojo-primero desde `docs/specs/<HU>/pruebas/*.feature`.
+   * Garantizar 4 headers UNICA (validación + eco en response), JWT Cognito + permisos `security`, los 7 tests espejo, cobertura **JaCoCo $\ge 90\%$**, `HexagonalArchitectureTest`, Checkstyle, SpotBugs = 0, `./mvnw clean verify` y `./mvnw pmd:check`.
 7. **Implementar Frontend (`ng-gesosis-mf-<dominio>` y `ng-gesosis-shell`):**
    * Crear el módulo en `src/app/domains/<feature>/{domain,application,infrastructure,presentation}/` usando exclusivamente `@tdp/st-design-components`, interceptor UNICA + JWT, `VaEventBus` para eventos inter-MFE y pruebas Vitest cubriendo los escenarios BDD (`coverage/lcov.info`). Ejecutar `pnpm run validate`.
 8. **Entregar vía GitFlow 2.0 y Peer Review:**
@@ -271,15 +292,17 @@ flowchart LR
 
 Puntos concretos que deben cerrarse formalmente para completar el arranque operativo sin supuestos:
 
-### 7.1 Acuerdos Internos (Equipo GESOSIS + Líder Técnico + DevOps)
+### 7.1 Propuesta Técnica Interna (Línea Base GESOSIS — Abierta a Sugerencias del Equipo)
 
-| ID | Definición pendiente | Opciones / Qué validar | Responsable |
+> **Nota:** Cualquier sugerencia o ajuste del equipo se evalúa tomando este documento como referencia.
+
+| ID | Definición / Propuesta | Decisión o Alternativas | Propuesto por |
 |---|---|---|---|
-| **A-2** | Convención única de prefijo base URI REST. | `/<dominio>/v1/<recurso>` *(arquetipo `Integración 17`)* vs `/api/v1/<dominio>/<recurso>` vs `<basepath>` en API Gateway (`P-12`). | LT + Arquitecto |
-| **A-3** | **`PROPUESTO EN GUÍA LOCAL`:** Mapa fijo de puertos locales simultáneos para desarrollo multi-equipo. | Definido en [GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md](GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md) (`4200` Shell, `4201–4206` MFEs, `8081–8086` MS, `5432` PostgreSQL 16); validar adopción oficial con los 3 equipos. | Equipo GESOSIS |
-| **A-4** (`P-8`) | Granularidad de repositorios Liquibase (`db-[team]-[bd]-[motor]`). | 1 repositorio por módulo/esquema vs 1 repositorio por cluster Aurora (`core`, `soporte`, `seguridad`). | LT + DevOps |
-| **A-5** (`P-9`) | Umbral mínimo de cobertura Frontend en SonarQube y adopción de PMD en `<build>`. | Cobertura MFE `80%` ([FrontEnd 13](lineamientos_coe/FrontEnd/13_Lineamiento%20de%20Arquitectura%20MicroFrontends%20Corporativos.md)) vs `90%` (arquetipo); decidir si `maven-pmd-plugin` se vincula al `<build>` Backend. | LT + CoE |
-| **A-6** (`P-4`) | Mecanismo de consulta/caché de permisos hacia el dominio `security`. | Consulta HTTP/cliente con caché TTL corto (invalidable por EventBridge) vs token interno firmado. | Global R |
+| **A-2** | Convención única de prefijo base URI REST. | **`/<dominio>/v1/<recurso>`** alineado a `itp microservice` (`Integración 17`) y `CoE DevOps 33` (`security`, `sitesinventory`, `pangea`, `ticketera`, `fija`, `masdespliegue`), sustantivos en plural, `kebab-case`, máximo 2 niveles. Cualquier prefijo externo de borde queda encapsulado en API Gateway (`P-12`). | LT + Arquitecto |
+| **A-3** | Mapa fijo de puertos locales simultáneos para desarrollo multi-equipo. | Definido en [GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md](GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md) (`4200` Shell, `4201–4206` MFEs, `18081–18086` MS, `18888` Config Server, `5432` PostgreSQL 16); simetría 1:1 Frontend↔Backend sin colisiones locales. | Líder Técnico (Propuesta Base) |
+| **A-4** (`P-8`) | Granularidad de repositorios Liquibase (`db-[team]-[bd]-[motor]`). | **1 repositorio por dominio/esquema** (6 repositorios: `db-gesosis-{security,sitesinventory,pangea,ticketera,fija,masdespliegue}-postgresql`), garantizando independencia de releases (`version`), aislamiento DDD y mínimos privilegios en secrets `LIQUIBASE-*`. | Líder Técnico (Propuesta Base) |
+| **A-5** (`P-9`) | Umbral mínimo de cobertura Frontend en SonarQube y adopción de PMD en `<build>`. | Frontend MFE/Shell cobertura mínima **$\ge 80\%$** ([FrontEnd 13](lineamientos_coe/FrontEnd/13_Lineamiento%20de%20Arquitectura%20MicroFrontends%20Corporativos.md)); Backend **$\ge 90\%$** (JaCoCo); vincular `maven-pmd-plugin` (`pmd:check`) al `<build>` (fase `verify`) en `ms-genesis-*`. | Líder Técnico (Propuesta Base) |
+| **A-6** (`P-4`) | Mecanismo de consulta/caché de permisos hacia el dominio `security`. | **Consulta HTTP reactiva (`WebClient`)** hacia `ms-genesis-security` (`/security/v1/authz/...`, propagando `UNICA-PID` y nuevo `UNICA-ServiceId`) con **caché en memoria TTL corto (`60 s`, Caffeine)** e **invalidación por EventBridge/SQS** ante cambios de rol, `eeccId` o baja. | Líder Técnico (Propuesta Base) |
 | **A-7** | Limpieza de archivos `/cfg` generados por `itp-cli` y host SonarQube. | Validar en Jenkins el reemplazo de `maven_docker`/`azure_aks` $\rightarrow$ `aws_ecr`/`aws_eks` (BE), placeholders en `cfg/devops.properties` (FE) y URL real en `cfg/sonar.properties`. | LT + DevOps Genesis |
 
 ### 7.2 Definiciones Externas (Escala 24x7 / CoE Genesis / Integratel)
@@ -303,7 +326,7 @@ Puntos concretos que deben cerrarse formalmente para completar el arranque opera
 
 ## 8. Referencias Oficiales del Repositorio
 
-* [PROPUESTA_BASE_DESARROLLO_GESOSIS.md](PROPUESTA_BASE_DESARROLLO_GESOSIS.md) · [GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md](GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md) · [stack-tecnologico.md](stack-tecnologico.md) · [target-springboot-aws-to-be.md](target-springboot-aws-to-be.md) · [usuarios.md](../01_glosario/dominios/usuarios.md)
+* [GUIA_BASE_DESARROLLO_GESOSIS.md](GUIA_BASE_DESARROLLO_GESOSIS.md) · [GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md](GUIA_LEVANTAMIENTO_LOCAL_GESOSIS.md) · [stack-tecnologico.md](stack-tecnologico.md) · [target-springboot-aws-to-be.md](target-springboot-aws-to-be.md) · [usuarios.md](../01_glosario/dominios/usuarios.md)
 * **Backend Genesis 4.0.0:** [13_Contenido](lineamientos_coe/Integraci%C3%B3n/13_Contenido.md) · [15_ITP CLI](lineamientos_coe/Integraci%C3%B3n/15_ITP%20CLI%20instalaci%C3%B3n%2C%20conceptos%20y%20uso%20seguro.md) · [17_Microservicio hexagonal](lineamientos_coe/Integraci%C3%B3n/17_Microservicio%20hexagonal.md) · [20_LINEAMIENTOS](lineamientos_coe/Integraci%C3%B3n/20_LINEAMIENTOS.md) · [29_Seguridad en Java](lineamientos_coe/Integraci%C3%B3n/29_Seguridad%20en%20Java.md) · [37_Limite de recursos K8s](lineamientos_coe/Integraci%C3%B3n/37_Limite%20de%20recursos%20con%20Kubernetes%20en%20OCP.md) · [43_Catálogo errores](lineamientos_coe/Integraci%C3%B3n/43_Operaci%C3%B3n%20y%20gobierno%20del%20cat%C3%A1logo%20de%20errores.md) · [47_Config Server](lineamientos_coe/Integraci%C3%B3n/47_Creaci%C3%B3n%20de%20Config%20Server%20y%20configuraci%C3%B3n%20con%20Azure%20Key%20Vault%20%26amp%3B%20BitBucket.md) · [50_Token On-Premise](lineamientos_coe/Integraci%C3%B3n/50_Token%20On-Premise%20%28genesis-spring-tokenonpremise-starter%29.md) · [51_Token M2M](lineamientos_coe/Integraci%C3%B3n/51_Token%20M2M%20con%20federaci%C3%B3n%20de%20Kubernetes%20%28AKS%20y%20EKS%29.md)
 * **Frontend y Trazabilidad:** [03_Arquetipo Angular Hexagonal](lineamientos_coe/FrontEnd/03_Arquetipo%20Angular%20Hexagonal.md) · [06_Trazabilidad](lineamientos_coe/FrontEnd/06_TRAZABILIDAD%20EN%20LAS%20APLICACIONES.md) · [08_Pruebas Unitarias](lineamientos_coe/FrontEnd/08_BUENAS%20PRACTICAS%20PRUEBAS%20UNITARIAS.md) · [13_MicroFrontends Corporativos](lineamientos_coe/FrontEnd/13_Lineamiento%20de%20Arquitectura%20MicroFrontends%20Corporativos.md)
 * **Gobierno de API, Seguridad y Observabilidad:** [03_OpenAPI Specification](lineamientos_coe/Gobierno%20de%20API/03_OpenAPI%20Specification.md) · [22_RESTful API](lineamientos_coe/Gobierno%20de%20API/22_RESTful%20API.md) · [25_Versionamiento](lineamientos_coe/Gobierno%20de%20API/25_Versionamiento%20de%20API.md) · [09_Security Headers](lineamientos_coe/CoE%20Seguridad/09_Security%20Headers.md) · [10_Peer-review](lineamientos_coe/CoE%20Seguridad/10_Peer-review.md) · [04_Observabilidad](lineamientos_coe/CoE%20Observabilidad/04_Lineamientos%20de%20Observabilidad.md) · [05_Logging](lineamientos_coe/CoE%20Observabilidad/05_%F0%9F%93%91%20Lineamiento%20de%20Logging%20para%20Observabilidad.md)

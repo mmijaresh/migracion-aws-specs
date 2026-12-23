@@ -3,11 +3,14 @@ id: HU-USR-002
 title: "Especificación Técnica: Gestión Segura de Credenciales, Reseteo con BCrypt y Notificación Asíncrona"
 domain: usuarios
 service: ms-usuarios-iam
-status: DoR_Ready
-last_updated: 2026-09-17
+status: Obsoleto
+replaced_by: HU-USR-006
+last_updated: 2026-12-11
 ---
 
-# HU-USR-002 -- Especificación Técnica: Gestión Segura de Credenciales, Reseteo con BCrypt y Notificación Asíncrona
+# [OBSOLETO] HU-USR-002 -- Especificación Técnica: Gestión Segura de Credenciales, Reseteo con BCrypt y Notificación Asíncrona
+
+> **⚠️ AVISO DE OBSOLESCENCIA (2026-12-11):** Historia **OBSOLETA / REEMPLAZADA** por la arquitectura Target de **Amazon Cognito federado con Microsoft Entra ID (Active Directory)** y el microservicio `ms-genesis-security` (`HU-USR-006`). No implementar.
 
 > **Audiencia:** Desarrolladores Backend (Java 21 / Spring Boot 3.x), Frontend (Angular 17+), Especialistas en Ciberseguridad y DevOps.  
 > **Sistema / Microservicio:** `ms-usuarios-iam`  

@@ -3,18 +3,25 @@ flow_id: FLUJO-USR-AUTENTICACION
 name: "Flujo Oficial de Autenticación, Gestión de Sesiones y Acceso de Usuarios (Shared Kernel)"
 domain: usuarios
 application: HubLean / IAM Security Service
-version: 1.0.0
-status: IN_REVIEW
+version: 2.0.0
+status: APPROVED
 participants:
   - Usuario Solicitante (Gestor Integratel / EECC / GETEC / Firmante / Consultor)
-  - Servicio IAM / Identity Provider (HubLean IAM Target)
-  - API Gateway / Microservicios Target (Fija / Más Despliegue / Sites)
+  - Amazon Cognito + Microsoft Entra ID (AuthN Federada)
+  - ng-gesosis-shell (App Shell OIDC/PKCE)
+  - ms-genesis-security (AuthZ y Alta JIT)
+  - API Gateway / Microservicios Target (Fija / Más Despliegue / Sites / Pangea / Ticketera)
   - Administrador de Seguridad IAM
 applicable_business_rules:
-  - RN-GLO-001
-  - RN-GLO-006
+  - RN-GLO-002
+  - RN-USR-006
 related_stories:
   - HU-USR-001
+  - HU-USR-003
+  - HU-USR-006
+  - HU-USR-007
+  - HU-USR-008
+obsolete_stories:
   - HU-USR-002
 ---
 
@@ -37,80 +44,67 @@ Aplica transversalmente a todos los actores del sistema (**Gestores Integratel**
 
 ---
 
-## 2. Swimlanes y Actores Participantes
+## 2. Swimlanes y Actores Participantes (Arquitectura Target Cognito + Entra ID + Alta JIT)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as Usuario (Gestor / EECC)
-    participant IAM as Servicio IAM (Security Target)
-    participant GW as API Gateway / Microservicios
-    actor ADMIN as Administrador IAM
+    actor U as Usuario (Integratel / EECC)
+    participant SHELL as ng-gesosis-shell (OIDC/PKCE)
+    participant COG as Amazon Cognito + Entra ID
+    participant SEC as ms-genesis-security
+    participant MS as Microservicios Dominio (x5)
 
-    Note over U, IAM: FASE 1: Autenticación de Credenciales
-    U->>IAM: 1. Ingresa Username y Contraseña
-    IAM->>IAM: 2. Valida credenciales, estado de cuenta y bloqueo
-    alt Credenciales Inválidas o Cuenta Bloqueada
-        IAM-->>U: 3a. Notifica error y registra intento fallido
-    else Autenticación Exitosa
-        IAM-->>U: 3b. Confirma identidad y lista perfiles activos
+    Note over U, COG: FASE 1: Autenticación Federada (AuthN)
+    U->>SHELL: 1. Accede a GESOSIS
+    SHELL->>COG: 2. Redirige a Login OIDC / PKCE
+    COG-->>SHELL: 3. Retorna JWT Cognito (claim subject configurable, ej. preferred_username)
+
+    Note over SHELL, SEC: FASE 2: Alta JIT y Perfil de Sesión (AuthZ)
+    SHELL->>SEC: 4. GET /security/v1/me/session (Bearer JWT + 4 headers UNICA)
+    SEC->>SEC: 5. Extrae external_subject y busca en security.usuarios
+    alt Usuario no existe (Primer Ingreso - Alta JIT)
+        SEC->>SEC: 6a. Registra usuario ACTIVO sin roles ni EECC (idempotente)
+        SEC-->>SHELL: 7a. 200 OK (roles: [], scopes: [], authorizedModules: [])
+        SHELL-->>U: 8a. Redirige a /sin-permisos (pendiente de asignación)
+    else Usuario existe y está INACTIVO
+        SEC-->>SHELL: 7b. 403 Forbidden (SVC1013 - Cuenta Inactiva)
+    else Usuario ACTIVO con roles asignados
+        SEC-->>SHELL: 7c. 200 OK (userId, tenant, operationalAttributes, roles[], scopes[], authorizedModules[])
+        SHELL-->>U: 8c. Navega a /welcome y habilita MFEs autorizados
     end
 
-    Note over U, IAM: FASE 2: Selección de Perfil y Emisión JWT
-    alt Múltiples Perfiles Asignados
-        U->>IAM: 4. Selecciona Perfil Operativo y Jefatura Territorial
-    else Perfil Único Asignado
-        IAM->>IAM: 4. Asigna perfil activo por defecto
-    end
-    IAM->>IAM: 5. Genera Token OAuth2/JWT con Scopes RBAC
-    IAM-->>U: 6. Retorna Token de Acceso y Refresh Token
-
-    Note over U, GW: FASE 3: Consumo Autorizado y Gestión de Sesión
-    U->>GW: 7. Petición con Bearer Token
-    GW->>GW: 8. Valida Token JWT, Scopes y Permisos
-    GW-->>U: 9. Entrega respuesta del servicio target
+    Note over MS, SEC: FASE 3: Autorización en Microservicios de Dominio (Acuerdo A-6)
+    U->>MS: 9. Invoca API de dominio (Bearer JWT + UNICA-*)
+    MS->>MS: 10. Valida firma JWKS Cognito y extrae external_subject
+    MS->>SEC: 11. GET /security/v1/authz/users/{username}/permissions (si caché Caffeine 60s expiró)
+    SEC-->>MS: 12. Retorna tenant (eeccId), roles[], scopes[], active
+    MS-->>U: 13. Ejecuta operación autorizada o deniega (403)
 ```
 
 ---
 
-## 3. Diagrama de Flujo de Proceso de Negocio
+## 3. Diagrama de Flujo de Proceso de Negocio (Alta JIT y Control de Acceso)
 
 ```mermaid
 flowchart TD
-    A(["🟢 Inicio: Intento de Acceso al Sistema"]) --> B["Paso 1: Ingesta de Username y Contraseña"]
-    B --> C{"¿Usuario Existe y Está ACTIVO?"}
-    
-    C -- "NO (Inactivo / Inexistente)" --> D["Notificar: Cuenta no autorizada o inactiva"]
-    D --> END1(["🔴 Fin: Acceso Denegado"])
-    
-    C -- "SÍ" --> E{"¿Cuenta Bloqueada por Intentos Fallidos?"}
-    E -- "SÍ (>= 5 Intentos)" --> F["Notificar: Cuenta bloqueada por seguridad"]
-    F --> END1
-    
-    E -- "NO" --> G{"¿Contraseña Correcta?"}
-    G -- "NO" --> H["Incrementar Contador de Intentos Fallidos"]
-    H --> I{"¿Intentos >= 5?"}
-    I -- "SÍ" --> J["Cambiar Estado de Cuenta a BLOQUEADO"]
-    J --> F
-    I -- "NO" --> K["Notificar: Credenciales incorrectas"]
-    K --> END1
-    
-    G -- "SÍ" --> L["Resetear Contador de Intentos Fallidos"]
-    L --> M{"¿Requiere Cambio Obligatorio de Clave?"}
-    M -- "SÍ" --> N["Solicitar Nueva Contraseña Cumpliendo Políticas"]
-    N --> O["Actualizar Contraseña y Marcar como Regularizada"]
-    O --> P["Cargar Perfiles y Capacidades Asignadas"]
-    M -- "NO" --> P
-    
-    P --> Q{"¿Posee Múltiples Perfiles Activos?"}
-    Q -- "SÍ" --> R["Presentar Selector de Perfil y Jefatura Territorial"]
-    R --> S["Usuario Selecciona Contexto Operativo"]
-    S --> T["Generar Token OAuth2/JWT con Scopes Específicos"]
-    Q -- "NO" --> U["Asignar Perfil Único Activo por Defecto"]
-    U --> T
-    
-    T --> V["Registrar Traza de Inicio de Sesión Exitosa"]
-    V --> W(["🟢 Acceso Concedido: Sesión Iniciada"])
+    A(["🟢 Inicio: Usuario accede a ng-gesosis-shell"]) --> B["Autenticación OIDC/PKCE en Amazon Cognito / Entra ID"]
+    B --> C{"¿JWT Válido?"}
+    C -- "NO" --> END1(["🔴 Fin: Acceso Denegado 401"])
+    C -- "SÍ" --> D["Shell invoca GET /security/v1/me/session"]
+    D --> E{"¿Existe external_subject en security.usuarios?"}
+    E -- "NO (Primer Ingreso)" --> F["Alta JIT Idempotente: Estado ACTIVO, eeccId = NULL, roles = []"]
+    F --> G["Retorna Perfil Vacío"]
+    G --> H["Shell redirige a /sin-permisos"]
+    H --> END2(["🟡 En espera de asignación por Administrador"])
+    E -- "SÍ" --> I{"¿Estado es ACTIVO?"}
+    I -- "NO (INACTIVO)" --> J["Retorna 403 Cuenta Inactiva"]
+    J --> END1
+    I -- "SÍ" --> K{"¿Tiene al menos 1 Rol asignado?"}
+    K -- "NO" --> H
+    K -- "SÍ" --> L["Retorna Perfil Completo: tenant, operationalAttributes, roles, scopes, authorizedModules"]
+    L --> M["Shell navega a /welcome y habilita MFEs autorizados"]
+    M --> END3(["🟢 Fin: Sesión Iniciada"])
 ```
 
 ---
@@ -161,6 +155,9 @@ flowchart TD
 
 ## 6. Integración con Historias de Usuario
 
-Este flujo de proceso es la referencia obligatoria para los entregables del módulo de seguridad e identidad:
-- 📄 **`HU-USR-001`**: Autenticación de Usuarios, Emisión de Tokens JWT y Selección de Contexto Operativo.
-- 📄 **`HU-USR-002`**: Administración de Usuarios, Perfiles RBAC, Jefaturas y Asignación de Roles de Firma Digital.
+Este flujo de proceso es la referencia obligatoria para los entregables del módulo de seguridad e identidad (`ms-genesis-security` y `ng-gesosis-shell`):
+- 📄 **`HU-USR-006`**: Login Federado Cognito/Entra ID, Alta JIT Idempotente y Endpoint Interno de Autorización (`GET /security/v1/authz/users/{username}/permissions`).
+- 📄 **`HU-USR-007`**: Perfil de Sesión Post-Login (`GET /security/v1/me/session`) y Despacho de División Operativa (`/welcome`).
+- 📄 **`HU-USR-008`**: Menú Dinámico por Rol, Habilitación de Microfrontends y Pantalla Controlada `/sin-permisos`.
+- 📄 **`HU-USR-001` / `HU-USR-003` / `HU-USR-004` / `HU-USR-005`**: Administración de Usuarios, EECC Unitaria, Firma Digital y Perfiles por Dominio.
+- 🚫 **`HU-USR-002`**: Marcada como **OBSOLETA / REEMPLAZADA** por la delegación de contraseñas a Amazon Cognito + Entra ID.

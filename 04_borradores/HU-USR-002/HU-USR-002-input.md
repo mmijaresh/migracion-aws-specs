@@ -13,11 +13,18 @@ applicable_business_rules:
   - RN-GLO-002
   - RN-USR-002
   - RN-USR-003
-status: Draft
-priority: High
+status: Obsoleto
+replaced_by: HU-USR-006
+priority: N/A
 ---
 
-# [INPUT BRIEF AVANZADO] Ficha de Levantamiento para Migración de Sistemas
+# [OBSOLETO] Ficha de Levantamiento: HU-USR-002
+
+> **Estado del Documento:** **OBSOLETO / REEMPLAZADO** (2026-12-11)  
+> **Motivo:** La gestión de contraseñas locales (BCrypt, atajo DNI y expiración forzada) queda **descartada** en la arquitectura Target GESOSIS. Toda autenticación y gestión de credenciales se delega a **Amazon Cognito federado con Microsoft Entra ID (Active Directory)** y el alta JIT descrita en `HU-USR-006`.  
+> **Referencia:** `../HU-USR-006/HU-USR-006-input.md`
+
+---
 
 > **Estado del Documento:** Borrador Funcional Traspasado y Auditado  
 > **Dominio Piloto:** `usuarios` (Seguridad y Gestión de Credenciales)  
